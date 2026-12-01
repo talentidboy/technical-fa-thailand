@@ -19,7 +19,7 @@ import {
 import type { LucideIcon } from "lucide-react";
 import { display } from "@/components/fonts";
 import { CoachCentreLogo } from "@/components/SectionLogos";
-import { AdminSwitcher } from "@/components/admin/AdminSwitcher";
+import { HubLink } from "@/components/admin/HubLink";
 import { ManageExits } from "@/components/admin/ManageExits";
 import { SidebarShell } from "@/components/admin/SidebarShell";
 
@@ -119,7 +119,7 @@ export function Sidebar({
   return (
     <SidebarShell brand={panelBrand} bar={brand} bg="#04223a" accent="#fbbf24" dot={pendingRequestCount > 0 && role === "ADMIN"}>
       <div className="flex-none px-3 pt-1">
-        <AdminSwitcher current="coach" isAdmin={role === "ADMIN"} wide />
+        <HubLink />
       </div>
 
       <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-4">

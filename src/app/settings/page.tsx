@@ -73,8 +73,8 @@ export default async function StaffSettingsPage() {
           </div>
         </section>
 
-        <Link href="/admin" className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#073c5e] hover:underline">
-          ไปศูนย์ควบคุม (งานที่ต้องทำทุกหมวด)
+        <Link href="/admin" className="inline-flex items-center gap-1.5 text-sm font-medium text-indigo-600 hover:underline">
+          กลับหน้าเลือกระบบจัดการ
           <ArrowRight className="h-4 w-4" />
         </Link>
       </main>

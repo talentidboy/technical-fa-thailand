@@ -5,7 +5,7 @@ import { clearFailedLogins, loginLocked, recordFailedLogin } from "@/lib/login-g
 
 // ทุกหน้าเข้าสู่ระบบ (/login · ศูนย์อบรมผู้ฝึกสอน · อคาเดมี) รับได้ทุกบัญชี แล้วพาไปหน้าของบัญชีนั้นเอง
 // เดิมแยกตามประเภท → โค้ชที่กด "เข้าสู่ระบบ" จากหน้าแรกต้องกรอกรหัสแล้วเจอข้อความผิดพลาดก่อนถึงจะรู้ว่าต้องไปอีกหน้า
-// staffHome: แอดมิน/เจ้าหน้าที่เข้าจากหน้าอคาเดมี → หน้าจัดการอคาเดมี · จากหน้าอื่น → ศูนย์ควบคุม
+// staffHome: แอดมิน/เจ้าหน้าที่เข้าจากหน้าอคาเดมี → หน้าจัดการอคาเดมี · จากหน้าอื่น → หน้าเลือกระบบจัดการ
 export async function signIn(formData: FormData, loginPath: string, staffHome = "/admin"): Promise<never> {
   const email = String(formData.get("email") ?? "")
     .trim()

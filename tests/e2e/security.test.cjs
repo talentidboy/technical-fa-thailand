@@ -95,7 +95,7 @@ module.exports = {
     const coachVia = await loginAt("/login", "anypage-coach@test.invalid", "Coach-Pass-1");
     check("โค้ชเข้าสู่ระบบจากหน้า /login (ปุ่มบนหน้าแรก) → ไปหน้าของฉันทันที", coachVia === "/me", coachVia);
     const staffVia = await loginAt("/coach-center/login", "anypage-staff@test.invalid", "Staff-Pass-1");
-    check("เจ้าหน้าที่เข้าสู่ระบบจากหน้าศูนย์อบรม → ไปศูนย์ควบคุม", staffVia === "/admin", staffVia);
+    check("เจ้าหน้าที่เข้าสู่ระบบจากหน้าศูนย์อบรม → ไปหน้าเลือกระบบจัดการ", staffVia === "/admin", staffVia);
 
     // ===== 4) กันยิงบันทึกข้อผิดพลาดจากหน้าเว็บ =====
     let last = 0;

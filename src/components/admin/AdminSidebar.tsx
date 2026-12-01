@@ -14,7 +14,6 @@ import {
   Handshake,
   Images,
   LayoutDashboard,
-  ListChecks,
   MapPin,
   Megaphone,
   Quote,
@@ -25,7 +24,7 @@ import {
 } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { display } from "@/components/fonts";
-import { AdminSwitcher } from "./AdminSwitcher";
+import { HubLink } from "./HubLink";
 import { ManageExits } from "./ManageExits";
 import { SidebarShell } from "./SidebarShell";
 import { ADMIN_AREAS } from "./areas";
@@ -43,7 +42,6 @@ const ICONS = {
   handshake: Handshake,
   images: Images,
   dashboard: LayoutDashboard,
-  tasks: ListChecks,
   pin: MapPin,
   megaphone: Megaphone,
   quote: Quote,
@@ -63,7 +61,7 @@ export type AdminNavItem = {
   match?: string[];
 };
 
-// แถบซ้ายของระบบจัดการ (ทุกหมวดใช้รูปแบบเดียวกัน): โลโก้ + ชื่อหมวด (กดแล้วกลับหน้าแรกของหมวดนี้) · ปุ่มสลับระบบจัดการ · เมนูของหมวด · ทางออกชุดเดียวกันทุกหมวด
+// แถบซ้ายของระบบจัดการ (ทุกหมวดใช้รูปแบบเดียวกัน): โลโก้ + ชื่อหมวด (กดแล้วกลับหน้าแรกของหมวดนี้) · ลิงก์กลับหน้าเลือกระบบ · เมนูของหมวด · ทางออกชุดเดียวกันทุกหมวด
 export function AdminSidebar({
   area,
   title,
@@ -97,7 +95,7 @@ export function AdminSidebar({
   return (
     <SidebarShell brand={brand} bg="#04223a" accent={hex === "#04223a" ? "#fbbf24" : hex}>
       <div className="flex-none px-3">
-        <AdminSwitcher current={area} isAdmin={isAdmin} wide />
+        <HubLink />
       </div>
 
       <nav aria-label="เมนูระบบจัดการ" className="flex-1 space-y-0.5 overflow-y-auto px-3 py-4">
@@ -120,7 +118,7 @@ export function AdminSidebar({
         })}
       </nav>
 
-      <ManageExits site={def?.site} hub={area === "hub"} email={email} roleLabel={isAdmin ? "ผู้ดูแลระบบ" : "เจ้าหน้าที่"} />
+      <ManageExits site={def?.site} email={email} roleLabel={isAdmin ? "ผู้ดูแลระบบ" : "เจ้าหน้าที่"} />
     </SidebarShell>
   );
 }

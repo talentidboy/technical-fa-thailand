@@ -1,16 +1,15 @@
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
-import { ArrowUpRight, House, ListChecks, LogOut, Settings } from "lucide-react";
+import { ArrowUpRight, House, LogOut, Settings } from "lucide-react";
 import { logout } from "@/app/login/actions";
 
 // ทางออกของระบบจัดการ — ทุกหมวดใช้ชุดเดียวกัน ลำดับเดียวกัน ที่ท้ายแถบซ้ายเสมอ (มือถือ: ท้ายเมนูลิ้นชัก)
-// ศูนย์ควบคุม (งานของทุกหมวด) · ดูหน้าเว็บของหมวดนี้ (ถ้าหมวดมีหน้าเว็บ) · หน้าแรก → แล้วตามด้วยบัญชีของฉัน / ออกจากระบบ
+// ดูหน้าเว็บของหมวดนี้ (ถ้าหมวดมีหน้าเว็บ) · หน้าแรก → แล้วตามด้วยบัญชีของฉัน / ออกจากระบบ (ทางกลับหน้าเลือกระบบอยู่บนสุดของแถบ — HubLink)
 // ไอคอนบ้าน + คำว่า "หน้าแรก" หมายถึงหน้าแรกของเว็บ (/) เสมอ เหมือนปุ่มหน้าแรกมุมขวาบนของหน้าเว็บทุกหมวด
-export function ManageExits({ site, hub = false, email, roleLabel }: { site?: string; hub?: boolean; email: string; roleLabel: string }) {
+export function ManageExits({ site, email, roleLabel }: { site?: string; email: string; roleLabel: string }) {
   return (
     <div className="flex-none border-t border-white/10">
       <nav aria-label="ไปส่วนอื่นของเว็บ" className="space-y-0.5 px-3 py-2.5">
-        {!hub && <Exit href="/admin" icon={ListChecks} label="ศูนย์ควบคุม" />}
         {site && <Exit href={site} icon={ArrowUpRight} label="ดูหน้าเว็บของหมวดนี้" />}
         <Exit href="/" icon={House} label="หน้าแรก" />
       </nav>

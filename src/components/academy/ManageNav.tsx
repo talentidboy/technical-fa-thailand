@@ -5,7 +5,7 @@ import Link from "next/link";
 import { AcademyLogo } from "@/components/SectionLogos";
 import { usePathname } from "next/navigation";
 import { BadgeCheck, Building2, FileCheck2, History, LayoutDashboard, UserCheck } from "lucide-react";
-import { AdminSwitcher } from "@/components/admin/AdminSwitcher";
+import { HubLink } from "@/components/admin/HubLink";
 import { ManageExits } from "@/components/admin/ManageExits";
 import { SidebarShell } from "@/components/admin/SidebarShell";
 
@@ -20,7 +20,7 @@ const ITEMS = [
   { href: "/academies/manage/activity", label: "บันทึกการแก้ไข", icon: History },
 ];
 
-// เมนูหลักของหน้าจัดการ: โครงเดียวกับระบบจัดการทุกหมวด — จอใหญ่เป็นแถบซ้าย · มือถือเป็นแถบบน + เมนูลิ้นชัก (มีปุ่มสลับระบบและทางออกครบ)
+// เมนูหลักของหน้าจัดการ: โครงเดียวกับระบบจัดการทุกหมวด — จอใหญ่เป็นแถบซ้าย · มือถือเป็นแถบบน + เมนูลิ้นชัก (มีลิงก์กลับหน้าเลือกระบบและทางออกครบ)
 export function ManageNav({ counts, email, isAdmin }: { counts: Counts; email: string; isAdmin: boolean }) {
   const path = usePathname();
   // หน้ารายละเอียดอคาเดมี /academies/manage/123 นับเป็นเมนู "อคาเดมี"
@@ -40,7 +40,7 @@ export function ManageNav({ counts, email, isAdmin }: { counts: Counts; email: s
   return (
     <SidebarShell brand={brand} bg="#0b1220" accent="#ffd426">
       <div className="flex-none px-3">
-        <AdminSwitcher current="academy" isAdmin={isAdmin} wide />
+        <HubLink />
       </div>
       <nav aria-label="เมนูจัดการ" className="flex-1 space-y-0.5 overflow-y-auto px-3 py-4">
         <p className="px-3 pb-1.5 text-[11px] font-semibold text-white/40">เมนู</p>

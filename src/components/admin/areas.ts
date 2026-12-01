@@ -1,7 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import { CalendarDays, Database, GraduationCap, History, Megaphone, ShieldCheck, Sparkles, Target, Trophy, UsersRound } from "lucide-react";
 
-// ระบบจัดการทุกหมวดของฝ่ายเทคนิค — ใช้ทั้งหน้าศูนย์ควบคุม (/admin) และปุ่มสลับระบบจัดการในหัวของทุกหมวด
+// ระบบจัดการทุกหมวดของฝ่ายเทคนิค — เมนูใหญ่ในหน้าเลือกระบบจัดการ (/admin)
 export type AdminArea = {
   key: string;
   label: string;
@@ -13,7 +13,6 @@ export type AdminArea = {
   icon: LucideIcon;
   hex: string;
   adminOnly?: boolean;
-  shortcuts?: { label: string; href: string; adminOnly?: boolean }[];
 };
 
 export const ADMIN_AREAS: AdminArea[] = [
@@ -25,11 +24,6 @@ export const ADMIN_AREAS: AdminArea[] = [
     site: "/coach-center",
     icon: GraduationCap,
     hex: "#04223a",
-    shortcuts: [
-      { label: "รายชื่อผู้ฝึกสอน", href: "/coaches" },
-      { label: "หลักสูตรอบรม", href: "/course-sessions", adminOnly: true },
-      { label: "ต่ออายุใบอนุญาต", href: "/renewals", adminOnly: true },
-    ],
   },
   {
     key: "academy",
@@ -39,11 +33,6 @@ export const ADMIN_AREAS: AdminArea[] = [
     site: "/academies",
     icon: ShieldCheck,
     hex: "#0b1f44",
-    shortcuts: [
-      { label: "อคาเดมี", href: "/academies/manage/academies" },
-      { label: "ใบสมัคร", href: "/academies/manage/applications" },
-      { label: "บัญชีอคาเดมี", href: "/academies/manage/accounts" },
-    ],
   },
   {
     key: "g15",
@@ -53,10 +42,6 @@ export const ADMIN_AREAS: AdminArea[] = [
     site: "/g15-womens-series",
     icon: Trophy,
     hex: "#210d4f",
-    shortcuts: [
-      { label: "รางวัล", href: "/g15-womens-series/manage/awards" },
-      { label: "นับถอยหลัง", href: "/g15-womens-series/manage/countdown" },
-    ],
   },
   { key: "play", label: "Play and Learn", desc: "ข้อความ ศูนย์ฝึก พาสปอร์ต กิจกรรม", href: "/play-and-learn/manage", site: "/play-and-learn", icon: Sparkles, hex: "#881337" },
   { key: "data", label: "ศูนย์ข้อมูลและบทความ", desc: "เพิ่ม/ลบบทความด้านเทคนิค", href: "/training-centre/manage", site: "/training-centre", icon: Database, hex: "#0c4a6e" },

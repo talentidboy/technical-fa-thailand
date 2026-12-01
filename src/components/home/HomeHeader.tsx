@@ -140,7 +140,7 @@ export function HomeHeader({ user, events }: { user: HeaderUser | null; events: 
             <p className="text-xs text-slate-500">{user.roleLabel}</p>
           </div>
           <div className="py-1.5 text-sm">
-            {user.isStaff && <MenuLink href="/admin" icon={<ListChecks className="h-4 w-4" />} label="ศูนย์ควบคุม (งานที่ต้องทำ)" />}
+            {user.isStaff && <MenuLink href="/admin" icon={<ListChecks className="h-4 w-4" />} label="ระบบจัดการ" />}
             <MenuLink href="/dashboard" icon={<ArrowRight className="h-4 w-4" />} label="แดชบอร์ดศูนย์อบรมผู้ฝึกสอน" />
             {user.isStaff && <MenuLink href="/announcements" icon={<Megaphone className="h-4 w-4" />} label="จัดการข่าวประกาศ" />}
             {user.isAdmin && <MenuLink href="/users" icon={<UserCog className="h-4 w-4" />} label="ผู้ใช้งานระบบ" />}
@@ -191,7 +191,7 @@ export function HomeHeader({ user, events }: { user: HeaderUser | null; events: 
                 {user.isStaff && (
                   <Link href="/admin" onClick={() => setOpen(null)} className="flex items-center gap-3 rounded-lg px-3 py-2.5 hover:bg-slate-50">
                     <ListChecks className="h-4 w-4 text-slate-500" />
-                    ศูนย์ควบคุม (งานที่ต้องทำ)
+                    ระบบจัดการ
                   </Link>
                 )}
                 <Link href="/settings" onClick={() => setOpen(null)} className="flex items-center gap-3 rounded-lg px-3 py-2.5 hover:bg-slate-50">

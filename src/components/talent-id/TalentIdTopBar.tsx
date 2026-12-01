@@ -3,11 +3,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Activity, LayoutDashboard, Trophy, Users } from "lucide-react";
+import { Activity, ArrowLeft, LayoutDashboard, Trophy, Users } from "lucide-react";
 import { TALENT_ID_LOGO_URL } from "@/lib/brand";
 import { HomeButton } from "@/components/HomeButton";
 import { talentFont } from "@/components/typefaces/talent";
-import { AdminSwitcher } from "@/components/admin/AdminSwitcher";
 
 const NAV = [
   { href: "/talent-id", label: "ภาพรวม", icon: LayoutDashboard },
@@ -20,7 +19,7 @@ const NAV = [
 const isActive = (pathname: string, href: string) => pathname === href || (href === "/talent-id/players" && /^\/talent-id\/rec/.test(pathname));
 
 // แถบบนของ Talent ID (ห้องวิเคราะห์ข้อมูล): โลโก้ · แท็บเมนู · ผู้ใช้ · ปุ่มกลับหน้าแรกมุมขวาสุด (โทรศัพท์ใช้แถบเมนูล่างจอแทนแท็บ)
-export function TalentIdTopBar({ email, roleLabel, isAdmin = false }: { email?: string; roleLabel?: string; isAdmin?: boolean }) {
+export function TalentIdTopBar({ email, roleLabel }: { email?: string; roleLabel?: string }) {
   const pathname = usePathname();
   return (
     <header className="sticky top-0 z-30 border-b border-white/10 bg-indigo-950">
@@ -56,13 +55,16 @@ export function TalentIdTopBar({ email, roleLabel, isAdmin = false }: { email?: 
         </nav>
 
         <div className="ml-auto flex flex-none items-center gap-2 xl:gap-4">
-          {/* สลับระบบจัดการ: จอกว้างแสดงเต็ม · จอแคบกว่าเป็นปุ่มไอคอน (เดิมจอแคบไม่มีทางไปหมวดอื่นนอกจากกลับหน้าแรก) */}
-          <div className="hidden xl:block">
-            <AdminSwitcher current="talent" isAdmin={isAdmin} />
-          </div>
-          <div className="xl:hidden">
-            <AdminSwitcher current="talent" isAdmin={isAdmin} compact />
-          </div>
+          {/* กลับหน้าเลือกระบบจัดการ (จะไปหมวดอื่นต้องกลับไปเลือกที่หน้านั้น) · จอแคบเหลือไอคอน */}
+          <Link
+            href="/admin"
+            aria-label="ระบบจัดการทั้งหมด"
+            title="ระบบจัดการทั้งหมด"
+            className="flex h-10 items-center gap-2 rounded-lg px-3 text-sm font-medium text-indigo-200 ring-1 ring-white/15 transition-colors hover:bg-white/10 hover:text-white"
+          >
+            <ArrowLeft className="h-4 w-4 flex-none" />
+            <span className="hidden xl:inline">ระบบจัดการทั้งหมด</span>
+          </Link>
           {email && (
             <span className="hidden text-right leading-tight xl:block">
               <span className="block max-w-48 truncate text-xs text-indigo-200" title={email}>
