@@ -203,22 +203,86 @@ module.exports = {
     await ac.goto(topicUrl("1.1.3"), { waitUntil: "networkidle" });
     check("ข้อที่ระบบตรวจได้แสดงผลตรวจอัตโนมัติ", (await ac.locator('[id="c-1.1.3"]').innerText()).includes("ระบบตรวจจากข้อมูลบุคลากร"));
     await ac.goto(appUrl, { waitUntil: "networkidle" });
-    const manual = evidence.filter((e) => !["1.1.3", "1.3.1", "1.6.1", "1.6.2"].includes(e.criterion));
-    const first = manual[0];
-    const sendBar = ac.locator("section", { has: ac.getByRole("button", { name: "ส่งใบสมัคร" }) });
-    check("ส่งทั้งที่ยังไม่ครบ → บอกข้อที่ขาด", (await submit(sendBar.locator("form").last(), "ส่งใบสมัคร")).includes("ยังไม่ได้กรอก"));
+    const AUTO = ["1.1.3", "1.3.1", "1.6.1", "1.6.2"];
+    const manual = evidence.filter((e) => !AUTO.includes(e.criterion));
+    const sendBtn = ac.getByRole("button", { name: "ส่งใบสมัคร" });
+    check("ยังกรอกไม่ครบ → ปุ่มส่งใช้ไม่ได้ + บอกว่าต้องครบ 100%", (await sendBtn.isDisabled()) && (await ac.locator("main").innerText()).includes("ต้องกรอกให้ครบ 100%"));
+    // เปิดปุ่มเองแล้วกดส่ง → ฝั่งเซิร์ฟเวอร์ก็ไม่รับ
+    await sendBtn.evaluate((b) => (b.disabled = false));
+    const sendBar = ac.locator("section", { has: sendBtn });
+    const notReady = await submit(sendBar.locator("form").last(), "ส่งใบสมัคร");
+    check("ส่งทั้งที่ยังไม่ครบ → เซิร์ฟเวอร์ไม่รับ + บอกข้อที่ขาด", notReady.includes("ต้องกรอกให้ครบทุกข้อ") && notReady.includes("1.1.1"), notReady);
 
+    // ข้อแบบกรอกข้อมูล (1.1.1): ช่องเฉพาะของข้อ · ตรวจช่วงตัวเลข · บันทึกบางส่วนได้แต่ยังไม่นับว่าครบ
+    await ac.goto(topicUrl("1.1.1"), { waitUntil: "networkidle" });
+    const basic = ac.locator('[id="c-1.1.1"]');
+    const basicForm = basic.locator("form").last();
+    check(
+      "ข้อแบบกรอกข้อมูล: ป้ายรูปแบบ + ช่องเฉพาะของข้อ (ไม่มีช่องแนบไฟล์)",
+      (await basic.innerText()).includes("กรอกข้อมูล") && (await basic.locator('[name="f_founded"]').count()) === 1 && (await basic.locator('select[name="f_legal"]').count()) === 1 && (await basic.locator('input[type="file"]').count()) === 0,
+    );
+    await basic.locator('[name="f_founded"]').fill("1990");
+    check("ปีนอกช่วง → ช่องไม่ผ่านการตรวจ", !(await basic.locator('[name="f_founded"]').evaluate((el) => el.checkValidity())));
+    await basic.locator('[name="f_founded"]').fill("2555");
+    check("บันทึกบางส่วนได้", (await submit(basicForm, "บันทึกข้อ 1.1.1")).includes("บันทึกแล้ว"));
+    check("ยังไม่ครบ → บอกช่องที่ขาด", (await basic.innerText()).includes("ยังขาด") && (await basic.innerText()).includes("สถานะของอคาเดมี"));
+    await basic.locator('select[name="f_legal"]').selectOption({ index: 1 });
+    await basic.locator('[name="f_venue"]').fill("สนามกีฬากลางจังหวัด");
+    await basic.locator('[name="f_summary"]').fill("อคาเดมีเยาวชน รุ่น U10–U14");
+    await submit(basicForm, "บันทึกข้อ 1.1.1");
+    const saved = JSON.parse((await one(`select note from academy_evidence where application_id=$1 and criterion='1.1.1'`, [appId])).note);
+    check("บันทึกคำตอบตามช่อง (ตัวเลข / ตัวเลือก / ข้อความ)", saved.a.founded === "2555" && saved.a.venue === "สนามกีฬากลางจังหวัด" && !!saved.a.legal, JSON.stringify(saved));
+    check("กรอกครบ → ป้ายครบแล้ว", (await basic.innerText()).includes("ครบแล้ว"));
+
+    // ข้อแบบแนบไฟล์ (1.4.1 งบประมาณ): ต้องมีไฟล์ · ชนิดไฟล์ที่ไม่รองรับ → แจ้งเตือน
+    const first = evidence.find((e) => e.criterion === "1.4.1");
     await ac.goto(topicUrl(first.criterion), { waitUntil: "networkidle" });
-    const firstForm = ac.locator(`[id="c-${first.criterion}"] form`).last();
+    const budget = ac.locator(`[id="c-${first.criterion}"]`);
+    const firstForm = budget.locator("form").last();
+    check("ข้อแบบแนบไฟล์: บอกเอกสารที่ต้องแนบ", (await budget.innerText()).includes("ต้องแนบ") && (await budget.innerText()).includes("แนบไฟล์"));
     await firstForm.locator('[name="note"]').fill("มีแผนงบประมาณประจำปี");
+    check("ไม่แนบไฟล์ → ยังไม่ครบ", (await submit(firstForm, `บันทึกข้อ ${first.criterion}`)).includes("บันทึกแล้ว") && (await budget.innerText()).includes("ยังขาด: ไฟล์แนบ"));
     await firstForm.locator('input[type="file"]').setInputFiles({ name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("x") });
     check("ไฟล์ชนิดที่ไม่รองรับ → แจ้งเตือน", (await submit(firstForm, `บันทึกข้อ ${first.criterion}`)).includes("รองรับไฟล์"));
     await firstForm.locator('input[type="file"]').setInputFiles({ name: "งบประมาณ 2569.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\n% e2e budget\n") });
     check("แนบเอกสาร PDF", (await submit(firstForm, `บันทึกข้อ ${first.criterion}`)).includes("บันทึกแล้ว"));
     const doc = await one(`select id, file_key from academy_documents where evidence_id=$1`, [first.id]);
     check("บันทึกเอกสารพร้อมคำอธิบาย", !!doc && (await one(`select note from academy_evidence where id=$1`, [first.id])).note === "มีแผนงบประมาณประจำปี");
-    // ข้ออื่นกรอกคำอธิบายผ่านฐานข้อมูล (ฟอร์มเดียวกันทุกข้อ ทดสอบข้อแรกแล้ว)
-    await sql(`update academy_evidence set note='มีตามเกณฑ์' where application_id=$1 and criterion <> all($2::text[]) and note is null`, [appId, ["1.1.3", "1.3.1", "1.6.1", "1.6.2"]]);
+
+    // ข้อที่เหลือ: กรอกผ่านหน้าจอทุกหัวข้อ (ทุกชนิดช่อง + แนบไฟล์) จนครบ 100%
+    const pdf = { name: "หลักฐาน.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\n% e2e\n") };
+    const saveFails = [];
+    for (const code of [...new Set(manual.map((e) => e.criterion.split(".").slice(0, 2).join(".")))]) {
+      await ac.goto(topicUrl(code), { waitUntil: "networkidle" });
+      const arts = ac.locator('article[id^="c-"]');
+      for (let i = 0; i < (await arts.count()); i++) {
+        const art = arts.nth(i);
+        const cid = (await art.getAttribute("id")).slice(2);
+        if (AUTO.includes(cid) || (await art.innerText()).includes("ครบแล้ว")) continue;
+        const form = art.locator("form").last();
+        await form.evaluate((f) => {
+          const groups = new Set();
+          for (const el of f.querySelectorAll('[name^="f_"]')) {
+            if (el.type === "checkbox" || el.type === "radio") {
+              if (!groups.has(el.name)) {
+                el.checked = true;
+                groups.add(el.name);
+              }
+            } else if (el.tagName === "SELECT") el.selectedIndex = 1;
+            else if (el.type === "number") el.value = Number(el.min) > 0 ? el.min : "1";
+            else if (el.type === "email") el.value = "contact@test.invalid";
+            else if (el.type === "date") el.value = "2026-01-15";
+            else if (el.type !== "hidden") el.value = "ทดสอบ";
+          }
+        });
+        if (await form.locator('input[type="file"]').count()) await form.locator('input[type="file"]').setInputFiles(pdf);
+        const r = await submit(form, `บันทึกข้อ ${cid}`);
+        if (!r.includes("บันทึกแล้ว")) saveFails.push(`${cid}: ${r}`);
+      }
+    }
+    check("กรอกทุกข้อผ่านหน้าจอได้ (ทุกชนิดช่อง)", saveFails.length === 0, saveFails.join(" | "));
+    await ac.goto(appUrl, { waitUntil: "networkidle" });
+    check("กรอกครบทุกข้อ → 100% + ปุ่มส่งใช้ได้", (await ac.locator("main").innerText()).includes("100%") && !(await ac.getByRole("button", { name: "ส่งใบสมัคร" }).isDisabled()));
 
     // สิทธิ์เปิดเอกสาร: เจ้าของ + แอดมินเท่านั้น
     const docRes = await fetchAs(`/academies/docs/${doc.id}`, acToken);
@@ -315,6 +379,8 @@ module.exports = {
     // หน้าตรวจแสดงทีละหัวข้อ — ดูทุกข้อในหน้าเดียวเพื่อหาข้อที่ต้องการ
     await ad.goto(`${BASE}/academies/manage/applications/${appId}?topic=all`, { waitUntil: "networkidle" });
     check("หน้าตรวจ: เห็นเอกสาร + บุคลากรที่ยืนยันใบอนุญาต", (await ad.getByRole("link", { name: /งบประมาณ 2569\.pdf/ }).count()) === 1 && (await ad.locator("aside").filter({ hasText: "AFC A" }).count()) === 1);
+    const basicReview = await ad.locator('[id="c-1.1.1"]').innerText();
+    check("หน้าตรวจ: เห็นคำตอบรายช่องของข้อแบบกรอกข้อมูล", basicReview.includes("ปีที่ก่อตั้ง") && basicReview.includes("พ.ศ. 2555") && basicReview.includes("สนามกีฬากลางจังหวัด"), basicReview.slice(0, 300));
     const target = manual[1];
     const article = ad.locator(`[id="c-${target.criterion}"]`);
     await article.getByText("ต้องแก้ไข", { exact: true }).click();
@@ -339,7 +405,7 @@ module.exports = {
     await ac.goto(topicUrl(target.criterion), { waitUntil: "networkidle" });
     const fixArticle = ac.locator(`[id="c-${target.criterion}"]`);
     check("อคาเดมีเห็นความเห็นจากสมาคมฯ", (await fixArticle.innerText()).includes("ขอสำเนาสัญญาจ้างที่ลงนามแล้ว"));
-    await fixArticle.locator('[name="note"]').fill("แนบสัญญาที่ลงนามแล้ว");
+    await fixArticle.locator('[name="f_purpose"]').fill("แก้ไขจุดประสงค์ตามที่สมาคมฯ แนะนำ");
     await submit(fixArticle.locator("form").last(), `บันทึกข้อ ${target.criterion}`);
     await ac.goto(appUrl, { waitUntil: "networkidle" });
     check("หน้ารวม: หัวข้อที่ต้องแก้แสดงป้ายต้องแก้ไข", (await ac.locator("main").innerText()).includes("ต้องแก้ไข"));

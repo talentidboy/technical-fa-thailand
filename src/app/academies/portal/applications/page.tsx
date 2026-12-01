@@ -7,6 +7,7 @@ import { LEVEL_SUMMARY, criteriaCount } from "@/lib/academy-criteria";
 import { ResultForm } from "@/components/ResultForm";
 import { Card, btn } from "@/components/academy/ManageUi";
 import { Coin, LEVEL_TEXT, PortalTitle } from "@/components/academy/PortalUi";
+import { LevelCompare } from "@/components/academy/LevelCompare";
 import { createApplication } from "../actions";
 import { ChevronRight, FilePlus2, History } from "lucide-react";
 
@@ -26,7 +27,7 @@ export default async function PortalApplicationsPage() {
 
   return (
     <div className="space-y-6">
-      <PortalTitle title="ใบสมัคร" description="ขอใบอนุญาตใหม่ ต่ออายุ หรือเลื่อนระดับ — แนบหลักฐานตามเกณฑ์ของระดับที่ขอทีละข้อ แล้วส่งให้สมาคมฯ ตรวจ" />
+      <PortalTitle title="ใบสมัคร" description="ขอใบอนุญาตใหม่ ต่ออายุ หรือเลื่อนระดับ — กรอกข้อมูลและแนบไฟล์ตามเกณฑ์ของระดับที่ขอให้ครบทุกข้อ แล้วส่งให้สมาคมฯ ตรวจ" />
 
       {open ? (
         <Link href={`/academies/portal/applications/${open.id}`} className="flex items-center gap-3 rounded-2xl bg-[#1e96dc] p-5 text-[#0b1220] shadow-[0_4px_0_#0b6cb0] hover:bg-[#2ea3e6]">
@@ -90,6 +91,8 @@ export default async function PortalApplicationsPage() {
           </ResultForm>
         </Card>
       )}
+
+      <LevelCompare current={holding} />
 
       <Card title="ประวัติใบสมัคร" icon={History} tone="ink" flush>
         {academy.applications.length === 0 ? (

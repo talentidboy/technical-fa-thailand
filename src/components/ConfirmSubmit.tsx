@@ -6,16 +6,19 @@ export function ConfirmSubmit({
   className,
   children,
   ariaLabel,
+  disabled,
 }: {
   message: string;
   className?: string;
   children: React.ReactNode;
   ariaLabel?: string;
+  disabled?: boolean;
 }) {
   return (
     <button
       type="submit"
       aria-label={ariaLabel}
+      disabled={disabled}
       className={className}
       onClick={(e) => {
         if (!window.confirm(message)) e.preventDefault();

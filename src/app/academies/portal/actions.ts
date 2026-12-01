@@ -10,6 +10,8 @@ import { currentLicence, isLevel, levelRank, licenceState, parseFormDate, LEVEL_
 import { criteriaList } from "@/lib/academy-criteria";
 import { autoChecks, LICENCE_RANK, POSITIONS, STAFF_ROLES } from "@/lib/academy-checks";
 import { docsEnabled, removeStoredDocument, storeDocument } from "@/lib/academy-docs";
+import { loadCheckData } from "@/lib/academy-data";
+import { answersFromForm, encodeAnswers, evidenceStates, inputSpec } from "@/lib/academy-inputs";
 import { coachName } from "@/lib/coach-name";
 import type { FormResult } from "@/components/ResultForm";
 
@@ -240,7 +242,15 @@ async function editableEvidence(evidenceId: number, academyId: number) {
 export async function saveEvidence(formData: FormData) {
   return attempt(async ({ user, member }) => {
     const ev = await editableEvidence(idOf(formData), member.academyId);
-    const files = formData.getAll("files").filter((f): f is File => f instanceof File && f.size > 0);
+    if (!isLevel(ev.application.level)) throw new Error("ไม่พบระดับของใบสมัคร");
+    // รูปแบบของข้อ: กรอกข้อมูล → เก็บคำตอบตามช่อง (JSON) · แนบไฟล์/ระบบตรวจ → ไฟล์ + คำอธิบาย
+    const spec = inputSpec(ev.criterion, ev.application.level);
+    if (spec.mode === "form") {
+      const answers = answersFromForm(spec, formData);
+      await prisma.academyEvidence.update({ where: { id: ev.id }, data: { note: Object.keys(answers).length ? encodeAnswers(answers) : null } });
+      return;
+    }
+    const files = spec.mode === "file" ? formData.getAll("files").filter((f): f is File => f instanceof File && f.size > 0) : [];
     if (files.length && !docsEnabled()) throw new Error("ระบบแนบเอกสารยังไม่พร้อมใช้งาน — กรอกคำอธิบายไว้ก่อน แล้วแนบภายหลัง");
     for (const f of files) {
       const stored = await storeDocument(f, member.academyId);
@@ -268,11 +278,13 @@ export async function submitApplication(formData: FormData) {
     });
     if (!app) throw new Error("ไม่พบใบสมัคร");
     if (!EDITABLE_STATUSES.includes(app.status)) throw new Error("ใบสมัครนี้ส่งแล้ว");
-    const level = app.level as Parameters<typeof criteriaList>[0];
-    const auto = autoChecks(level, [], []);
-    // ทุกข้อต้องมีคำอธิบายหรือเอกสาร (ข้อที่ระบบตรวจจากข้อมูลบุคลากร/ทีมได้ ไม่บังคับ)
-    const missing = app.evidence.filter((e) => !(e.criterion in auto) && !e.note && e._count.documents === 0).map((e) => e.criterion);
-    if (missing.length) throw new Error(`ยังไม่ได้กรอกคำอธิบายหรือแนบเอกสาร ${missing.length} ข้อ: ${missing.join(", ")}`);
+    if (!isLevel(app.level)) throw new Error("ไม่พบระดับของใบสมัคร");
+    const level = app.level;
+    // ส่งได้เมื่อกรอกครบทุกข้อเท่านั้น: ช่องบังคับครบ · ข้อแบบแนบไฟล์มีไฟล์ · ข้อที่ระบบตรวจ ข้อมูลบุคลากร/ทีมผ่านเกณฑ์
+    const check = await loadCheckData(member.academyId);
+    const states = evidenceStates(level, app.evidence.map((e) => ({ criterion: e.criterion, note: e.note, docCount: e._count.documents })), autoChecks(level, check.staff, check.teams), docsEnabled());
+    const missing = [...states].filter(([, x]) => !x.state.filled).map(([code]) => code).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+    if (missing.length) throw new Error(`ต้องกรอกให้ครบทุกข้อจึงจะส่งได้ — ยังไม่ได้กรอกหรือยังไม่ครบ ${missing.length} ข้อ: ${missing.join(", ")}`);
     await prisma.$transaction([
       // ข้อที่เคยถูกขอให้แก้ → กลับไปรอตรวจใหม่
       prisma.academyEvidence.updateMany({ where: { applicationId: app.id, status: { in: ["FIX", "FAIL"] } }, data: { status: "PENDING" } }),

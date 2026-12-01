@@ -14,6 +14,9 @@ import { Card, LevelMark, PageBody, RecordHeader, btn } from "@/components/acade
 import { CategorySection, TopicTile, type TopicTone } from "@/components/academy/ApplicationTopics";
 import { AutoCheckBox, DocumentLink, EvidenceStatusChip } from "@/components/academy/EvidenceBits";
 import { EvidenceReview } from "@/components/academy/EvidenceReview";
+import { AnswerList, ModeBadge } from "@/components/academy/EvidenceFields";
+import { inputSpec, itemState } from "@/lib/academy-inputs";
+import { docsEnabled } from "@/lib/academy-docs";
 import { Progress } from "@/components/academy/PortalUi";
 import { fieldClass } from "@/components/academy/AcademyShell";
 import { approveApplication, passAllPending, rejectApplication, reopenApplication, requestFix } from "../../review-actions";
@@ -45,6 +48,7 @@ export default async function ReviewApplicationPage({ params, searchParams }: { 
     include: { academy: true, evidence: { include: { documents: { orderBy: { id: "asc" } } } } },
   });
   if (!app || !isLevel(app.level)) notFound();
+  const level = app.level;
 
   const [staff, teams] = await Promise.all([loadStaff(app.academyId), loadTeams(app.academyId)]);
   const auto = autoChecks(
@@ -370,6 +374,8 @@ export default async function ReviewApplicationPage({ params, searchParams }: { 
             {shown.length === 0 && <p className="rounded-xl bg-white px-5 py-10 text-center text-sm text-slate-400 ring-1 ring-slate-200">ไม่มีข้อในกลุ่มนี้</p>}
             {shown.map((c, i) => {
               const e = byCode.get(c.code)!;
+              const spec = inputSpec(c.code, level);
+              const st = itemState(spec, { note: e.note, docCount: e.documents.length }, auto[c.code], docsEnabled());
               const newCat = topic === "all" && (i === 0 || shown[i - 1].catNo !== c.catNo);
               return (
                 <div key={c.code} className="space-y-3">
@@ -381,8 +387,9 @@ export default async function ReviewApplicationPage({ params, searchParams }: { 
                   <article id={`c-${c.code}`} className={`scroll-mt-24 rounded-xl border border-l-4 border-slate-200 bg-white p-5 ${BORDER[e.status] ?? BORDER.PENDING}`}>
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div className="min-w-0 flex-1">
-                        <p className="text-xs font-medium text-slate-500">
+                        <p className="flex flex-wrap items-center gap-2 text-xs font-medium text-slate-500">
                           {c.code} · {c.subTh}
+                          <ModeBadge mode={spec.mode} />
                         </p>
                         <p className="font-semibold text-slate-900">{c.th}</p>
                       </div>
@@ -392,7 +399,7 @@ export default async function ReviewApplicationPage({ params, searchParams }: { 
                     <div className="mt-3 space-y-2">
                       <p className="text-xs font-medium text-slate-500">สิ่งที่อคาเดมีส่งมา</p>
                       {auto[c.code] && <AutoCheckBox check={auto[c.code]} />}
-                      {e.note && <p className="whitespace-pre-line rounded-xl bg-slate-50 px-3 py-2 text-sm text-slate-700">{e.note}</p>}
+                      <AnswerList spec={spec} note={e.note} />
                       {e.documents.length > 0 && (
                         <ul className="space-y-1">
                           {e.documents.map((d) => (
@@ -402,10 +409,10 @@ export default async function ReviewApplicationPage({ params, searchParams }: { 
                           ))}
                         </ul>
                       )}
-                      {!auto[c.code] && !e.note && e.documents.length === 0 && (
-                        <p className="flex items-center gap-1.5 rounded-xl bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800">
-                          <TriangleAlert className="h-3.5 w-3.5" />
-                          อคาเดมีไม่ได้กรอกคำอธิบายและไม่ได้แนบเอกสาร
+                      {!st.filled && (
+                        <p className="flex items-start gap-1.5 rounded-xl bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800">
+                          <TriangleAlert className="mt-px h-3.5 w-3.5 flex-none" />
+                          ยังไม่ครบ: {st.missing.join(" · ")}
                         </p>
                       )}
                     </div>

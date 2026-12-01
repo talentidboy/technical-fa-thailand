@@ -9,6 +9,7 @@ import { criteriaList } from "@/lib/academy-criteria";
 import { autoChecks } from "@/lib/academy-checks";
 import { loadCheckData } from "@/lib/academy-data";
 import { docsEnabled } from "@/lib/academy-docs";
+import { evidenceStates } from "@/lib/academy-inputs";
 import { academyPoster } from "@/components/typefaces/academy";
 import { EvidenceCard } from "@/components/academy/EvidenceCard";
 import { TOPIC_ICON, TOPIC_TONE, buildTopics, pct } from "@/components/academy/ApplicationTopics";
@@ -33,7 +34,8 @@ export default async function PortalTopicPage({ params }: { params: Promise<{ id
   const auto = autoChecks(app.level, check.staff, check.teams);
   const byCode = new Map(app.evidence.map((e) => [e.criterion, e]));
   const items = criteriaList(app.level).filter((c) => byCode.has(c.code));
-  const { topics, isFilled } = buildTopics(items, byCode, new Set(Object.keys(auto)), app.status);
+  const states = evidenceStates(app.level, app.evidence.map((e) => ({ criterion: e.criterion, note: e.note, docCount: e.documents.length })), auto, docsEnabled());
+  const { topics, isFilled } = buildTopics(items, byCode, (code) => !!states.get(code)?.state.filled, app.status);
   const at = topics.findIndex((t) => t.code === decodeURIComponent(p.code));
   if (at < 0) notFound();
   const topic = topics[at];
@@ -81,7 +83,7 @@ export default async function PortalTopicPage({ params }: { params: Promise<{ id
         {/* แบบฟอร์มของแต่ละข้อ */}
         <div className="min-w-0 space-y-4">
           {topic.items.map((c) => (
-            <EvidenceCard key={c.code} c={c} e={byCode.get(c.code)!} auto={auto[c.code]} editable={editable} canUpload={docsEnabled()} showStatus={reviewed} />
+            <EvidenceCard key={c.code} c={c} e={byCode.get(c.code)!} {...states.get(c.code)!} auto={auto[c.code]} editable={editable} canUpload={docsEnabled()} showStatus={reviewed} />
           ))}
         </div>
 

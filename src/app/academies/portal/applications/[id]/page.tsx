@@ -9,13 +9,14 @@ import { criteriaList } from "@/lib/academy-criteria";
 import { autoChecks } from "@/lib/academy-checks";
 import { loadCheckData } from "@/lib/academy-data";
 import { docsEnabled } from "@/lib/academy-docs";
+import { evidenceStates } from "@/lib/academy-inputs";
 import { ResultForm } from "@/components/ResultForm";
 import { ConfirmSubmit } from "@/components/ConfirmSubmit";
 import { Coin, LEVEL_TEXT } from "@/components/academy/PortalUi";
 import { academyPoster } from "@/components/typefaces/academy";
 import { CategorySection, TopicTile, buildTopics, pct } from "@/components/academy/ApplicationTopics";
 import { deleteDraft, submitApplication } from "../../actions";
-import { ArrowLeft, Check, FileText, MessageSquareWarning, Send, TriangleAlert } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, FileText, Lock, MessageSquareWarning, Send, TriangleAlert } from "lucide-react";
 
 export const metadata: Metadata = { title: "ใบสมัคร | พอร์ทัลอคาเดมี" };
 
@@ -39,7 +40,10 @@ export default async function PortalApplicationPage({ params }: { params: Promis
   const auto = autoChecks(app.level, check.staff, check.teams);
   const byCode = new Map(app.evidence.map((e) => [e.criterion, e]));
   const items = criteriaList(app.level).filter((c) => byCode.has(c.code));
-  const { categories, filled, total } = buildTopics(items, byCode, new Set(Object.keys(auto)), app.status);
+  const states = evidenceStates(app.level, app.evidence.map((e) => ({ criterion: e.criterion, note: e.note, docCount: e.documents.length })), auto, docsEnabled());
+  const { categories, topics, filled, total } = buildTopics(items, byCode, (code) => !!states.get(code)?.state.filled, app.status);
+  // ข้อแรกที่ยังไม่ครบ (ปุ่ม "ไปข้อที่ยังไม่ครบ")
+  const firstGap = items.find((c) => !states.get(c.code)?.state.filled);
   const status = APPLICATION_STATUS[app.status];
   const step = stepOf(app.status);
   const percent = pct(filled, total);
@@ -133,7 +137,7 @@ export default async function PortalApplicationPage({ params }: { params: Promis
             {editable && !docsEnabled() && (
               <p className="flex gap-2 rounded-xl bg-slate-50 p-3 text-sm text-slate-600">
                 <TriangleAlert className="mt-0.5 h-4 w-4 flex-none text-amber-500" />
-                ระบบแนบเอกสารยังไม่เปิดใช้งาน — กรอกคำอธิบายไว้ก่อนได้ แล้วกลับมาแนบเอกสารเมื่อระบบพร้อม
+                ระบบแนบเอกสารยังไม่เปิดใช้งาน — ข้อแบบแนบไฟล์ให้กรอกคำอธิบายเอกสารแทนไว้ก่อน
               </p>
             )}
           </div>
@@ -151,7 +155,24 @@ export default async function PortalApplicationPage({ params }: { params: Promis
 
       {editable && (
         <section className="sticky bottom-4 z-10 flex flex-wrap items-center gap-3 rounded-2xl bg-[#0b1220] p-4 text-white shadow-xl">
-          <p className="flex-1 text-sm">{filled < total ? `ยังเหลือ ${total - filled} ข้อที่ยังไม่ได้กรอก (${percent}%)` : "กรอกครบทุกข้อแล้ว — ส่งให้สมาคมฯ ตรวจได้เลย"}</p>
+          <div className="min-w-0 flex-1 text-sm">
+            {filled < total ? (
+              <>
+                <p className="flex items-center gap-1.5 font-semibold">
+                  <Lock className="h-4 w-4 text-[#ffd426]" />
+                  ต้องกรอกให้ครบ 100% จึงจะส่งได้ — ยังเหลือ {total - filled} ข้อ ({percent}%)
+                </p>
+                {firstGap && (
+                  <Link href={`${base}/topic/${firstGap.subCode}#c-${firstGap.code}`} className="mt-0.5 inline-flex items-center gap-1 text-xs font-semibold text-[#9fd0f0] hover:underline">
+                    ไปข้อที่ยังไม่ครบ: ข้อ {firstGap.code} {topics.find((t) => t.code === firstGap.subCode)?.th}
+                    <ArrowRight className="h-3 w-3" />
+                  </Link>
+                )}
+              </>
+            ) : (
+              <p className="font-semibold">กรอกครบทุกข้อแล้ว — ส่งให้สมาคมฯ ตรวจได้เลย</p>
+            )}
+          </div>
           {app.status === "DRAFT" && (
             <ResultForm action={deleteDraft} quiet>
               <input type="hidden" name="id" value={app.id} />
@@ -162,7 +183,11 @@ export default async function PortalApplicationPage({ params }: { params: Promis
           )}
           <ResultForm action={submitApplication} successText="ส่งใบสมัครแล้ว">
             <input type="hidden" name="id" value={app.id} />
-            <ConfirmSubmit message="ส่งใบสมัครให้สมาคมฯ ตรวจใช่ไหม? ระหว่างรอตรวจจะแก้ไขไม่ได้" className="inline-flex items-center gap-2 rounded-xl bg-[#ffd426] px-5 py-2.5 text-sm font-bold text-[#0b1220] hover:bg-[#ffe066]">
+            <ConfirmSubmit
+              message="ส่งใบสมัครให้สมาคมฯ ตรวจใช่ไหม? ระหว่างรอตรวจจะแก้ไขไม่ได้"
+              disabled={filled < total}
+              className="inline-flex items-center gap-2 rounded-xl bg-[#ffd426] px-5 py-2.5 text-sm font-bold text-[#0b1220] hover:bg-[#ffe066] disabled:cursor-not-allowed disabled:bg-white/15 disabled:text-white/50"
+            >
               <Send className="h-4 w-4" />
               {app.status === "NEEDS_FIX" ? "ส่งฉบับแก้ไข" : "ส่งใบสมัคร"}
             </ConfirmSubmit>

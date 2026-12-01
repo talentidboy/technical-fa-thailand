@@ -1,12 +1,15 @@
+import Link from "next/link";
 import type { CriterionItem } from "@/lib/academy-criteria";
 import type { AutoCheck } from "@/lib/academy-checks";
 import { DOC_ACCEPT } from "@/lib/academy-docs";
+import { legacyText, parseAnswers, type InputSpec, type ItemState } from "@/lib/academy-inputs";
 import { ResultForm } from "@/components/ResultForm";
 import { ConfirmSubmit } from "@/components/ConfirmSubmit";
 import { AutoCheckBox, DocumentLink, EvidenceStatusChip } from "@/components/academy/EvidenceBits";
+import { AnswerList, FormFields, ModeBadge } from "@/components/academy/EvidenceFields";
 import { fieldClass } from "@/components/academy/AcademyShell";
 import { deleteDocument, saveEvidence } from "@/app/academies/portal/actions";
-import { Save, Trash2 } from "lucide-react";
+import { ArrowRight, CircleAlert, Paperclip, Save, Trash2, Upload } from "lucide-react";
 
 type Evidence = {
   id: number;
@@ -16,10 +19,12 @@ type Evidence = {
   documents: { id: number; fileName: string; size: number }[];
 };
 
-// เกณฑ์หนึ่งข้อในใบสมัคร (ฝั่งอคาเดมี): คำอธิบาย + เอกสารแนบ + ผลตรวจจากระบบ/สมาคมฯ + ฟอร์มบันทึกข้อนี้
+// เกณฑ์หนึ่งข้อในใบสมัคร (ฝั่งอคาเดมี) — รูปแบบตามข้อ: กรอกข้อมูล (ช่องเฉพาะของข้อ) / แนบไฟล์ / ระบบตรวจจากข้อมูลบุคลากร-ทีม
 export function EvidenceCard({
   c,
   e,
+  spec,
+  state,
   auto,
   editable,
   canUpload,
@@ -27,78 +32,153 @@ export function EvidenceCard({
 }: {
   c: CriterionItem;
   e: Evidence;
+  spec: InputSpec;
+  state: ItemState;
   auto?: AutoCheck;
   editable: boolean;
   canUpload: boolean;
   showStatus: boolean;
 }) {
-  const filled = !!auto || !!e.note || e.documents.length > 0;
   const highlight = e.status === "FIX" || e.status === "FAIL";
+  const old = spec.mode === "form" ? legacyText(e.note) : null;
+  const chip = state.filled
+    ? { cls: "bg-emerald-50 text-emerald-700", label: "ครบแล้ว" }
+    : state.started
+      ? { cls: "bg-amber-50 text-amber-800", label: "ยังไม่ครบ" }
+      : { cls: "bg-slate-100 text-slate-500", label: "ยังไม่ได้กรอก" };
+  const docs = e.documents.length > 0 && (
+    <ul className="space-y-1.5">
+      {e.documents.map((d) => (
+        <li key={d.id} className="flex items-center gap-2">
+          <DocumentLink doc={d} />
+          {editable && (
+            <ResultForm action={deleteDocument} quiet>
+              <input type="hidden" name="id" value={d.id} />
+              <ConfirmSubmit message={`ลบไฟล์ ${d.fileName} ใช่ไหม?`} ariaLabel={`ลบไฟล์ ${d.fileName}`} className="rounded p-1 text-red-400 hover:bg-red-50 hover:text-red-600">
+                <Trash2 className="h-3.5 w-3.5" />
+              </ConfirmSubmit>
+            </ResultForm>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+
   return (
     <article
       id={`c-${c.code}`}
-      className={`scroll-mt-24 rounded-2xl border border-l-4 bg-white p-5 ${highlight ? "border-amber-300 border-l-amber-500" : filled ? "border-slate-200 border-l-emerald-500" : "border-slate-200 border-l-slate-300"}`}
+      className={`scroll-mt-24 rounded-2xl border border-l-4 bg-white p-5 ${highlight ? "border-amber-300 border-l-amber-500" : state.filled ? "border-slate-200 border-l-emerald-500" : "border-slate-200 border-l-slate-300"}`}
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-semibold text-[#0b6cb0]">ข้อ {c.code}</p>
-          <p className="mt-0.5 font-semibold text-[#0b1220]">{c.th}</p>
+          <p className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#0b6cb0]">
+            ข้อ {c.code}
+            <ModeBadge mode={spec.mode} />
+          </p>
+          <p className="mt-1 font-semibold text-[#0b1220]">{c.th}</p>
           <p className="text-xs text-slate-400">{c.en}</p>
         </div>
-        {showStatus ? (
-          <EvidenceStatusChip status={e.status} />
-        ) : (
-          <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${filled ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-500"}`}>{filled ? "กรอกแล้ว" : "ยังไม่ได้กรอก"}</span>
-        )}
+        {showStatus ? <EvidenceStatusChip status={e.status} /> : <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${chip.cls}`}>{chip.label}</span>}
       </div>
+
       {auto && <AutoCheckBox check={auto} />}
+      {auto && !auto.ok && editable && (
+        <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs font-semibold">
+          <Link href="/academies/portal/staff" className="inline-flex items-center gap-1 text-[#0b6cb0] hover:underline">
+            ไปเพิ่มบุคลากร <ArrowRight className="h-3 w-3" />
+          </Link>
+          <Link href="/academies/portal/teams" className="inline-flex items-center gap-1 text-[#0b6cb0] hover:underline">
+            ไปจัดการทีม <ArrowRight className="h-3 w-3" />
+          </Link>
+        </p>
+      )}
       {e.reviewNote && (
         <p className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900">
           <span className="font-semibold">ความเห็นจากสมาคมฯ: </span>
           {e.reviewNote}
         </p>
       )}
-      {e.documents.length > 0 && (
-        <ul className="mt-3 space-y-1.5">
-          {e.documents.map((d) => (
-            <li key={d.id} className="flex items-center gap-2">
-              <DocumentLink doc={d} />
-              {editable && (
-                <ResultForm action={deleteDocument} quiet>
-                  <input type="hidden" name="id" value={d.id} />
-                  <ConfirmSubmit message={`ลบไฟล์ ${d.fileName} ใช่ไหม?`} ariaLabel={`ลบไฟล์ ${d.fileName}`} className="rounded p-1 text-red-400 hover:bg-red-50 hover:text-red-600">
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </ConfirmSubmit>
-                </ResultForm>
-              )}
-            </li>
-          ))}
-        </ul>
+
+      {editable && spec.mode === "file" && (
+        <div className="mt-4 space-y-2.5 rounded-xl border border-dashed border-violet-200 bg-violet-50/40 p-3.5">
+          <p className="flex items-start gap-2 text-sm text-slate-700">
+            <Paperclip className="mt-0.5 h-4 w-4 flex-none text-violet-600" />
+            <span>
+              <span className="font-semibold text-[#0b1220]">ต้องแนบ: </span>
+              {spec.hint}
+              <span className="block text-xs text-slate-500">PDF รูปภาพ Word หรือ Excel · ไม่เกิน 4MB ต่อไฟล์ · แนบได้หลายไฟล์</span>
+            </span>
+          </p>
+          {docs}
+        </div>
       )}
+      {editable && spec.mode !== "file" && docs && <div className="mt-3">{docs}</div>}
+
       {editable ? (
-        <ResultForm action={saveEvidence} className="mt-4 space-y-2">
+        <ResultForm action={saveEvidence} className="mt-4 space-y-3">
           <input type="hidden" name="id" value={e.id} />
-          <label className="block text-xs font-semibold text-slate-600" htmlFor={`note-${c.code}`}>
-            คำอธิบาย {auto ? "(ไม่บังคับ)" : ""}
-          </label>
-          <textarea
-            id={`note-${c.code}`}
-            name="note"
-            rows={3}
-            defaultValue={e.note ?? ""}
-            placeholder={auto ? "ระบบตรวจจากข้อมูลบุคลากร/ทีมให้แล้ว — เพิ่มคำอธิบายได้ถ้าต้องการ" : "อธิบายสิ่งที่อคาเดมีมีตามเกณฑ์ข้อนี้ และ/หรือแนบเอกสาร"}
-            className={fieldClass}
-          />
-          <div className="flex flex-wrap items-center gap-2">
-            {canUpload && (
-              <input
-                name="files"
-                type="file"
-                multiple
-                accept={DOC_ACCEPT}
-                aria-label={`แนบเอกสารข้อ ${c.code}`}
-                className="min-w-0 flex-1 text-xs text-slate-600 file:mr-2 file:rounded-md file:border-0 file:bg-[#0b1220] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white"
-              />
+
+          {spec.mode === "form" && (
+            <>
+              {old && (
+                <p className="whitespace-pre-line rounded-xl bg-slate-50 px-3 py-2 text-sm text-slate-600">
+                  <span className="font-semibold">ข้อความที่เคยกรอก: </span>
+                  {old}
+                </p>
+              )}
+              <FormFields fields={spec.fields} code={c.code} answers={parseAnswers(e.note)} />
+            </>
+          )}
+
+          {spec.mode === "file" && (
+            <div className="space-y-3">
+              {canUpload ? (
+                <label className="flex cursor-pointer flex-wrap items-center gap-2 rounded-lg bg-white px-3 py-2 ring-1 ring-slate-200 hover:ring-violet-300">
+                  <Upload className="h-4 w-4 text-violet-600" />
+                  <input
+                    name="files"
+                    type="file"
+                    multiple
+                    accept={DOC_ACCEPT}
+                    aria-label={`แนบเอกสารข้อ ${c.code}`}
+                    className="min-w-0 flex-1 text-xs text-slate-600 file:mr-2 file:rounded-md file:border-0 file:bg-[#0b1220] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white"
+                  />
+                </label>
+              ) : (
+                <p className="text-xs text-amber-700">ระบบแนบไฟล์ยังไม่เปิดใช้งาน — อธิบายเอกสารที่มี (หรือใส่ลิงก์) ไว้ในช่องด้านล่างแทนได้</p>
+              )}
+              <div>
+                <label htmlFor={`note-${c.code}`} className="mb-1 block text-xs font-semibold text-slate-600">
+                  {canUpload ? (
+                    <>
+                      คำอธิบายเพิ่มเติม <span className="font-normal text-slate-400">(ไม่บังคับ)</span>
+                    </>
+                  ) : (
+                    <>
+                      คำอธิบายเอกสาร <span className="text-red-500">*</span>
+                    </>
+                  )}
+                </label>
+                <textarea id={`note-${c.code}`} name="note" rows={2} defaultValue={e.note ?? ""} className={fieldClass} />
+              </div>
+            </div>
+          )}
+
+          {spec.mode === "auto" && (
+            <div>
+              <label htmlFor={`note-${c.code}`} className="mb-1 block text-xs font-semibold text-slate-600">
+                หมายเหตุ <span className="font-normal text-slate-400">(ไม่บังคับ — ระบบตรวจข้อนี้จากรายชื่อบุคลากร/ทีมให้แล้ว)</span>
+              </label>
+              <textarea id={`note-${c.code}`} name="note" rows={2} defaultValue={e.note ?? ""} className={fieldClass} />
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
+            {!state.filled && state.missing.length > 0 && (
+              <p className="flex min-w-0 flex-1 items-start gap-1.5 text-xs text-amber-800">
+                <CircleAlert className="mt-px h-3.5 w-3.5 flex-none" />
+                <span>ยังขาด: {state.missing.join(" · ")}</span>
+              </p>
             )}
             <button type="submit" className="ml-auto inline-flex items-center gap-1.5 rounded-xl bg-[#1e96dc] px-4 py-2 text-sm font-bold text-white hover:bg-[#0b6cb0]">
               <Save className="h-4 w-4" />
@@ -107,7 +187,10 @@ export function EvidenceCard({
           </div>
         </ResultForm>
       ) : (
-        e.note && <p className="mt-3 whitespace-pre-line rounded-xl bg-slate-50 px-3 py-2 text-sm text-slate-700">{e.note}</p>
+        <div className="mt-3 space-y-2">
+          <AnswerList spec={spec} note={e.note} />
+          {docs}
+        </div>
       )}
     </article>
   );

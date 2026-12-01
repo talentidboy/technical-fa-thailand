@@ -9,6 +9,7 @@ import { criteriaList } from "@/lib/academy-criteria";
 import { autoChecks } from "@/lib/academy-checks";
 import { loadCheckData } from "@/lib/academy-data";
 import { docsEnabled } from "@/lib/academy-docs";
+import { evidenceStates } from "@/lib/academy-inputs";
 import { Coin } from "@/components/academy/PortalUi";
 import { academyPoster } from "@/components/typefaces/academy";
 import { EvidenceCard } from "@/components/academy/EvidenceCard";
@@ -34,7 +35,8 @@ export default async function PortalApplicationFullPage({ params }: { params: Pr
   const auto = autoChecks(app.level, check.staff, check.teams);
   const byCode = new Map(app.evidence.map((e) => [e.criterion, e]));
   const items = criteriaList(app.level).filter((c) => byCode.has(c.code));
-  const { categories, filled, total } = buildTopics(items, byCode, new Set(Object.keys(auto)), app.status);
+  const states = evidenceStates(app.level, app.evidence.map((e) => ({ criterion: e.criterion, note: e.note, docCount: e.documents.length })), auto, docsEnabled());
+  const { categories, filled, total } = buildTopics(items, byCode, (code) => !!states.get(code)?.state.filled, app.status);
   const base = `/academies/portal/applications/${app.id}`;
   const status = APPLICATION_STATUS[app.status];
 
@@ -116,7 +118,7 @@ export default async function PortalApplicationFullPage({ params }: { params: Pr
                   </span>
                 </h3>
                 {t.items.map((c) => (
-                  <EvidenceCard key={c.code} c={c} e={byCode.get(c.code)!} auto={auto[c.code]} editable={editable} canUpload={docsEnabled()} showStatus={app.status !== "DRAFT"} />
+                  <EvidenceCard key={c.code} c={c} e={byCode.get(c.code)!} {...states.get(c.code)!} auto={auto[c.code]} editable={editable} canUpload={docsEnabled()} showStatus={app.status !== "DRAFT"} />
                 ))}
               </div>
             );

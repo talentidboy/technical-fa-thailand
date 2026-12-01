@@ -49,7 +49,7 @@ export const TOPIC_ICON: Record<string, LucideIcon> = {
   "3.6": Scale,
 };
 
-type Ev = { note: string | null; status: string; documents: unknown[] };
+type Ev = { status: string };
 
 // สถานะรวมของหัวข้อ: ตอนกรอก = กรอกครบ / กรอกบางส่วน / ยังไม่กรอก · หลังส่ง = ผลตรวจของสมาคมฯ
 export type TopicTone = "done" | "partial" | "empty" | "review" | "pass" | "fix" | "fail";
@@ -76,11 +76,9 @@ export type Topic = {
 };
 
 // จัดเกณฑ์ของใบสมัครเป็น หมวด → หัวข้อ พร้อมความคืบหน้าและสถานะของแต่ละหัวข้อ
-export function buildTopics(items: CriterionItem[], byCode: Map<string, Ev>, autoCodes: Set<string>, status: string) {
-  const isFilled = (c: CriterionItem) => {
-    const e = byCode.get(c.code)!;
-    return autoCodes.has(c.code) || !!e.note || e.documents.length > 0;
-  };
+// filledOf = ข้อนั้นกรอกครบตามรูปแบบของข้อแล้วหรือยัง (evidenceStates ใน academy-inputs)
+export function buildTopics(items: CriterionItem[], byCode: Map<string, Ev>, filledOf: (code: string) => boolean, status: string) {
+  const isFilled = (c: CriterionItem) => filledOf(c.code);
   const topics: Topic[] = [];
   for (const c of items) {
     let t = topics.find((x) => x.code === c.subCode);
