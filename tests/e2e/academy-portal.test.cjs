@@ -111,11 +111,19 @@ module.exports = {
     check("หน้า 2: ใบอนุญาตคืออะไร", (await welcome.innerText()).includes("ใบอนุญาตอคาเดมีคืออะไร"));
     await welcome.getByRole("button", { name: "ย้อนกลับ" }).click();
     check("ย้อนกลับได้", (await welcome.innerText()).includes("ยินดีต้อนรับ"));
-    for (let i = 0; i < 3; i++) await welcome.getByRole("button", { name: "ถัดไป" }).click();
-    check("หน้าสุดท้าย: ขั้นตอนการสมัคร + ปุ่มรับทราบ", (await welcome.innerText()).includes("ขั้นตอนการสมัคร") && (await welcome.getByRole("button", { name: "รับทราบ" }).count()) === 1);
+    let pages = 2;
+    while ((await welcome.getByRole("button", { name: "ถัดไป", exact: true }).count()) > 0 && pages < 12) {
+      await welcome.getByRole("button", { name: "ถัดไป", exact: true }).click();
+      pages++;
+    }
+    check("หน้าสุดท้าย: มีปุ่มรับทราบ (คำแนะนำหลายหน้า)", pages >= 6 && (await welcome.getByRole("button", { name: "รับทราบ" }).count()) === 1, `${pages} หน้า`);
     await welcome.getByRole("button", { name: "รับทราบ" }).click();
     await ac.reload({ waitUntil: "networkidle" });
     check("รับทราบแล้ว → ไม่ขึ้นอีก", (await ac.getByRole("dialog").count()) === 0);
+    await ac.getByRole("button", { name: "คำแนะนำ" }).click();
+    check("ปุ่มคำแนะนำ → เปิดอ่านอีกครั้งได้ (มีปุ่มปิด)", (await ac.getByRole("dialog").count()) === 1 && (await ac.getByRole("button", { name: "ปิดคำแนะนำ" }).count()) === 1);
+    await ac.getByRole("button", { name: "ปิดคำแนะนำ" }).click();
+    check("ปิดคำแนะนำได้", (await ac.getByRole("dialog").count()) === 0);
     const acToken = await cookieOf(ac);
 
     // บัญชีอคาเดมีเข้าระบบหลักไม่ได้

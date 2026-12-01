@@ -13,9 +13,9 @@ import { ResultForm } from "@/components/ResultForm";
 import { ConfirmSubmit } from "@/components/ConfirmSubmit";
 import { Coin, LEVEL_TEXT } from "@/components/academy/PortalUi";
 import { academyPoster } from "@/components/typefaces/academy";
-import { TOPIC_ICON, TOPIC_TONE, buildTopics, pct } from "@/components/academy/ApplicationTopics";
+import { CategorySection, TopicTile, buildTopics, pct } from "@/components/academy/ApplicationTopics";
 import { deleteDraft, submitApplication } from "../../actions";
-import { ArrowLeft, Check, ChevronRight, MessageSquareWarning, PencilLine, Send, TriangleAlert } from "lucide-react";
+import { ArrowLeft, Check, FileText, MessageSquareWarning, Send, TriangleAlert } from "lucide-react";
 
 export const metadata: Metadata = { title: "ใบสมัคร | พอร์ทัลอคาเดมี" };
 
@@ -67,7 +67,13 @@ export default async function PortalApplicationPage({ params }: { params: Promis
               {app.submittedAt && ` · ส่งล่าสุด ${thaiDate(app.submittedAt)}`}
             </p>
           </div>
-          <span className={`rounded-full px-3 py-1 text-sm font-semibold ring-1 ${status.tone}`}>{status.label}</span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className={`rounded-full px-3 py-1 text-sm font-semibold ring-1 ${status.tone}`}>{status.label}</span>
+            <Link href={`${base}/full`} className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3.5 py-2 text-sm font-semibold text-[#0b1220] ring-1 ring-slate-300 hover:bg-[#f4f8fc]">
+              <FileText className="h-4 w-4 text-[#1e96dc]" />
+              ดูใบสมัครแบบเต็ม
+            </Link>
+          </div>
         </div>
 
         <div className="grid gap-6 p-5 sm:p-6 md:grid-cols-[minmax(0,1fr)_16rem] md:items-center">
@@ -134,59 +140,13 @@ export default async function PortalApplicationPage({ params }: { params: Promis
         )}
       </section>
 
-      {/* หมวดใหญ่ → หัวข้อ */}
+      {/* หมวดใหญ่ → หัวข้อ (กดไทล์เพื่อกรอกหัวข้อนั้น) */}
       {categories.map((cat) => (
-        <section key={cat.no} aria-labelledby={`cat-${cat.no}`} className="overflow-hidden rounded-3xl bg-white ring-1 ring-slate-200">
-          <div className="flex flex-wrap items-center gap-3 bg-[#0b1220] px-5 py-3.5 text-white sm:px-6">
-            <span className={`${academyPoster.className} flex h-8 w-8 flex-none items-center justify-center rounded-lg bg-[#ffd426] text-base font-bold text-[#0b1220]`}>{cat.no}</span>
-            <h2 id={`cat-${cat.no}`} className="min-w-0 flex-1 font-bold">
-              หมวดที่ {cat.no} · {cat.th}
-            </h2>
-            <span className="flex items-center gap-2 text-sm">
-              <span className="hidden h-1.5 w-24 overflow-hidden rounded-full bg-white/15 sm:block">
-                <span className="block h-full rounded-full bg-[#ffd426]" style={{ width: `${pct(cat.filled, cat.total)}%` }} />
-              </span>
-              <span className="font-semibold tabular-nums">{pct(cat.filled, cat.total)}%</span>
-              <span className="text-white/60">
-                ({cat.filled}/{cat.total})
-              </span>
-            </span>
-          </div>
-          <ul className="grid gap-3 p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-3">
-            {cat.topics.map((t) => {
-              const Icon = TOPIC_ICON[t.code] ?? PencilLine;
-              const tone = TOPIC_TONE[t.tone];
-              return (
-                <li key={t.code}>
-                  <Link
-                    href={`${base}/topic/${t.code}`}
-                    className="group flex h-full items-center gap-3 rounded-2xl p-3.5 ring-1 ring-slate-200 transition hover:bg-[#f4f8fc] hover:ring-[#1e96dc]"
-                  >
-                    <span className={`flex h-12 w-12 flex-none items-center justify-center rounded-xl ${tone.icon}`}>
-                      <Icon className="h-6 w-6" />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="flex items-baseline gap-1.5">
-                        <span className="truncate font-bold text-[#0b1220]">{t.th}</span>
-                        <span className="truncate text-xs text-slate-400">{t.en}</span>
-                      </span>
-                      <span className="mt-1.5 flex items-center gap-2">
-                        <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-100">
-                          <span className={`block h-full rounded-full ${tone.bar}`} style={{ width: `${pct(t.filled, t.total)}%` }} />
-                        </span>
-                        <span className="text-xs tabular-nums text-slate-500">
-                          {t.filled}/{t.total}
-                        </span>
-                      </span>
-                      <span className={`mt-1.5 inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold ${tone.chip}`}>{tone.label}</span>
-                    </span>
-                    <ChevronRight className="h-5 w-5 flex-none text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-[#1e96dc]" />
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
+        <CategorySection key={cat.no} no={cat.no} th={cat.th} done={cat.filled} total={cat.total}>
+          {cat.topics.map((t) => (
+            <TopicTile key={t.code} href={`${base}/topic/${t.code}`} code={t.code} th={t.th} en={t.en} done={t.filled} total={t.total} tone={t.tone} />
+          ))}
+        </CategorySection>
       ))}
 
       {editable && (

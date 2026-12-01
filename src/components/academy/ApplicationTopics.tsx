@@ -1,6 +1,8 @@
+import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
 import {
   CalendarRange,
+  ChevronRight,
   ClipboardCheck,
   ClipboardList,
   Dumbbell,
@@ -107,3 +109,77 @@ export function buildTopics(items: CriterionItem[], byCode: Map<string, Ev>, aut
 }
 
 export const pct = (a: number, b: number) => (b ? Math.round((a / b) * 100) : 0);
+
+// ===== ชิ้นส่วนหน้าตาเดียวกันทั้งฝั่งอคาเดมีและหลังบ้าน =====
+
+// หัวหมวดใหญ่ (แถบดำ เลขหมวดพื้นเหลือง) + เปอร์เซ็นต์ของหมวด + ไทล์หัวข้อด้านใน
+export function CategorySection({
+  no,
+  th,
+  done,
+  total,
+  unit = "",
+  cols = 3,
+  children,
+}: {
+  no: number;
+  th: string;
+  done: number;
+  total: number;
+  unit?: string;
+  // จำนวนคอลัมน์ไทล์บนจอใหญ่ (หน้าที่มีแถบข้างใช้ 2)
+  cols?: 2 | 3;
+  children: React.ReactNode;
+}) {
+  const p = pct(done, total);
+  return (
+    <section aria-labelledby={`cat-${no}`} className="overflow-hidden rounded-3xl bg-white ring-1 ring-slate-200">
+      <div className="flex flex-wrap items-center gap-3 bg-[#0b1220] px-5 py-3.5 text-white sm:px-6">
+        <span className="flex h-8 w-8 flex-none items-center justify-center rounded-lg bg-[#ffd426] text-base font-bold text-[#0b1220]">{no}</span>
+        <h2 id={`cat-${no}`} className="min-w-0 flex-1 font-bold">
+          หมวดที่ {no} · {th}
+        </h2>
+        <span className="flex items-center gap-2 text-sm">
+          <span className="hidden h-1.5 w-24 overflow-hidden rounded-full bg-white/15 sm:block">
+            <span className="block h-full rounded-full bg-[#ffd426]" style={{ width: `${p}%` }} />
+          </span>
+          <span className="font-semibold tabular-nums">{p}%</span>
+          <span className="text-white/60">
+            ({done}/{total}
+            {unit && ` ${unit}`})
+          </span>
+        </span>
+      </div>
+      <ul className={`grid gap-3 p-4 sm:grid-cols-2 sm:p-5 ${cols === 3 ? "lg:grid-cols-3" : ""}`}>{children}</ul>
+    </section>
+  );
+}
+
+// ไทล์หัวข้อ: ไอคอน + ชื่อไทย/อังกฤษ + แถบความคืบหน้า + ป้ายสถานะ
+export function TopicTile({ href, code, th, en, done, total, tone, label }: { href: string; code: string; th: string; en: string; done: number; total: number; tone: TopicTone; label?: string }) {
+  const Icon = TOPIC_ICON[code] ?? ClipboardList;
+  const t = TOPIC_TONE[tone];
+  return (
+    <li>
+      <Link href={href} className="group flex h-full items-center gap-3 rounded-2xl p-3.5 ring-1 ring-slate-200 transition hover:bg-[#f4f8fc] hover:ring-[#1e96dc]">
+        <span className={`flex h-12 w-12 flex-none items-center justify-center rounded-xl ${t.icon}`}>
+          <Icon className="h-6 w-6" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate font-bold leading-snug text-[#0b1220]">{th}</span>
+          <span className="block truncate text-xs text-slate-400">{en}</span>
+          <span className="mt-1.5 flex items-center gap-2">
+            <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-100">
+              <span className={`block h-full rounded-full ${t.bar}`} style={{ width: `${pct(done, total)}%` }} />
+            </span>
+            <span className="text-xs tabular-nums text-slate-500">
+              {done}/{total}
+            </span>
+          </span>
+          <span className={`mt-1.5 inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold ${t.chip}`}>{label ?? t.label}</span>
+        </span>
+        <ChevronRight className="h-5 w-5 flex-none text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-[#1e96dc]" />
+      </Link>
+    </li>
+  );
+}
