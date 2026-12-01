@@ -147,7 +147,7 @@ module.exports = {
     // ภาพรวม: เมนูซ้ายครบ + งานที่ต้องทำ
     await ad.goto(`${BASE}/academies/manage`, { waitUntil: "networkidle", timeout: 240_000 });
     const nav = await ad.getByRole("navigation", { name: "เมนูจัดการ" }).innerText();
-    check("เมนูจัดการครบทุกหน้า", ["ภาพรวม", "อคาเดมี", "ใบอนุญาต", "ใบสมัคร", "บัญชีอคาเดมี", "บันทึกการแก้ไข"].every((x) => nav.includes(x)), nav.replace(/\n/g, " | "));
+    check("เมนูจัดการครบทุกหน้า", ["ภาพรวม", "อคาเดมี", "ใบอนุญาต", "ใบสมัคร", "บันทึกการแก้ไข"].every((x) => nav.includes(x)), nav.replace(/\n/g, " | "));
     check("ภาพรวม: งานที่ต้องทำ + ข้อมูลที่ควรตรวจสอบ", (await ad.locator("main").innerText()).includes("ข้อมูลที่ควรตรวจสอบ"));
     await ad.goto(`${BASE}/academies/manage?state=expired`, { waitUntil: "networkidle" });
     check("ลิงก์เดิม /academies/manage?state= → ส่งไปหน้าทะเบียน", new URL(ad.url()).pathname === "/academies/manage/academies" && ad.url().includes("state=expired"));

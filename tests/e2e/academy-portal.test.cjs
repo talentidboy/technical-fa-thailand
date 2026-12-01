@@ -324,8 +324,13 @@ module.exports = {
     const ad = await ctx.page(adminToken);
     ad.on("dialog", (d) => d.accept());
     check("แอดมินเปิดเอกสารได้", (await fetchAs(`/academies/docs/${doc.id}`, adminToken)).status === 200);
-    await ad.goto(`${BASE}/academies/manage/accounts`, { waitUntil: "networkidle", timeout: 240_000 });
+    // คำขอสิทธิ์ดูแลอยู่ในคิวงานหน้าภาพรวม → กดไปแท็บ "บัญชีผู้ดูแล" ของอคาเดมีนั้น
+    await ad.goto(`${BASE}/academies/manage`, { waitUntil: "networkidle", timeout: 240_000 });
     check("แท็บจัดการแสดงจำนวนงานรอ", /1\s*$/.test(await ad.getByRole("navigation", { name: "เมนูจัดการ" }).getByRole("link", { name: /ใบสมัคร/ }).innerText()));
+    check("เมนูซ้ายไม่มีหน้าบัญชีอคาเดมีแยก", !(await ad.getByRole("navigation", { name: "เมนูจัดการ" }).innerText()).includes("บัญชีอคาเดมี"));
+    await ad.locator("#queue li", { hasText: "gold-owner@test.invalid" }).getByRole("link", { name: "ตรวจคำขอ" }).click();
+    await ad.waitForURL(new RegExp(`/academies/manage/${goldId}\\?tab=accounts`), { timeout: 60_000 }).catch(() => {});
+    check("คิวงาน → แท็บบัญชีผู้ดูแลของอคาเดมีนั้น", ad.url().includes(`/academies/manage/${goldId}?tab=accounts`), ad.url());
     const pendingItem = ad.locator("li", { hasText: "gold-owner@test.invalid" });
     check("คำขอสิทธิ์แสดงข้อความถึงสมาคมฯ", (await pendingItem.innerText()).includes("เป็นผู้อำนวยการอคาเดมี"));
     await pendingItem.getByRole("button", { name: "อนุมัติสิทธิ์" }).click();
@@ -334,11 +339,9 @@ module.exports = {
     await claim.goto(`${BASE}/academies/portal/staff`, { waitUntil: "networkidle" });
     check("หลังอนุมัติ → เข้าพอร์ทัลได้", new URL(claim.url()).pathname === "/academies/portal/staff");
 
-    await ad.reload({ waitUntil: "networkidle" });
-    await ad.locator("summary", { hasText: "สร้างบัญชีให้อคาเดมีในทะเบียน" }).click();
+    // สร้างบัญชีจากแท็บบัญชีผู้ดูแลของอคาเดมี (ยังไม่มีบัญชี → ฟอร์มเปิดไว้ให้แล้ว)
+    await ad.goto(`${BASE}/academies/manage/${bkkId}?tab=accounts`, { waitUntil: "networkidle" });
     const create = formWith(ad, "สร้างบัญชี");
-    await create.getByPlaceholder("พิมพ์ชื่ออคาเดมีอย่างน้อย 2 ตัวอักษร").fill("Bangkok");
-    await create.getByRole("button", { name: /Bangkok Bronze Academy/ }).click();
     await create.locator('[name="name"]').fill("คุณบางกอก");
     await create.locator('[name="email"]').fill("bkk@test.invalid");
     await create.locator('[name="password"]').fill("bkk-pass-01");
@@ -367,7 +370,7 @@ module.exports = {
 
     // ลบบัญชีอคาเดมี (ผู้ดูแลระบบ) — อคาเดมียังอยู่ · บัญชีที่ลบเข้าพอร์ทัลไม่ได้
     const bkkToken = await cookieOf(bkk);
-    await ad.goto(`${BASE}/academies/manage/accounts`, { waitUntil: "networkidle" });
+    await ad.goto(`${BASE}/academies/manage/${bkkId}?tab=accounts`, { waitUntil: "networkidle" });
     await ad.getByRole("button", { name: "ลบบัญชี bkk@test.invalid" }).click();
     check("ลบบัญชีอคาเดมี → ผู้ใช้หาย อคาเดมียังอยู่", (await until(async () => !(await one(`select 1 from system_users where email='bkk@test.invalid'`)))) && !!(await one(`select 1 from academies where id=$1`, [bkkId])));
     check("บัญชีที่ถูกลบเข้าพอร์ทัลไม่ได้", ((await fetchAs("/academies/portal", bkkToken)).headers.get("location") ?? "").includes("/academies/login"));

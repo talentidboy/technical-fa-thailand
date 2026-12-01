@@ -93,7 +93,7 @@ export default async function ManageDashboard({ searchParams }: { searchParams: 
       level: null,
       detail: `${m.name} (${m.user.email}) ขอเป็นผู้ดูแล`,
       when: `ขอ ${thaiDate(m.createdAt)}`,
-      href: "/academies/manage/accounts",
+      href: `/academies/manage/${m.academyId}?tab=accounts`,
       action: "ตรวจคำขอ",
       urgent: true,
     })),
@@ -147,7 +147,7 @@ export default async function ManageDashboard({ searchParams }: { searchParams: 
   const kpis = [
     { label: "อคาเดมีบนทำเนียบ", value: listed.length, sub: `ในทะเบียนทั้งหมด ${rows.length.toLocaleString()} แห่ง`, href: "/academies/manage/academies", alert: false },
     { label: "ใบสมัครรอตรวจ", value: apps.length, sub: apps.length ? `เก่าสุดส่งเมื่อ ${thaiDate(apps[0].submittedAt)}` : "ไม่มีค้าง", href: "/academies/manage/applications", alert: apps.length > 0 },
-    { label: "คำขอผู้ดูแลรออนุมัติ", value: members.length, sub: members.length ? "ตรวจตัวตนก่อนอนุมัติ" : "ไม่มีค้าง", href: "/academies/manage/accounts", alert: members.length > 0 },
+    { label: "คำขอผู้ดูแลรออนุมัติ", value: members.length, sub: members.length ? "ตรวจตัวตนก่อนอนุมัติ" : "ไม่มีค้าง", href: members.length === 1 ? `/academies/manage/${members[0].academyId}?tab=accounts` : "#queue", alert: members.length > 0 },
     {
       label: "ใบอนุญาตต้องต่ออายุ",
       value: expired.length + expiring.length,
@@ -240,6 +240,7 @@ export default async function ManageDashboard({ searchParams }: { searchParams: 
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
           {/* คิวงานที่รอทำ */}
           <Card
+            id="queue"
             flush
             icon={ListTodo}
             title={`งานที่รอดำเนินการ (${queue.length})`}
@@ -276,9 +277,6 @@ export default async function ManageDashboard({ searchParams }: { searchParams: 
                 <div className="flex flex-wrap gap-x-5 gap-y-1 border-t border-slate-100 px-5 py-2.5 text-xs">
                   <Link href="/academies/manage/applications" className={btn.link}>
                     ใบสมัครทั้งหมด
-                  </Link>
-                  <Link href="/academies/manage/accounts" className={btn.link}>
-                    บัญชีอคาเดมี
                   </Link>
                   <Link href="/academies/manage/licences" className={btn.link}>
                     ใบอนุญาตทั้งหมด

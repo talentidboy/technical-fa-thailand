@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { getCurrentUser } from "@/lib/auth";
 import { parseId } from "@/lib/route-id";
 import { getProvinceOptions } from "@/lib/thai-address";
-import { AUDIT_ACTIONS } from "@/lib/audit-actions";
 import { LEVEL_META, LICENCE_STATUS, currentLicence, daysUntil, isLevel, levelRank, licenceState, showPublicly, thaiDate } from "@/lib/academy";
-import { APPLICATION_KINDS, APPLICATION_STATUS, MEMBER_STATUS } from "@/lib/academy-portal";
+import { APPLICATION_KINDS, APPLICATION_STATUS } from "@/lib/academy-portal";
 import { LICENCE_LEVELS, POSITIONS, STAFF_ROLES, autoChecks, teamCheck } from "@/lib/academy-checks";
 import { loadStaff, loadTeams } from "@/lib/academy-data";
 import { ResultForm } from "@/components/ResultForm";
@@ -16,7 +16,9 @@ import { IssueLicenceForm, RevokeLicenceForm } from "@/components/academy/Licenc
 import { Card, Empty, LevelMark, PageBody, RecordHeader, StateDot, TabLinks, btn, input } from "@/components/academy/ManageUi";
 import { deleteAcademy, deleteLicence, reactivateLicence, toggleAcademyActive, updateAcademy, updateLicence } from "../actions";
 import { AcademyFields, LicenceFields } from "../fields";
-import { BadgeCheck, Building2, CheckCircle2, ExternalLink, Eye, EyeOff, FileCheck2, Gavel, Globe, History, LayoutGrid, Phone, RotateCcw, Save, Shirt, Trash2, TriangleAlert, UserCheck, Users } from "lucide-react";
+import { AcademyAccounts } from "@/components/academy/AcademyAccounts";
+import { HISTORY_TYPES, HistoryMini, HistoryTimeline, historyType, type HistoryType } from "@/components/academy/HistoryTimeline";
+import { BadgeCheck, Building2, CheckCircle2, ExternalLink, Eye, EyeOff, FileCheck2, Gavel, Globe, History, LayoutGrid, Phone, RotateCcw, Save, Shirt, Trash2, TriangleAlert, Users } from "lucide-react";
 
 const TABS = ["overview", "info", "licences", "people", "applications", "accounts", "history"] as const;
 type Tab = (typeof TABS)[number];
@@ -25,24 +27,25 @@ type Tab = (typeof TABS)[number];
 const CHECK_LABEL: Record<string, string> = { "1.1.3": "หัวหน้าอคาเดมี", "1.3.1": "ผู้ฝึกสอน", "1.6.1": "ทีม / นักกีฬา", "1.6.2": "นักกีฬาต่อทีม" };
 
 // หน้ารายละเอียดอคาเดมี (หลังบ้าน) — แยกเป็นแท็บ: ภาพรวม / ข้อมูล / ใบอนุญาต / บุคลากรและทีม / ใบสมัคร / บัญชีผู้ดูแล / ประวัติ
-export default async function AcademyManagePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string; do?: string; delete?: string }> }) {
+export default async function AcademyManagePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string; do?: string; delete?: string; type?: string }> }) {
   const id = parseId((await params).id);
   if (!id) notFound();
   const sp = await searchParams;
   const tab: Tab = TABS.includes(sp.tab as Tab) ? (sp.tab as Tab) : "overview";
+  const user = await getCurrentUser();
   const [academy, logs, staff, teams] = await Promise.all([
     prisma.academy.findUnique({
       where: { id },
       include: {
         licences: true,
-        members: { include: { user: { select: { email: true, isActive: true } } }, orderBy: { id: "asc" } },
+        members: { include: { user: { select: { email: true, isActive: true, lastLoginAt: true } } }, orderBy: { id: "asc" } },
         applications: { include: { evidence: { select: { status: true } } }, orderBy: { createdAt: "desc" } },
       },
     }),
     prisma.auditLog.findMany({
       where: { action: { startsWith: "ACADEMY_" }, details: { path: ["academyId"], equals: id } },
       orderBy: { createdAt: "desc" },
-      take: tab === "history" ? 100 : 5,
+      take: tab === "history" ? 200 : 5,
     }),
     loadStaff(id),
     loadTeams(id),
@@ -63,6 +66,9 @@ export default async function AcademyManagePage({ params, searchParams }: { para
   const submittedApps = academy.applications.filter((a) => a.status === "SUBMITTED").length;
   const portalData = academy.members.length > 0 || academy.applications.length > 0;
   const base = `/academies/manage/${academy.id}`;
+  // แท็บประวัติ: กรองตามประเภท
+  const historyFilter = sp.type && sp.type in HISTORY_TYPES ? (sp.type as HistoryType) : null;
+  const shownLogs = historyFilter ? logs.filter((l) => historyType(l.action) === historyFilter) : logs;
   const tabHref = (t: Tab) => (t === "overview" ? base : `${base}?tab=${t}`);
   const days = active?.expiresAt ? daysUntil(active.expiresAt, now) : null;
   const firstSubmitted = academy.applications.find((a) => a.status === "SUBMITTED");
@@ -233,7 +239,7 @@ export default async function AcademyManagePage({ params, searchParams }: { para
               )}
 
               <Card title="แก้ไขล่าสุด" icon={History} flush actions={<Link href={tabHref("history")} className={`${btn.link} text-xs`}>ทั้งหมด</Link>}>
-                {logs.length === 0 ? <Empty>ยังไม่มีการแก้ไข</Empty> : <LogList logs={logs} />}
+                {logs.length === 0 ? <Empty>ยังไม่มีการแก้ไข</Empty> : <HistoryMini logs={logs} />}
               </Card>
             </div>
 
@@ -568,67 +574,44 @@ export default async function AcademyManagePage({ params, searchParams }: { para
         )}
 
         {tab === "accounts" && (
-          <Card
-            title={`บัญชีผู้ดูแล (${academy.members.length})`}
-            icon={UserCheck}
-           
-            flush
-            actions={
-              <Link href={`/academies/manage/accounts?academy=${academy.id}`} className={`${btn.link} text-xs`}>
-                {academy.members.length ? "จัดการบัญชี / ตั้งรหัสผ่านใหม่" : "สร้างบัญชีให้อคาเดมีนี้"}
-              </Link>
-            }
-          >
-            {academy.members.length === 0 ? (
-              <Empty>ยังไม่มีบัญชีผู้ดูแล</Empty>
-            ) : (
-              <ul className="divide-y divide-slate-100 text-sm">
-                {academy.members.map((m) => (
-                  <li key={m.id} className="flex items-center gap-3 px-5 py-3">
-                    <span className="min-w-0 flex-1">
-                      <span className="block font-medium text-slate-900">
-                        {m.name}
-                        {m.position && <span className="font-normal text-slate-500"> · {m.position}</span>}
-                      </span>
-                      <span className="block truncate text-xs text-slate-500">
-                        {m.user.email}
-                        {m.phone && ` · ${m.phone}`}
-                      </span>
-                    </span>
-                    <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${MEMBER_STATUS[m.status]?.tone ?? ""}`}>{MEMBER_STATUS[m.status]?.label ?? m.status}</span>
-                    {!m.user.isActive && <span className="rounded-full bg-slate-200 px-2 py-0.5 text-[11px] font-bold text-slate-600">ระงับ</span>}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Card>
+          <AcademyAccounts
+            academy={{ id: academy.id, nameEn: academy.nameEn, contactName: academy.contactName, phone: academy.phone, email: academy.email }}
+            members={academy.members}
+            isAdmin={user?.role === "ADMIN"}
+          />
         )}
 
         {tab === "history" && (
-          <Card title="ประวัติการแก้ไข" icon={History} flush>
-            {logs.length === 0 ? <Empty>ยังไม่มีการแก้ไข</Empty> : <LogList logs={logs} />}
-          </Card>
+          <section aria-label="ประวัติการแก้ไข" className="space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="flex items-center gap-2.5 text-lg font-bold text-[#0b1220]">
+                  <span aria-hidden className="h-6 w-1.5 rounded-full bg-[#1e96dc]" />
+                  ประวัติการแก้ไข
+                </h2>
+                <p className="mt-0.5 text-sm text-slate-500">ใครแก้อะไร เมื่อไร — ล่าสุดอยู่บนสุด</p>
+              </div>
+              <TabLinks
+                active={historyFilter ?? "all"}
+                tabs={[
+                  { key: "all", href: tabHref("history"), label: "ทั้งหมด", count: logs.length },
+                  ...(Object.keys(HISTORY_TYPES) as HistoryType[]).map((t) => ({
+                    key: t,
+                    href: `${tabHref("history")}&type=${t}`,
+                    label: HISTORY_TYPES[t].label,
+                    count: logs.filter((l) => historyType(l.action) === t).length,
+                  })),
+                ]}
+              />
+            </div>
+            {shownLogs.length === 0 ? (
+              <p className="rounded-3xl bg-white px-5 py-12 text-center text-sm text-slate-400 ring-1 ring-slate-200">ยังไม่มีการแก้ไข{historyFilter ? "ในหมวดนี้" : ""}</p>
+            ) : (
+              <HistoryTimeline logs={shownLogs} />
+            )}
+          </section>
         )}
       </PageBody>
     </>
-  );
-}
-
-function LogList({ logs }: { logs: { id: number; action: string; summary: string; actorEmail: string; createdAt: Date }[] }) {
-  return (
-    <ul className="divide-y divide-slate-100">
-      {logs.map((log) => {
-        const meta = AUDIT_ACTIONS[log.action] ?? { label: log.action, tone: "bg-slate-100 text-slate-600" };
-        return (
-          <li key={log.id} className="px-5 py-2.5 text-xs">
-            <span className={`mr-1.5 rounded px-1.5 py-0.5 font-semibold ${meta.tone}`}>{meta.label}</span>
-            <span className="text-slate-700">{log.summary}</span>
-            <p className="mt-0.5 text-slate-400">
-              {log.actorEmail} · {log.createdAt.toLocaleString("th-TH", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Bangkok" })}
-            </p>
-          </li>
-        );
-      })}
-    </ul>
   );
 }

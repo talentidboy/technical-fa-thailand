@@ -96,7 +96,9 @@ export function Card({
   flush = false,
   tone = "sky",
   icon: Icon,
+  id,
 }: {
+  id?: string;
   title?: React.ReactNode;
   actions?: React.ReactNode;
   children: React.ReactNode;
@@ -106,7 +108,7 @@ export function Card({
   icon?: LucideIcon;
 }) {
   return (
-    <section className={`overflow-hidden rounded-3xl bg-white ring-1 ring-slate-200 ${className}`}>
+    <section id={id} className={`scroll-mt-6 overflow-hidden rounded-3xl bg-white ring-1 ring-slate-200 ${className}`}>
       {(title || actions) && (
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-3.5 sm:px-6">
           {title && (

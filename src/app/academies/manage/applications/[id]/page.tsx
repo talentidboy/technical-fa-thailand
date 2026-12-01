@@ -430,7 +430,7 @@ export default async function ReviewApplicationPage({ params, searchParams }: { 
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
           <div className="min-w-0 space-y-4">{shown.map(reviewCard)}</div>
 
-          <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
+          <aside className="space-y-4 lg:sticky lg:top-6 lg:self-start">
             <nav aria-label="ข้อในหัวข้อนี้" className="overflow-hidden rounded-2xl bg-white ring-1 ring-slate-200">
               <p className="border-b border-slate-100 px-4 py-3 text-sm font-bold text-[#0b1220]">ข้อในหัวข้อนี้</p>
               <ul className="py-1.5">
