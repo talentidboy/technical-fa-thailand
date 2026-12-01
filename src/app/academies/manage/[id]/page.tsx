@@ -92,7 +92,7 @@ export default async function AcademyManagePage({ params, searchParams }: { para
   ];
 
   const orphanBanner = orphaned && (
-    <div role="alert" className="flex flex-wrap items-center gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4">
+    <div role="alert" className="flex flex-wrap items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4">
       <TriangleAlert className="h-5 w-5 flex-none text-amber-600" />
       <p className="min-w-0 flex-1 text-sm text-amber-900">
         อคาเดมีนี้ไม่มีใบอนุญาตที่มีผล — ใบ {isLevel(orphaned.level) ? LEVEL_META[orphaned.level].label : "ยังไม่ระบุระดับ"} (อนุมัติ {thaiDate(orphaned.approvedAt)}) ถูกตั้งเป็น “เลื่อนระดับ / ต่ออายุแล้ว”
@@ -173,7 +173,7 @@ export default async function AcademyManagePage({ params, searchParams }: { para
         {(tab === "overview" || tab === "licences") && orphanBanner}
 
         {tab === "overview" && nextSteps.length > 0 && (
-          <section aria-label="สิ่งที่ควรทำต่อ" className="overflow-hidden rounded-xl border border-amber-200 bg-white">
+          <section aria-label="สิ่งที่ควรทำต่อ" className="overflow-hidden rounded-3xl bg-white ring-1 ring-amber-200">
             <h2 className="border-b border-amber-100 bg-amber-50 px-5 py-2.5 text-sm font-semibold text-amber-900">สิ่งที่ควรทำต่อ ({nextSteps.length})</h2>
             <ul className="divide-y divide-slate-100">
               {nextSteps.map((s) => (
@@ -310,7 +310,7 @@ export default async function AcademyManagePage({ params, searchParams }: { para
               </ResultForm>
             </Card>
             {/* ลบถาวร: พับไว้ ไม่ให้กดโดยไม่ตั้งใจ */}
-            <details id="delete" open={sp.delete === "1"} className="scroll-mt-6 overflow-hidden rounded-xl border border-red-200 bg-white">
+            <details id="delete" open={sp.delete === "1"} className="scroll-mt-24 overflow-hidden rounded-3xl bg-white ring-1 ring-red-200">
               <summary className="flex cursor-pointer items-center gap-2 px-5 py-3.5 text-sm font-semibold text-red-600 hover:bg-red-50">
                 <Trash2 className="h-4 w-4" />
                 ต้องการลบอคาเดมีนี้

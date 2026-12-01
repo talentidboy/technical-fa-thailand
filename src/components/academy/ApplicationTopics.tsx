@@ -142,7 +142,7 @@ export function CategorySection({
             <span className="block h-full rounded-full bg-[#ffd426]" style={{ width: `${p}%` }} />
           </span>
           <span className="font-semibold tabular-nums">{p}%</span>
-          <span className="text-white/60">
+          <span className="hidden text-white/60 sm:inline">
             ({done}/{total}
             {unit && ` ${unit}`})
           </span>

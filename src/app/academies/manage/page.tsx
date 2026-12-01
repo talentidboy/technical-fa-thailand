@@ -10,6 +10,7 @@ import { Card, Empty, LevelMark, PageBody, PageHeader, btn, input } from "@/comp
 import { MultiSeriesBarChart } from "@/components/DashboardCharts";
 import { Coin, LEVEL_TEXT } from "@/components/academy/PortalUi";
 import { CumulativeChart } from "@/components/academy/CumulativeChart";
+import { academyPoster } from "@/components/typefaces/academy";
 import { ProvinceMap, provinceCodeByName } from "@/components/ProvinceMap";
 import { BarChart3, CheckCircle2, ChevronRight, Download, History, ListTodo, MapPin, Plus, Search, TrendingUp, TriangleAlert } from "lucide-react";
 
@@ -183,16 +184,16 @@ export default async function ManageDashboard({ searchParams }: { searchParams: 
       <PageBody>
         {/* สรุปทำเนียบ: จำนวนทั้งหมด + เหรียญแต่ละระดับ · ขวา: งานที่ต้องดู */}
         <section aria-label="สรุป" className="grid gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-          <div className="rounded-xl border border-slate-200 bg-white">
-            <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3">
-              <h2 className="text-sm font-semibold text-slate-900">อคาเดมีบนทำเนียบ</h2>
+          <div className="overflow-hidden rounded-3xl bg-white ring-1 ring-slate-200">
+            <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5 sm:px-6">
+              <h2 className="font-bold text-[#0b1220]">อคาเดมีบนทำเนียบ</h2>
               <Link href="/academies/manage/academies" className={`${btn.link} text-xs`}>
                 ดูทะเบียนทั้งหมด
               </Link>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4">
               <div className="border-b border-slate-100 px-5 py-4 sm:border-b-0 sm:border-r">
-                <p className="text-4xl font-semibold tabular-nums tracking-tight text-slate-900">{listed.length.toLocaleString()}</p>
+                <p className={`${academyPoster.className} text-4xl font-bold tabular-nums text-[#0b1220]`}>{listed.length.toLocaleString()}</p>
                 <p className="mt-1 text-xs text-slate-500">แห่ง · ในทะเบียน {rows.length.toLocaleString()}</p>
                 {unrated > 0 && (
                   <Link href="/academies/manage/academies?level=PENDING" className="mt-1 inline-block text-xs text-sky-700 hover:underline">
@@ -204,11 +205,11 @@ export default async function ManageDashboard({ searchParams }: { searchParams: 
                 <Link
                   key={l}
                   href={`/academies/manage/academies?level=${l}`}
-                  className={`group flex items-center gap-3 px-5 py-4 transition-colors hover:bg-slate-50 ${i < levels.length - 1 ? "sm:border-r sm:border-slate-100" : ""} ${i === 0 ? "border-b border-slate-100 sm:border-b-0" : ""}`}
+                  className={`group flex items-center gap-3 px-5 py-4 transition-colors hover:bg-[#f4f8fc] ${i < levels.length - 1 ? "sm:border-r sm:border-slate-100" : ""} ${i === 0 ? "border-b border-slate-100 sm:border-b-0" : ""}`}
                 >
                   <Coin level={l} className="h-8 w-11 flex-none" />
                   <span>
-                    <span className="block text-2xl font-semibold tabular-nums leading-tight text-slate-900">{levelCount(l)}</span>
+                    <span className={`${academyPoster.className} block text-2xl font-bold tabular-nums leading-tight text-[#0b1220]`}>{levelCount(l)}</span>
                     <span className="block text-xs font-medium" style={{ color: LEVEL_TEXT[l] }}>
                       {LEVEL_META[l].label}
                       <span className="font-normal text-slate-400"> · {ratedTotal ? Math.round((levelCount(l) / ratedTotal) * 100) : 0}%</span>
@@ -219,16 +220,16 @@ export default async function ManageDashboard({ searchParams }: { searchParams: 
             </div>
           </div>
 
-          <ul className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white">
+          <ul className="divide-y divide-slate-100 overflow-hidden rounded-3xl bg-white ring-1 ring-slate-200">
             {kpis.slice(1).map((k) => (
               <li key={k.label}>
-                <Link href={k.href} className="group flex items-center gap-3 px-5 py-3 transition-colors hover:bg-slate-50">
-                  <span className={`h-2 w-2 flex-none rounded-full ${k.alert ? "bg-amber-500" : "bg-slate-200"}`} />
+                <Link href={k.href} className="group flex items-center gap-3 px-5 py-3.5 transition-colors hover:bg-[#f4f8fc]">
+                  <span className={`h-2 w-2 flex-none rounded-full ${k.alert ? "bg-[#ffd426] ring-2 ring-[#ffd426]/30" : "bg-slate-200"}`} />
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm text-slate-700">{k.label}</span>
                     <span className="block truncate text-xs text-slate-500">{k.sub}</span>
                   </span>
-                  <span className={`text-xl font-semibold tabular-nums ${k.alert ? "text-slate-900" : "text-slate-400"}`}>{k.value.toLocaleString()}</span>
+                  <span className={`${academyPoster.className} text-2xl font-bold tabular-nums ${k.alert ? "text-[#0b1220]" : "text-slate-300"}`}>{k.value.toLocaleString()}</span>
                   <ChevronRight className="h-4 w-4 flex-none text-slate-300 group-hover:text-slate-500" />
                 </Link>
               </li>
@@ -336,7 +337,8 @@ export default async function ManageDashboard({ searchParams }: { searchParams: 
 
         {/* สถิติ */}
         <section aria-labelledby="stats" className="space-y-4">
-          <h2 id="stats" className="text-base font-semibold text-slate-900">
+          <h2 id="stats" className="flex items-center gap-2.5 text-lg font-bold text-[#0b1220]">
+            <span aria-hidden className="h-6 w-1.5 rounded-full bg-[#1e96dc]" />
             สถิติอคาเดมี
           </h2>
           <div className="grid gap-6 lg:grid-cols-[22rem_minmax(0,1fr)]">

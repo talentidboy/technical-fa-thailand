@@ -159,7 +159,7 @@ export default async function AcademyAccountsPage({ searchParams }: { searchPara
           )}
         </Card>
 
-        <details className="overflow-hidden rounded-xl border border-slate-200 bg-white" open={!!initial}>
+        <details className="overflow-hidden rounded-3xl bg-white ring-1 ring-slate-200" open={!!initial}>
           <summary className="flex cursor-pointer items-center gap-2 px-5 py-3 text-sm font-semibold text-slate-900 hover:bg-slate-50">
             <Plus className="h-4 w-4 text-slate-400" />
             สร้างบัญชีให้อคาเดมีในทะเบียน

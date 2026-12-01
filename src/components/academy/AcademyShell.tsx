@@ -3,11 +3,12 @@ import Link from "next/link";
 import { AcademyLogo } from "@/components/SectionLogos";
 
 // แถบบนของพอร์ทัลอคาเดมี: พื้นฟ้าแบบโปสเตอร์ (เหมือนแผงซ้ายของหน้าเข้าสู่ระบบ)
-export function AcademyTopBar({ subtitle, children }: { subtitle: string; children?: React.ReactNode }) {
+// แถบบนสีฟ้าของ Academy Licensing — พอร์ทัลอคาเดมี (href = พอร์ทัล) และหน้าจัดการของสมาคมฯ (href = หน้าจัดการ)
+export function AcademyTopBar({ subtitle, href = "/academies/portal", children }: { subtitle: string; href?: string; children?: React.ReactNode }) {
   return (
     <header className="sticky top-0 z-30 bg-[#1e96dc] text-[#0b1220]">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
-        <Link href="/academies/portal" className="flex min-w-0 items-center gap-2.5">
+        <Link href={href} className="flex min-w-0 items-center gap-2.5">
           <BrandLogo tone="navy" className="h-9 flex-none" />
           <span aria-hidden className="hidden h-8 w-px bg-[#0b1220]/20 sm:block" />
           <div className="min-w-0">

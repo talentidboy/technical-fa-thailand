@@ -1,69 +1,73 @@
 "use client";
 
-import { BrandLogo } from "@/components/BrandLogo";
 import Link from "next/link";
-import { AcademyLogo } from "@/components/SectionLogos";
 import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
 import { BadgeCheck, Building2, FileCheck2, History, LayoutDashboard, UserCheck } from "lucide-react";
-import { HubLink } from "@/components/admin/HubLink";
-import { ManageExits } from "@/components/admin/ManageExits";
-import { SidebarShell } from "@/components/admin/SidebarShell";
 
 type Counts = { applications: number; accounts: number; expiring: number };
 
+// สีไอคอนแต่ละเมนู (แบบเมนูพอร์ทัลอคาเดมี)
 const ITEMS = [
-  { href: "/academies/manage", label: "ภาพรวม", icon: LayoutDashboard, exact: true },
-  { href: "/academies/manage/academies", label: "อคาเดมี", icon: Building2 },
-  { href: "/academies/manage/licences", label: "ใบอนุญาต", icon: BadgeCheck, count: "expiring" as const },
-  { href: "/academies/manage/applications", label: "ใบสมัคร", icon: FileCheck2, count: "applications" as const },
-  { href: "/academies/manage/accounts", label: "บัญชีอคาเดมี", icon: UserCheck, count: "accounts" as const },
-  { href: "/academies/manage/activity", label: "บันทึกการแก้ไข", icon: History },
+  { href: "/academies/manage", label: "ภาพรวม", icon: LayoutDashboard, color: "#1e96dc", exact: true },
+  { href: "/academies/manage/academies", label: "อคาเดมี", icon: Building2, color: "#0d9488" },
+  { href: "/academies/manage/licences", label: "ใบอนุญาต", icon: BadgeCheck, color: "#8b5cf6", count: "expiring" as const },
+  { href: "/academies/manage/accounts", label: "บัญชีอคาเดมี", icon: UserCheck, color: "#10b981", count: "accounts" as const },
+  { href: "/academies/manage/activity", label: "บันทึกการแก้ไข", icon: History, color: "#f97316" },
 ];
+const APPS = "/academies/manage/applications";
 
-// เมนูหลักของหน้าจัดการ: โครงเดียวกับระบบจัดการทุกหมวด — จอใหญ่เป็นแถบซ้าย · มือถือเป็นแถบบน + เมนูลิ้นชัก (มีลิงก์กลับหน้าเลือกระบบและทางออกครบ)
-export function ManageNav({ counts, email, isAdmin }: { counts: Counts; email: string; isAdmin: boolean }) {
+// เมนูหน้าจัดการ: ปุ่มเม็ดยาแบบพอร์ทัล · หน้าที่เปิดอยู่เป็นสีกรมท่า · มือถือเลื่อนแนวนอน
+// ขวาสุดแยกไว้: ปุ่ม "ใบสมัคร" สีเหลืองเด่น (งานหลักของสมาคมฯ = ตรวจใบสมัคร) พร้อมจำนวนที่รอตรวจ
+export function ManageNav({ counts }: { counts: Counts }) {
   const path = usePathname();
+  const bar = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = bar.current?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (el && bar.current) bar.current.scrollTo({ left: el.offsetLeft - (bar.current.clientWidth - el.offsetWidth) / 2, behavior: "smooth" });
+  }, [path]);
   // หน้ารายละเอียดอคาเดมี /academies/manage/123 นับเป็นเมนู "อคาเดมี"
   const isActive = (href: string, exact?: boolean) =>
     exact ? path === href : path.startsWith(href) || (href === "/academies/manage/academies" && /^\/academies\/manage\/\d+/.test(path));
-
-  const brand = (
-    <Link href="/academies/manage" className="flex items-center gap-2.5">
-      <BrandLogo tone="white" className="h-8" />
-      <span className="leading-tight">
-        <AcademyLogo className="h-7" />
-        <span className="mt-1 block text-[11px] text-white/60">ระบบจัดการ (สมาคมฯ)</span>
-      </span>
-    </Link>
-  );
+  const appsOn = path.startsWith(APPS);
 
   return (
-    <SidebarShell brand={brand} bg="#0b1220" accent="#ffd426">
-      <div className="flex-none px-3">
-        <HubLink />
+    <nav aria-label="เมนูจัดการ" className="border-b border-slate-200 bg-white">
+      <div className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-2.5 sm:px-6">
+        <div ref={bar} className="flex min-w-0 flex-1 gap-1.5 overflow-x-auto [scrollbar-width:none]">
+          {ITEMS.map(({ href, label, icon: Icon, color, exact, count }) => {
+            const active = isActive(href, exact);
+            const n = count ? counts[count] : 0;
+            return (
+              <Link
+                key={href}
+                href={href}
+                aria-current={active ? "page" : undefined}
+                className={`inline-flex flex-none items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-semibold transition-colors ${
+                  active ? "bg-[#0b1220] text-white" : "text-slate-600 hover:bg-[#e6f3fc] hover:text-[#0b1220]"
+                }`}
+              >
+                <Icon className="h-4 w-4" style={{ color: active ? "#ffd426" : color }} />
+                {label}
+                {n > 0 && <span className="rounded-full bg-[#ffd426] px-1.5 text-[11px] font-bold text-[#0b1220]">{n}</span>}
+              </Link>
+            );
+          })}
+        </div>
+        <div className="flex flex-none items-center border-l border-slate-200 pl-2">
+          <Link
+            href={APPS}
+            aria-current={appsOn ? "page" : undefined}
+            className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-bold shadow-[0_3px_0_#0b1220] transition-transform hover:-translate-y-px ${
+              appsOn ? "bg-[#0b1220] text-white" : "bg-[#ffd426] text-[#0b1220]"
+            }`}
+          >
+            <FileCheck2 className={`h-4 w-4 ${appsOn ? "text-[#ffd426]" : ""}`} />
+            ใบสมัคร
+            {counts.applications > 0 && <span className="rounded-full bg-red-500 px-1.5 text-[11px] font-bold text-white">{counts.applications}</span>}
+          </Link>
+        </div>
       </div>
-      <nav aria-label="เมนูจัดการ" className="flex-1 space-y-0.5 overflow-y-auto px-3 py-4">
-        <p className="px-3 pb-1.5 text-[11px] font-semibold text-white/40">เมนู</p>
-        {ITEMS.map(({ href, label, icon: Icon, exact, count }) => {
-          const active = isActive(href, exact);
-          const n = count ? counts[count] : 0;
-          return (
-            <Link
-              key={href}
-              href={href}
-              aria-current={active ? "page" : undefined}
-              className={`flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition-colors ${
-                active ? "bg-white text-[#0b1220]" : "text-white/75 hover:bg-white/10 hover:text-white"
-              }`}
-            >
-              <Icon className={`h-4.5 w-4.5 flex-none ${active ? "text-[#0b1220]" : "text-white/45"}`} />
-              <span className="flex-1">{label}</span>
-              {n > 0 && <span className="rounded bg-amber-400 px-1.5 py-0.5 text-[11px] font-bold leading-none text-[#0b1220]">{n}</span>}
-            </Link>
-          );
-        })}
-      </nav>
-      <ManageExits site="/academies" email={email} roleLabel={isAdmin ? "ผู้ดูแลระบบ" : "เจ้าหน้าที่"} />
-    </SidebarShell>
+    </nav>
   );
 }

@@ -41,7 +41,7 @@ export function EvidenceReview({ id, code, status, reviewNote }: { id: number; c
   const needsReason = choice === "FIX" || choice === "FAIL";
 
   return (
-    <ResultForm action={reviewEvidence} quiet className="mt-4 rounded-xl bg-slate-50 p-3 ring-1 ring-slate-200">
+    <ResultForm action={reviewEvidence} quiet className="mt-4 rounded-2xl bg-[#f4f8fc] p-3.5 ring-1 ring-slate-200">
       <input type="hidden" name="id" value={id} />
       <p className="text-xs font-bold text-slate-500">ผลการตรวจข้อ {code}</p>
       <div role="radiogroup" aria-label={`ผลตรวจข้อ ${code}`} className="mt-2 grid grid-cols-3 gap-1.5 sm:max-w-md">
@@ -78,7 +78,7 @@ export function EvidenceReview({ id, code, status, reviewNote }: { id: number; c
         <button
           type="submit"
           aria-label={`บันทึกผลข้อ ${code}`}
-          className="inline-flex flex-none items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-indigo-700"
+          className="inline-flex flex-none items-center justify-center gap-1.5 rounded-xl bg-[#1e96dc] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#0b6cb0]"
         >
           <Save className="h-4 w-4" />
           บันทึกผล
