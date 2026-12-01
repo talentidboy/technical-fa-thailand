@@ -168,6 +168,25 @@ module.exports = {
     check("ผู้ฝึกสอนต่างชาติ: รายการต่ออายุแสดงชื่ออังกฤษ", (await p.locator("main").innerText()).includes("MARCO GOCKEL"));
     await p.goto(`${BASE}/verify/abc`, { waitUntil: "networkidle" });
     check("QR ผิด /verify/abc → ไม่พบข้อมูล (ไม่ error)", (await p.locator("body").innerText()).includes("ไม่พบข้อมูล"));
+
+    // รายงานโค้ช: พิมพ์ค้นหา → URL อัปเดต แต่ช่องค้นหาต้องยังโฟกัสอยู่ พิมพ์ต่อได้ทันที (ไม่ถูกสร้างใหม่หลังค้นหา)
+    await p.goto(`${BASE}/dashboard/report`, { waitUntil: "networkidle" });
+    const search = p.getByPlaceholder("ค้นหาชื่อ, ID AFC, สโมสร...");
+    await search.click();
+    await search.pressSequentially("MARCO");
+    await p.waitForURL(/[?&]q=MARCO(&|$)/, { timeout: 30_000 });
+    await p.waitForLoadState("networkidle");
+    const focusedAfterSearch = await search.evaluate((el) => el === document.activeElement);
+    await p.keyboard.type(" GOCKEL");
+    await p.waitForURL(/[?&]q=MARCO\+GOCKEL(&|$)/, { timeout: 30_000 }).catch(() => {});
+    await p.waitForLoadState("networkidle");
+    const searchState = { focusedAfterSearch, focused: await search.evaluate((el) => el === document.activeElement), value: await search.inputValue(), url: p.url() };
+    check(
+      "รายงานโค้ช: ค้นหาแล้วช่องค้นหายังโฟกัส พิมพ์ต่อได้",
+      searchState.focusedAfterSearch && searchState.focused && searchState.value === "MARCO GOCKEL" && /[?&]q=MARCO\+GOCKEL(&|$)/.test(searchState.url),
+      JSON.stringify(searchState),
+    );
+
     const serverErrors = await ctx.sql("select count(*)::int n from error_logs where source='SERVER'");
     check("ไม่มี error ฝั่งเซิร์ฟเวอร์ถูกบันทึกระหว่างเปิดทุกหน้า", serverErrors[0].n === 0, JSON.stringify(await ctx.sql("select path, message from error_logs limit 3")));
   },

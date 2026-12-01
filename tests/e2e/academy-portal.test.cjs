@@ -279,7 +279,7 @@ module.exports = {
     await ad.goto(`${BASE}/academies/manage/applications`, { waitUntil: "networkidle" });
     await ad.getByRole("link", { name: /New Star Academy/ }).click();
     await ad.waitForURL(new RegExp(`/academies/manage/applications/${appId}$`));
-    check("หน้าตรวจ: เห็นเอกสาร + บุคลากรที่ยืนยันใบอนุญาต", (await ad.getByRole("link", { name: /งบประมาณ 2569\.pdf/ }).count()) === 1 && (await ad.locator("aside").innerText()).includes("AFC A"));
+    check("หน้าตรวจ: เห็นเอกสาร + บุคลากรที่ยืนยันใบอนุญาต", (await ad.getByRole("link", { name: /งบประมาณ 2569\.pdf/ }).count()) === 1 && (await ad.locator("aside").filter({ hasText: "AFC A" }).count()) === 1);
     const target = manual[1];
     const article = ad.locator(`[id="c-${target.criterion}"]`);
     await article.getByText("ต้องแก้ไข", { exact: true }).click();
