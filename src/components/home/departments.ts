@@ -36,9 +36,9 @@ export const DEPARTMENTS: Department[] = [
     key: "coach",
     title: "ศูนย์อบรมผู้ฝึกสอนฟุตบอล",
     subtitle: "ใบอนุญาตผู้ฝึกสอน AFC · หลักสูตรอบรม · ทำเนียบวิทยากร · บัตรประจำตัวดิจิทัล",
-    href: "/dashboard",
-    guestHref: "/coach-center",
-    public: false,
+    // ทุกการ์ดพาไปหน้าเว็บของหมวดเสมอ ไม่ว่าจะล็อกอินหรือไม่ — เจ้าหน้าที่เข้าหลังบ้านจากปุ่ม "จัดการข้อมูล" มุมขวาบนของหน้านั้น
+    href: "/coach-center",
+    public: true,
     icon: GraduationCap,
     badge: coachCentreLogo,
     logo: coachCentreLogo,

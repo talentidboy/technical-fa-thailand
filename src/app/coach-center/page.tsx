@@ -14,7 +14,7 @@ import { CoachHeader } from "@/components/coach/CoachHeader";
 import { LicenceFan } from "@/components/coach/LicenceFan";
 import { display, levelTone } from "@/components/coach/CoachUi";
 import styles from "@/components/coach/coach.module.css";
-import { ArrowRight, ArrowUpRight, CalendarDays, Clock, LogIn, MapPin, UserPlus, Users } from "lucide-react";
+import { ArrowRight, ArrowUpRight, CalendarDays, Clock, LogIn, MapPin, Settings, UserPlus, Users } from "lucide-react";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({ title: "ศูนย์อบรมผู้ฝึกสอนฟุตบอล", description: "สมัครอบรมผู้ฝึกสอนฟุตบอลหลักสูตร AFC ตรวจสอบใบอนุญาตผู้ฝึกสอน และดูรุ่นที่เปิดรับสมัครของสมาคมกีฬาฟุตบอลแห่งประเทศไทย", path: "/coach-center" });
@@ -40,12 +40,11 @@ const TRACKS = [
 ];
 
 // หน้าทางเข้าสาธารณะของศูนย์อบรมผู้ฝึกสอน — รุ่นที่เปิดรับสมัคร + เส้นทางใบอนุญาต ดูได้โดยไม่ต้องล็อกอิน (สมัครจริงต้องมีบัญชี)
-// (แอดมิน/เจ้าหน้าที่ใช้ /login ตรง ๆ ตามเดิม)
+// ผู้ฝึกสอนที่ล็อกอินแล้วไปหน้าของตัวเอง (/me) · แอดมิน/เจ้าหน้าที่ดูหน้านี้ได้ตามปกติ + ปุ่ม "จัดการข้อมูล" เข้าหลังบ้าน (/dashboard) เหมือนหน้าเว็บทุกหมวด
 export default async function CoachCenterPage() {
   const currentUser = await getCurrentUser();
-  if (currentUser) {
-    redirect(currentUser.role === "COACH" ? "/me" : "/");
-  }
+  if (currentUser?.role === "COACH") redirect("/me");
+  const canManage = currentUser?.role === "ADMIN" || currentUser?.role === "STAFF";
 
   const [openSessions, coachCount, licenseCount] = await Promise.all([
     prisma.courseSession.findMany({
@@ -73,10 +72,17 @@ export default async function CoachCenterPage() {
           { href: "/verify", label: "ตรวจสอบใบอนุญาต" },
         ]}
         cta={
-          <Link href="/coach-center/login" className="hidden h-10 items-center gap-1.5 rounded-lg bg-[#e3bb63] px-4 text-sm font-semibold text-[#031a2c] hover:bg-[#ecc97b] sm:inline-flex">
-            <LogIn className="h-4 w-4" />
-            เข้าสู่ระบบ
-          </Link>
+          canManage ? (
+            <Link href="/dashboard" className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-[#e3bb63] px-3 text-sm font-semibold text-[#031a2c] hover:bg-[#ecc97b] sm:px-4">
+              <Settings className="h-4 w-4" />
+              <span className="hidden sm:inline">จัดการข้อมูล</span>
+            </Link>
+          ) : (
+            <Link href="/coach-center/login" className="hidden h-10 items-center gap-1.5 rounded-lg bg-[#e3bb63] px-4 text-sm font-semibold text-[#031a2c] hover:bg-[#ecc97b] sm:inline-flex">
+              <LogIn className="h-4 w-4" />
+              เข้าสู่ระบบ
+            </Link>
+          )
         }
       />
 

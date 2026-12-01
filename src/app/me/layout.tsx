@@ -5,6 +5,7 @@ import { requireCoach } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { logout } from "@/app/login/actions";
 import { MeNav } from "@/components/MeNav";
+import { HomeButton } from "@/components/HomeButton";
 import { LogOut } from "lucide-react";
 
 export default async function MeLayout({
@@ -23,7 +24,7 @@ export default async function MeLayout({
             <BrandLogo tone="white" className="h-9" />
             <span className="hidden h-7 w-px flex-none bg-white/20 sm:block" />
             <CoachCentreLogo tone="white" className="hidden h-6 sm:block" />
-            <div className="min-w-0">
+            <div className="hidden min-w-0 sm:block">
               <p className="truncate text-sm font-bold text-white">ศูนย์อบรมผู้ฝึกสอน</p>
               <p className="truncate text-[11px] text-indigo-300">FA Thailand Technical</p>
             </div>
@@ -40,6 +41,8 @@ export default async function MeLayout({
                 <LogOut className="h-4 w-4" />
               </button>
             </form>
+            {/* มุมขวาสุด = กลับหน้าแรกของเว็บ เหมือนทุกหมวด */}
+            <HomeButton tone="dark" />
           </div>
         </div>
       </header>

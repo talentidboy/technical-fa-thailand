@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, GraduationCap, IdCard, Settings, Bell } from "lucide-react";
+import { UserRound, GraduationCap, IdCard, Settings, Bell } from "lucide-react";
 
 // เมนูของผู้ฝึกสอน (ส่วนหัวหน้า /me) — จอเล็กแสดงแค่ไอคอน
+// "หน้าของฉัน" ไม่ใช้คำว่า "หน้าแรก"/ไอคอนบ้าน เพราะสองอย่างนั้นสงวนไว้ให้ปุ่มกลับหน้าแรกของเว็บ (HomeButton) ทุกหมวด
 const LINKS = [
-  { href: "/me", label: "หน้าแรก", icon: Home },
+  { href: "/me", label: "หน้าของฉัน", icon: UserRound },
   { href: "/me/courses", label: "สมัครอบรม", icon: GraduationCap },
   { href: "/me/card", label: "บัตรประจำตัว", icon: IdCard },
   { href: "/me/settings", label: "ตั้งค่า", icon: Settings },

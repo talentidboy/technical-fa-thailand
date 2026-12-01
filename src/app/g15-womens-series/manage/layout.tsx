@@ -12,8 +12,6 @@ export default async function G15ManageLayout({ children }: { children: React.Re
       area="g15"
       title="G15 Women's Series"
       user={user}
-      publicHref="/g15-womens-series"
-      publicLabel="ดูหน้าเว็บ G15"
       items={[
         { href: "/g15-womens-series/manage", label: "ทีมและผลการแข่งขัน", icon: "trophy", match: ["/g15-womens-series/manage/matches", "/g15-womens-series/manage/teams"] },
         { href: "/g15-womens-series/manage/awards", label: "รางวัล", icon: "award" },

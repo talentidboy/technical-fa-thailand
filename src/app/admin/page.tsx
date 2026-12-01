@@ -55,7 +55,7 @@ export default async function AdminHubPage() {
   ].filter((q) => q.show);
 
   return (
-    <AdminFrame area="hub" title="ศูนย์ควบคุม" user={user} items={[{ href: "/admin", label: "งานที่ต้องทำ", icon: "tasks" }]} publicHref="/" publicLabel="ดูหน้าแรกของเว็บ">
+    <AdminFrame area="hub" title="ศูนย์ควบคุม" user={user} items={[{ href: "/admin", label: "งานที่ต้องทำ", icon: "tasks" }]}>
     <div className="min-h-screen bg-slate-50">
 
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">

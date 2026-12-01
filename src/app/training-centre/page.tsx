@@ -41,7 +41,7 @@ export default async function TrainingCentrePage({
 }: {
   searchParams: Promise<{ area?: string }>;
 }) {
-  // อ่านบทความได้ทุกคน · ปุ่มจัดการบทความแสดงเฉพาะผู้ดูแลระบบ/เจ้าหน้าที่
+  // อ่านบทความได้ทุกคน · ปุ่ม "จัดการข้อมูล" (ชื่อเดียวกับหน้าเว็บทุกหมวด) แสดงเฉพาะผู้ดูแลระบบ/เจ้าหน้าที่
   const user = await getCurrentUser();
 
   const { area } = await searchParams;
@@ -74,7 +74,7 @@ export default async function TrainingCentrePage({
               className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-[#111827] px-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#1f2937]"
             >
               <Settings className="h-4 w-4" />
-              <span className="hidden sm:inline">จัดการบทความ</span>
+              <span className="hidden sm:inline">จัดการข้อมูล</span>
             </Link>
           ) : undefined
         }

@@ -5,22 +5,18 @@ export function AdminFrame({
   area,
   title,
   items,
-  publicHref,
-  publicLabel,
   user,
   children,
 }: {
   area: string;
   title: string;
   items: AdminNavItem[];
-  publicHref?: string;
-  publicLabel?: string;
   user: { email: string; role: string };
   children: React.ReactNode;
 }) {
   return (
     <div className="min-h-screen bg-slate-50 lg:flex">
-      <AdminSidebar area={area} title={title} items={items} publicHref={publicHref} publicLabel={publicLabel} email={user.email} role={user.role} />
+      <AdminSidebar area={area} title={title} items={items} email={user.email} role={user.role} />
       <div className="min-w-0 flex-1">{children}</div>
     </div>
   );

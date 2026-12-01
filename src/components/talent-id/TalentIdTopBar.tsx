@@ -55,9 +55,13 @@ export function TalentIdTopBar({ email, roleLabel, isAdmin = false }: { email?: 
           })}
         </nav>
 
-        <div className="ml-auto flex flex-none items-center gap-4">
+        <div className="ml-auto flex flex-none items-center gap-2 xl:gap-4">
+          {/* สลับระบบจัดการ: จอกว้างแสดงเต็ม · จอแคบกว่าเป็นปุ่มไอคอน (เดิมจอแคบไม่มีทางไปหมวดอื่นนอกจากกลับหน้าแรก) */}
           <div className="hidden xl:block">
             <AdminSwitcher current="talent" isAdmin={isAdmin} />
+          </div>
+          <div className="xl:hidden">
+            <AdminSwitcher current="talent" isAdmin={isAdmin} compact />
           </div>
           {email && (
             <span className="hidden text-right leading-tight xl:block">

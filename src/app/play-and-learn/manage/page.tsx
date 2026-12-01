@@ -99,8 +99,6 @@ export default async function PlayAndLearnManagePage({ searchParams }: { searchP
       area="play"
       title="Play and Learn"
       user={user}
-      publicHref="/play-and-learn"
-      publicLabel="ดูหน้า Play and Learn"
       items={TABS.map(({ key, label, nav }) => ({ href: `/play-and-learn/manage?tab=${key}`, label, icon: nav, badge: count(key), active: key === tab }))}
     >
     <div className="min-h-screen bg-slate-50">

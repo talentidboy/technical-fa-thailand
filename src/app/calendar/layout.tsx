@@ -8,7 +8,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
   if (!user) redirect("/login");
   if (user.role !== "ADMIN" && user.role !== "STAFF") redirect("/");
   return (
-    <AdminFrame area="calendar" title="ปฏิทินงาน" user={user} items={GENERAL_ITEMS(user.role === "ADMIN")} publicHref="/" publicLabel="ดูหน้าแรกของเว็บ">
+    <AdminFrame area="calendar" title="ปฏิทินงาน" user={user} items={GENERAL_ITEMS(user.role === "ADMIN")}>
       {children}
     </AdminFrame>
   );

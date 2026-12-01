@@ -7,7 +7,20 @@ import { areasFor } from "./areas";
 
 // ปุ่ม "ระบบจัดการ" ในหัวของทุกหมวด: กดแล้วเลือกไปหมวดอื่นได้ทันที + ลิงก์ศูนย์ควบคุม (งานที่ต้องทำทั้งหมด)
 // tone="dark" บนพื้นเข้ม (แถบซ้าย/หัวสีเข้ม) · "light" บนพื้นขาว · wide = เต็มความกว้าง (ในแถบซ้าย)
-export function AdminSwitcher({ current, isAdmin, tone = "dark", wide = false }: { current?: string; isAdmin: boolean; tone?: "dark" | "light"; wide?: boolean }) {
+// compact = ปุ่มไอคอนอย่างเดียว (แถบบนที่ที่แคบ) — รายการเปิดชิดขวาของปุ่ม
+export function AdminSwitcher({
+  current,
+  isAdmin,
+  tone = "dark",
+  wide = false,
+  compact = false,
+}: {
+  current?: string;
+  isAdmin: boolean;
+  tone?: "dark" | "light";
+  wide?: boolean;
+  compact?: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const areas = areasFor(isAdmin);
@@ -38,18 +51,34 @@ export function AdminSwitcher({ current, isAdmin, tone = "dark", wide = false }:
         aria-expanded={open}
         aria-haspopup="menu"
         onClick={() => setOpen((v) => !v)}
-        className={`flex items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-semibold transition-colors ${btn} ${wide ? "w-full" : ""}`}
+        aria-label={compact ? "สลับระบบจัดการ" : undefined}
+        title={compact ? "สลับระบบจัดการ" : undefined}
+        className={
+          compact
+            ? `flex h-10 w-10 items-center justify-center rounded-lg transition-colors ${btn}`
+            : `flex items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-semibold transition-colors ${btn} ${wide ? "w-full" : ""}`
+        }
       >
         <LayoutGrid className="h-4 w-4 flex-none opacity-80" />
-        <span className="min-w-0 flex-1 truncate">
-          <span className={`block text-[10px] font-medium leading-tight ${tone === "dark" ? "text-white/55" : "text-slate-500"}`}>สลับระบบจัดการ</span>
-          <span className="block truncate leading-tight">{here?.label ?? "ระบบจัดการทั้งหมด"}</span>
-        </span>
-        <ChevronDown className={`h-4 w-4 flex-none opacity-70 transition-transform ${open ? "rotate-180" : ""}`} />
+        {!compact && (
+          <>
+            <span className="min-w-0 flex-1 truncate">
+              <span className={`block text-[10px] font-medium leading-tight ${tone === "dark" ? "text-white/55" : "text-slate-500"}`}>สลับระบบจัดการ</span>
+              <span className="block truncate leading-tight">{here?.label ?? "ระบบจัดการทั้งหมด"}</span>
+            </span>
+            <ChevronDown className={`h-4 w-4 flex-none opacity-70 transition-transform ${open ? "rotate-180" : ""}`} />
+          </>
+        )}
       </button>
 
       {open && (
-        <div role="menu" className="absolute left-0 top-full z-50 mt-2 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-xl bg-white text-slate-800 shadow-2xl ring-1 ring-slate-200">
+        <div
+          role="menu"
+          className={`${
+            compact
+              ? "fixed inset-x-4 top-18 sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[22rem]"
+              : "absolute left-0 top-full mt-2 w-[min(22rem,calc(100vw-2rem))]"
+          } z-50 overflow-hidden rounded-xl bg-white text-slate-800 shadow-2xl ring-1 ring-slate-200`}>
           <Link href="/admin" role="menuitem" onClick={() => setOpen(false)} className="flex items-center gap-3 border-b border-slate-100 bg-amber-50 px-4 py-3 hover:bg-amber-100">
             <ListChecks className="h-5 w-5 flex-none text-amber-700" />
             <span>

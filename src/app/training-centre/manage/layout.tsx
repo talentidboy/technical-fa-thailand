@@ -12,8 +12,6 @@ export default async function TrainingManageLayout({ children }: { children: Rea
       area="data"
       title="ศูนย์ข้อมูลและบทความ"
       user={user}
-      publicHref="/training-centre"
-      publicLabel="ดูหน้าศูนย์ข้อมูลและบทความ"
       items={[{ href: "/training-centre/manage", label: "บทความทั้งหมด", icon: "book" }]}
     >
       {children}
