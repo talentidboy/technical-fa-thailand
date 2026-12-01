@@ -20,6 +20,7 @@ import { ApplicantsBoard, type ApplicantRow } from "@/components/course/Applican
 import { AddParticipants } from "@/components/course/AddParticipants";
 import { ResultsForm, type ResultRow } from "@/components/course/ResultsForm";
 import { UndoResultButton } from "@/components/course/UndoResultButton";
+import { Tabs, btn } from "@/components/admin/ui";
 import {
   ArrowLeft,
   CalendarDays,
@@ -209,14 +210,13 @@ export default async function CourseSessionPage({
   const status = SESSION_STATUS[session.status] ?? SESSION_STATUS.CLOSED;
   const issuedCount = apps.filter((a) => a.licenseRecordId != null).length;
 
-  const steps: { key: Tab; no: number; title: string; sub: string; badge?: number }[] = [
-    { key: "applicants", no: 1, title: "ผู้สมัคร / อนุมัติ", sub: `${live} คน`, badge: counts.pending },
-    { key: "results", no: 2, title: "ยืนยันผลการอบรม", sub: `รอยืนยัน ${counts.approved} คน`, badge: counts.approved },
+  const steps: { key: Tab; no: number; title: string; badge?: number }[] = [
+    { key: "applicants", no: 1, title: "ผู้สมัคร / อนุมัติ", badge: counts.pending },
+    { key: "results", no: 2, title: "ยืนยันผลการอบรม", badge: counts.approved },
     {
       key: "certificates",
       no: 3,
       title: licenseType ? "ใบประกาศ / ใบอนุญาต" : "ผู้ผ่านการอบรม",
-      sub: `ผ่าน ${counts.passed} คน`,
     },
   ];
 
@@ -228,7 +228,7 @@ export default async function CourseSessionPage({
       </Link>
 
       {sp.created && (
-        <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-emerald-50 p-4 text-sm text-emerald-800 ring-1 ring-emerald-200">
+        <div className="flex flex-wrap items-center gap-3 rounded-xl bg-emerald-50 p-4 text-sm text-emerald-800 ring-1 ring-emerald-200">
           <PartyPopper className="h-5 w-5" />
           <span className="flex-1 font-medium">เปิดรับสมัครแล้ว — คัดลอกลิงก์ไปประกาศใน Facebook / LINE ได้เลย คนที่ยังไม่มีบัญชีก็สมัครได้</span>
           <CopyLinkButton path={`/apply/${session.id}`} />
@@ -237,38 +237,35 @@ export default async function CourseSessionPage({
       {sp.error && <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700 ring-1 ring-red-200">{sp.error}</p>}
 
       {/* หัวรุ่น */}
-      <div className="overflow-hidden rounded-2xl bg-linear-to-br from-indigo-950 via-indigo-900 to-indigo-700 p-6 text-white shadow-lg">
+      <div className="rounded-xl border border-slate-200 bg-white p-5">
         <div className="flex flex-wrap items-start gap-4">
-          <div className="flex h-16 w-16 flex-none items-center justify-center rounded-2xl bg-white/10 text-2xl font-black ring-1 ring-white/20">
-            {licenseType ?? "อบรม"}
-          </div>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-xl font-bold sm:text-2xl">{session.course.title}</h1>
-              <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ${status.className}`}>{status.label}</span>
+              <h1 className="text-2xl font-semibold tracking-tight text-slate-900">{session.course.title}</h1>
+              <span className={`rounded px-1.5 py-0.5 text-xs font-medium ring-1 ${status.className}`}>{status.label}</span>
             </div>
-            <p className="text-indigo-200">{session.name}</p>
-            <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-indigo-100">
+            <p className="text-slate-600">{session.name}</p>
+            <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-slate-500">
               {(session.startDate || session.endDate) && (
                 <span className="inline-flex items-center gap-1.5">
-                  <CalendarDays className="h-4 w-4 text-amber-300" />
+                  <CalendarDays className="h-4 w-4 text-slate-400" />
                   อบรม {formatDate(session.startDate)} – {formatDate(session.endDate)}
                 </span>
               )}
               {session.venue && (
                 <span className="inline-flex items-center gap-1.5">
-                  <MapPin className="h-4 w-4 text-amber-300" />
+                  <MapPin className="h-4 w-4 text-slate-400" />
                   {session.venue}
                 </span>
               )}
               {(session.applicationOpenDate || session.applicationDeadline) && (
                 <span className="inline-flex items-center gap-1.5">
-                  <Clock className="h-4 w-4 text-amber-300" />
+                  <Clock className="h-4 w-4 text-slate-400" />
                   รับสมัคร {formatDate(session.applicationOpenDate) ?? "ตอนนี้"} – {formatDate(session.applicationDeadline) ?? "ไม่กำหนด"}
                 </span>
               )}
               <span className="inline-flex items-center gap-1.5">
-                <Users className="h-4 w-4 text-amber-300" />
+                <Users className="h-4 w-4 text-slate-400" />
                 {live}
                 {session.capacity != null ? `/${session.capacity}` : ""} คน
               </span>
@@ -276,23 +273,15 @@ export default async function CourseSessionPage({
           </div>
         </div>
 
-        <div className="mt-5 flex flex-wrap gap-2">
-          <CopyLinkButton
-            path={`/apply/${session.id}`}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-amber-400 px-3.5 py-2 text-xs font-bold text-amber-950 hover:bg-amber-300"
-          />
-          <a
-            href={`/apply/${session.id}`}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-3.5 py-2 text-xs font-semibold hover:bg-white/20"
-          >
+        <div className="mt-4 flex flex-wrap gap-2 border-t border-slate-100 pt-4">
+          <CopyLinkButton path={`/apply/${session.id}`} className={btn.secondary} />
+          <a href={`/apply/${session.id}`} target="_blank" rel="noreferrer" className={btn.secondary}>
             <ExternalLink className="h-3.5 w-3.5" />
             ดูหน้าสมัคร
           </a>
           <ModalTrigger
             label="แก้ไขรายละเอียดรุ่น"
-            buttonClassName="inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-3.5 py-2 text-xs font-semibold hover:bg-white/20"
+            buttonClassName={btn.secondary}
             buttonContent={
               <>
                 <Pencil className="h-3.5 w-3.5" />
@@ -317,7 +306,7 @@ export default async function CourseSessionPage({
             <form action={setCourseSessionStatus}>
               <input type="hidden" name="id" value={session.id} />
               <input type="hidden" name="status" value={session.status === "OPEN" ? "CLOSED" : "OPEN"} />
-              <button className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-3.5 py-2 text-xs font-semibold hover:bg-white/20">
+              <button className={btn.secondary}>
                 {session.status === "OPEN" ? <Lock className="h-3.5 w-3.5" /> : <Unlock className="h-3.5 w-3.5" />}
                 {session.status === "OPEN" ? "ปิดรับสมัคร" : "เปิดรับสมัครอีกครั้ง"}
               </button>
@@ -326,7 +315,7 @@ export default async function CourseSessionPage({
           {issuedCount === 0 && (
             <ModalTrigger
               label="ลบรุ่นอบรมนี้"
-              buttonClassName="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold text-indigo-200 hover:bg-red-500/20 hover:text-red-100"
+              buttonClassName={`${btn.ghost} text-red-600 hover:bg-red-50 hover:text-red-700 sm:ml-auto`}
               buttonContent={
                 <>
                   <Trash2 className="h-3.5 w-3.5" />
@@ -349,37 +338,17 @@ export default async function CourseSessionPage({
         </div>
       </div>
 
-      {/* 3 ขั้นตอน */}
-      <nav className="grid grid-cols-3 gap-2 sm:gap-3" aria-label="ขั้นตอน">
-        {steps.map((s) => {
-          const active = tab === s.key;
-          return (
-            <Link
-              key={s.key}
-              href={`/course-sessions/${session.id}?tab=${s.key}`}
-              aria-current={active ? "page" : undefined}
-              className={`relative rounded-2xl border p-3 transition-all sm:p-4 ${
-                active
-                  ? "border-indigo-600 bg-white shadow-md ring-2 ring-indigo-600"
-                  : "border-slate-200 bg-white hover:border-indigo-300 hover:shadow-sm"
-              }`}
-            >
-              <span
-                className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold ${
-                  active ? "bg-indigo-600 text-white" : "bg-slate-100 text-slate-500"
-                }`}
-              >
-                {s.no}
-              </span>
-              <p className={`mt-2 text-sm font-semibold leading-tight ${active ? "text-indigo-900" : "text-slate-700"}`}>{s.title}</p>
-              <p className="mt-0.5 text-xs text-slate-400">{s.sub}</p>
-              {Boolean(s.badge) && (
-                <span className="absolute right-3 top-3 rounded-full bg-amber-400 px-2 py-0.5 text-xs font-bold text-amber-950">{s.badge}</span>
-              )}
-            </Link>
-          );
-        })}
-      </nav>
+      {/* 3 ขั้นตอนของรุ่น */}
+      <Tabs
+        active={tab}
+        tabs={steps.map((st) => ({
+          key: st.key,
+          href: `/course-sessions/${session.id}?tab=${st.key}`,
+          label: `${st.no}. ${st.title}`,
+          count: st.badge || undefined,
+          alert: Boolean(st.badge),
+        }))}
+      />
 
       {tab === "applicants" && (
         <section className="space-y-4">
@@ -399,7 +368,7 @@ export default async function CourseSessionPage({
             </ModalTrigger>
           </div>
           {apps.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
+            <div className="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
               <p className="text-sm font-medium text-slate-600">ยังไม่มีผู้สมัคร</p>
               <p className="mt-1 text-xs text-slate-400">คัดลอกลิงก์สมัครด้านบนไปประกาศ หรือกด &ldquo;เพิ่มผู้เข้าอบรมเอง&rdquo;</p>
             </div>
@@ -411,7 +380,7 @@ export default async function CourseSessionPage({
 
       {tab === "results" &&
         (resultRows.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
+          <div className="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
             <p className="text-sm font-medium text-slate-600">ไม่มีผู้เข้าอบรมที่รอยืนยันผล</p>
             <p className="mt-1 text-xs text-slate-400">อนุมัติผู้สมัครในขั้นที่ 1 ก่อน แล้วกลับมายืนยันผลเมื่ออบรมจบ</p>
           </div>
@@ -441,14 +410,14 @@ export default async function CourseSessionPage({
             </p>
           )}
           {licenseType && passedApps.length > 0 && (
-            <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-              <Printer className="h-5 w-5 text-indigo-600" />
-              <p className="mr-auto text-sm font-semibold text-slate-800">พิมพ์ทั้งรุ่น ({passedApps.length} คน) เป็นไฟล์เดียว</p>
+            <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-4">
+              <Printer className="h-5 w-5 text-slate-400" />
+              <p className="mr-auto text-sm font-medium text-slate-800">พิมพ์ทั้งรุ่น ({passedApps.length} คน) เป็นไฟล์เดียว</p>
               <a
                 href={`/course-sessions/${session.id}/certificates`}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
+                className={btn.primary}
               >
                 <Download className="h-4 w-4" />
                 Diploma ทั้งรุ่น
@@ -458,7 +427,7 @@ export default async function CourseSessionPage({
                   href={`/course-sessions/${session.id}/certificates?type=licence`}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500 px-3.5 py-2 text-sm font-semibold text-white hover:bg-amber-600"
+                  className={btn.secondary}
                 >
                   <IdCard className="h-4 w-4" />
                   Licence ทั้งรุ่น
@@ -467,7 +436,7 @@ export default async function CourseSessionPage({
             </div>
           )}
 
-          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
             <div className="border-b border-slate-100 px-5 py-3">
               <h2 className="font-semibold text-slate-900">ผ่านการอบรม ({passedApps.length})</h2>
             </div>
@@ -524,7 +493,7 @@ export default async function CourseSessionPage({
           </div>
 
           {failedApps.length > 0 && (
-            <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
               <div className="border-b border-slate-100 px-5 py-3">
                 <h2 className="font-semibold text-slate-900">ไม่ผ่านการอบรม ({failedApps.length})</h2>
               </div>

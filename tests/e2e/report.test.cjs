@@ -38,8 +38,8 @@ module.exports = {
     const expected = async (a, b) =>
       (await sql(`select count(*)::int n from license_records where issue_date is not null and ${Y} between $1 and $2 and issue_date <= now() + interval '1 day'`, [a, b]))[0].n;
     const kpi = async (p, label) => {
-      const c = p.locator("div.rounded-2xl", { hasText: label }).filter({ has: p.locator("p.text-2xl") }).first();
-      return Number((await c.locator("p.text-2xl").innerText()).replace(/,/g, ""));
+      const c = p.locator(`[data-stat="${label}"]`).first();
+      return Number((await c.locator("span.text-2xl").innerText()).replace(/,/g, ""));
     };
 
     const ad = await ctx.page(await ctx.login("ADMIN"));

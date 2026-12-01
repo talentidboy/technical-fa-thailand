@@ -73,7 +73,7 @@ export default async function AcademyRegistryPage({
         }
       />
       <PageBody>
-        <form action="/academies/manage/academies" className="grid gap-2 rounded-2xl bg-white p-3 ring-1 ring-slate-200 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.6fr)_1fr_1fr_1fr_auto]">
+        <form action="/academies/manage/academies" className="grid gap-2 rounded-xl bg-white p-3 ring-1 ring-slate-200 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.6fr)_1fr_1fr_1fr_auto]">
           <label className="relative">
             <span className="sr-only">ค้นหา</span>
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -112,7 +112,7 @@ export default async function AcademyRegistryPage({
         </form>
 
         {issueCounts.length > 0 && (
-          <div className="rounded-2xl bg-white p-4 ring-1 ring-slate-200">
+          <div className="rounded-xl bg-white p-4 ring-1 ring-slate-200">
             <p className="flex flex-wrap items-center gap-x-1.5 text-sm font-semibold text-slate-800">
               <TriangleAlert className="h-4 w-4 flex-none text-amber-500" />
               ข้อมูลที่ควรตรวจสอบ
@@ -153,7 +153,7 @@ export default async function AcademyRegistryPage({
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-4xl text-sm">
-                <thead className="bg-[#e6f3fc] text-left text-xs font-semibold text-[#0b6cb0]">
+                <thead className="bg-slate-100 text-left text-xs font-semibold text-indigo-700">
                   <tr>
                     <th className="px-5 py-2.5 font-medium">อคาเดมี</th>
                     <th className="px-3 py-2.5 font-medium">จังหวัด</th>
@@ -169,9 +169,9 @@ export default async function AcademyRegistryPage({
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {shown.map((a) => (
-                    <tr key={a.id} className={`hover:bg-[#f4f8fc] ${a.active ? "" : "opacity-60"}`}>
+                    <tr key={a.id} className={`hover:bg-slate-50 ${a.active ? "" : "opacity-60"}`}>
                       <td className="px-5 py-2.5">
-                        <Link href={`/academies/manage/${a.id}`} className="font-semibold text-[#0b1220] hover:text-[#0b6cb0] hover:underline">
+                        <Link href={`/academies/manage/${a.id}`} className="font-semibold text-slate-900 hover:text-indigo-700 hover:underline">
                           {a.nameEn}
                         </Link>
                         {a.nameTh && <p className="text-xs text-slate-500">{a.nameTh}</p>}

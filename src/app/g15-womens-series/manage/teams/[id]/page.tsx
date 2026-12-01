@@ -16,7 +16,7 @@ import {
 import { Field } from "@/components/FormField";
 import { LogoPasteField } from "@/components/g15/LogoPasteField";
 import { ModalTrigger } from "@/components/Modal";
-import { Shield, Users, UserCog, Trash2, ChevronDown, UserMinus, UserPlus } from "lucide-react";
+import { Shield, Trash2, ChevronDown, UserMinus, UserPlus } from "lucide-react";
 
 function toDateInputValue(date: Date | null) {
   if (!date) return "";
@@ -116,12 +116,12 @@ export default async function G15ManageTeamPage({
 
       <div className="mx-auto max-w-6xl space-y-8 px-6 py-10">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">{team.name}</h1>
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">{team.name}</h1>
           <p className="mt-1 text-sm text-slate-500">แก้ไขข้อมูลทีม รายชื่อนักกีฬา และเจ้าหน้าที่</p>
         </div>
 
         {/* ข้อมูลทีม */}
-        <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="rounded-xl border border-slate-200 bg-white">
           <div className="flex items-center gap-2 border-b border-slate-100 px-6 py-4">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-g15-50 text-g15-600">
               <Shield className="h-4 w-4" />
@@ -145,12 +145,9 @@ export default async function G15ManageTeamPage({
         </div>
 
         {/* นักกีฬา */}
-        <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="rounded-xl border border-slate-200 bg-white">
           <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-6 py-4">
             <div className="flex items-center gap-2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
-                <Users className="h-4 w-4" />
-              </div>
               <h2 className="font-semibold text-slate-900">นักกีฬา ({activePlayers.length})</h2>
             </div>
             <ModalTrigger
@@ -294,12 +291,9 @@ export default async function G15ManageTeamPage({
         </div>
 
         {/* เจ้าหน้าที่ */}
-        <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="rounded-xl border border-slate-200 bg-white">
           <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-6 py-4">
             <div className="flex items-center gap-2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
-                <UserCog className="h-4 w-4" />
-              </div>
               <h2 className="font-semibold text-slate-900">เจ้าหน้าที่ ({activeOfficials.length})</h2>
             </div>
             <ModalTrigger

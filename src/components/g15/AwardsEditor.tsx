@@ -96,7 +96,7 @@ function PersonPicker({
       onClick={(e) => e.target === e.currentTarget && onClose()}
       className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/60 sm:items-center sm:p-4"
     >
-      <div className="flex max-h-[92vh] w-full max-w-3xl flex-col rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl">
+      <div className="flex max-h-[92vh] w-full max-w-3xl flex-col rounded-t-2xl bg-white shadow-2xl sm:rounded-xl">
         <div className="space-y-3 border-b border-slate-100 p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2">
             <h3 className="font-bold text-slate-900">{title}</h3>
@@ -142,7 +142,7 @@ function PersonPicker({
               <button
                 type="button"
                 onClick={() => setGroup(null)}
-                className={`rounded-lg px-2.5 py-1 text-xs font-semibold ${group == null ? "bg-emerald-600 text-white" : "bg-slate-100 text-slate-600"}`}
+                className={`rounded-lg px-2.5 py-1 text-xs font-semibold ${group == null ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-600"}`}
               >
                 ทุกตำแหน่ง
               </button>
@@ -151,7 +151,7 @@ function PersonPicker({
                   key={g}
                   type="button"
                   onClick={() => setGroup(g)}
-                  className={`rounded-lg px-2.5 py-1 text-xs font-semibold ${group === g ? "bg-emerald-600 text-white" : "bg-slate-100 text-slate-600"}`}
+                  className={`rounded-lg px-2.5 py-1 text-xs font-semibold ${group === g ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-600"}`}
                 >
                   {POSITION_GROUP_LABEL[g]}
                 </button>
@@ -360,7 +360,7 @@ export function AwardsEditor({
         onClick={(e) => e.target === e.currentTarget && setPicker(null)}
         className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/60 sm:items-center sm:p-4"
       >
-        <div className="w-full max-w-2xl rounded-t-2xl bg-white p-4 shadow-2xl sm:rounded-2xl sm:p-5">
+        <div className="w-full max-w-2xl rounded-t-2xl bg-white p-4 shadow-2xl sm:rounded-xl sm:p-5">
           <div className="mb-4 flex items-center justify-between">
             <h3 className="font-bold text-slate-900">เลือกทีม: {def.th}</h3>
             <button type="button" onClick={() => setPicker(null)} aria-label="ปิด" className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100">
@@ -422,7 +422,7 @@ export function AwardsEditor({
       ))}
 
       {/* รางวัลทีม */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+      <section className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
         <h2 className="mb-4 flex items-center gap-2 font-semibold text-slate-900">
           <Trophy className="h-5 w-5 text-amber-500" />
           รางวัลทีม <span className="font-normal text-slate-400">/ Team Awards</span>
@@ -462,7 +462,7 @@ export function AwardsEditor({
       </section>
 
       {/* รางวัลส่วนบุคคล */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+      <section className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
         <h2 className="mb-4 flex items-center gap-2 font-semibold text-slate-900">
           <Award className="h-5 w-5 text-amber-500" />
           รางวัลส่วนบุคคล <span className="font-normal text-slate-400">/ Individual Awards</span>
@@ -550,7 +550,7 @@ export function AwardsEditor({
       </section>
 
       {/* Best XI บนสนาม — กดที่ตำแหน่งเพื่อเลือก */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+      <section className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <h2 className="flex items-center gap-2 font-semibold text-slate-900">
             <Users className="h-5 w-5 text-emerald-600" />
@@ -561,7 +561,7 @@ export function AwardsEditor({
           </span>
         </div>
         <p className="mb-4 text-xs text-slate-500">กดที่วงกลมตำแหน่งเพื่อเลือกนักกีฬา (กรองตำแหน่งให้อัตโนมัติ เปลี่ยนเป็นทุกตำแหน่งได้)</p>
-        <div className="relative overflow-hidden rounded-2xl bg-[repeating-linear-gradient(180deg,#059669_0px,#059669_48px,#047857_48px,#047857_96px)] px-2 py-6 sm:px-6">
+        <div className="relative overflow-hidden rounded-xl bg-[repeating-linear-gradient(180deg,#059669_0px,#059669_48px,#047857_48px,#047857_96px)] px-2 py-6 sm:px-6">
           <div aria-hidden className="pointer-events-none absolute inset-3 rounded-xl border-2 border-white/30" />
           <div aria-hidden className="pointer-events-none absolute inset-x-3 top-1/2 border-t-2 border-white/30" />
           <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white/30" />
@@ -597,7 +597,7 @@ export function AwardsEditor({
                         <span className="mt-1.5 line-clamp-2 rounded-md bg-emerald-950/55 px-1.5 py-0.5 text-[11px] font-bold leading-tight text-white">
                           {p ? p.name : "เลือก"}
                         </span>
-                        <span className="mt-0.5 text-[10px] font-black uppercase tracking-wider text-amber-200">
+                        <span className="mt-0.5 text-[10px] font-black text-amber-200">
                           {s.en} · {s.th}
                         </span>
                       </button>

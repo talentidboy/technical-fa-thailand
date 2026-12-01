@@ -80,7 +80,7 @@ export default async function CoachDataCheckPage({ searchParams }: { searchParam
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">ตรวจข้อมูลผู้ฝึกสอน</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">ตรวจข้อมูลผู้ฝึกสอน</h1>
         <p className="mt-1 text-sm text-slate-500">เก็บกวาดข้อมูลใบอนุญาตที่ซ้ำหรือไม่ครบ — กฎของระบบ: ผู้ฝึกสอน 1 คนมีใบอนุญาตได้ 1 ใบต่อ 1 ระดับ</p>
       </div>
 
@@ -91,7 +91,7 @@ export default async function CoachDataCheckPage({ searchParams }: { searchParam
           { n: noDate, label: "ใบที่ไม่มีวันที่ออก / วันหมดอายุ", href: href({ missing: "date" }) },
           { n: badDate, label: "ใบที่วันที่ผิด (ออกในอนาคต / หมดอายุก่อนออก)", href: href({ missing: "bad" }) },
         ].map((s) => (
-          <a key={s.label} href={s.href} className="rounded-2xl border border-slate-200 bg-white px-5 py-4 hover:border-slate-400">
+          <a key={s.label} href={s.href} className="rounded-xl border border-slate-200 bg-white px-5 py-4 hover:border-slate-400">
             <span className={`block text-3xl font-bold tabular-nums ${s.n ? "text-amber-600" : "text-emerald-600"}`}>{s.n.toLocaleString()}</span>
             <span className="text-sm text-slate-600">{s.label}</span>
           </a>
@@ -99,7 +99,7 @@ export default async function CoachDataCheckPage({ searchParams }: { searchParam
       </div>
 
       {/* ① เลขใบซ้ำ */}
-      <section id="duplicates" className="scroll-mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white">
+      <section id="duplicates" className="scroll-mt-6 overflow-hidden rounded-xl border border-slate-200 bg-white">
         <div className="border-b border-slate-100 px-5 py-4">
           <h2 className="flex items-center gap-2 font-bold text-slate-900">
             <Combine className="h-5 w-5 text-violet-600" />
@@ -120,7 +120,7 @@ export default async function CoachDataCheckPage({ searchParams }: { searchParam
               return (
                 <li key={`${g[0].licenseType}|${g[0].certificateNo}`} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3.5 text-sm">
                   <span className="w-36 flex-none">
-                    <span className="rounded-md bg-indigo-600 px-1.5 py-0.5 text-[11px] font-black text-white">{labelFor(LICENSE_TYPES, g[0].licenseType)}</span>
+                    <span className="rounded-md bg-indigo-600 px-1.5 py-0.5 text-[11px] font-bold text-white">{labelFor(LICENSE_TYPES, g[0].licenseType)}</span>
                     <span className="ml-1.5 font-semibold text-slate-800">{g[0].certificateNo}</span>
                   </span>
                   <span className="flex min-w-0 flex-1 flex-wrap gap-2">
@@ -138,7 +138,7 @@ export default async function CoachDataCheckPage({ searchParams }: { searchParam
                     })}
                   </span>
                   {others.map((o) => (
-                    <Link key={o} href={`/coaches/${keep}?mergeWith=${o}`} className="inline-flex items-center gap-1 rounded-lg bg-violet-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-violet-700">
+                    <Link key={o} href={`/coaches/${keep}?mergeWith=${o}`} className="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50">
                       รวมประวัติ #{o} → #{keep}
                       <ArrowRight className="h-3.5 w-3.5" />
                     </Link>
@@ -152,7 +152,7 @@ export default async function CoachDataCheckPage({ searchParams }: { searchParam
 
       {/* ② คนเดียวมีใบระดับเดียวกันหลายใบ (ปกติต้องเป็น 0) */}
       {sameLevel.length > 0 && (
-        <section className="overflow-hidden rounded-2xl border border-red-200 bg-white">
+        <section className="overflow-hidden rounded-xl border border-red-200 bg-white">
           <div className="border-b border-red-100 px-5 py-4">
             <h2 className="flex items-center gap-2 font-bold text-slate-900">
               <CopyX className="h-5 w-5 text-red-600" />
@@ -179,7 +179,7 @@ export default async function CoachDataCheckPage({ searchParams }: { searchParam
       )}
 
       {/* ③ ใบที่ข้อมูลไม่ครบ */}
-      <section id="incomplete" className="scroll-mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white">
+      <section id="incomplete" className="scroll-mt-6 overflow-hidden rounded-xl border border-slate-200 bg-white">
         <div className="border-b border-slate-100 px-5 py-4">
           <h2 className="flex items-center gap-2 font-bold text-slate-900">
             <FileQuestion className="h-5 w-5 text-amber-500" />
@@ -219,7 +219,7 @@ export default async function CoachDataCheckPage({ searchParams }: { searchParam
               return (
                 <li key={r.id} className="flex flex-wrap items-start gap-x-4 gap-y-1 px-5 py-3 text-sm">
                   <span className="w-12 flex-none pt-1.5">
-                    <span className="rounded-md bg-indigo-600 px-1.5 py-0.5 text-[11px] font-black text-white">{labelFor(LICENSE_TYPES, r.licenseType)}</span>
+                    <span className="rounded-md bg-indigo-600 px-1.5 py-0.5 text-[11px] font-bold text-white">{labelFor(LICENSE_TYPES, r.licenseType)}</span>
                   </span>
                   <span className="min-w-52 flex-1 pt-1">
                     <Link href={`/coaches/${r.coachId}`} className="font-medium text-slate-900 hover:text-indigo-700">

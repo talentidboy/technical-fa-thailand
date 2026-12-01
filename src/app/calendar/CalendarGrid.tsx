@@ -2,7 +2,7 @@
 
 import { useRef, useState, useTransition, Fragment } from "react";
 import { createPortal } from "react-dom";
-import { CalendarDays, Trash2, X, ExternalLink, Plus } from "lucide-react";
+import { Trash2, X, ExternalLink, Plus } from "lucide-react";
 import { createEvent, updateEvent, deleteEvent } from "./actions";
 import { Field, SelectField } from "@/components/FormField";
 import ColorField from "./ColorField";
@@ -221,11 +221,8 @@ export default function CalendarGrid({
   }
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
       <div className="flex items-center gap-2 border-b border-slate-100 px-6 py-4">
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
-          <CalendarDays className="h-4 w-4" />
-        </div>
         <div>
           <h2 className="font-semibold text-slate-900">
             ปฏิทิน {MONTH_LABELS[selectedMonth - 1]} {year}
@@ -390,7 +387,7 @@ export default function CalendarGrid({
           onClick={closeEdit}
         >
           <div
-            className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl"
+            className="w-full max-w-lg rounded-xl bg-white p-6 shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-4 flex items-center justify-between">
@@ -497,7 +494,7 @@ export default function CalendarGrid({
                   type="button"
                   onClick={handleSave}
                   disabled={pending}
-                  className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm shadow-indigo-200 transition-colors hover:bg-indigo-700 disabled:opacity-50"
+                  className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-700 disabled:opacity-50"
                 >
                   {pending ? "กำลังบันทึก..." : "บันทึก"}
                 </button>
@@ -513,7 +510,7 @@ export default function CalendarGrid({
           onClick={closeAdd}
         >
           <div
-            className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl"
+            className="w-full max-w-lg rounded-xl bg-white p-6 shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-4 flex items-center justify-between">
@@ -578,7 +575,7 @@ export default function CalendarGrid({
                 type="button"
                 onClick={handleCreate}
                 disabled={pending}
-                className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm shadow-indigo-200 transition-colors hover:bg-indigo-700 disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-700 disabled:opacity-50"
               >
                 <Plus className="h-4 w-4" />
                 {pending ? "กำลังเพิ่ม..." : "เพิ่มกิจกรรม"}

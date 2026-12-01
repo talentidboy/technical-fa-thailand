@@ -104,10 +104,9 @@ export default async function PlayAndLearnManagePage({ searchParams }: { searchP
     <div className="min-h-screen bg-slate-50">
       <div className="mx-auto max-w-5xl px-6 py-8">
         <div>
-          <p className="text-sm font-semibold text-pink-600">จัดการหน้า Play and Learn</p>
-          <h1 className="mt-1 text-2xl font-bold text-slate-900">{TABS.find((t) => t.key === tab)?.label}</h1>
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">{TABS.find((t) => t.key === tab)?.label}</h1>
           <p className="mt-1 text-sm text-slate-500">
-            เลือกหมวดจากแถบซ้าย · บันทึกแล้วแสดงผลทันที · หมวดที่ยังไม่มีรายการ (หรือซ่อนไว้ทั้งหมด) จะไม่แสดงบนหน้าเว็บ
+            บันทึกแล้วแสดงบนหน้าเว็บทันที · หมวดที่ไม่มีรายการ (หรือซ่อนทั้งหมด) จะไม่แสดง
           </p>
         </div>
 
@@ -119,7 +118,7 @@ export default async function PlayAndLearnManagePage({ searchParams }: { searchP
                 key={key}
                 href={`/play-and-learn/manage?tab=${key}`}
                 aria-current={key === tab ? "page" : undefined}
-                className={`rounded-lg border px-3 py-1.5 text-sm font-medium ${key === tab ? "border-pink-500 bg-pink-500 text-white" : "border-slate-200 bg-white text-slate-600"}`}
+                className={`rounded-lg border px-3 py-1.5 text-sm font-medium ${key === tab ? "border-slate-300 bg-slate-100 text-slate-900" : "border-slate-200 bg-white text-slate-600"}`}
               >
                 {label}
               </Link>
@@ -140,7 +139,7 @@ export default async function PlayAndLearnManagePage({ searchParams }: { searchP
 
 function Card({ title, hint, children }: { title: string; hint?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
       <div className="border-b border-slate-100 bg-slate-50 px-6 py-3.5">
         <h2 className="font-semibold text-slate-900">{title}</h2>
         {hint && <p className="mt-0.5 text-xs text-slate-500">{hint}</p>}
@@ -163,14 +162,9 @@ function TextArea({ label, name, defaultValue, rows = 3, required, hint, placeho
   );
 }
 
-function SubmitButton({ children, tone = "pink" }: { children: React.ReactNode; tone?: "pink" | "indigo" }) {
+function SubmitButton({ children }: { children: React.ReactNode }) {
   return (
-    <button
-      type="submit"
-      className={`inline-flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-colors ${
-        tone === "pink" ? "bg-pink-500 shadow-pink-200 hover:bg-pink-600" : "bg-indigo-600 shadow-indigo-200 hover:bg-indigo-700"
-      }`}
-    >
+    <button type="submit" className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-700">
       {children}
     </button>
   );
@@ -280,15 +274,15 @@ async function CentersTab() {
   const centers = await prisma.playAndLearnCenter.findMany({ orderBy: [{ sortOrder: "asc" }, { id: "asc" }] });
   return (
     <div className="space-y-5">
-      <details className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <details className="overflow-hidden rounded-xl border border-slate-200 bg-white">
         <summary className="flex cursor-pointer items-center gap-2 px-6 py-4 text-sm font-semibold text-slate-900">
-          <Plus className="h-4 w-4 text-pink-500" />
+          <Plus className="h-4 w-4 text-slate-400" />
           เพิ่มศูนย์ฝึกใหม่
         </summary>
         <PlForm action={createCenter} resetOnSuccess successText="เพิ่มศูนย์ฝึกแล้ว" className="grid grid-cols-1 gap-4 border-t border-slate-100 p-6 sm:grid-cols-2">
           <CenterFields />
           <div className="sm:col-span-2">
-            <SubmitButton tone="indigo">
+            <SubmitButton>
               <Plus className="h-4 w-4" />
               เพิ่มศูนย์ฝึก
             </SubmitButton>
@@ -300,11 +294,11 @@ async function CentersTab() {
         <Empty>ยังไม่มีศูนย์ฝึก</Empty>
       ) : (
         centers.map((center) => (
-          <div key={center.id} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <div key={center.id} className="overflow-hidden rounded-xl border border-slate-200 bg-white">
             <div className="flex items-center justify-between gap-3 px-6 py-3.5">
               <div className="flex min-w-0 items-center gap-3">
                 <Thumb src={center.imageUrl}>
-                  <MapPin className="h-5 w-5 text-pink-400" />
+                  <MapPin className="h-5 w-5 text-slate-400" />
                 </Thumb>
                 <div className="min-w-0">
                   <p className="truncate font-semibold text-slate-900">{center.name}</p>
@@ -412,14 +406,14 @@ function ItemFields({ kind, item }: { kind: PlKind; item?: PlayAndLearnItem }) {
 
 function Thumb({ src, children }: { src?: string | null; children: React.ReactNode }) {
   return (
-    <span className="relative flex h-12 w-12 flex-none items-center justify-center overflow-hidden rounded-xl bg-pink-50">
+    <span className="relative flex h-12 w-12 flex-none items-center justify-center overflow-hidden rounded-lg bg-slate-100">
       {src ? <Image src={src} alt="" fill sizes="48px" className="object-cover" /> : children}
     </span>
   );
 }
 
 function Empty({ children }: { children: React.ReactNode }) {
-  return <p className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center text-sm text-slate-400">{children}</p>;
+  return <p className="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center text-sm text-slate-400">{children}</p>;
 }
 
 function ItemControls({ item, index, total, sortable }: { item: PlayAndLearnItem; index: number; total: number; sortable: boolean }) {
@@ -489,7 +483,7 @@ function ItemSummary({ item }: { item: PlayAndLearnItem }) {
         </span>
       ) : (
         <Thumb src={item.imageUrl}>
-          <KindIcon className="h-5 w-5 text-pink-400" />
+          <KindIcon className="h-5 w-5 text-slate-400" />
         </Thumb>
       )}
       <div className="min-w-0">
@@ -513,7 +507,7 @@ async function ItemsTab({ kind }: { kind: PlKind }) {
   return (
     <div className="space-y-5">
       {kind === "PASSPORT" && items.length === 0 && (
-        <div className="flex flex-col gap-3 rounded-2xl border border-purple-200 bg-purple-50 p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 rounded-xl border border-purple-200 bg-purple-50 p-5 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-purple-900">
             ตอนนี้หน้าเว็บแสดงพาสปอร์ต {DEFAULT_PASSPORT.length} บทเดิมอยู่ — นำเข้ามาเพื่อแก้ไขชื่อบท ไอคอน หรือเปลี่ยนไฟล์ PDF ได้
           </p>
@@ -527,16 +521,16 @@ async function ItemsTab({ kind }: { kind: PlKind }) {
       )}
       {kind === "EVENT" && <p className="text-xs text-slate-500">กิจกรรมเรียงตามวันที่ให้อัตโนมัติ — ที่กำลังจะมาถึงขึ้นก่อน ตามด้วยที่ผ่านมาแล้ว</p>}
 
-      <details open={kind !== "PASSPORT"} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <details open={kind !== "PASSPORT"} className="overflow-hidden rounded-xl border border-slate-200 bg-white">
         <summary className="flex cursor-pointer items-center gap-2 px-6 py-4 text-sm font-semibold text-slate-900">
-          <Plus className="h-4 w-4 text-pink-500" />
+          <Plus className="h-4 w-4 text-slate-400" />
           เพิ่ม{label}
         </summary>
         <PlForm action={createItem} resetOnSuccess successText="เพิ่มแล้ว" className="grid grid-cols-1 gap-4 border-t border-slate-100 p-6 sm:grid-cols-2">
           <input type="hidden" name="kind" value={kind} />
           <ItemFields kind={kind} />
           <div className="sm:col-span-2">
-            <SubmitButton tone="indigo">
+            <SubmitButton>
               <Plus className="h-4 w-4" />
               เพิ่ม
             </SubmitButton>
@@ -549,7 +543,7 @@ async function ItemsTab({ kind }: { kind: PlKind }) {
       ) : (
         <div className="space-y-3">
           {list.map((item, i) => (
-            <div key={item.id} className={`overflow-hidden rounded-2xl border bg-white shadow-sm ${item.published ? "border-slate-200" : "border-amber-200 bg-amber-50/30"}`}>
+            <div key={item.id} className={`overflow-hidden rounded-xl border bg-white ${item.published ? "border-slate-200" : "border-amber-200 bg-amber-50/30"}`}>
               <div className="flex items-center justify-between gap-3 px-5 py-3">
                 <ItemSummary item={item} />
                 <ItemControls item={item} index={i} total={list.length} sortable={sortable} />
@@ -605,7 +599,7 @@ async function PhotosTab() {
       ) : (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
           {photos.map((photo, i) => (
-            <div key={photo.id} className={`overflow-hidden rounded-2xl border bg-white shadow-sm ${photo.published ? "border-slate-200" : "border-amber-300"}`}>
+            <div key={photo.id} className={`overflow-hidden rounded-xl border bg-white ${photo.published ? "border-slate-200" : "border-amber-300"}`}>
               <div className="relative aspect-4/3 bg-slate-100">
                 {photo.imageUrl && <Image src={photo.imageUrl} alt={photo.title || "รูปกิจกรรม"} fill sizes="(min-width: 1024px) 240px, 50vw" className={`object-cover ${photo.published ? "" : "opacity-50"}`} />}
                 {!photo.published && <span className="absolute left-2 top-2 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-700">ซ่อนอยู่</span>}

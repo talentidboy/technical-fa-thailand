@@ -1,4 +1,6 @@
 import { CoachReportDashboard } from "@/components/CoachReportDashboard";
+import { PageHeader, Tabs } from "@/components/admin/ui";
+import { DASHBOARD_TABS } from "../tabs";
 import {
   getCoachPage,
   getCoachAggregates,
@@ -63,6 +65,10 @@ export default async function DashboardReportPage({
 
   return (
     <div className="space-y-6">
+      <div>
+        <PageHeader title="แดชบอร์ด" description="กรองและสำรวจข้อมูลผู้ฝึกสอนทั้งระบบ" />
+        <Tabs tabs={DASHBOARD_TABS} active="report" />
+      </div>
       <CoachReportDashboard
         filters={filters}
         sortKey={sortKey}

@@ -30,7 +30,7 @@ export default async function CoachCardPage({
         กลับไปหน้าโปรไฟล์
       </Link>
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-10 shadow-sm">
+      <div className="rounded-xl border border-slate-200 bg-white p-10">
         <CoachCard
           name={coachName(coach)}
           afcId={coach.afcId ?? ""}

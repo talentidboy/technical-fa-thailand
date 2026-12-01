@@ -2,7 +2,6 @@
 
 import { useState, useTransition } from "react";
 import {
-  KeyRound,
   UserRound,
   Copy,
   Check,
@@ -106,11 +105,8 @@ export function CoachAccountPanel({
   );
 
   return (
-    <div className="rounded-2xl border border-indigo-200 bg-white shadow-sm">
+    <div className="rounded-xl border border-indigo-200 bg-white">
       <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-6 py-4">
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
-          <KeyRound className="h-4 w-4" />
-        </div>
         <h2 className="mr-auto font-semibold text-slate-900">บัญชีเข้าสู่ระบบของโค้ช</h2>
         {account ? (
           <span
@@ -179,7 +175,7 @@ export function CoachAccountPanel({
                 type="button"
                 disabled={pending}
                 onClick={() => run(() => createCoachLogin(coachId, username, password))}
-                className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-indigo-200 hover:bg-indigo-700 disabled:opacity-60"
+                className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
               >
                 {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <UserRound className="h-4 w-4" />}
                 สร้างบัญชี
@@ -210,15 +206,15 @@ export function CoachAccountPanel({
             </p>
 
             {mode === "reset" && (
-              <div className="space-y-3 rounded-xl bg-amber-50 p-4 ring-1 ring-amber-200">
-                <p className="text-sm font-medium text-amber-900">ตั้งรหัสผ่านใหม่ (อุปกรณ์ที่ล็อกอินค้างไว้จะถูกออกจากระบบ)</p>
+              <div className="space-y-3 rounded-xl bg-slate-50 p-4 ring-1 ring-slate-200">
+                <p className="text-sm font-medium text-slate-800">ตั้งรหัสผ่านใหม่ (อุปกรณ์ที่ล็อกอินค้างไว้จะถูกออกจากระบบ)</p>
                 {passwordField}
                 <div className="flex gap-2">
                   <button
                     type="button"
                     disabled={pending}
                     onClick={() => run(() => resetCoachLogin(coachId, password))}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-600 disabled:opacity-60"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-60"
                   >
                     {pending && <Loader2 className="h-4 w-4 animate-spin" />}
                     บันทึกรหัสผ่านใหม่
@@ -260,7 +256,7 @@ export function CoachAccountPanel({
                   }}
                   className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
                 >
-                  <RotateCcw className="h-4 w-4 text-amber-600" />
+                  <RotateCcw className="h-4 w-4" />
                   ตั้งรหัสผ่านใหม่
                 </button>
                 <button

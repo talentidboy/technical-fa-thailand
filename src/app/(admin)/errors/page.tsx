@@ -29,7 +29,7 @@ export default async function ErrorsPage({ searchParams }: { searchParams: Promi
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">บันทึกข้อผิดพลาด</h1>
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">บันทึกข้อผิดพลาด</h1>
           <p className="mt-1 text-sm text-slate-500">
             ทุกครั้งที่ระบบเกิดข้อผิดพลาด (ทั้งฝั่งเซิร์ฟเวอร์และหน้าที่ผู้ใช้เห็น) จะถูกบันทึกที่นี่ — error เดิมภายใน 1 ชั่วโมงรวมเป็นรายการเดียว
           </p>
@@ -37,7 +37,7 @@ export default async function ErrorsPage({ searchParams }: { searchParams: Promi
         <div className="flex flex-wrap gap-2">
           {openCount > 0 && (
             <form action={resolveAllErrors}>
-              <button type="submit" className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700">
+              <button type="submit" className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
                 <Check className="h-4 w-4" />
                 แก้แล้วทั้งหมด ({openCount})
               </button>
@@ -75,14 +75,14 @@ export default async function ErrorsPage({ searchParams }: { searchParams: Promi
       </div>
 
       {logs.length === 0 ? (
-        <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
+        <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
           <ShieldCheck className="h-10 w-10 text-emerald-500" />
           <p className="font-semibold text-slate-700">{showAll ? "ยังไม่มีบันทึกข้อผิดพลาด" : "ไม่มีข้อผิดพลาดที่ยังไม่แก้"}</p>
         </div>
       ) : (
         <ul className="space-y-3">
           {logs.map((e) => (
-            <li key={e.id} className={`rounded-2xl border bg-white p-4 shadow-sm ${e.resolved ? "border-slate-200 opacity-60" : "border-red-200"}`}>
+            <li key={e.id} className={`rounded-xl border bg-white p-4 ${e.resolved ? "border-slate-200 opacity-60" : "border-red-200"}`}>
               <div className="flex flex-wrap items-start gap-3">
                 <span
                   className={`inline-flex flex-none items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold ${

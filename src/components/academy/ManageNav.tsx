@@ -11,14 +11,13 @@ import { SidebarShell } from "@/components/admin/SidebarShell";
 
 type Counts = { applications: number; accounts: number; expiring: number };
 
-// สีไอคอนประจำเมนู (ตรงกับการ์ดงานในหน้าภาพรวม)
 const ITEMS = [
-  { href: "/academies/manage", label: "ภาพรวม", hint: "วันนี้ต้องทำอะไร", icon: LayoutDashboard, exact: true, color: "#7cc4f0" },
-  { href: "/academies/manage/academies", label: "อคาเดมี", hint: "ค้นหา ดู แก้ไขข้อมูล เพิ่มใหม่", icon: Building2, color: "#5eead4" },
-  { href: "/academies/manage/licences", label: "ใบอนุญาต", hint: "ดูวันหมดอายุ ต่ออายุ", icon: BadgeCheck, count: "expiring" as const, color: "#fcd34d" },
-  { href: "/academies/manage/applications", label: "ใบสมัคร", hint: "ตรวจเอกสารที่อคาเดมีส่งมา", icon: FileCheck2, count: "applications" as const, color: "#93c5fd" },
-  { href: "/academies/manage/accounts", label: "บัญชีอคาเดมี", hint: "อนุมัติ สร้างบัญชี ตั้งรหัสผ่าน", icon: UserCheck, count: "accounts" as const, color: "#c4b5fd" },
-  { href: "/academies/manage/activity", label: "บันทึกการแก้ไข", hint: "ใครทำอะไร เมื่อไร", icon: History, color: "#cbd5e1" },
+  { href: "/academies/manage", label: "ภาพรวม", icon: LayoutDashboard, exact: true },
+  { href: "/academies/manage/academies", label: "อคาเดมี", icon: Building2 },
+  { href: "/academies/manage/licences", label: "ใบอนุญาต", icon: BadgeCheck, count: "expiring" as const },
+  { href: "/academies/manage/applications", label: "ใบสมัคร", icon: FileCheck2, count: "applications" as const },
+  { href: "/academies/manage/accounts", label: "บัญชีอคาเดมี", icon: UserCheck, count: "accounts" as const },
+  { href: "/academies/manage/activity", label: "บันทึกการแก้ไข", icon: History },
 ];
 
 // เมนูหลักของหน้าจัดการ: โครงเดียวกับระบบจัดการทุกหมวด — จอใหญ่เป็นแถบซ้าย · มือถือเป็นแถบบน + เมนูลิ้นชัก (มีปุ่มสลับระบบและทางออกครบ)
@@ -43,8 +42,9 @@ export function ManageNav({ counts, email, isAdmin }: { counts: Counts; email: s
       <div className="flex-none px-3">
         <AdminSwitcher current="academy" isAdmin={isAdmin} wide />
       </div>
-      <nav aria-label="เมนูจัดการ" className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
-        {ITEMS.map(({ href, label, hint, icon: Icon, exact, count, color }) => {
+      <nav aria-label="เมนูจัดการ" className="flex-1 space-y-0.5 overflow-y-auto px-3 py-4">
+        <p className="px-3 pb-1.5 text-[11px] font-semibold text-white/40">เมนู</p>
+        {ITEMS.map(({ href, label, icon: Icon, exact, count }) => {
           const active = isActive(href, exact);
           const n = count ? counts[count] : 0;
           return (
@@ -52,16 +52,13 @@ export function ManageNav({ counts, email, isAdmin }: { counts: Counts; email: s
               key={href}
               href={href}
               aria-current={active ? "page" : undefined}
-              className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors ${
-                active ? "bg-[#1e96dc] text-white shadow-[0_6px_16px_-8px_#1e96dc]" : "text-white/80 hover:bg-white/10 hover:text-white"
+              className={`flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition-colors ${
+                active ? "bg-white text-[#0b1220]" : "text-white/75 hover:bg-white/10 hover:text-white"
               }`}
             >
-              <Icon className="h-[1.1rem] w-[1.1rem] flex-none" style={active ? undefined : { color }} />
-              <span className="flex-1 leading-tight">
-                {label}
-                <span className={`mt-0.5 block text-[11px] font-normal ${active ? "text-white/85" : "text-white/50"}`}>{hint}</span>
-              </span>
-              {n > 0 && <span className="rounded-full bg-[#ffd426] px-2 text-[11px] font-bold text-[#0b1220]">{n}</span>}
+              <Icon className={`h-4.5 w-4.5 flex-none ${active ? "text-[#0b1220]" : "text-white/45"}`} />
+              <span className="flex-1">{label}</span>
+              {n > 0 && <span className="rounded bg-amber-400 px-1.5 py-0.5 text-[11px] font-bold leading-none text-[#0b1220]">{n}</span>}
             </Link>
           );
         })}

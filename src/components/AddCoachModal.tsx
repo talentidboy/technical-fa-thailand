@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { UserPlus, X } from "lucide-react";
+import { btn } from "@/components/admin/ui";
 import { Field, SelectField } from "@/components/FormField";
 import { ThaiAddressFields } from "@/components/ThaiAddressFields";
 import { ThaiFileInput } from "@/components/ThaiInputs";
@@ -30,7 +31,7 @@ export function AddCoachModal({
       <button
         type="button"
         onClick={() => dialogRef.current?.showModal()}
-        className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm shadow-indigo-200 transition-colors hover:bg-indigo-700"
+        className={btn.primary}
       >
         <UserPlus className="h-4 w-4" />
         เพิ่มผู้ฝึกสอนใหม่
@@ -41,15 +42,10 @@ export function AddCoachModal({
         onClick={(e) => {
           if (e.target === dialogRef.current) dialogRef.current?.close();
         }}
-        className="m-auto w-full max-w-3xl rounded-2xl border border-slate-200 bg-white p-0 shadow-2xl backdrop:bg-slate-900/60 backdrop:backdrop-blur-sm"
+        className="m-auto w-full max-w-3xl rounded-xl border border-slate-200 bg-white p-0 shadow-xl backdrop:bg-slate-900/50"
       >
         <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
-          <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
-              <UserPlus className="h-4 w-4" />
-            </div>
-            <h2 className="font-semibold text-slate-900">เพิ่มผู้ฝึกสอนใหม่</h2>
-          </div>
+          <h2 className="font-semibold text-slate-900">เพิ่มผู้ฝึกสอนใหม่</h2>
           <button
             type="button"
             onClick={() => dialogRef.current?.close()}
@@ -95,7 +91,7 @@ export function AddCoachModal({
           </div>
           <button
             type="submit"
-            className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm shadow-indigo-200 transition-colors hover:bg-indigo-700"
+            className={btn.primary}
           >
             <UserPlus className="h-4 w-4" />
             เพิ่มผู้ฝึกสอน

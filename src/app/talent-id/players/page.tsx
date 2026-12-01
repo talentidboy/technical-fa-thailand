@@ -109,7 +109,7 @@ export default async function TalentIdPlayersPage({
   return (
     <div>
       <Breadcrumb items={[{ label: "Talent ID", href: "/talent-id" }, { label: "ผู้เล่นทั้งหมด" }]} />
-      <TalentPageHead eyebrow="Player database" title="ผู้เล่นทั้งหมด" sub="ค้นหาและกรองรายชื่อนักกีฬาในระบบ Talent ID — ดึงข้อมูลตรงจาก Airtable ทุกครั้ง" />
+      <TalentPageHead title="ผู้เล่นทั้งหมด" sub="ค้นหาและกรองรายชื่อนักกีฬาในระบบ Talent ID — ดึงข้อมูลตรงจาก Airtable ทุกครั้ง" />
 
       {loadError ? (
         <div className="rounded-xl border border-dashed border-red-400/30 bg-red-400/5 px-6 py-10 text-center text-sm text-red-300">

@@ -77,11 +77,11 @@ export function SessionForm({
                 aria-pressed={course === l}
                 className={`rounded-xl border px-2 py-3 text-center transition-colors ${
                   course === l
-                    ? "border-indigo-600 bg-indigo-600 text-white shadow-sm shadow-indigo-200"
+                    ? "border-indigo-600 bg-indigo-600 text-white"
                     : "border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:bg-indigo-50"
                 }`}
               >
-                <span className="block text-lg font-black leading-none">{l}</span>
+                <span className="block text-lg font-bold leading-none">{l}</span>
                 <span className={`mt-1 block text-[10px] ${course === l ? "text-indigo-100" : "text-slate-400"}`}>
                   {l === "G" ? "Grassroots" : "AFC License"}
                 </span>
@@ -158,7 +158,7 @@ export function SessionForm({
       <button
         type="submit"
         disabled={pending}
-        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-sm shadow-indigo-200 transition-colors hover:bg-indigo-700 disabled:opacity-60 sm:w-auto"
+        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-indigo-700 disabled:opacity-60 sm:w-auto"
       >
         {pending ? (
           <Loader2 className="h-4 w-4 animate-spin" />

@@ -5,6 +5,7 @@ import { Trophy, Map as MapIcon } from "lucide-react";
 // สลับดูรอบชิงแชมป์ประเทศ / รอบภูมิภาค — ทุกหน้าที่มีสถิติใช้ตัวเดียวกันนี้ (วางบนฮีโร่สีเข้ม)
 // เป็นลิงก์ธรรมดา (?stage=) ให้แชร์ลิงก์รอบที่ต้องการได้ และเซิร์ฟเวอร์กรองข้อมูลตามรอบได้ตั้งแต่ต้น
 // variant "light" — สำหรับวางบนพื้นขาว/เทา (หน้าแรกที่ฮีโร่เป็นภาพแบนเนอร์ ไม่มีที่ว่างให้วางบนพื้นเข้ม)
+// variant "admin" — หน้าจัดการ: ปุ่มสลับแบบกระชับ ภาษาไทยอย่างเดียว
 export function StageSwitcher({
   stage,
   basePath,
@@ -12,8 +13,28 @@ export function StageSwitcher({
 }: {
   stage: G15Stage;
   basePath: string;
-  variant?: "dark" | "light";
+  variant?: "dark" | "light" | "admin";
 }) {
+  if (variant === "admin") {
+    return (
+      <div className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5">
+        {STAGES.map((s) => {
+          const active = s.key === stage;
+          return (
+            <Link
+              key={s.key}
+              href={withStage(basePath, s.key)}
+              scroll={false}
+              aria-current={active ? "page" : undefined}
+              className={`whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${active ? "bg-slate-100 text-slate-900" : "text-slate-500 hover:text-slate-900"}`}
+            >
+              {s.label}
+            </Link>
+          );
+        })}
+      </div>
+    );
+  }
   const light = variant === "light";
   return (
     <div

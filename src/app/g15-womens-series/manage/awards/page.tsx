@@ -56,7 +56,7 @@ export default async function G15AwardsManagePage() {
       <main className="mx-auto max-w-5xl space-y-8 px-4 py-8 sm:px-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="flex items-center gap-2 text-2xl font-bold text-slate-900">
+            <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight text-slate-900">
               <Award className="h-6 w-6 text-amber-500" />
               รางวัล &amp; ทีมยอดเยี่ยม
             </h1>

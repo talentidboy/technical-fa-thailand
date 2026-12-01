@@ -164,7 +164,7 @@ export function LineupEditor({
           type="button"
           disabled={pending || !dirty}
           onClick={save}
-          className="inline-flex items-center gap-2 rounded-lg bg-sky-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm shadow-sky-200 transition-colors hover:bg-sky-700 disabled:opacity-50"
+          className="inline-flex items-center gap-2 rounded-lg bg-g15-600 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-g15-700 disabled:opacity-50"
         >
           {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
           บันทึกไลน์อัพ

@@ -34,7 +34,6 @@ import { QuickScoreRow } from "@/components/g15/QuickScoreRow";
 import { ActionForm } from "@/components/g15/ActionForm";
 import { FormWithToast } from "@/components/g15/FormWithToast";
 import { ModalTrigger } from "@/components/Modal";
-import { KnockoutBracket } from "@/components/g15/KnockoutBracket";
 import { TeamBadge } from "@/components/g15/TeamBadge";
 import { Field } from "@/components/FormField";
 import { TeamOfRoundPitch } from "@/components/g15/TeamOfRoundPitch";
@@ -67,6 +66,8 @@ function dayLabel(date: Date) {
     month: "long",
   });
 }
+
+const TIE_LABEL = { SF1: "รอบรองชนะเลิศ", SF2: "รอบรองชนะเลิศ", THIRD: "ชิงอันดับ 3", FINAL: "ชิงชนะเลิศ" } as const;
 
 export async function NationalManage() {
   const [teams, matches, allStars, nationalPlayers] = await Promise.all([
@@ -239,7 +240,7 @@ export async function NationalManage() {
             <div className="sm:col-span-2">
               <button
                 type="submit"
-                className="rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm shadow-emerald-200 transition-colors hover:bg-emerald-700"
+                className="rounded-lg bg-g15-600 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-g15-700"
               >
                 บันทึกการแก้ไข
               </button>
@@ -262,7 +263,7 @@ export async function NationalManage() {
 
   // ===== ฟอร์มสร้างนัดน็อกเอาต์อัตโนมัติ =====
   const generator = (phase: "SEMI" | "FINAL", ties: BracketTie[], enabled: boolean, hint: string) => (
-    <ActionForm action={generateKnockoutMatches} successText="สร้างนัดเรียบร้อย" className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <ActionForm action={generateKnockoutMatches} successText="สร้างนัดเรียบร้อย" className="rounded-xl border border-slate-200 bg-white p-5">
       <input type="hidden" name="phase" value={phase} />
       <div className="flex items-center gap-2">
         <Wand2 className="h-4 w-4 text-g15-600" />
@@ -325,7 +326,7 @@ export async function NationalManage() {
       {venueDatalist}
 
       {/* ความคืบหน้า */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="rounded-xl border border-slate-200 bg-white p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-semibold text-slate-900">ความคืบหน้ารอบชิงแชมป์ประเทศ</h2>
           {champion && (
@@ -345,7 +346,7 @@ export async function NationalManage() {
                   s.done
                     ? "bg-emerald-50 text-emerald-700"
                     : isCurrent
-                      ? "bg-g15-600 text-white shadow-sm shadow-g15-200"
+                      ? "bg-g15-600 text-white"
                       : "bg-slate-50 text-slate-400"
                 }`}
               >
@@ -367,8 +368,8 @@ export async function NationalManage() {
       <section className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <CalendarDays className="h-5 w-5 text-g15-600" />
-            <h2 className="text-lg font-bold text-slate-900">นัดการแข่งขันและผล</h2>
+            <CalendarDays className="h-4.5 w-4.5 text-slate-400" />
+            <h2 className="text-base font-semibold text-slate-900">นัดการแข่งขันและผล</h2>
           </div>
           <ModalTrigger
             label="เพิ่มนัดการแข่งขัน (รอบชิงแชมป์ประเทศ)"
@@ -400,7 +401,7 @@ export async function NationalManage() {
         </p>
 
         {matches.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-10 text-center text-sm text-slate-500">
+          <p className="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-10 text-center text-sm text-slate-500">
             ยังไม่มีนัดการแข่งขันรอบชิงแชมป์ประเทศ
           </p>
         ) : (
@@ -412,7 +413,7 @@ export async function NationalManage() {
               return (
                 <div
                   key={key}
-                  className={`overflow-hidden rounded-2xl border bg-white shadow-sm ${isToday ? "border-g15-300 ring-2 ring-g15-100" : "border-slate-200"}`}
+                  className={`overflow-hidden rounded-xl border bg-white ${isToday ? "border-g15-300 ring-2 ring-g15-100" : "border-slate-200"}`}
                 >
                   <div className="flex items-center gap-2 border-b border-slate-100 bg-slate-50 px-5 py-2.5">
                     <p className="text-sm font-semibold text-slate-800">{dayLabel(dayMatches[0].matchDate!)}</p>
@@ -426,7 +427,7 @@ export async function NationalManage() {
               );
             })}
             {undated.length > 0 && (
-              <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+              <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
                 <div className="border-b border-slate-100 bg-slate-50 px-5 py-2.5 text-sm font-semibold text-slate-800">
                   ยังไม่กำหนดวันแข่ง
                 </div>
@@ -440,10 +441,41 @@ export async function NationalManage() {
       {/* รอบน็อกเอาต์ */}
       <section className="space-y-4">
         <div className="flex items-center gap-2">
-          <GitBranch className="h-5 w-5 text-g15-600" />
-          <h2 className="text-lg font-bold text-slate-900">รอบน็อกเอาต์</h2>
+          <GitBranch className="h-4.5 w-4.5 text-slate-400" />
+          <h2 className="text-base font-semibold text-slate-900">รอบน็อกเอาต์</h2>
         </div>
-        <KnockoutBracket ties={bracket} />
+        <ul className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white text-sm">
+          {bracket.map((t) => {
+            const side = (x: (typeof t)["home"]) => (
+              <span className={`truncate ${x.isWinner ? "font-semibold text-slate-900" : x.team ? "text-slate-700" : "text-slate-400"}`}>{x.team?.name ?? x.placeholder}</span>
+            );
+            const score = t.isFinished
+              ? `${t.home.score ?? 0} – ${t.away.score ?? 0}${t.home.penalty != null && t.away.penalty != null ? ` (ลูกโทษ ${t.home.penalty}–${t.away.penalty})` : ""}`
+              : "พบ";
+            const row = (
+              <>
+                <span className="text-xs text-slate-500">
+                  คู่ที่ {t.matchNo} · {TIE_LABEL[t.key]}
+                </span>
+                <span className="flex min-w-0 justify-end">{side(t.home)}</span>
+                <span className={`text-center tabular-nums ${t.isFinished ? "font-semibold text-slate-900" : "text-slate-400"}`}>{score}</span>
+                <span className="flex min-w-0">{side(t.away)}</span>
+              </>
+            );
+            const cls = "grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-3 gap-y-1 px-5 py-2.5 sm:grid-cols-[10rem_minmax(0,1fr)_auto_minmax(0,1fr)] [&>span:first-child]:col-span-3 sm:[&>span:first-child]:col-span-1";
+            return (
+              <li key={t.key}>
+                {t.matchId ? (
+                  <Link href={`/g15-womens-series/manage/matches/${t.matchId}`} className={`${cls} hover:bg-slate-50`}>
+                    {row}
+                  </Link>
+                ) : (
+                  <div className={cls}>{row}</div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {generator(
             "SEMI",
@@ -467,28 +499,26 @@ export async function NationalManage() {
       {/* รางวัลประจำทัวร์นาเมนต์ + Best XI — หน้าแยก */}
       <Link
         href="/g15-womens-series/manage/awards"
-        className="group flex items-center gap-4 rounded-2xl bg-linear-to-r from-g15-950 via-g15-800 to-g15-600 p-5 text-white shadow-lg shadow-g15-900/20 transition-transform hover:-translate-y-0.5"
+        className="group flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-5 py-4 transition-colors hover:border-slate-300"
       >
-        <span className="flex h-12 w-12 flex-none items-center justify-center rounded-xl bg-linear-to-br from-amber-300 to-amber-500 text-amber-950 shadow-md">
-          <Award className="h-6 w-6" />
-        </span>
+        <Award className="h-5 w-5 flex-none text-slate-400" />
         <span className="min-w-0 flex-1">
-          <span className="block font-bold">รางวัล &amp; ทีมยอดเยี่ยม (Best XI)</span>
-          <span className="block text-xs text-g15-200">
+          <span className="block font-medium text-slate-900 group-hover:underline">รางวัลและทีมยอดเยี่ยม (Best XI)</span>
+          <span className="block text-xs text-slate-500">
             แชมป์ / รองแชมป์ / อันดับ 3 · MVP · ดาวซัลโว · ผู้รักษาประตูยอดเยี่ยม · น้ำใจนักกีฬา · รางวัลผู้ฝึกสอน · Best XI 4-3-3
           </span>
         </span>
-        <ChevronRight className="h-5 w-5 flex-none text-white/60 transition-transform group-hover:translate-x-0.5" />
+        <ChevronRight className="h-5 w-5 flex-none text-slate-300 group-hover:text-slate-600" />
       </Link>
 
       {/* ทีมยอดเยี่ยมประจำรอบ */}
       <section className="space-y-4">
         <div className="flex items-center gap-2">
-          <Star className="h-5 w-5 text-amber-500" />
-          <h2 className="text-lg font-bold text-slate-900">ทีมยอดเยี่ยมประจำรอบ</h2>
+          <Star className="h-4.5 w-4.5 text-slate-400" />
+          <h2 className="text-base font-semibold text-slate-900">ทีมยอดเยี่ยมประจำรอบ</h2>
         </div>
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <ActionForm action={saveTeamOfRound} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <ActionForm action={saveTeamOfRound} className="rounded-xl border border-slate-200 bg-white p-5">
             <input type="hidden" name="stage" value="NATIONAL" />
             <p className="mb-4 text-xs text-slate-500">
               เลือกนักกีฬาลงผัง 4-3-3 (เว้นว่างตำแหน่งที่ยังไม่ประกาศได้) — แสดงที่หน้าแรกและหน้าสถิติเมื่อเลือกแล้ว
@@ -520,7 +550,7 @@ export async function NationalManage() {
             </div>
             <button
               type="submit"
-              className="mt-5 rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm shadow-emerald-200 transition-colors hover:bg-emerald-700"
+              className="mt-5 rounded-lg bg-g15-600 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-g15-700"
             >
               บันทึกทีมยอดเยี่ยม
             </button>
@@ -528,7 +558,7 @@ export async function NationalManage() {
           {allStars.length > 0 ? (
             <TeamOfRoundPitch picks={allStars} title="ตัวอย่างที่แสดงบนหน้าเว็บ" />
           ) : (
-            <p className="flex items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-10 text-center text-sm text-slate-400">
+            <p className="flex items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white px-6 py-10 text-center text-sm text-slate-400">
               ยังไม่ได้เลือก — หน้าเว็บจะยังไม่แสดงส่วนนี้
             </p>
           )}
@@ -538,15 +568,18 @@ export async function NationalManage() {
       {/* จัดกลุ่ม */}
       <section className="space-y-4">
         <div className="flex items-center gap-2">
-          <Users className="h-5 w-5 text-g15-600" />
-          <h2 className="text-lg font-bold text-slate-900">ทีมและการจัดกลุ่ม</h2>
+          <Users className="h-4.5 w-4.5 text-slate-400" />
+          <h2 className="text-base font-semibold text-slate-900">ทีมและการจัดกลุ่ม</h2>
         </div>
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {NATIONAL_GROUPS.map((group) => {
             const style = roundStyle(groupRound(group));
             return (
-              <div key={group} className={`overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm ring-1 ${style.ring}`}>
-                <div className={`px-5 py-2.5 text-sm font-bold text-white ${style.bg}`}>{groupRound(group)}</div>
+              <div key={group} className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+                <div className="flex items-center gap-2 border-b border-slate-200 bg-slate-50 px-5 py-2.5 text-sm font-semibold text-slate-900">
+                  <span className={`h-2.5 w-2.5 rounded-full ${style.bg}`} />
+                  {groupRound(group)}
+                </div>
                 <ul className="divide-y divide-slate-100">
                   {NATIONAL_SEEDS.map((seed) => {
                     const t = slotTeam(group, seed);
@@ -590,7 +623,7 @@ export async function NationalManage() {
           })}
         </div>
 
-        <details className="group rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <details className="group rounded-xl border border-slate-200 bg-white">
           <summary className="flex cursor-pointer list-none items-center gap-2 px-5 py-3.5 text-sm font-semibold text-slate-700 [&::-webkit-details-marker]:hidden">
             <Pencil className="h-4 w-4 text-slate-400" />
             เปลี่ยนทีมในผังกลุ่ม (A1-B4)
@@ -642,7 +675,7 @@ export async function NationalManage() {
             </div>
             <button
               type="submit"
-              className="mt-5 rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm shadow-emerald-200 transition-colors hover:bg-emerald-700"
+              className="mt-5 rounded-lg bg-g15-600 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-g15-700"
             >
               บันทึกผังกลุ่ม
             </button>

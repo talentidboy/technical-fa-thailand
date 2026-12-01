@@ -37,11 +37,11 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">บันทึกการแก้ไข</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">บันทึกการแก้ไข</h1>
         <p className="mt-1 text-sm text-slate-500">ใคร ทำอะไร เมื่อไร — ออก/ลบ/ต่ออายุใบอนุญาต, ยืนยันผลอบรม, รวมประวัติ, บัญชีผู้ฝึกสอน, แก้ไขข้อมูล (มีค่าก่อน/หลัง)</p>
       </div>
 
-      <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+      <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4">
         <div className="flex flex-wrap gap-1.5">
           {[
             { label: "ทุกช่วงเวลา", v: undefined },
@@ -76,12 +76,12 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
       </div>
 
       {logs.length === 0 ? (
-        <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center text-sm text-slate-500">
+        <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center text-sm text-slate-500">
           <History className="h-8 w-8 text-slate-300" />
           ยังไม่มีบันทึกการแก้ไข
         </div>
       ) : (
-        <ul className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <ul className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white">
           {logs.map((a) => {
             const meta = AUDIT_ACTIONS[a.action] ?? { label: a.action, tone: "bg-slate-100 text-slate-600" };
             return (

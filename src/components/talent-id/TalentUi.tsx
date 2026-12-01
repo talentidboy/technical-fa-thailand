@@ -34,16 +34,12 @@ export function splitLabel(value: string) {
   return { th: th || value, en: en ?? null };
 }
 
-// หัวหน้าของหน้าย่อยใน Talent ID: ป้ายภาษาอังกฤษเล็ก + หัวข้อ + คำอธิบาย (หน้าภาพรวมใช้ฮีโร่ของตัวเอง)
-export function TalentPageHead({ eyebrow, title, sub, aside }: { eyebrow: string; title: string; sub?: React.ReactNode; aside?: React.ReactNode }) {
+// หัวหน้าของหน้าย่อยใน Talent ID: หัวข้อ + คำอธิบาย (หน้าภาพรวมใช้ฮีโร่ของตัวเอง)
+export function TalentPageHead({ title, sub, aside }: { title: string; sub?: React.ReactNode; aside?: React.ReactNode }) {
   return (
     <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-white/10 pb-6">
       <div className="min-w-0">
-        <p className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.28em] text-amber-300">
-          <span className="h-px w-8 bg-amber-300/70" />
-          {eyebrow}
-        </p>
-        <h1 className={`${display.className} mt-3 text-3xl font-bold leading-tight text-white sm:text-4xl`}>{title}</h1>
+        <h1 className={`${display.className} text-3xl font-bold leading-tight text-white sm:text-4xl`}>{title}</h1>
         {sub && <p className="mt-2 max-w-2xl text-sm leading-relaxed text-indigo-300">{sub}</p>}
       </div>
       {aside}
@@ -69,13 +65,11 @@ export function ScoreStrip({ items, className = "" }: { items: { label: string; 
 
 // กล่องเนื้อหา: ป้ายภาษาอังกฤษเล็ก + หัวข้อ + ลิงก์มุมขวา (ถ้ามี)
 export function Panel({
-  eyebrow,
   title,
   action,
   className = "",
   children,
 }: {
-  eyebrow?: string;
   title: string;
   action?: React.ReactNode;
   className?: string;
@@ -85,8 +79,7 @@ export function Panel({
     <section className={`rounded-xl border border-white/10 bg-indigo-900 p-5 sm:p-6 ${className}`}>
       <div className="mb-5 flex items-end justify-between gap-3">
         <div className="min-w-0">
-          {eyebrow && <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-indigo-400">{eyebrow}</p>}
-          <h2 className={`${display.className} mt-0.5 text-lg font-semibold text-white`}>{title}</h2>
+          <h2 className={`${display.className} text-lg font-semibold text-white`}>{title}</h2>
         </div>
         {action}
       </div>

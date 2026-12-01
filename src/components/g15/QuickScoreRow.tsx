@@ -210,7 +210,7 @@ export function QuickScoreRow({
             disabled={pending || !(dirty || isLiveStatus)}
             className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold transition-colors ${
               dirty || isLiveStatus
-                ? "bg-emerald-600 text-white shadow-sm shadow-emerald-200 hover:bg-emerald-700"
+                ? "bg-emerald-600 text-white hover:bg-emerald-700"
                 : "bg-slate-100 text-slate-400"
             }`}
           >

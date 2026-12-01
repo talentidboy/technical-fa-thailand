@@ -109,7 +109,7 @@ export default async function G15MatchReportPage({ params }: { params: Promise<{
   const th = "border border-slate-300 bg-slate-100 px-2 py-1 text-left font-semibold";
   const td = "border border-slate-300 px-2 py-1 align-top";
   const tdc = "border border-slate-300 px-1.5 py-[2px] align-top leading-snug";
-  const sectionTitle = "mb-1.5 mt-5 border-b-2 border-g15-700 pb-0.5 text-[12px] font-bold uppercase tracking-wide text-g15-800";
+  const sectionTitle = "mb-1.5 mt-5 border-b-2 border-g15-700 pb-0.5 text-[12px] font-bold text-g15-800";
 
   const lineupTable = (teamId: number, teamLabel: string) => {
     const { starters, bench } = lineupOf(teamId);

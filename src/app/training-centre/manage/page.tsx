@@ -6,7 +6,6 @@ import { createTrainingArticle, deleteTrainingArticle } from "./actions";
 import { Field, SelectField } from "@/components/FormField";
 import { TRAINING_CENTRE_AREAS, labelFor } from "@/lib/constants";
 import { Trash2, Plus, ImagePlus } from "lucide-react";
-import { trainingFont } from "@/components/typefaces/training";
 
 function formatDate(date: Date) {
   return date.toLocaleDateString("th-TH", {
@@ -31,20 +30,17 @@ export default async function TrainingCentreManagePage() {
   });
 
   return (
-    <div className={`${trainingFont.className} min-h-screen bg-[#eceff2]`}>
+    <div className="min-h-screen bg-slate-50">
 
-      <div className="mx-auto max-w-6xl space-y-8 px-4 py-10 sm:px-6">
+      <div className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-8">
         <div>
-          <h1 className="text-3xl font-bold text-[#111827]">จัดการบทความ · ศูนย์ข้อมูลและบทความด้านเทคนิค</h1>
-          <p className="mt-1 text-sm text-slate-500">
-            เพิ่มบทความวิเคราะห์เทคนิคและแนวทางการฝึกสอน แบ่งตามหมวด The Game /
-            Practice / Environment
-          </p>
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">บทความ</h1>
+          <p className="mt-1 text-sm text-slate-500">บทความวิเคราะห์เทคนิคและแนวทางการฝึกสอน แบ่งตามหมวด The Game / Practice / Environment</p>
         </div>
 
         <div className="rounded-xl border border-slate-200 bg-white">
           <div className="flex items-center gap-2 border-b border-slate-100 px-6 py-4">
-            <Plus className="h-4 w-4 text-[#1d4ed8]" />
+            <Plus className="h-4 w-4 text-slate-400" />
             <h2 className="font-semibold text-slate-900">เพิ่มบทความใหม่</h2>
           </div>
           <form
@@ -143,7 +139,7 @@ export default async function TrainingCentreManagePage() {
                     )}
                     <div className="min-w-0">
                       <p className="flex flex-wrap items-center gap-x-2">
-                        <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-amber-700">
+                        <span className="text-xs font-medium text-slate-500">
                           {labelFor(TRAINING_CENTRE_AREAS, item.area)}
                         </span>
                         {item.theme && <span className="text-xs text-slate-500">· {item.theme}</span>}

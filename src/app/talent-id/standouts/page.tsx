@@ -68,7 +68,7 @@ export default async function TalentIdStandoutsPage() {
     <div>
       <Breadcrumb items={[{ label: "Talent ID", href: "/talent-id" }, { label: "ผู้เล่นโดดเด่นตามเกรด" }]} />
       <TalentPageHead
-        eyebrow="Standouts by grade"
+       
         title="ผู้เล่นโดดเด่นตามเกรด"
         sub="จัดอันดับผู้เล่นในแต่ละเกรด เรียงตามคะแนนประเมินล่าสุด (Camp 2026 → Leg 2 → Leg 1)"
         aside={

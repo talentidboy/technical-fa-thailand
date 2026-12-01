@@ -65,7 +65,7 @@ export function ResultsForm({
   return (
     <div className="space-y-5">
       {issuesLicence && (
-        <div className="grid grid-cols-1 gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 rounded-xl border border-slate-200 bg-white p-5 sm:grid-cols-2 lg:grid-cols-4">
           <label className="flex flex-col gap-1.5">
             <span className="text-sm font-medium text-slate-700">วันที่ออกใบ</span>
             <input
@@ -112,7 +112,7 @@ export function ResultsForm({
         </div>
       )}
 
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 bg-slate-50 px-5 py-3">
           <p className="text-sm font-semibold text-slate-700">
             ติ๊ก = ผ่าน · เอาติ๊กออก = ไม่ผ่าน
@@ -190,7 +190,7 @@ export function ResultsForm({
         </p>
       )}
 
-      <div className="sticky bottom-4 z-20 flex flex-wrap items-center gap-3 rounded-2xl bg-slate-900 p-3 pl-5 text-white shadow-2xl">
+      <div className="sticky bottom-4 z-20 flex flex-wrap items-center gap-3 rounded-xl bg-slate-900 p-3 pl-5 text-white shadow-2xl">
         <p className="mr-auto text-sm">
           ผ่าน <b className="text-emerald-300">{passedRows.length}</b> คน · ไม่ผ่าน <b className="text-red-300">{failedRows.length}</b> คน
         </p>

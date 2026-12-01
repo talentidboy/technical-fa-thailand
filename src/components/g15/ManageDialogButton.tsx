@@ -45,7 +45,7 @@ export function ManageDialogButton({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="group flex w-full items-center gap-4 rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:border-g15-300 hover:shadow-md sm:p-5"
+        className="group flex w-full items-center gap-4 rounded-xl border border-slate-200 bg-white p-4 text-left transition-all hover:-translate-y-0.5 hover:border-g15-300 sm:p-5"
       >
         <span className={`flex h-12 w-12 flex-none items-center justify-center rounded-xl ${iconTone}`}>{icon}</span>
         <span className="min-w-0 flex-1">
@@ -68,7 +68,7 @@ export function ManageDialogButton({
             }}
             className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/60 backdrop-blur-sm sm:items-center sm:p-4"
           >
-            <div className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:max-h-[88vh] sm:rounded-3xl">
+            <div className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:max-h-[88vh] sm:rounded-xl">
               <div className="flex flex-none items-center gap-3 border-b border-slate-100 px-5 py-4 sm:px-6">
                 <span className={`flex h-9 w-9 flex-none items-center justify-center rounded-lg ${iconTone}`}>{icon}</span>
                 <p className="min-w-0 flex-1 truncate font-semibold text-slate-900">

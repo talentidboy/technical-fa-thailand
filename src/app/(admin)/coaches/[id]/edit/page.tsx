@@ -51,7 +51,7 @@ export default async function EditCoachPage({
         กลับไปหน้าโปรไฟล์
       </Link>
 
-      <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div className="rounded-xl border border-slate-200 bg-white">
         <div className="border-b border-slate-100 px-6 py-4">
           <h1 className="font-semibold text-slate-900">
             แก้ไขข้อมูล {coachName(coach)}
@@ -167,7 +167,7 @@ export default async function EditCoachPage({
           </div>
           <button
             type="submit"
-            className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm shadow-indigo-200 transition-colors hover:bg-indigo-700"
+            className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-indigo-700"
           >
             <Save className="h-4 w-4" />
             บันทึกการแก้ไข

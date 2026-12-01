@@ -7,19 +7,20 @@ import { loadCurrentLicenses, matchesLevel, renewalGroup, searchCoachIds, type R
 import { RENEWAL_STATUS, RENEWAL_WINDOW_DAYS, formatThaiDate } from "@/lib/license-renewal";
 import { RenewalBoard, type RenewalRow } from "@/components/renewal/RenewalBoard";
 import { UndoRenewalButton } from "@/components/renewal/UndoRenewalButton";
-import { Inbox, Hourglass, CalendarX2, Archive, History, Search, ChevronLeft, ChevronRight, ArrowRight } from "lucide-react";
+import { PageHeader, Tabs, inputCls } from "@/components/admin/ui";
+import { Search, ChevronLeft, ChevronRight, ArrowRight } from "lucide-react";
 
 const PAGE_SIZE = 50;
 const LEVELS = ["PRO", "A", "B", "C", "G", "GK"];
 
 type Tab = "requests" | RenewalGroup | "history";
 
-const TABS: { key: Tab; label: string; hint: string; icon: typeof Inbox }[] = [
-  { key: "requests", label: "คำขอจากโค้ช", hint: "โค้ชยื่นขอต่ออายุ รอตรวจสอบ", icon: Inbox },
-  { key: "expiring", label: "ใกล้หมดอายุ", hint: `หมดอายุภายใน ${RENEWAL_WINDOW_DAYS / 30} เดือน`, icon: Hourglass },
-  { key: "recent", label: "หมดอายุไม่เกิน 1 ปี", hint: "เพิ่งหมดอายุ ควรติดตามก่อน", icon: CalendarX2 },
-  { key: "old", label: "หมดอายุเกิน 1 ปี", hint: "หมดอายุมานาน", icon: Archive },
-  { key: "history", label: "ประวัติการต่ออายุ", hint: "ต่ออายุ/ไม่อนุมัติล่าสุด", icon: History },
+const TABS: { key: Tab; label: string }[] = [
+  { key: "requests", label: "คำขอจากโค้ช" },
+  { key: "expiring", label: `ใกล้หมดอายุ (${RENEWAL_WINDOW_DAYS / 30} เดือน)` },
+  { key: "recent", label: "หมดอายุไม่เกิน 1 ปี" },
+  { key: "old", label: "หมดอายุเกิน 1 ปี" },
+  { key: "history", label: "ประวัติการต่ออายุ" },
 ];
 
 const coachSelect = {
@@ -117,9 +118,9 @@ export default async function RenewalsPage({
     });
     body =
       history.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center text-sm text-slate-500">ยังไม่มีประวัติการต่ออายุ</div>
+        <div className="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center text-sm text-slate-500">ยังไม่มีประวัติการต่ออายุ</div>
       ) : (
-        <ul className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <ul className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white">
           {history.map((h) => {
             const c = h.licenseRecord.coach;
             const st = RENEWAL_STATUS[h.status] ?? RENEWAL_STATUS.PENDING;
@@ -131,7 +132,7 @@ export default async function RenewalsPage({
                     <Link href={`/coaches/${c.id}`} className="font-semibold text-slate-900 hover:text-indigo-700">
                       {coachName(c)}
                     </Link>
-                    <span className="rounded-md bg-indigo-600 px-1.5 py-0.5 text-[11px] font-black text-white">{h.licenseRecord.licenseType}</span>
+                    <span className="rounded-md bg-indigo-600 px-1.5 py-0.5 text-[11px] font-bold text-white">{h.licenseRecord.licenseType}</span>
                     <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ${st.className}`}>{st.label}</span>
                     {h.requestedByCoach && <span className="text-[11px] text-slate-400">คำขอจากโค้ช</span>}
                   </div>
@@ -220,49 +221,32 @@ export default async function RenewalsPage({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">ต่ออายุใบอนุญาต</h1>
-        <p className="mt-1 text-sm text-slate-500">
-          ดูเฉพาะใบอนุญาตระดับสูงสุดของโค้ชแต่ละคน (ใบที่อัปเกรดไปแล้วไม่ต้องต่อ) · ติ๊กเลือกหลายใบแล้วกดต่ออายุทีเดียว เลขที่ใบอนุญาตเดิมไม่เปลี่ยน
-        </p>
-      </div>
-
-      {/* แท็บกลุ่ม พร้อมจำนวน */}
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
-        {TABS.map(({ key, label, hint, icon: Icon }) => {
-          const active = tab === key;
-          const alert = key === "requests" && counts.requests > 0;
-          return (
-            <Link
-              key={key}
-              href={href({ tab: key, page: undefined })}
-              className={`rounded-2xl border p-4 transition-all ${
-                active ? "border-indigo-300 bg-indigo-50 ring-2 ring-indigo-200" : "border-slate-200 bg-white hover:border-indigo-200 hover:shadow-sm"
-              }`}
-            >
-              <div className="flex items-center justify-between">
-                <Icon className={`h-5 w-5 ${alert ? "text-amber-500" : active ? "text-indigo-600" : "text-slate-400"}`} />
-                {key !== "history" && (
-                  <span className={`text-xl font-extrabold ${alert ? "text-amber-600" : "text-slate-900"}`}>{counts[key].toLocaleString()}</span>
-                )}
-              </div>
-              <p className="mt-2 text-sm font-semibold text-slate-900">{label}</p>
-              <p className="text-[11px] text-slate-400">{hint}</p>
-            </Link>
-          );
-        })}
+        <PageHeader
+          title="ต่ออายุใบอนุญาต"
+          description="แสดงเฉพาะใบระดับสูงสุดของแต่ละคน · ติ๊กหลายใบแล้วต่ออายุพร้อมกันได้ เลขที่ใบอนุญาตเดิมไม่เปลี่ยน"
+        />
+        <Tabs
+          active={tab}
+          tabs={TABS.map(({ key, label }) => ({
+            key,
+            label,
+            href: href({ tab: key, page: undefined }),
+            count: key === "history" ? undefined : counts[key],
+            alert: key === "requests" && counts.requests > 0,
+          }))}
+        />
       </div>
 
       {/* ตัวกรอง */}
       {tab !== "history" && (
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap rounded-lg border border-slate-200 bg-white p-0.5">
             {[undefined, ...LEVELS].map((lv) => (
               <Link
                 key={lv ?? "all"}
                 href={href({ level: lv, page: undefined })}
-                className={`rounded-full px-3 py-1.5 text-xs font-semibold ring-1 ${
-                  level === lv ? "bg-indigo-600 text-white ring-indigo-600" : "bg-white text-slate-600 ring-slate-200 hover:bg-slate-50"
-                }`}
+                aria-current={level === lv ? "true" : undefined}
+                className={`rounded-md px-3 py-1.5 text-sm font-medium ${level === lv ? "bg-slate-100 text-slate-900" : "text-slate-500 hover:text-slate-900"}`}
               >
                 {lv ?? "ทุกระดับ"}
               </Link>
@@ -276,7 +260,7 @@ export default async function RenewalsPage({
               name="q"
               defaultValue={q}
               placeholder="ค้นชื่อ / AFC ID / เลขบัตร"
-              className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+              className={`${inputCls} pl-9`}
             />
           </form>
         </div>

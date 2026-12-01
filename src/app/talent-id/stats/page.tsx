@@ -31,7 +31,7 @@ export default async function TalentIdStatsPage() {
   return (
     <div>
       <Breadcrumb items={[{ label: "Talent ID", href: "/talent-id" }, { label: "สถิติการแข่งขัน" }]} />
-      <TalentPageHead eyebrow="Match statistics" title="สถิติการแข่งขัน" sub="สรุปเชิงลึกจากสถิติการแข่งขันจริง (Individual Stats Leg 2 / 2026) — จัดอันดับผู้เล่นในแต่ละหมวด" />
+      <TalentPageHead title="สถิติการแข่งขัน" sub="สรุปเชิงลึกจากสถิติการแข่งขันจริง (Individual Stats Leg 2 / 2026) — จัดอันดับผู้เล่นในแต่ละหมวด" />
 
       {loadError ? (
         <div className="rounded-xl border border-dashed border-red-400/30 bg-red-400/5 px-6 py-10 text-center text-sm text-red-300">

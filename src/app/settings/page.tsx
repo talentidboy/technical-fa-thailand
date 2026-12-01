@@ -32,11 +32,11 @@ export default async function StaffSettingsPage() {
 
       <main className="mx-auto max-w-3xl space-y-6 px-4 py-8 sm:px-6">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">ตั้งค่าบัญชี</h1>
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">ตั้งค่าบัญชี</h1>
           <p className="mt-1 text-sm text-slate-500">ข้อมูลบัญชีที่ใช้เข้าสู่ระบบ และเปลี่ยนรหัสผ่านของคุณ</p>
         </div>
 
-        <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+        <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
           <h2 className="flex items-center gap-2 border-b border-slate-100 px-5 py-4 font-bold text-slate-900">
             <ShieldCheck className="h-5 w-5 text-emerald-600" />
             บัญชีของฉัน
@@ -60,7 +60,7 @@ export default async function StaffSettingsPage() {
           </dl>
         </section>
 
-        <section id="password" className="scroll-mt-24 overflow-hidden rounded-2xl border border-slate-200 bg-white">
+        <section id="password" className="scroll-mt-24 overflow-hidden rounded-xl border border-slate-200 bg-white">
           <div className="border-b border-slate-100 px-5 py-4">
             <h2 className="flex items-center gap-2 font-bold text-slate-900">
               <KeyRound className="h-5 w-5 text-amber-500" />

@@ -77,7 +77,7 @@ export function MergeCoachPanel({ coachId, initialOtherId }: { coachId: number; 
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-violet-700 ring-1 ring-violet-200 hover:bg-violet-50"
+        className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50"
       >
         <Combine className="h-4 w-4" />
         รวมประวัติซ้ำ
@@ -87,10 +87,10 @@ export function MergeCoachPanel({ coachId, initialOtherId }: { coachId: number; 
 
   const ready = preview?.ok === true;
   return (
-    <div className="space-y-4 rounded-2xl border border-violet-200 bg-white p-5 shadow-sm">
+    <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-5">
       <div className="flex items-center justify-between gap-2">
         <p className="flex items-center gap-2 font-semibold text-slate-900">
-          <Combine className="h-4 w-4 text-violet-600" />
+          <Combine className="h-4 w-4 text-slate-400" />
           รวมประวัติผู้ฝึกสอนที่ซ้ำกัน
         </p>
         <button type="button" onClick={() => setOpen(false)} className="text-xs text-slate-500 hover:text-slate-800">
@@ -109,10 +109,10 @@ export function MergeCoachPanel({ coachId, initialOtherId }: { coachId: number; 
                 onChange={(e) => setQ(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), search())}
                 placeholder="ค้นชื่อ / AFC ID / เลขบัตร / รหัส #"
-                className="w-full rounded-xl border border-slate-200 py-2 pl-9 pr-3 text-sm focus:border-violet-300 focus:outline-none focus:ring-2 focus:ring-violet-100"
+                className="w-full rounded-xl border border-slate-200 py-2 pl-9 pr-3 text-sm focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
               />
             </div>
-            <button type="button" onClick={search} disabled={pending} className="rounded-xl bg-violet-600 px-4 text-sm font-semibold text-white hover:bg-violet-700 disabled:opacity-50">
+            <button type="button" onClick={search} disabled={pending} className="rounded-lg border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50">
               ค้นหา
             </button>
           </div>
@@ -121,14 +121,14 @@ export function MergeCoachPanel({ coachId, initialOtherId }: { coachId: number; 
               {results.length === 0 && <li className="px-3 py-3 text-center text-sm text-slate-400">ไม่พบ</li>}
               {results.map((r) => (
                 <li key={r.id}>
-                  <button type="button" onClick={() => setOtherId(r.id)} className="flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left text-sm hover:bg-violet-50">
+                  <button type="button" onClick={() => setOtherId(r.id)} className="flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left text-sm hover:bg-slate-50">
                     <span>
                       <b>#{r.id}</b> {r.name}
                       <span className="ml-2 text-xs text-slate-400">
                         {r.afcId ?? ""} {r.idTail ? `…${r.idTail}` : ""} · ใบอนุญาต {r.licenses}
                       </span>
                     </span>
-                    <ArrowRight className="h-4 w-4 text-violet-500" />
+                    <ArrowRight className="h-4 w-4 text-slate-400" />
                   </button>
                 </li>
               ))}
@@ -168,7 +168,7 @@ export function MergeCoachPanel({ coachId, initialOtherId }: { coachId: number; 
               type="button"
               onClick={merge}
               disabled={pending || !ready || (preview?.ok === true && preview.conflicts.length > 0)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-violet-600 px-4 py-2 text-sm font-bold text-white hover:bg-violet-700 disabled:opacity-40"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-40"
             >
               <Combine className="h-4 w-4" />
               {pending ? "กำลังรวม..." : "ยืนยันรวมประวัติ"}

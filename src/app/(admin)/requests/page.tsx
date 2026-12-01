@@ -5,7 +5,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { approveProfileEditRequest, rejectProfileEditRequest } from "./actions";
 import { getCountryByCode, getFlagEmoji } from "@/lib/countries";
 import { getProvinceNameByCode, getDistrictNameByCode, getSubdistrictNameByCode } from "@/lib/thai-address";
-import { Check, X, Inbox } from "lucide-react";
+import { Check, X } from "lucide-react";
 
 const FIELD_LABEL: Record<string, string> = {
   email: "อีเมล",
@@ -44,7 +44,7 @@ export default async function RequestsPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">
+        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
           คำขอแก้ไขข้อมูลจากผู้ฝึกสอน
         </h1>
         <p className="mt-1 text-sm text-slate-500">
@@ -52,12 +52,9 @@ export default async function RequestsPage() {
         </p>
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
         {pending.length === 0 ? (
           <div className="flex flex-col items-center gap-3 px-6 py-16 text-center">
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-400">
-              <Inbox className="h-6 w-6" />
-            </div>
             <p className="text-sm text-slate-500">ไม่มีคำขอที่รอตรวจสอบ</p>
           </div>
         ) : (
@@ -124,7 +121,7 @@ export default async function RequestsPage() {
       </div>
 
       {resolved.length > 0 && (
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
           <div className="border-b border-slate-100 px-6 py-4">
             <h2 className="font-semibold text-slate-900">ประวัติที่ตรวจสอบแล้ว</h2>
           </div>

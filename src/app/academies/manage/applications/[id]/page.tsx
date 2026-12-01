@@ -91,12 +91,12 @@ export default async function ReviewApplicationPage({ params, searchParams }: { 
       />
       <PageBody>
         {/* ความคืบหน้าการตรวจ + วิธีตรวจ */}
-        <section className="grid gap-5 rounded-2xl bg-[#1e96dc] p-5 text-[#0b1220] sm:p-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+        <section className="grid gap-5 rounded-xl bg-indigo-600 p-5 text-slate-900 sm:p-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
           <div className="flex items-center gap-4">
             <Coin level={app.level} className="w-16 flex-none" />
             <div className="min-w-0 flex-1">
               <p className="text-sm font-semibold">ตรวจแล้ว</p>
-              <p className="text-3xl font-extrabold">
+              <p className="text-3xl font-semibold">
                 {reviewed}
                 <span className="text-lg font-bold opacity-70">/{total} ข้อ</span>
               </p>
@@ -119,7 +119,7 @@ export default async function ReviewApplicationPage({ params, searchParams }: { 
               ].map(([t, d], i) => (
                 <li key={t} className="rounded-xl bg-white p-3">
                   <span className="flex items-center gap-2 font-bold">
-                    <span className="flex h-6 w-6 flex-none items-center justify-center rounded-full bg-[#0b1220] text-xs text-[#ffd426]">{i + 1}</span>
+                    <span className="flex h-6 w-6 flex-none items-center justify-center rounded-full bg-slate-100 text-xs font-semibold text-slate-600">{i + 1}</span>
                     {t}
                   </span>
                   <span className="mt-1 block text-xs text-slate-600">{d}</span>
@@ -128,7 +128,7 @@ export default async function ReviewApplicationPage({ params, searchParams }: { 
             </ol>
           ) : (
             <p className="flex items-start gap-2 self-center rounded-xl bg-white p-4 text-sm">
-              <Info className="mt-0.5 h-4 w-4 flex-none text-[#1e96dc]" />
+              <Info className="mt-0.5 h-4 w-4 flex-none text-indigo-600" />
               {STATE_HELP[app.status]}
             </p>
           )}
@@ -142,7 +142,7 @@ export default async function ReviewApplicationPage({ params, searchParams }: { 
                   key={k}
                   href={k === "all" ? `/academies/manage/applications/${app.id}` : `/academies/manage/applications/${app.id}?show=${k}`}
                   aria-current={show === k ? "page" : undefined}
-                  className={`inline-flex flex-none items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-semibold ${show === k ? "bg-[#0b1220] text-white" : "bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-[#e6f3fc]"}`}
+                  className={`inline-flex flex-none items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium ${show === k ? "bg-slate-100 text-slate-900 ring-1 ring-slate-300" : "text-slate-500 hover:text-slate-900"}`}
                 >
                   {SHOW[k].label}
                   <span className={`rounded-full px-1.5 text-[11px] font-bold ${show === k ? "bg-white/20" : "bg-slate-100"}`}>{count(k)}</span>
@@ -150,25 +150,25 @@ export default async function ReviewApplicationPage({ params, searchParams }: { 
               ))}
             </nav>
 
-            {shown.length === 0 && <p className="rounded-2xl bg-white px-5 py-10 text-center text-sm text-slate-400 ring-1 ring-slate-200">ไม่มีข้อในกลุ่มนี้</p>}
+            {shown.length === 0 && <p className="rounded-xl bg-white px-5 py-10 text-center text-sm text-slate-400 ring-1 ring-slate-200">ไม่มีข้อในกลุ่มนี้</p>}
             {shown.map((c, i) => {
               const e = byCode.get(c.code)!;
               const newCat = i === 0 || shown[i - 1].catNo !== c.catNo;
               return (
                 <div key={c.code} className="space-y-3">
                   {newCat && (
-                    <h2 className="flex items-center gap-2 pt-2 text-sm font-bold text-[#0b1220]">
-                      <span className="flex h-7 w-7 flex-none items-center justify-center rounded-lg bg-[#0b1220] text-xs text-[#ffd426]">{c.catNo}</span>
+                    <h2 className="flex items-center gap-2 pt-2 text-sm font-bold text-slate-900">
+                      <span className="flex h-7 w-7 flex-none items-center justify-center rounded-lg bg-slate-100 text-xs font-semibold text-slate-600">{c.catNo}</span>
                       หมวดที่ {c.catNo} · {c.catTh}
                     </h2>
                   )}
-                  <article id={`c-${c.code}`} className={`scroll-mt-24 rounded-2xl border border-l-4 border-slate-200 bg-white p-5 ${BORDER[e.status] ?? BORDER.PENDING}`}>
+                  <article id={`c-${c.code}`} className={`scroll-mt-24 rounded-xl border border-l-4 border-slate-200 bg-white p-5 ${BORDER[e.status] ?? BORDER.PENDING}`}>
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div className="min-w-0 flex-1">
-                        <p className="text-xs font-semibold text-[#0b6cb0]">
+                        <p className="text-xs font-semibold text-indigo-700">
                           {c.code} · {c.subTh}
                         </p>
-                        <p className="font-semibold text-[#0b1220]">{c.th}</p>
+                        <p className="font-semibold text-slate-900">{c.th}</p>
                       </div>
                       <EvidenceStatusChip status={e.status} />
                     </div>
@@ -176,7 +176,7 @@ export default async function ReviewApplicationPage({ params, searchParams }: { 
                     <div className="mt-3 space-y-2">
                       <p className="text-xs font-bold text-slate-500">สิ่งที่อคาเดมีส่งมา</p>
                       {auto[c.code] && <AutoCheckBox check={auto[c.code]} />}
-                      {e.note && <p className="whitespace-pre-line rounded-xl bg-[#f4f8fc] px-3 py-2 text-sm text-slate-700">{e.note}</p>}
+                      {e.note && <p className="whitespace-pre-line rounded-xl bg-slate-50 px-3 py-2 text-sm text-slate-700">{e.note}</p>}
                       {e.documents.length > 0 && (
                         <ul className="space-y-1">
                           {e.documents.map((d) => (
@@ -327,7 +327,7 @@ export default async function ReviewApplicationPage({ params, searchParams }: { 
                     {app.decidedBy && ` โดย ${app.decidedBy}`}
                   </p>
                 )}
-                {app.decisionNote && <p className="mt-3 whitespace-pre-line rounded-xl bg-[#f4f8fc] p-3 text-sm text-slate-700">ข้อความถึงอคาเดมี: {app.decisionNote}</p>}
+                {app.decisionNote && <p className="mt-3 whitespace-pre-line rounded-xl bg-slate-50 p-3 text-sm text-slate-700">ข้อความถึงอคาเดมี: {app.decisionNote}</p>}
                 {(app.status === "NEEDS_FIX" || app.status === "REJECTED") && (
                   <ResultForm action={reopenApplication} className="mt-3">
                     <input type="hidden" name="id" value={app.id} />

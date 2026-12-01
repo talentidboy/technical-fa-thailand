@@ -78,7 +78,7 @@ export function EvidenceReview({ id, code, status, reviewNote }: { id: number; c
         <button
           type="submit"
           aria-label={`บันทึกผลข้อ ${code}`}
-          className="inline-flex flex-none items-center justify-center gap-1.5 rounded-xl bg-[#1e96dc] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#0b6cb0]"
+          className="inline-flex flex-none items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-indigo-700"
         >
           <Save className="h-4 w-4" />
           บันทึกผล

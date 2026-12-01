@@ -15,7 +15,6 @@ import {
   Building2,
   IdCard,
   GraduationCap,
-  Users,
 } from "lucide-react";
 
 function formatDate(date: Date | null) {
@@ -67,7 +66,7 @@ export default async function InstructorDetailPage({
         กลับไปทำเนียบวิทยากร
       </Link>
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div className="rounded-xl border border-slate-200 bg-white p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex items-center gap-4">
             {instructor.photoUrl ? (
@@ -169,11 +168,8 @@ export default async function InstructorDetailPage({
       </div>
 
       {/* Teaching history */}
-      <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div className="rounded-xl border border-slate-200 bg-white">
         <div className="flex items-center gap-2 border-b border-slate-100 px-6 py-4">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
-            <Users className="h-4 w-4" />
-          </div>
           <h2 className="font-semibold text-slate-900">
             ประวัติการสอน ({instructor.licenseRecords.length})
           </h2>
@@ -186,7 +182,7 @@ export default async function InstructorDetailPage({
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="bg-slate-50 text-xs font-medium uppercase tracking-wide text-slate-500">
+              <thead className="bg-slate-50 text-xs font-medium text-slate-500">
                 <tr>
                   <th className="px-6 py-3">ผู้ฝึกสอน</th>
                   <th className="px-6 py-3">ระดับ</th>

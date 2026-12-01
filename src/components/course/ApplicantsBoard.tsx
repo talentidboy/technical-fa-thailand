@@ -97,7 +97,7 @@ export function ApplicantsBoard({ sessionId, rows }: { sessionId: number; rows: 
         </p>
       )}
 
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
         {visible.length === 0 ? (
           <p className="px-6 py-14 text-center text-sm text-slate-400">ไม่มีรายชื่อในหมวดนี้</p>
         ) : (
@@ -197,7 +197,7 @@ export function ApplicantsBoard({ sessionId, rows }: { sessionId: number; rows: 
                                         run(() => mergeIntoExistingCoach(sessionId, r.id, m.coachId));
                                       }
                                     }}
-                                    className="inline-flex items-center gap-1 rounded-lg bg-sky-600 px-2.5 py-1 font-semibold text-white hover:bg-sky-700 disabled:opacity-50"
+                                    className="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-2.5 py-1 font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
                                   >
                                     <Merge className="h-3.5 w-3.5" />
                                     คนเดียวกัน — รวมประวัติ
@@ -240,7 +240,7 @@ export function ApplicantsBoard({ sessionId, rows }: { sessionId: number; rows: 
       </div>
 
       {selected.size > 0 && (
-        <div className="sticky bottom-4 z-20 flex flex-wrap items-center gap-2 rounded-2xl bg-slate-900 p-3 text-white shadow-2xl sm:px-5">
+        <div className="sticky bottom-4 z-20 flex flex-wrap items-center gap-2 rounded-xl bg-slate-900 p-3 text-white shadow-2xl sm:px-5">
           <span className="mr-auto text-sm font-semibold">เลือก {selected.size} คน</span>
           {pending && <Loader2 className="h-4 w-4 animate-spin" />}
           <button

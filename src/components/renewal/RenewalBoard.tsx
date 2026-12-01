@@ -92,7 +92,7 @@ export function RenewalBoard({ rows, mode, nowIso }: { rows: RenewalRow[]; mode:
 
   if (rows.length === 0) {
     return (
-      <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center text-sm text-slate-500">
+      <div className="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center text-sm text-slate-500">
         {mode === "requests" ? "ไม่มีคำขอต่ออายุที่รอตรวจสอบ" : "ไม่มีใบอนุญาตในกลุ่มนี้"}
       </div>
     );
@@ -109,7 +109,7 @@ export function RenewalBoard({ rows, mode, nowIso }: { rows: RenewalRow[]; mode:
         </p>
       )}
 
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
         <label className="flex cursor-pointer items-center gap-3 border-b border-slate-100 bg-slate-50 px-4 py-2.5 text-xs font-semibold text-slate-600">
           <input
             type="checkbox"
@@ -158,7 +158,7 @@ export function RenewalBoard({ rows, mode, nowIso }: { rows: RenewalRow[]; mode:
                       )}
                     </div>
                     <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
-                      <span className="rounded-md bg-indigo-600 px-1.5 py-0.5 text-[11px] font-black text-white">{r.licenseType}</span>
+                      <span className="rounded-md bg-indigo-600 px-1.5 py-0.5 text-[11px] font-bold text-white">{r.licenseType}</span>
                       {r.certificateNo && <span>เลขที่ {r.certificateNo}</span>}
                       <span>หมดอายุ {formatThaiDate(new Date(r.expireDate))}</span>
                       <ExpiryBadge iso={r.expireDate} now={now} />
@@ -239,7 +239,7 @@ export function RenewalBoard({ rows, mode, nowIso }: { rows: RenewalRow[]; mode:
 
       {/* แถบต่ออายุ — โผล่เมื่อเลือกอย่างน้อย 1 ใบ */}
       {selected.size > 0 && (
-        <div className="sticky bottom-4 z-10 rounded-2xl bg-indigo-950 p-4 text-white shadow-xl shadow-indigo-950/30">
+        <div className="sticky bottom-4 z-10 rounded-xl bg-indigo-950 p-4 text-white">
           <div className="flex flex-wrap items-end gap-3">
             <p className="flex items-center gap-2 font-semibold">
               <CalendarClock className="h-5 w-5 text-amber-300" />

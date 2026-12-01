@@ -17,7 +17,7 @@ export function FixBuddhistYearsButton({ count }: { count: number }) {
           alert(res.ok ? res.message : res.error);
         });
       }}
-      className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500 px-3.5 py-2 text-xs font-bold text-white hover:bg-amber-600 disabled:opacity-50"
+      className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
     >
       <Wrench className="h-3.5 w-3.5" />
       {pending ? "กำลังแก้..." : `แก้ปี พ.ศ. → ค.ศ. (${count})`}

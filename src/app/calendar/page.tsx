@@ -75,7 +75,7 @@ export default async function CalendarPage({
       <div className="mx-auto max-w-7xl space-y-8 px-6 py-10">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">
+            <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
               ปฏิทินกิจกรรม 2026
             </h1>
             <p className="mt-1 text-sm text-slate-500">
@@ -85,7 +85,7 @@ export default async function CalendarPage({
           <AddEventButton categoryRows={categoryRows} />
         </div>
 
-        <div className="flex flex-wrap gap-1.5 rounded-2xl border border-slate-200 bg-white p-2 shadow-sm">
+        <div className="flex flex-wrap gap-1.5 rounded-xl border border-slate-200 bg-white p-2">
           {QUARTERS.map((item) => {
             const active = item.q === selectedQuarter;
             return (

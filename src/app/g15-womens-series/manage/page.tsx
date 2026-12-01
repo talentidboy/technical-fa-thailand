@@ -15,7 +15,7 @@ import { MatchRegionFields } from "@/components/g15/MatchRegionFields";
 import { StageSwitcher } from "@/components/g15/StageSwitcher";
 import { parseStage, stageInfo } from "@/lib/g15-stage";
 import { NationalManage } from "./NationalManage";
-import { Trash2, MapPin, ChevronRight, ChevronDown, Flame, ClipboardList } from "lucide-react";
+import { Trash2, MapPin, ChevronRight, ChevronDown, Flame } from "lucide-react";
 
 export default async function G15ManagePage({
   searchParams,
@@ -43,21 +43,10 @@ function ManageShell({ stage, children }: { stage: ReturnType<typeof parseStage>
       <div className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6 sm:py-10">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">จัดการข้อมูล G15</h1>
-            <p className="mt-1 text-sm text-slate-500">
-              {stageInfo(stage).label} — สถิติแต่ละรอบนับแยกกัน ทีมและรายชื่อนักกีฬาใช้ชุดเดียวกันทุกรอบ
-            </p>
+            <h1 className="text-2xl font-semibold tracking-tight text-slate-900">ทีมและผลการแข่งขัน</h1>
+            <p className="mt-1 text-sm text-slate-500">{stageInfo(stage).label} · สถิตินับแยกแต่ละรอบ ทีมและนักกีฬาใช้ชุดเดียวกัน</p>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <Link
-              href="/g15-womens-series/manage/countdown"
-              className="inline-flex h-12 items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 text-sm font-semibold text-g15-700 shadow-sm transition-colors hover:border-g15-200 hover:bg-g15-50"
-            >
-              <ClipboardList className="h-4 w-4" />
-              Official Countdown
-            </Link>
-            <StageSwitcher stage={stage} basePath="/g15-womens-series/manage" variant="light" />
-          </div>
+          <StageSwitcher stage={stage} basePath="/g15-womens-series/manage" variant="admin" />
         </div>
         {children}
       </div>
@@ -135,7 +124,7 @@ async function RegionalManage() {
         <div className="flex items-end sm:col-span-2">
           <button
             type="submit"
-            className="inline-flex items-center gap-2 rounded-lg bg-amber-500 px-5 py-2.5 text-sm font-medium text-white shadow-sm shadow-amber-200 transition-colors hover:bg-amber-600"
+            className="inline-flex items-center gap-2 rounded-lg bg-amber-500 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-amber-600"
           >
             เพิ่มนัดการแข่งขัน
           </button>
@@ -161,7 +150,7 @@ async function RegionalManage() {
         return (
           <div
             key={region}
-            className={`overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm ring-1 ${style.ring}`}
+            className={`overflow-hidden rounded-xl border border-slate-200 bg-white ring-1 ${style.ring}`}
           >
             <div className={`flex items-center gap-2.5 px-5 py-3 ${style.bg}`}>
               <MapPin className="h-4 w-4 text-white" />
@@ -214,7 +203,7 @@ async function RegionalManage() {
       })}
 
       {ungroupedTeams.length > 0 && (
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
           <div className="border-b border-slate-100 px-5 py-3">
             <h3 className="font-semibold text-slate-900">ยังไม่จัดกลุ่ม</h3>
           </div>
@@ -250,13 +239,13 @@ async function RegionalManage() {
     <div className="space-y-6">
       <ModalTrigger
         label="เพิ่มนัดการแข่งขัน"
-        buttonClassName="inline-flex items-center gap-2 rounded-lg bg-amber-500 px-4 py-2.5 text-sm font-medium text-white shadow-sm shadow-amber-200 transition-colors hover:bg-amber-600"
+        buttonClassName="inline-flex items-center gap-2 rounded-lg bg-amber-500 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-amber-600"
       >
         {addMatchForm}
       </ModalTrigger>
 
       {matches.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-10 text-center text-sm text-slate-500">
+        <p className="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-10 text-center text-sm text-slate-500">
           ยังไม่มีนัดการแข่งขัน
         </p>
       ) : (
@@ -265,7 +254,7 @@ async function RegionalManage() {
             const style = REGION_STYLE[round] ?? DEFAULT_REGION_STYLE;
             return {
               region: round,
-              wrapperClassName: `overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm ring-1 ${style.ring}`,
+              wrapperClassName: `overflow-hidden rounded-xl border border-slate-200 bg-white ring-1 ${style.ring}`,
               headerClassName: `flex items-center gap-2.5 px-5 py-3 ${style.bg}`,
               items: roundMatches.map((match) => {
                 const isFinished =
@@ -387,7 +376,7 @@ async function RegionalManage() {
                           <button
                             type="submit"
                             form={`match-form-${match.id}`}
-                            className="rounded-lg bg-emerald-600 px-5 py-2.5 text-xs font-medium text-white shadow-sm shadow-emerald-200 transition-colors hover:bg-emerald-700"
+                            className="rounded-lg bg-g15-600 px-5 py-2.5 text-xs font-medium text-white transition-colors hover:bg-g15-700"
                           >
                             บันทึก
                           </button>

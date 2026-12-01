@@ -143,7 +143,7 @@ export default function CalendarFilters({
 
   return (
     <div
-      className={`space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-opacity ${
+      className={`space-y-3 rounded-xl border border-slate-200 bg-white p-4 transition-opacity ${
         pending ? "opacity-60" : ""
       }`}
     >
@@ -221,7 +221,7 @@ export default function CalendarFilters({
           onClick={() => setManageOpen(false)}
         >
           <div
-            className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl"
+            className="w-full max-w-lg rounded-xl bg-white p-6 shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-4 flex items-center justify-between">
@@ -405,7 +405,7 @@ export default function CalendarFilters({
               <button
                 type="button"
                 onClick={() => setManageOpen(false)}
-                className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm shadow-indigo-200 hover:bg-indigo-700"
+                className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
               >
                 เสร็จสิ้น
               </button>

@@ -20,9 +20,6 @@ export default async function AdminLayout({
   const [
     pendingRequestCount,
     pendingRequests,
-    coachCount,
-    instructorCount,
-    courseSessionCount,
     expiringSoon,
     expiringSoonCount,
     renewalRequestCount,
@@ -39,10 +36,6 @@ export default async function AdminLayout({
           include: { coach: true },
         })
       : Promise.resolve([]),
-    // นับเฉพาะผู้ที่มีใบอนุญาต — คนที่สมัครบัญชีอย่างเดียวไม่นับ
-    prisma.coach.count({ where: { licenseRecords: { some: {} } } }),
-    prisma.instructor.count(),
-    user.role === "ADMIN" ? prisma.courseSession.count() : Promise.resolve(0),
     prisma.licenseRecord.findMany({
       where: { expireDate: { gte: now, lte: ninetyDaysFromNow } },
       orderBy: { expireDate: "asc" },
@@ -67,29 +60,24 @@ export default async function AdminLayout({
         errorCount={errorCount}
       />
       <main className="min-w-0 lg:h-screen lg:flex-1 lg:overflow-y-auto">
-        <div className="mx-auto max-w-6xl px-4 py-6 sm:px-8 sm:py-8">
-          <AdminTopBar
-            role={user.role}
-            coachCount={coachCount}
-            instructorCount={instructorCount}
-            courseSessionCount={courseSessionCount}
-            expiringSoonCount={expiringSoonCount}
-            expiringSoon={expiringSoon.map((r) => ({
-              id: r.id,
-              coachId: r.coachId,
-              coachName: coachName(r.coach),
-              licenseType: r.licenseType,
-              expireDate: r.expireDate,
-            }))}
-            pendingRequestCount={pendingRequestCount}
-            pendingRequests={pendingRequests.map((r) => ({
-              id: r.id,
-              coachName: coachName(r.coach),
-              createdAt: r.createdAt,
-            }))}
-          />
-          {children}
-        </div>
+        <AdminTopBar
+          role={user.role}
+          expiringSoonCount={expiringSoonCount}
+          expiringSoon={expiringSoon.map((r) => ({
+            id: r.id,
+            coachId: r.coachId,
+            coachName: coachName(r.coach),
+            licenseType: r.licenseType,
+            expireDate: r.expireDate,
+          }))}
+          pendingRequestCount={pendingRequestCount}
+          pendingRequests={pendingRequests.map((r) => ({
+            id: r.id,
+            coachName: coachName(r.coach),
+            createdAt: r.createdAt,
+          }))}
+        />
+        <div className="mx-auto max-w-6xl px-4 py-6 sm:px-8 sm:py-8">{children}</div>
       </main>
     </div>
   );

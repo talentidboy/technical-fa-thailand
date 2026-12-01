@@ -32,7 +32,7 @@ export function ModalTrigger({
         onClick={(e) => {
           if (e.target === dialogRef.current) dialogRef.current?.close();
         }}
-        className="m-auto rounded-2xl border border-slate-200 p-0 shadow-xl backdrop:bg-slate-900/50 open:animate-in open:fade-in open:zoom-in-95"
+        className="m-auto rounded-xl border border-slate-200 p-0 shadow-xl backdrop:bg-slate-900/50 open:animate-in open:fade-in open:zoom-in-95"
       >
         <div className="w-[min(680px,90vw)]">
           <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">

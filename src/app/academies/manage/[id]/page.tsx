@@ -152,14 +152,14 @@ export default async function AcademyManagePage({ params, searchParams }: { para
 
         {tab === "overview" && (nextSteps.length === 0 ? (
           !orphaned && (
-            <p className="flex items-center gap-2 rounded-2xl bg-emerald-50 px-5 py-3.5 text-sm font-semibold text-emerald-800 ring-1 ring-emerald-200">
+            <p className="flex items-center gap-2 rounded-xl bg-emerald-50 px-5 py-3.5 text-sm font-semibold text-emerald-800 ring-1 ring-emerald-200">
               <CheckCircle2 className="h-4 w-4 flex-none" />
               อคาเดมีนี้เรียบร้อย ไม่มีอะไรต้องทำ
             </p>
           )
         ) : (
-          <section aria-label="สิ่งที่ควรทำต่อ" className="rounded-2xl bg-white p-4 ring-1 ring-slate-200">
-            <h2 className="font-bold text-[#0b1220]">สิ่งที่ควรทำต่อ</h2>
+          <section aria-label="สิ่งที่ควรทำต่อ" className="rounded-xl bg-white p-4 ring-1 ring-slate-200">
+            <h2 className="font-bold text-slate-900">สิ่งที่ควรทำต่อ</h2>
             <ul className="mt-2 divide-y divide-slate-100">
               {nextSteps.map((s) => (
                 <li key={s.text} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 py-2.5 text-sm">
@@ -276,7 +276,7 @@ export default async function AcademyManagePage({ params, searchParams }: { para
               </ResultForm>
             </Card>
             {/* ลบถาวร: พับไว้ ไม่ให้กดโดยไม่ตั้งใจ */}
-            <details id="delete" open={sp.delete === "1"} className="scroll-mt-6 overflow-hidden rounded-2xl border border-red-200 bg-white">
+            <details id="delete" open={sp.delete === "1"} className="scroll-mt-6 overflow-hidden rounded-xl border border-red-200 bg-white">
               <summary className="flex cursor-pointer items-center gap-2 px-5 py-3.5 text-sm font-semibold text-red-600 hover:bg-red-50">
                 <Trash2 className="h-4 w-4" />
                 ต้องการลบอคาเดมีนี้

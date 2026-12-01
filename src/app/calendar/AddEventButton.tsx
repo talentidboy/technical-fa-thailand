@@ -37,7 +37,7 @@ export default function AddEventButton({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="inline-flex flex-none items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-medium text-white shadow-sm shadow-indigo-200 transition-colors hover:bg-indigo-700"
+        className="inline-flex flex-none items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-700"
       >
         <Plus className="h-4 w-4" />
         เพิ่มกิจกรรม
@@ -49,7 +49,7 @@ export default function AddEventButton({
           onClick={() => setOpen(false)}
         >
           <div
-            className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl"
+            className="w-full max-w-lg rounded-xl bg-white p-6 shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-4 flex items-center justify-between">
@@ -103,7 +103,7 @@ export default function AddEventButton({
                 type="button"
                 onClick={handleCreate}
                 disabled={pending}
-                className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm shadow-indigo-200 transition-colors hover:bg-indigo-700 disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-700 disabled:opacity-50"
               >
                 <Plus className="h-4 w-4" />
                 {pending ? "กำลังเพิ่ม..." : "เพิ่มกิจกรรม"}

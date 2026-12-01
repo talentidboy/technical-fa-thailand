@@ -42,18 +42,6 @@ const POSITION_GROUPS = [
   { key: "FW", label: "กองหน้า" },
 ] as const;
 
-// มุมกรอบแบบช่องมองกล้อง (สื่อถึงการ "สืบค้น/ส่อง" นักเตะ)
-function Viewfinder() {
-  const c = "absolute h-7 w-7 border-amber-300";
-  return (
-    <>
-      <span aria-hidden className={`${c} left-4 top-4 border-l-2 border-t-2`} />
-      <span aria-hidden className={`${c} right-4 top-4 border-r-2 border-t-2`} />
-      <span aria-hidden className={`${c} bottom-4 left-4 border-b-2 border-l-2`} />
-      <span aria-hidden className={`${c} bottom-4 right-4 border-b-2 border-r-2`} />
-    </>
-  );
-}
 
 export default async function TalentIdHomePage() {
   let players: TalentPlayer[] = [];
@@ -121,17 +109,9 @@ export default async function TalentIdHomePage() {
       <section className="relative isolate overflow-hidden rounded-2xl border border-white/10">
         <Image src={talentIdBg} alt="" fill priority placeholder="blur" sizes="(min-width: 1280px) 80rem, 100vw" className="-z-10 object-cover object-[50%_55%] grayscale" />
         <div className="absolute inset-0 -z-10 bg-indigo-950/80" />
-        <Viewfinder />
         <div className="grid grid-cols-1 gap-10 px-7 pb-10 pt-12 sm:px-12 sm:pt-16 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
           <div>
-            <p className="flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.3em] text-amber-300">
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-300 opacity-60" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-amber-300" />
-              </span>
-              Scouting database · Airtable
-            </p>
-            <h1 className={`${h} mt-4 text-6xl font-bold uppercase leading-[0.9] tracking-tight sm:text-8xl`}>
+            <h1 className={`${h} text-6xl font-bold uppercase leading-[0.9] tracking-tight sm:text-8xl`}>
               Talent<span className="text-amber-300">ID</span>
             </h1>
             <p className="mt-4 max-w-xl text-sm leading-relaxed text-indigo-200 sm:text-base">ศูนย์สืบค้นและคัดกรองนักฟุตบอลผู้มีความสามารถโดดเด่น — ข้อมูลซิงก์จาก Airtable</p>
@@ -181,7 +161,7 @@ export default async function TalentIdHomePage() {
 
           {/* ===== ตำแหน่งบนสนาม + เกรด ===== */}
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-5">
-            <Panel eyebrow="Squad map" title="ผู้เล่นแยกตามตำแหน่ง — บนสนาม" className="lg:col-span-3">
+            <Panel title="ผู้เล่นแยกตามตำแหน่ง — บนสนาม" className="lg:col-span-3">
               <FormationMap counts={positionCounts} hrefFor={(p) => (POSITIONS.includes(p) ? playersHref("position", p) : "/talent-id/players")} />
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-indigo-300">
                 <span className="flex flex-wrap gap-x-4 gap-y-1">
@@ -197,7 +177,7 @@ export default async function TalentIdHomePage() {
             </Panel>
 
             <Panel
-              eyebrow="Latest grade"
+             
               title="สัดส่วนเกรดล่าสุด"
               className="lg:col-span-2"
               action={
@@ -245,7 +225,7 @@ export default async function TalentIdHomePage() {
             <section className="rounded-xl border border-white/10 bg-indigo-900 p-5 sm:p-6">
               <div className="mb-5 flex items-end justify-between gap-3">
                 <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-indigo-400">Top rated</p>
+                  <p className="text-xs text-indigo-400">คะแนนสูงสุด</p>
                   <h2 className={`${h} mt-0.5 text-xl font-semibold text-white`}>ผู้เล่นคะแนนสูงสุด</h2>
                 </div>
                 <Link href="/talent-id/standouts" className="inline-flex items-center gap-1 text-xs font-medium text-amber-300 hover:text-amber-200">
@@ -302,7 +282,7 @@ export default async function TalentIdHomePage() {
           {/* ===== รุ่นปีเกิด + ภูมิภาค ===== */}
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
             <Panel
-              eyebrow="Birth-year cohorts"
+             
               title="ผู้เล่นแยกตามรุ่นปีเกิด"
               action={unknownYear > 0 ? <span className="text-xs text-indigo-400">ไม่ระบุปีเกิด {unknownYear.toLocaleString()} คน</span> : undefined}
             >
@@ -341,13 +321,13 @@ export default async function TalentIdHomePage() {
                 </>
               )}
             </Panel>
-            <Panel eyebrow="Regions" title="ผู้เล่นแยกตามภูมิภาค">
+            <Panel title="ผู้เล่นแยกตามภูมิภาค">
               <HBarList rows={regionRows} color="#a6b0bf" />
             </Panel>
           </div>
 
           {tagRows.length > 0 && (
-            <Panel eyebrow="Selection status" title="สถานะการคัดเลือกที่พบบ่อย">
+            <Panel title="สถานะการคัดเลือกที่พบบ่อย">
               <div className="grid grid-cols-1 gap-x-10 md:grid-cols-2">
                 <HBarList rows={tagRows.slice(0, Math.ceil(tagRows.length / 2))} total={total} max={tagRows[0].value} />
                 <HBarList rows={tagRows.slice(Math.ceil(tagRows.length / 2))} total={total} max={tagRows[0].value} />

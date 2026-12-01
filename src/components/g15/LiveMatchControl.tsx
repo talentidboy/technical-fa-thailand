@@ -407,7 +407,7 @@ export function LiveMatchControl({
             disabled={phase === "PRE" || phase === "PENALTIES"}
             onClick={() => open({ kind: "goal", side })}
             aria-label={`เพิ่มประตู ${team.name}`}
-            className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500 text-white shadow-lg shadow-emerald-900/30 transition-colors hover:bg-emerald-400 disabled:opacity-30"
+            className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500 text-white transition-colors hover:bg-emerald-400 disabled:opacity-30"
           >
             <Plus className="h-5 w-5" />
           </button>
@@ -524,7 +524,7 @@ export function LiveMatchControl({
   };
 
   const shootoutPanel = (
-    <div className="space-y-4 rounded-2xl bg-black/20 p-4 ring-1 ring-amber-300/40">
+    <div className="space-y-4 rounded-xl bg-black/20 p-4 ring-1 ring-amber-300/40">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="flex items-center gap-2 text-sm font-black text-amber-300">
           <Target className="h-4 w-4" />
@@ -560,7 +560,7 @@ export function LiveMatchControl({
                 confirm: `ยืนยันจบเกม: ${score.home}-${score.away} (จุดโทษ ${shoot.homeScored}-${shoot.awayScored}) — ${teams[shoot.winner!].name} ชนะ`,
               })
             }
-            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-emerald-500 py-3.5 text-base font-black text-white shadow-lg hover:bg-emerald-600 disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 py-3.5 text-base font-black text-white shadow-lg hover:bg-emerald-600 disabled:opacity-60"
           >
             {pending ? <Loader2 className="h-5 w-5 animate-spin" /> : <Square className="h-5 w-5" />}
             ยืนยันจบเกม / Full-time
@@ -594,7 +594,7 @@ export function LiveMatchControl({
                     <button
                       type="button"
                       onClick={() => kick(side, true)}
-                      className="flex h-14 items-center justify-center gap-1.5 rounded-xl bg-emerald-500 text-base font-black text-white shadow-lg shadow-emerald-950/30 hover:bg-emerald-400 active:scale-[0.98]"
+                      className="flex h-14 items-center justify-center gap-1.5 rounded-xl bg-emerald-500 text-base font-black text-white hover:bg-emerald-400 active:scale-[0.98]"
                     >
                       <Check className="h-5 w-5" strokeWidth={3} />
                       เข้า
@@ -602,7 +602,7 @@ export function LiveMatchControl({
                     <button
                       type="button"
                       onClick={() => kick(side, false)}
-                      className="flex h-14 items-center justify-center gap-1.5 rounded-xl bg-red-500 text-base font-black text-white shadow-lg shadow-red-950/30 hover:bg-red-400 active:scale-[0.98]"
+                      className="flex h-14 items-center justify-center gap-1.5 rounded-xl bg-red-500 text-base font-black text-white hover:bg-red-400 active:scale-[0.98]"
                     >
                       <X className="h-5 w-5" strokeWidth={3} />
                       พลาด
@@ -846,7 +846,7 @@ export function LiveMatchControl({
         <button
           type="button"
           onClick={() => setSubSlot(slot)}
-          className={`flex min-w-0 flex-1 flex-col items-center gap-1 rounded-2xl border-2 px-2 py-3 text-center transition-colors ${
+          className={`flex min-w-0 flex-1 flex-col items-center gap-1 rounded-xl border-2 px-2 py-3 text-center transition-colors ${
             active
               ? isOut
                 ? "border-red-500 bg-red-50"
@@ -854,7 +854,7 @@ export function LiveMatchControl({
               : "border-dashed border-slate-200 bg-white hover:border-slate-300"
           }`}
         >
-          <span className={`text-[11px] font-black uppercase tracking-wide ${isOut ? "text-red-600" : "text-emerald-600"}`}>
+          <span className={`text-[11px] font-black ${isOut ? "text-red-600" : "text-emerald-600"}`}>
             {isOut ? "▼ ออก / OFF" : "▲ เข้า / ON"}
           </span>
           {pl ? (
@@ -890,7 +890,7 @@ export function LiveMatchControl({
                 const o = playerOf(q.side, q.outId);
                 const n = playerOf(q.side, q.inId);
                 return (
-                  <div key={i} className="flex items-center gap-2 rounded-2xl bg-white p-2.5 shadow-sm ring-1 ring-slate-200">
+                  <div key={i} className="flex items-center gap-2 rounded-xl bg-white p-2.5 ring-1 ring-slate-200">
                     <span className="flex w-10 flex-none flex-col items-center gap-0.5">
                       <TeamBadge team={teams[q.side]} size="sm" />
                       <span className="text-[10px] font-bold text-slate-400">คู่ {i + 1}</span>
@@ -925,7 +925,7 @@ export function LiveMatchControl({
           )}
 
           {subBuilding ? (
-            <div className="space-y-3 rounded-2xl bg-slate-50 p-3 ring-1 ring-slate-200">
+            <div className="space-y-3 rounded-xl bg-slate-50 p-3 ring-1 ring-slate-200">
               <p className="text-xs font-bold text-slate-600">{subQueue.length > 0 ? `คู่ที่ ${subQueue.length + 1}` : "เลือกคู่เปลี่ยนตัว"}</p>
               {/* ทีม */}
               <div className="flex gap-1.5 rounded-xl bg-white p-1 ring-1 ring-slate-200">
@@ -989,7 +989,7 @@ export function LiveMatchControl({
                 setSubBuilding(true);
                 setSubSlot("out");
               }}
-              className="flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-sky-300 bg-sky-50 py-3.5 text-sm font-bold text-sky-700 transition-colors hover:bg-sky-100"
+              className="flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-sky-300 bg-sky-50 py-3.5 text-sm font-bold text-sky-700 transition-colors hover:bg-sky-100"
             >
               <Plus className="h-4 w-4" /> เปลี่ยนตัวเพิ่ม
             </button>
@@ -1013,7 +1013,7 @@ export function LiveMatchControl({
 
   return (
     <>
-    <div className="overflow-hidden rounded-2xl bg-linear-to-br from-g15-950 via-g15-900 to-g15-700 text-white shadow-xl">
+    <div className="overflow-hidden rounded-xl bg-linear-to-br from-g15-950 via-g15-900 to-g15-700 text-white shadow-xl">
       <div className="flex items-center justify-between gap-2 border-b border-white/10 px-5 py-3">
         <p className="flex items-center gap-2 text-sm font-bold">
           <Flag className="h-4 w-4 text-amber-300" />
@@ -1071,7 +1071,7 @@ export function LiveMatchControl({
                     }),
                   )
                 }
-                className={`flex w-full items-center justify-center gap-3 rounded-2xl py-4 text-lg font-black shadow-lg transition-colors disabled:opacity-60 ${
+                className={`flex w-full items-center justify-center gap-3 rounded-xl py-4 text-lg font-black shadow-lg transition-colors disabled:opacity-60 ${
                   toPens ? "bg-amber-500 hover:bg-amber-600" : next.tone
                 }`}
               >
@@ -1083,7 +1083,7 @@ export function LiveMatchControl({
         ) : (
           <div className="space-y-3">
             {kicks.length > 0 && <PenaltyShootout kicks={kicks} home={homeTeam} away={awayTeam} variant="compact" />}
-            <p className="rounded-2xl bg-white/10 py-4 text-center text-sm font-semibold text-white/80">
+            <p className="rounded-xl bg-white/10 py-4 text-center text-sm font-semibold text-white/80">
               จบเกมแล้ว — ผล {homeScore ?? 0}-{awayScore ?? 0}
               {kicks.length > 0 && ` (จุดโทษ ${shoot.homeScored}-${shoot.awayScored})`} บันทึกเป็นผลทางการ (กด &quot;ย้อนขั้น&quot; ถ้าต้องแก้)
             </p>
@@ -1118,7 +1118,7 @@ export function LiveMatchControl({
           }}
           className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/60 p-0 sm:items-center sm:p-4"
         >
-          <div className="flex max-h-[92vh] w-full max-w-[640px] flex-col rounded-t-2xl bg-white text-slate-900 shadow-2xl sm:rounded-2xl">
+          <div className="flex max-h-[92vh] w-full max-w-[640px] flex-col rounded-t-2xl bg-white text-slate-900 shadow-2xl sm:rounded-xl">
             <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-5 py-3.5">
               <h3 className="flex items-center gap-2 text-base font-bold">{d.title}</h3>
               <button type="button" onClick={close} aria-label="ปิด" className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100">
@@ -1193,7 +1193,7 @@ export function LiveMatchControl({
     ).map((sec) => {
       const rows = timeline.filter((ev) => ev.kind === sec.kind);
       return (
-        <div key={sec.kind} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div key={sec.kind} className="overflow-hidden rounded-xl border border-slate-200 bg-white">
           <div className="flex items-center gap-2.5 border-b border-slate-100 px-5 py-3.5 sm:px-6">
             <div className={`flex h-9 w-9 items-center justify-center rounded-xl ${sec.tone}`}>{sec.icon}</div>
             <h2 className="font-semibold text-slate-900">

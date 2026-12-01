@@ -4,7 +4,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { createInstructor, deleteInstructor } from "./actions";
 import { Field, SelectField, CheckboxField } from "@/components/FormField";
 import { LICENSE_TYPES, labelFor } from "@/lib/constants";
-import { UserPlus, Users, Pencil, Trash2 } from "lucide-react";
+import { UserPlus, Pencil, Trash2 } from "lucide-react";
 
 export default async function InstructorsPage() {
   const [instructors, user] = await Promise.all([
@@ -19,18 +19,15 @@ export default async function InstructorsPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">วิทยากร</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">วิทยากร</h1>
         <p className="mt-1 text-sm text-slate-500">
           ทำเนียบวิทยากรผู้สอนหลักสูตรอบรมผู้ฝึกสอน
         </p>
       </div>
 
       {isAdmin && (
-        <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="rounded-xl border border-slate-200 bg-white">
           <div className="flex items-center gap-2 border-b border-slate-100 px-6 py-4">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
-              <UserPlus className="h-4 w-4" />
-            </div>
             <h2 className="font-semibold text-slate-900">เพิ่มวิทยากรใหม่</h2>
           </div>
           <form action={createInstructor} className="space-y-6 p-6">
@@ -97,7 +94,7 @@ export default async function InstructorsPage() {
             </div>
             <button
               type="submit"
-              className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm shadow-indigo-200 transition-colors hover:bg-indigo-700"
+              className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-indigo-700"
             >
               <UserPlus className="h-4 w-4" />
               เพิ่มวิทยากร
@@ -106,18 +103,15 @@ export default async function InstructorsPage() {
         </div>
       )}
 
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
         {instructors.length === 0 ? (
           <div className="flex flex-col items-center gap-3 px-6 py-16 text-center">
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-400">
-              <Users className="h-6 w-6" />
-            </div>
             <p className="text-sm text-slate-500">ยังไม่มีข้อมูลวิทยากร</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="bg-slate-50 text-xs font-medium uppercase tracking-wide text-slate-500">
+              <thead className="bg-slate-50 text-xs font-medium text-slate-500">
                 <tr>
                   <th className="px-6 py-3.5">ชื่อ-นามสกุล</th>
                   <th className="px-6 py-3.5">ความเชี่ยวชาญ</th>

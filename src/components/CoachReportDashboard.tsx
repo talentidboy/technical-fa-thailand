@@ -8,14 +8,8 @@ import {
   ChevronLeft,
   ChevronRight,
   Loader2,
-  Users,
-  IdCard,
-  Globe2,
-  UsersRound,
-  CalendarClock,
-  AlertTriangle,
 } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+import { Stat, StatGrid } from "@/components/admin/ui";
 import { AGE_BUCKETS } from "@/lib/coach-report";
 import { LICENSE_TYPES, GENDER_OPTIONS } from "@/lib/constants";
 import { LICENSE_STATUS_STYLES, type LicenseStatus } from "@/lib/license-status";
@@ -223,17 +217,8 @@ export function CoachReportDashboard({
 
   return (
     <div className="space-y-4">
-      <div>
-        <h2 className="text-xl font-bold text-slate-900">
-          รายงานสรุปข้อมูลผู้ฝึกสอน (Coaching License Report)
-        </h2>
-        <p className="mt-1 text-sm text-slate-500">
-          กรองและสำรวจข้อมูลเชิงลึกของผู้ฝึกสอนทั้งหมดในระบบ
-        </p>
-      </div>
-
       {/* ตัวกรอง */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="rounded-xl border border-slate-200 bg-white p-5">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-sm font-semibold text-slate-900">ตัวกรองข้อมูล</h3>
           <p className="flex items-center gap-1.5 text-xs text-slate-500">
@@ -346,7 +331,7 @@ export function CoachReportDashboard({
         </div>
 
         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-slate-100 pt-3">
-          <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+          <span className="text-xs font-medium text-slate-500">
             เคยถือใบอนุญาต (เลือกได้หลายข้อ)
           </span>
           {LICENSE_TYPES.map((t) => (
@@ -441,47 +426,24 @@ export function CoachReportDashboard({
           isPending ? "opacity-50" : "opacity-100"
         }`}
       >
-      {/* KPI */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <KpiCard
-          label="จำนวนที่แสดง"
-          value={total.toLocaleString()}
-          icon={Users}
-          accent="bg-indigo-50 text-indigo-600"
-        />
-        <KpiCard
-          label="มี ID AFC"
+      {/* ตัวเลขสรุปตามตัวกรอง */}
+      <StatGrid cols={3}>
+        <Stat label="จำนวนที่แสดง" value={total.toLocaleString()} />
+        <Stat
+          label="มี ID AFC / ยังไม่มี"
           value={`${withAfc.toLocaleString()} / ${(total - withAfc).toLocaleString()}`}
-          sub={total ? `${((withAfc / total) * 100).toFixed(1)}% มี ID แล้ว` : ""}
-          icon={IdCard}
-          accent="bg-sky-50 text-sky-600"
+          hint={total ? `${((withAfc / total) * 100).toFixed(1)}% มี ID แล้ว` : undefined}
         />
-        <KpiCard
-          label="สัญชาติไทย / ต่างชาติ"
-          value={`${thaiCount.toLocaleString()} / ${(total - thaiCount).toLocaleString()}`}
-          icon={Globe2}
-          accent="bg-emerald-50 text-emerald-600"
-        />
-        <KpiCard
-          label="เพศชาย / หญิง"
-          value={`${male.toLocaleString()} / ${female.toLocaleString()}`}
-          icon={UsersRound}
-          accent="bg-pink-50 text-pink-600"
-        />
-        <KpiCard
-          label="อายุเฉลี่ย"
-          value={aggregates.avgAge != null ? `${aggregates.avgAge.toFixed(1)} ปี` : "-"}
-          icon={CalendarClock}
-          accent="bg-amber-50 text-amber-600"
-        />
-        <KpiCard
+        <Stat label="สัญชาติไทย / ต่างชาติ" value={`${thaiCount.toLocaleString()} / ${(total - thaiCount).toLocaleString()}`} />
+        <Stat label="เพศชาย / หญิง" value={`${male.toLocaleString()} / ${female.toLocaleString()}`} />
+        <Stat label="อายุเฉลี่ย" value={aggregates.avgAge != null ? `${aggregates.avgAge.toFixed(1)} ปี` : "–"} />
+        <Stat
           label="ยังไม่มีใบอนุญาต"
           value={aggregates.noLicenseCount.toLocaleString()}
-          sub={total ? `${((aggregates.noLicenseCount / total) * 100).toFixed(1)}% ของทั้งหมด` : ""}
-          icon={AlertTriangle}
-          accent="bg-red-50 text-red-600"
+          tone={aggregates.noLicenseCount > 0 ? "warn" : "default"}
+          hint={total ? `${((aggregates.noLicenseCount / total) * 100).toFixed(1)}% ของทั้งหมด` : undefined}
         />
-      </div>
+      </StatGrid>
 
       {/* กราฟ — ภาพรวมสถานะ */}
       <SectionLabel>ภาพรวมสถานะ</SectionLabel>
@@ -620,7 +582,7 @@ export function CoachReportDashboard({
       </div>
 
       {/* ตารางรายชื่อ */}
-      <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
         <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
           <h3 className="font-semibold text-slate-900">รายชื่อผู้ฝึกสอน (คลิกแถวเพื่อดูรายละเอียด)</h3>
           <span className="text-xs text-slate-400">
@@ -636,7 +598,7 @@ export function CoachReportDashboard({
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="bg-slate-50 text-[11px] font-medium uppercase tracking-wide text-slate-500">
+              <thead className="bg-slate-50 text-[11px] font-medium text-slate-500">
                 <tr>
                   {COLUMNS.map((col) => (
                     <th
@@ -765,7 +727,7 @@ function FilterSelect({
 }) {
   return (
     <label className="flex flex-col gap-1">
-      <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+      <span className="text-[10px] font-semibold text-slate-400">
         {label}
       </span>
       <select
@@ -797,40 +759,9 @@ function Chip({ text, onRemove }: { text: string; onRemove: () => void }) {
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
-    <h3 className="pt-2 text-xs font-bold uppercase tracking-wide text-slate-400">
+    <h3 className="pt-3 text-sm font-semibold text-slate-900">
       {children}
     </h3>
-  );
-}
-
-function KpiCard({
-  label,
-  value,
-  sub,
-  icon: Icon,
-  accent = "bg-indigo-50 text-indigo-600",
-}: {
-  label: string;
-  value: string;
-  sub?: string;
-  icon?: LucideIcon;
-  accent?: string;
-}) {
-  return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md">
-      <div className="flex items-center gap-3">
-        {Icon && (
-          <div className={`flex h-10 w-10 flex-none items-center justify-center rounded-xl ${accent}`}>
-            <Icon className="h-5 w-5" />
-          </div>
-        )}
-        <div className="min-w-0">
-          <p className="truncate text-sm text-slate-500">{label}</p>
-          <p className="mt-0.5 text-2xl font-bold text-slate-900">{value}</p>
-        </div>
-      </div>
-      {sub && <p className="mt-2 text-xs text-slate-400">{sub}</p>}
-    </div>
   );
 }
 
@@ -845,9 +776,9 @@ function ChartCard({
 }) {
   return (
     <div
-      className={`rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-shadow hover:shadow-md ${wide ? "lg:col-span-2" : ""}`}
+      className={`rounded-xl border border-slate-200 bg-white p-5 ${wide ? "lg:col-span-2" : ""}`}
     >
-      <h3 className="font-semibold text-slate-900">{title}</h3>
+      <h3 className="text-sm font-semibold text-slate-900">{title}</h3>
       <div className="mt-4">{children}</div>
     </div>
   );

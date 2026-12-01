@@ -4,12 +4,10 @@ import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/auth";
 import { areasFor } from "@/components/admin/areas";
 import { AdminFrame } from "@/components/admin/AdminFrame";
-import { display } from "@/components/fonts";
-import { ArrowRight, BadgeCheck, Bug, CalendarClock, CheckCircle2, ClipboardList, FilePlus2, Inbox, Megaphone, Plus, RefreshCcw, ShieldCheck, UserPlus, UserRoundCheck } from "lucide-react";
+import { ArrowRight, CalendarClock, CheckCircle2, FilePlus2, Megaphone, Plus, ShieldCheck, UserPlus } from "lucide-react";
 
 export const metadata: Metadata = { title: "ศูนย์ควบคุม | FA Thailand Technical" };
 
-const h = display.className;
 const DAY = 86_400_000;
 
 // ศูนย์ควบคุม: หน้าแรกของแอดมิน/เจ้าหน้าที่หลังเข้าสู่ระบบ — งานค้างของทุกหมวดในหน้าเดียว + ทางเข้าระบบจัดการทุกหมวด + ทางลัดงานที่ทำบ่อย
@@ -32,14 +30,14 @@ export default async function AdminHubPage() {
 
   // งานค้าง: ต้องตัดสินใจ (urgent) ขึ้นก่อน · ข้อมูลเพื่อทราบ (info) ตามหลัง
   const tasks = [
-    { show: isAdmin, n: applicants, label: "ผู้สมัครอบรมรออนุมัติ", area: "ศูนย์อบรมผู้ฝึกสอน", href: "/course-sessions", icon: UserRoundCheck, urgent: true },
-    { show: isAdmin, n: renewals, label: "คำขอต่ออายุใบอนุญาต", area: "ศูนย์อบรมผู้ฝึกสอน", href: "/renewals", icon: RefreshCcw, urgent: true },
-    { show: isAdmin, n: editRequests, label: "คำขอแก้ไขข้อมูลผู้ฝึกสอน", area: "ศูนย์อบรมผู้ฝึกสอน", href: "/requests", icon: Inbox, urgent: true },
-    { show: true, n: academyApps, label: "ใบสมัคร Academy Licensing รอตรวจ", area: "Academy Licensing", href: "/academies/manage/applications", icon: ClipboardList, urgent: true },
-    { show: true, n: academyMembers, label: "คำขอสิทธิ์ดูแลอคาเดมีรออนุมัติ", area: "Academy Licensing", href: "/academies/manage/accounts", icon: ShieldCheck, urgent: true },
-    { show: isAdmin, n: errors, label: "ข้อผิดพลาดของระบบที่ยังไม่แก้", area: "ระบบ", href: "/errors", icon: Bug, urgent: true },
-    { show: true, n: coachExpiring, label: "ใบอนุญาตผู้ฝึกสอนจะหมดอายุใน 30 วัน", area: "ศูนย์อบรมผู้ฝึกสอน", href: isAdmin ? "/renewals?tab=expiring" : "/coaches", icon: CalendarClock, urgent: false },
-    { show: true, n: academyExpiring, label: "ใบอนุญาตอคาเดมีจะหมดอายุใน 60 วัน", area: "Academy Licensing", href: "/academies/manage/licences?tab=expiring", icon: BadgeCheck, urgent: false },
+    { show: isAdmin, n: applicants, label: "ผู้สมัครอบรมรออนุมัติ", area: "ศูนย์อบรมผู้ฝึกสอน", href: "/course-sessions", urgent: true },
+    { show: isAdmin, n: renewals, label: "คำขอต่ออายุใบอนุญาต", area: "ศูนย์อบรมผู้ฝึกสอน", href: "/renewals", urgent: true },
+    { show: isAdmin, n: editRequests, label: "คำขอแก้ไขข้อมูลผู้ฝึกสอน", area: "ศูนย์อบรมผู้ฝึกสอน", href: "/requests", urgent: true },
+    { show: true, n: academyApps, label: "ใบสมัคร Academy Licensing รอตรวจ", area: "Academy Licensing", href: "/academies/manage/applications", urgent: true },
+    { show: true, n: academyMembers, label: "คำขอสิทธิ์ดูแลอคาเดมีรออนุมัติ", area: "Academy Licensing", href: "/academies/manage/accounts", urgent: true },
+    { show: isAdmin, n: errors, label: "ข้อผิดพลาดของระบบที่ยังไม่แก้", area: "ระบบ", href: "/errors", urgent: true },
+    { show: true, n: coachExpiring, label: "ใบอนุญาตผู้ฝึกสอนจะหมดอายุใน 30 วัน", area: "ศูนย์อบรมผู้ฝึกสอน", href: isAdmin ? "/renewals?tab=expiring" : "/coaches", urgent: false },
+    { show: true, n: academyExpiring, label: "ใบอนุญาตอคาเดมีจะหมดอายุใน 60 วัน", area: "Academy Licensing", href: "/academies/manage/licences?tab=expiring", urgent: false },
   ].filter((t) => t.show);
   const pending = tasks.filter((t) => t.n > 0);
   const urgentTotal = pending.filter((t) => t.urgent).reduce((s, t) => s + t.n, 0);
@@ -59,12 +57,12 @@ export default async function AdminHubPage() {
 
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
         <p className="text-sm text-slate-500">{now.toLocaleDateString("th-TH", { timeZone: "Asia/Bangkok", weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p>
-        <h1 className={`${h} mt-1 text-3xl font-semibold text-[#04223a] sm:text-4xl`}>{urgentTotal > 0 ? `มีงานรอคุณ ${urgentTotal.toLocaleString()} รายการ` : pending.length > 0 ? "ไม่มีงานรออนุมัติ — มีเรื่องที่ควรดู" : "ไม่มีงานค้าง"}</h1>
+        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-slate-900">{urgentTotal > 0 ? `มีงานรอคุณ ${urgentTotal.toLocaleString()} รายการ` : pending.length > 0 ? "ไม่มีงานรออนุมัติ — มีเรื่องที่ควรดู" : "ไม่มีงานค้าง"}</h1>
 
         {/* ===== งานที่ต้องทำ ===== */}
         <section aria-label="งานที่ต้องทำ" className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-          <div className="overflow-hidden rounded-2xl bg-white ring-1 ring-slate-200">
-            <p className="border-b border-slate-100 px-5 py-3.5 text-sm font-semibold text-slate-700">งานที่ต้องทำ</p>
+          <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+            <p className="border-b border-slate-200 px-5 py-3 text-sm font-semibold text-slate-900">งานที่ต้องทำ</p>
             {pending.length === 0 ? (
               <p className="flex items-center gap-3 px-5 py-10 text-sm text-slate-500">
                 <CheckCircle2 className="h-6 w-6 flex-none text-emerald-500" />
@@ -73,24 +71,17 @@ export default async function AdminHubPage() {
             ) : (
               <ul className="divide-y divide-slate-100">
                 {pending.map((t) => {
-                  const Icon = t.icon;
                   return (
                     <li key={t.label}>
-                      <Link href={t.href} className="group flex items-center gap-4 px-5 py-4 hover:bg-slate-50">
-                        <span className={`flex h-11 min-w-11 flex-none items-center justify-center rounded-lg px-2 text-lg font-bold tabular-nums ${t.urgent ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-600"}`}>
+                      <Link href={t.href} className="group flex items-center gap-4 px-5 py-3 hover:bg-slate-50">
+                        <span className={`w-10 flex-none text-right text-lg font-semibold tabular-nums ${t.urgent ? "text-amber-700" : "text-slate-500"}`}>
                           {t.n.toLocaleString()}
                         </span>
                         <span className="min-w-0 flex-1">
-                          <span className="flex items-center gap-2 font-semibold text-slate-900">
-                            <Icon className="h-4 w-4 flex-none text-slate-400" />
-                            {t.label}
-                          </span>
+                          <span className="block text-sm font-medium text-slate-900">{t.label}</span>
                           <span className="block text-xs text-slate-500">{t.area}</span>
                         </span>
-                        <span className="hidden flex-none items-center gap-1 text-sm font-semibold text-[#04223a] group-hover:underline sm:inline-flex">
-                          {t.urgent ? "ไปจัดการ" : "ดูรายการ"}
-                          <ArrowRight className="h-4 w-4" />
-                        </span>
+                        <ArrowRight className="h-4 w-4 flex-none text-slate-300 group-hover:text-slate-600" />
                       </Link>
                     </li>
                   );
@@ -100,13 +91,13 @@ export default async function AdminHubPage() {
           </div>
 
           {/* ทางลัดงานที่ทำบ่อย */}
-          <div className="rounded-2xl bg-white p-5 ring-1 ring-slate-200">
-            <p className="text-sm font-semibold text-slate-700">ทางลัด</p>
-            <ul className="mt-3 space-y-1.5">
+          <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+            <p className="border-b border-slate-200 px-5 py-3 text-sm font-semibold text-slate-900">ทางลัด</p>
+            <ul className="divide-y divide-slate-100">
               {quick.map(({ label, href, icon: Icon }) => (
                 <li key={label}>
-                  <Link href={href} className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 ring-1 ring-slate-200 transition-colors hover:bg-[#04223a] hover:text-white hover:ring-[#04223a]">
-                    <Icon className="h-4 w-4 flex-none" />
+                  <Link href={href} className="flex items-center gap-3 px-5 py-2.5 text-sm text-slate-700 transition-colors hover:bg-slate-50 hover:text-slate-900">
+                    <Icon className="h-4 w-4 flex-none text-slate-400" />
                     {label}
                   </Link>
                 </li>
@@ -117,30 +108,24 @@ export default async function AdminHubPage() {
 
         {/* ===== ระบบจัดการแต่ละหมวด ===== */}
         <section aria-label="ระบบจัดการ" className="mt-10">
-          <h2 className={`${h} text-2xl font-semibold text-[#04223a]`}>ระบบจัดการ</h2>
-          <p className="mt-1 text-sm text-slate-500">เลือกหมวดที่ต้องการแก้ไขข้อมูล — ในทุกหมวดมีปุ่ม “สลับระบบจัดการ” ให้กลับมาหน้านี้หรือไปหมวดอื่นได้ทันที</p>
-          <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <h2 className="text-base font-semibold text-slate-900">ระบบจัดการ</h2>
+          <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {areasFor(isAdmin).map((a) => {
               const Icon = a.icon;
               const shortcuts = (a.shortcuts ?? []).filter((s) => isAdmin || !s.adminOnly);
               return (
-                <li key={a.key} className="flex flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-slate-200 transition-shadow hover:shadow-lg">
-                  <Link href={a.href} className="group flex flex-1 items-start gap-4 p-5">
-                    <span className="flex h-12 w-12 flex-none items-center justify-center rounded-xl text-white" style={{ background: a.hex }}>
-                      <Icon className="h-6 w-6" />
-                    </span>
+                <li key={a.key} className="flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white transition-colors hover:border-slate-300">
+                  <Link href={a.href} className="group flex flex-1 items-start gap-3 p-4">
+                    <Icon className="mt-0.5 h-5 w-5 flex-none text-slate-400 group-hover:text-slate-700" />
                     <span className="min-w-0 flex-1">
-                      <span className="flex items-center justify-between gap-2 font-semibold text-slate-900">
-                        {a.label}
-                        <ArrowRight className="h-4 w-4 flex-none text-slate-300 transition-transform group-hover:translate-x-0.5 group-hover:text-slate-700" />
-                      </span>
+                      <span className="block font-medium text-slate-900 group-hover:underline">{a.label}</span>
                       <span className="mt-0.5 block text-sm text-slate-500">{a.desc}</span>
                     </span>
                   </Link>
                   {shortcuts.length > 0 && (
-                    <div className="flex flex-wrap gap-x-4 gap-y-1 border-t border-slate-100 px-5 py-3 text-xs font-medium">
+                    <div className="flex flex-wrap gap-x-4 gap-y-1 border-t border-slate-100 px-4 py-2.5 pl-12 text-xs">
                       {shortcuts.map((s) => (
-                        <Link key={s.href} href={s.href} className="text-slate-600 hover:text-[#04223a] hover:underline">
+                        <Link key={s.href} href={s.href} className="text-slate-600 hover:text-slate-900 hover:underline">
                           {s.label}
                         </Link>
                       ))}

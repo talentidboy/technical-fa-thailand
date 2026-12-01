@@ -8,16 +8,17 @@ import { issueCounts } from "@/lib/academy-issues";
 import { LevelBadge } from "@/components/academy/AcademyUi";
 import { COIN } from "@/components/academy/Podium";
 import { Card, Empty, PageBody, PageHeader, btn, input } from "@/components/academy/ManageUi";
+import { Stat, StatGrid } from "@/components/admin/ui";
 import { ArrowRight, BadgeCheck, CheckCircle2, Clock, Download, FileCheck2, History, KeyRound, Plus, Search, TriangleAlert, type LucideIcon } from "lucide-react";
 
 const LEGACY = ["q", "level", "state", "province", "issue", "page"];
 
 // สีแถวงาน (เขียนเต็มชื่อคลาสให้ Tailwind เห็น)
 const TASK_TONE = {
-  sky: { bar: "bg-[#1e96dc]", text: "text-[#0b6cb0]" },
-  violet: { bar: "bg-violet-500", text: "text-violet-700" },
-  amber: { bar: "bg-amber-400", text: "text-amber-700" },
-  red: { bar: "bg-red-500", text: "text-red-700" },
+  sky: { text: "text-indigo-600" },
+  violet: { text: "text-indigo-600" },
+  amber: { text: "text-amber-700" },
+  red: { text: "text-red-700" },
 };
 type Task = { n: number; title: string; done: string; hint: string; action: string; href: string; tone: keyof typeof TASK_TONE };
 
@@ -65,29 +66,28 @@ export default async function ManageDashboard({ searchParams }: { searchParams: 
       <PageBody>
         {/* วันนี้ต้องทำอะไร: แสดงเฉพาะงานที่มีจริง เรียงตามความเร่งด่วน */}
         <section aria-labelledby="todo">
-          <h2 id="todo" className="text-lg font-bold text-[#0b1220]">
+          <h2 id="todo" className="text-base font-semibold text-slate-900">
             งานที่ต้องทำวันนี้
           </h2>
           {todo.length === 0 ? (
-            <p className="mt-3 flex items-center gap-2 rounded-2xl bg-emerald-50 px-5 py-4 font-semibold text-emerald-800 ring-1 ring-emerald-200">
-              <CheckCircle2 className="h-5 w-5 flex-none" />
+            <p className="mt-3 flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-4 text-sm text-slate-600">
+              <CheckCircle2 className="h-5 w-5 flex-none text-emerald-600" />
               ไม่มีงานค้าง ไม่ต้องทำอะไรเพิ่ม
             </p>
           ) : (
-            <ul className="mt-3 space-y-2">
+            <ul className="mt-3 divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white">
               {todo.map((t) => {
                 const c = TASK_TONE[t.tone];
                 return (
                   <li key={t.href}>
-                    <Link href={t.href} className="group relative flex flex-wrap items-center gap-x-4 gap-y-2 overflow-hidden rounded-2xl bg-white py-4 pl-6 pr-5 ring-1 ring-slate-200 transition-shadow hover:shadow-md hover:ring-slate-300">
-                      <span className={`absolute inset-y-0 left-0 w-1.5 ${c.bar}`} />
+                    <Link href={t.href} className="group flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3.5 hover:bg-slate-50">
                       <span className="min-w-60 flex-1">
-                        <span className="block font-bold text-[#0b1220]">{t.title}</span>
+                        <span className="block font-medium text-slate-900">{t.title}</span>
                         <span className="mt-0.5 block text-sm text-slate-500">{t.hint}</span>
                       </span>
-                      <span className={`inline-flex items-center gap-1 text-sm font-bold ${c.text}`}>
+                      <span className={`inline-flex items-center gap-1 text-sm font-medium ${c.text}`}>
                         {t.action}
-                        <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                        <ArrowRight className="h-4 w-4" />
                       </span>
                     </Link>
                   </li>
@@ -105,8 +105,8 @@ export default async function ManageDashboard({ searchParams }: { searchParams: 
 
         {/* อยากทำอะไร: ค้นหา + ทางลัดงานที่ทำบ่อย */}
         <section aria-labelledby="goals">
-          <h2 id="goals" className="text-lg font-bold text-[#0b1220]">
-            อยากทำอะไร
+          <h2 id="goals" className="text-base font-semibold text-slate-900">
+            ทางลัด
           </h2>
           <form action="/academies/manage/academies" className="mt-3 flex gap-2">
             <label className="relative min-w-0 flex-1">
@@ -121,10 +121,10 @@ export default async function ManageDashboard({ searchParams }: { searchParams: 
           <ul className="mt-3 grid gap-2 sm:grid-cols-2">
             {GOALS.map((g) => (
               <li key={g.href}>
-                <Link href={g.href} className="flex h-full items-start gap-3 rounded-2xl bg-white p-4 ring-1 ring-slate-200 transition-colors hover:bg-[#f4f8fc] hover:ring-[#9fd0f0]">
-                  <g.icon className="mt-0.5 h-5 w-5 flex-none text-[#1e96dc]" />
+                <Link href={g.href} className="group flex h-full items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 transition-colors hover:border-slate-300">
+                  <g.icon className="mt-0.5 h-5 w-5 flex-none text-slate-400 group-hover:text-slate-700" />
                   <span className="min-w-0">
-                    <span className="block font-semibold text-[#0b1220]">{g.title}</span>
+                    <span className="block font-medium text-slate-900 group-hover:underline">{g.title}</span>
                     <span className="mt-0.5 block text-sm text-slate-500">{g.hint}</span>
                   </span>
                 </Link>
@@ -140,25 +140,26 @@ export default async function ManageDashboard({ searchParams }: { searchParams: 
         </section>
 
         {/* ตัวเลขสรุป */}
-        <section aria-label="จำนวนอคาเดมีบนทำเนียบ" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          <Link href="/academies/manage/academies" className="rounded-2xl bg-[#0b1220] px-4 py-3 text-white transition-opacity hover:opacity-90">
-            <span className="block text-2xl font-bold tabular-nums">{listed.length.toLocaleString()}</span>
-            <span className="block text-xs text-white/70">แสดงบนทำเนียบ</span>
-          </Link>
+        <StatGrid cols={4}>
+          <Stat label="แสดงบนทำเนียบ" value={listed.length.toLocaleString()} href="/academies/manage/academies" />
           {[...ACADEMY_LEVELS].reverse().map((l) => (
-            <Link key={l} href={`/academies/manage/academies?level=${l}`} className="rounded-2xl bg-white px-4 py-3 ring-1 ring-slate-200 hover:ring-slate-400">
-              <span className="block text-2xl font-bold tabular-nums text-[#0b1220]">{listed.filter((a) => a.level === l).length.toLocaleString()}</span>
-              <span className="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
-                <span className="h-2.5 w-2.5 rounded-full" style={{ background: COIN[l].face }} />
-                ระดับ {LEVEL_META[l].label}
-              </span>
-            </Link>
+            <Stat
+              key={l}
+              href={`/academies/manage/academies?level=${l}`}
+              value={listed.filter((a) => a.level === l).length.toLocaleString()}
+              label={
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-full" style={{ background: COIN[l].face }} />
+                  ระดับ {LEVEL_META[l].label}
+                </span>
+              }
+            />
           ))}
-        </section>
+        </StatGrid>
 
         {/* ข้อมูลไม่ครบ: ไม่ใช่งานเร่งด่วน จึงแยกจากงานที่ต้องทำ */}
         {issueTotal > 0 && (
-          <Link href="/academies/manage/academies" className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl bg-white px-5 py-3.5 text-sm ring-1 ring-slate-200 hover:ring-slate-400">
+          <Link href="/academies/manage/academies" className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm hover:border-slate-300">
             <TriangleAlert className="h-4 w-4 flex-none text-amber-500" />
             <span className="min-w-60 flex-1 text-slate-600">
               <span className="font-semibold text-slate-800">ข้อมูลที่ควรตรวจสอบ {issueTotal} รายการ</span> · ไม่เร่งด่วน ค่อยเติมเมื่อมีเวลา (มากสุดคือ {issues[0].label} {issues[0].n} แห่ง)
@@ -175,10 +176,10 @@ export default async function ManageDashboard({ searchParams }: { searchParams: 
                   const days = daysUntil(a.current!.expiresAt!, now);
                   return (
                     <li key={a.id}>
-                      <Link href={`/academies/manage/${a.id}?tab=licences`} className="flex items-center gap-3 px-5 py-3 hover:bg-amber-50/60">
+                      <Link href={`/academies/manage/${a.id}?tab=licences`} className="flex items-center gap-3 px-5 py-2.5 hover:bg-slate-50">
                         <LevelBadge level={a.level} />
-                        <span className="min-w-0 flex-1 truncate font-semibold text-slate-900">{a.nameEn}</span>
-                        <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${days <= 14 ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-800"}`}>อีก {days} วัน</span>
+                        <span className="min-w-0 flex-1 truncate font-medium text-slate-900">{a.nameEn}</span>
+                        <span className={`flex-none text-xs tabular-nums ${days <= 14 ? "font-medium text-red-600" : "text-slate-500"}`}>อีก {days} วัน</span>
                       </Link>
                     </li>
                   );

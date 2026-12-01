@@ -5,7 +5,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { createAnnouncement, updateAnnouncement, deleteAnnouncement } from "./actions";
 import { Field } from "@/components/FormField";
 import { ModalTrigger } from "@/components/Modal";
-import { Megaphone, Trash2, Plus, ImagePlus, Link2, Pencil } from "lucide-react";
+import { Trash2, Plus, ImagePlus, Link2, Pencil } from "lucide-react";
 
 function formatDate(date: Date) {
   return date.toLocaleDateString("th-TH", {
@@ -116,17 +116,14 @@ export default async function AnnouncementsPage() {
 
       <div className="mx-auto max-w-6xl space-y-8 px-6 py-10">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">ข่าวประกาศ</h1>
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">ข่าวประกาศ</h1>
           <p className="mt-1 text-sm text-slate-500">
             จัดการข่าวประกาศที่แสดงบนหน้าหลักสาธารณะ ของ FA Thailand Technical
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="rounded-xl border border-slate-200 bg-white">
           <div className="flex items-center gap-2 border-b border-slate-100 px-6 py-4">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
-              <Megaphone className="h-4 w-4" />
-            </div>
             <h2 className="font-semibold text-slate-900">เพิ่มข่าวประกาศใหม่</h2>
           </div>
           <form
@@ -138,7 +135,7 @@ export default async function AnnouncementsPage() {
             <div className="sm:col-span-2">
               <button
                 type="submit"
-                className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm shadow-indigo-200 transition-colors hover:bg-indigo-700"
+                className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-indigo-700"
               >
                 <Plus className="h-4 w-4" />
                 เพิ่มข่าวประกาศ
@@ -147,7 +144,7 @@ export default async function AnnouncementsPage() {
           </form>
         </div>
 
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
           {announcements.length === 0 ? (
             <p className="px-6 py-16 text-center text-sm text-slate-400">
               ยังไม่มีข่าวประกาศ
@@ -227,7 +224,7 @@ export default async function AnnouncementsPage() {
                         <div className="sm:col-span-2">
                           <button
                             type="submit"
-                            className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm shadow-indigo-200 transition-colors hover:bg-indigo-700"
+                            className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-indigo-700"
                           >
                             บันทึกการแก้ไข
                           </button>

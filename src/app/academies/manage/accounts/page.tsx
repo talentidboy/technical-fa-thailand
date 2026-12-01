@@ -76,7 +76,7 @@ export default async function AcademyAccountsPage({ searchParams }: { searchPara
                     {/* ผู้ขอ */}
                     <div className="min-w-0">
                       <p className="text-xs font-bold text-slate-500">ผู้ขอสิทธิ์</p>
-                      <p className="mt-0.5 font-bold text-[#0b1220]">
+                      <p className="mt-0.5 font-bold text-slate-900">
                         {m.name}
                         {m.position && <span className="font-normal text-slate-500"> · {m.position}</span>}
                       </p>
@@ -84,7 +84,7 @@ export default async function AcademyAccountsPage({ searchParams }: { searchPara
                         {m.user.email}
                         {m.phone && ` · ${m.phone}`}
                       </p>
-                      {m.note && <p className="mt-2 whitespace-pre-line rounded-xl bg-[#f4f8fc] px-3 py-2 text-sm text-slate-700">“{m.note}”</p>}
+                      {m.note && <p className="mt-2 whitespace-pre-line rounded-xl bg-slate-50 px-3 py-2 text-sm text-slate-700">“{m.note}”</p>}
                       <p className="mt-1.5 text-xs text-slate-400">ส่งคำขอ {thaiDate(m.createdAt)}</p>
                     </div>
 
@@ -162,8 +162,8 @@ export default async function AcademyAccountsPage({ searchParams }: { searchPara
           )}
         </Card>
 
-        <details className="overflow-hidden rounded-2xl border border-t-4 border-slate-200 border-t-emerald-500 bg-white" open={!!initial}>
-          <summary className="flex cursor-pointer items-center gap-2 px-5 py-4 text-[15px] font-bold text-[#0b1220]">
+        <details className="overflow-hidden rounded-xl border border-t-4 border-slate-200 border-t-emerald-500 bg-white" open={!!initial}>
+          <summary className="flex cursor-pointer items-center gap-2 px-5 py-4 text-[15px] font-bold text-slate-900">
             <Plus className="h-4.5 w-4.5 text-emerald-600" />
             สร้างบัญชีให้อคาเดมีในทะเบียน
           </summary>
@@ -228,14 +228,14 @@ export default async function AcademyAccountsPage({ searchParams }: { searchPara
                   return (
                     <li key={m.id} className={`flex flex-wrap items-center gap-3 px-5 py-3.5 ${m.user.isActive ? "" : "bg-slate-50"}`}>
                       <div className="min-w-0 flex-1">
-                        <p className="text-sm font-bold text-[#0b1220]">
+                        <p className="text-sm font-bold text-slate-900">
                           {m.name}
                           <span className={`ml-2 rounded-full px-2 py-0.5 text-[11px] font-bold ${status?.tone ?? ""}`}>{status?.label ?? m.status}</span>
                           {!m.user.isActive && <span className="ml-1 rounded-full bg-slate-200 px-2 py-0.5 text-[11px] font-bold text-slate-600">ระงับ</span>}
                         </p>
                         <p className="truncate text-xs text-slate-500">
                           {m.user.email} ·{" "}
-                          <Link href={`/academies/manage/${m.academy.id}`} className="font-semibold text-[#0b6cb0] hover:underline">
+                          <Link href={`/academies/manage/${m.academy.id}`} className="font-semibold text-indigo-700 hover:underline">
                             {m.academy.nameEn}
                           </Link>
                           {m.user.lastLoginAt ? ` · เข้าใช้ล่าสุด ${thaiDate(m.user.lastLoginAt)}` : " · ยังไม่เคยเข้าใช้"}

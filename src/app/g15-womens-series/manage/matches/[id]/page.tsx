@@ -391,7 +391,7 @@ export default async function G15ManageMatchPage({
         </div>
 
         {/* แก้ผลด้วยตนเอง — สำหรับกรอกผลย้อนหลัง/แก้สกอร์ (ไม่ได้ใช้นาฬิกาเกมสด) */}
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
           <div className="border-b border-slate-100 px-6 py-3 text-sm font-semibold text-slate-900">
             แก้ผลด้วยตนเอง <span className="font-normal text-slate-400">(กรอกผลย้อนหลัง / แก้สกอร์)</span>
           </div>

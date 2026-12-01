@@ -28,7 +28,7 @@ export default async function UsersPage({
 
       <div className="mx-auto max-w-6xl space-y-8 px-6 py-10">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
             ผู้ใช้งานระบบ
           </h1>
           <p className="mt-1 text-sm text-slate-500">
@@ -41,11 +41,8 @@ export default async function UsersPage({
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="rounded-xl border border-slate-200 bg-white">
           <div className="flex items-center gap-2 border-b border-slate-100 px-6 py-4">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
-              <UserPlus className="h-4 w-4" />
-            </div>
             <h2 className="font-semibold text-slate-900">เพิ่มผู้ใช้งานใหม่</h2>
           </div>
           <form
@@ -73,7 +70,7 @@ export default async function UsersPage({
             <div className="sm:col-span-2 lg:col-span-3">
               <button
                 type="submit"
-                className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm shadow-indigo-200 transition-colors hover:bg-indigo-700"
+                className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-indigo-700"
               >
                 <UserPlus className="h-4 w-4" />
                 เพิ่มผู้ใช้งาน
@@ -82,10 +79,10 @@ export default async function UsersPage({
           </form>
         </div>
 
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="bg-slate-50 text-xs font-medium uppercase tracking-wide text-slate-500">
+              <thead className="bg-slate-50 text-xs font-medium text-slate-500">
                 <tr>
                   <th className="px-6 py-3.5">อีเมล</th>
                   <th className="px-6 py-3.5">สิทธิ์</th>

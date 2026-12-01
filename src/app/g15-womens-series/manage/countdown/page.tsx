@@ -48,7 +48,7 @@ export default async function G15CountdownPage() {
             <ClipboardList className="h-5 w-5" />
           </span>
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">Official Countdown</h1>
+            <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Official Countdown</h1>
             <p className="mt-1 text-sm text-slate-500">
               กำหนดการก่อนเริ่มการแข่งขันของแต่ละนัด (รอบชิงแชมป์ประเทศ) — เวลาคำนวณจากเวลาเตะจริง แก้เวลาเตะในหน้าจัดการนัดแล้วตารางนี้เปลี่ยนตาม ·
               เฉพาะแอดมิน/เจ้าหน้าที่
@@ -57,7 +57,7 @@ export default async function G15CountdownPage() {
         </div>
 
         {matches.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-10 text-center text-sm text-slate-500">
+          <p className="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-10 text-center text-sm text-slate-500">
             ยังไม่มีนัดที่กำหนดเวลาเตะ
           </p>
         ) : (

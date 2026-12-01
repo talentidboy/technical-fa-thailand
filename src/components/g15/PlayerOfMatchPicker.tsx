@@ -51,7 +51,7 @@ export function PlayerOfMatchPicker({
   return (
     <div className="space-y-5 p-6">
       {/* คนที่เลือกอยู่ตอนนี้ */}
-      <div className="flex items-center gap-4 rounded-2xl bg-linear-to-r from-g15-900 via-g15-700 to-g15-600 p-4 text-white">
+      <div className="flex items-center gap-4 rounded-xl bg-linear-to-r from-g15-900 via-g15-700 to-g15-600 p-4 text-white">
         <div className="relative h-16 w-14 flex-none overflow-hidden rounded-xl bg-white/10">
           {chosen?.photoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -61,7 +61,7 @@ export function PlayerOfMatchPicker({
           )}
         </div>
         <div className="min-w-0 flex-1">
-          <p className="whitespace-nowrap text-[10px] font-bold uppercase tracking-widest text-amber-300 sm:text-[11px]">Player of the Match</p>
+          <p className="whitespace-nowrap text-[10px] font-bold text-amber-300 sm:text-[11px]">Player of the Match</p>
           {chosen ? (
             <>
               <p className="truncate text-lg font-bold">{chosen.name}</p>
