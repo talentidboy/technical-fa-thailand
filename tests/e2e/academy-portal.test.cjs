@@ -76,7 +76,7 @@ module.exports = {
     check("ข้อมูลติดต่อไม่หลุดไปกับข้อมูลแผนที่", !(await pub.content()).includes("0899999999") && !(await pub.content()).includes("คุณลับ"));
 
     // ===== 2) อคาเดมีใหม่สมัครเอง → เริ่มใช้งานพอร์ทัลได้ทันที =====
-    const ac = await ctx.page(null);
+    const ac = await ctx.page(null, undefined, { welcome: true });
     ac.on("dialog", (d) => d.accept());
     await ac.goto(`${BASE}/academies/register`, { waitUntil: "networkidle", timeout: 240_000 });
     const reg = formWith(ac, "สมัครบัญชี");
@@ -97,6 +97,25 @@ module.exports = {
     const newStar = await one(`select a.id, m.status, u.role from academies a join academy_members m on m.academy_id=a.id join system_users u on u.user_id=m.user_id where a.name_en='New Star Academy'`);
     check("สมัครอคาเดมีใหม่: บัญชี ACADEMY + อนุมัติทันที + อีเมลตัวเล็ก", newStar?.status === "APPROVED" && newStar?.role === "ACADEMY" && !!(await one(`select 1 from system_users where email='newstar@test.invalid'`)));
     const nsId = newStar.id;
+
+    // หน้าต่างแนะนำครั้งแรก: ไม่มีปุ่มปิด · Esc ไม่ปิด · ย้อนกลับ/ถัดไป · หน้าสุดท้าย "รับทราบ" แล้วไม่ขึ้นอีก
+    const welcome = ac.getByRole("dialog");
+    await welcome.waitFor({ timeout: 30_000 });
+    check(
+      "สมัครใหม่ → ขึ้นหน้าต่างแนะนำ บอกว่ายังไม่ได้สมัครใบอนุญาต (ไม่มีปุ่มปิด)",
+      (await welcome.innerText()).includes("ยังไม่ได้สมัครใบอนุญาต") && (await welcome.getByRole("button", { name: /ปิด/ }).count()) === 0,
+    );
+    await ac.keyboard.press("Escape");
+    check("กด Esc ไม่ปิดหน้าต่างแนะนำ", await welcome.isVisible());
+    await welcome.getByRole("button", { name: "ถัดไป" }).click();
+    check("หน้า 2: ใบอนุญาตคืออะไร", (await welcome.innerText()).includes("ใบอนุญาตอคาเดมีคืออะไร"));
+    await welcome.getByRole("button", { name: "ย้อนกลับ" }).click();
+    check("ย้อนกลับได้", (await welcome.innerText()).includes("ยินดีต้อนรับ"));
+    for (let i = 0; i < 3; i++) await welcome.getByRole("button", { name: "ถัดไป" }).click();
+    check("หน้าสุดท้าย: ขั้นตอนการสมัคร + ปุ่มรับทราบ", (await welcome.innerText()).includes("ขั้นตอนการสมัคร") && (await welcome.getByRole("button", { name: "รับทราบ" }).count()) === 1);
+    await welcome.getByRole("button", { name: "รับทราบ" }).click();
+    await ac.reload({ waitUntil: "networkidle" });
+    check("รับทราบแล้ว → ไม่ขึ้นอีก", (await ac.getByRole("dialog").count()) === 0);
     const acToken = await cookieOf(ac);
 
     // บัญชีอคาเดมีเข้าระบบหลักไม่ได้
@@ -170,12 +189,18 @@ module.exports = {
     const appId = Number(new URL(ac.url()).pathname.split("/").pop());
     const evidence = await sql(`select id, criterion from academy_evidence where application_id=$1 order by id`, [appId]);
     check("เริ่มใบสมัคร Bronze (ขอใหม่) พร้อมรายการเกณฑ์", evidence.length > 10 && (await one(`select kind from academy_applications where id=$1`, [appId])).kind === "NEW", `${evidence.length} ข้อ`);
+    const appUrl = `${BASE}/academies/portal/applications/${appId}`;
+    const topicUrl = (code) => `${appUrl}/topic/${code.split(".").slice(0, 2).join(".")}`;
+    check("หน้ารวมใบสมัคร: แยกหมวดใหญ่ + ไทล์หัวข้อ + เปอร์เซ็นต์", (await ac.locator("main").innerText()).includes("หมวดที่ 1") && (await ac.getByRole("link", { name: /การบริหาร/ }).count()) >= 1 && (await ac.locator("main").innerText()).includes("%"));
+    await ac.goto(topicUrl("1.1.3"), { waitUntil: "networkidle" });
     check("ข้อที่ระบบตรวจได้แสดงผลตรวจอัตโนมัติ", (await ac.locator('[id="c-1.1.3"]').innerText()).includes("ระบบตรวจจากข้อมูลบุคลากร"));
+    await ac.goto(appUrl, { waitUntil: "networkidle" });
     const manual = evidence.filter((e) => !["1.1.3", "1.3.1", "1.6.1", "1.6.2"].includes(e.criterion));
     const first = manual[0];
     const sendBar = ac.locator("section", { has: ac.getByRole("button", { name: "ส่งใบสมัคร" }) });
     check("ส่งทั้งที่ยังไม่ครบ → บอกข้อที่ขาด", (await submit(sendBar.locator("form").last(), "ส่งใบสมัคร")).includes("ยังไม่ได้กรอก"));
 
+    await ac.goto(topicUrl(first.criterion), { waitUntil: "networkidle" });
     const firstForm = ac.locator(`[id="c-${first.criterion}"] form`).last();
     await firstForm.locator('[name="note"]').fill("มีแผนงบประมาณประจำปี");
     await firstForm.locator('input[type="file"]').setInputFiles({ name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("x") });
@@ -194,7 +219,7 @@ module.exports = {
     const coachToken = await ctx.login("COACH", { coachId: coachB });
     check("โค้ช → เปิดเอกสารอคาเดมีไม่ได้ (404)", (await fetchAs(`/academies/docs/${doc.id}`, coachToken)).status === 404);
 
-    await ac.reload({ waitUntil: "networkidle" });
+    await ac.goto(appUrl, { waitUntil: "networkidle" });
     await ac.getByRole("button", { name: "ส่งใบสมัคร" }).click();
     check("ส่งใบสมัคร → รอตรวจ", await until(async () => (await one(`select status from academy_applications where id=$1`, [appId])).status === "SUBMITTED"));
     await ac.reload({ waitUntil: "networkidle" });
@@ -303,11 +328,13 @@ module.exports = {
     await sql(`update academy_applications set status='NEEDS_FIX' where id=$1`, [appId]);
 
     // ===== 8) อคาเดมีแก้แล้วส่งใหม่ =====
-    await ac.goto(`${BASE}/academies/portal/applications/${appId}`, { waitUntil: "networkidle" });
+    await ac.goto(topicUrl(target.criterion), { waitUntil: "networkidle" });
     const fixArticle = ac.locator(`[id="c-${target.criterion}"]`);
     check("อคาเดมีเห็นความเห็นจากสมาคมฯ", (await fixArticle.innerText()).includes("ขอสำเนาสัญญาจ้างที่ลงนามแล้ว"));
     await fixArticle.locator('[name="note"]').fill("แนบสัญญาที่ลงนามแล้ว");
     await submit(fixArticle.locator("form").last(), `บันทึกข้อ ${target.criterion}`);
+    await ac.goto(appUrl, { waitUntil: "networkidle" });
+    check("หน้ารวม: หัวข้อที่ต้องแก้แสดงป้ายต้องแก้ไข", (await ac.locator("main").innerText()).includes("ต้องแก้ไข"));
     await ac.getByRole("button", { name: "ส่งฉบับแก้ไข" }).click();
     check("ส่งฉบับแก้ไข → รอตรวจ + ข้อที่แก้กลับไปรอตรวจ", await until(async () => (await one(`select a.status, e.status ev from academy_applications a join academy_evidence e on e.application_id=a.id where e.id=$1`, [target.id]))?.ev === "PENDING"));
 

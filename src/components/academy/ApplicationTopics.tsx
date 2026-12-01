@@ -1,0 +1,109 @@
+import type { LucideIcon } from "lucide-react";
+import {
+  CalendarRange,
+  ClipboardCheck,
+  ClipboardList,
+  Dumbbell,
+  Flag,
+  GraduationCap,
+  Handshake,
+  HeartPulse,
+  Landmark,
+  Brain,
+  Medal,
+  Network,
+  Scale,
+  Search,
+  Shirt,
+  ShieldCheck,
+  TrendingUp,
+  Trophy,
+  Users,
+  Wallet,
+} from "lucide-react";
+import type { CriterionItem } from "@/lib/academy-criteria";
+
+// ไอคอนประจำหัวข้อเกณฑ์ (แบบไทล์ของระบบเดิม)
+export const TOPIC_ICON: Record<string, LucideIcon> = {
+  "1.1": Flag,
+  "1.2": Network,
+  "1.3": Users,
+  "1.4": Wallet,
+  "1.5": Landmark,
+  "1.6": Shirt,
+  "2.1": CalendarRange,
+  "2.2": Search,
+  "2.3": ClipboardList,
+  "2.4": Trophy,
+  "2.5": TrendingUp,
+  "2.6": Dumbbell,
+  "2.7": ClipboardCheck,
+  "2.8": Medal,
+  "3.1": HeartPulse,
+  "3.2": Brain,
+  "3.3": ShieldCheck,
+  "3.4": GraduationCap,
+  "3.5": Handshake,
+  "3.6": Scale,
+};
+
+type Ev = { note: string | null; status: string; documents: unknown[] };
+
+// สถานะรวมของหัวข้อ: ตอนกรอก = กรอกครบ / กรอกบางส่วน / ยังไม่กรอก · หลังส่ง = ผลตรวจของสมาคมฯ
+export type TopicTone = "done" | "partial" | "empty" | "review" | "pass" | "fix" | "fail";
+export const TOPIC_TONE: Record<TopicTone, { label: string; chip: string; icon: string; bar: string }> = {
+  done: { label: "กรอกครบแล้ว", chip: "bg-emerald-50 text-emerald-700", icon: "bg-emerald-50 text-emerald-600", bar: "bg-emerald-500" },
+  partial: { label: "กรอกบางส่วน", chip: "bg-[#e6f3fc] text-[#0b6cb0]", icon: "bg-[#e6f3fc] text-[#0b6cb0]", bar: "bg-[#1e96dc]" },
+  empty: { label: "ยังไม่ได้กรอก", chip: "bg-slate-100 text-slate-500", icon: "bg-slate-100 text-slate-500", bar: "bg-slate-300" },
+  review: { label: "รอตรวจ", chip: "bg-[#e6f3fc] text-[#0b6cb0]", icon: "bg-[#e6f3fc] text-[#0b6cb0]", bar: "bg-[#1e96dc]" },
+  pass: { label: "ผ่าน", chip: "bg-emerald-50 text-emerald-700", icon: "bg-emerald-50 text-emerald-600", bar: "bg-emerald-500" },
+  fix: { label: "ต้องแก้ไข", chip: "bg-amber-50 text-amber-800", icon: "bg-amber-50 text-amber-600", bar: "bg-amber-400" },
+  fail: { label: "ไม่ผ่าน", chip: "bg-red-50 text-red-700", icon: "bg-red-50 text-red-600", bar: "bg-red-500" },
+};
+
+export type Topic = {
+  code: string;
+  th: string;
+  en: string;
+  catNo: number;
+  catTh: string;
+  items: CriterionItem[];
+  filled: number;
+  total: number;
+  tone: TopicTone;
+};
+
+// จัดเกณฑ์ของใบสมัครเป็น หมวด → หัวข้อ พร้อมความคืบหน้าและสถานะของแต่ละหัวข้อ
+export function buildTopics(items: CriterionItem[], byCode: Map<string, Ev>, autoCodes: Set<string>, status: string) {
+  const isFilled = (c: CriterionItem) => {
+    const e = byCode.get(c.code)!;
+    return autoCodes.has(c.code) || !!e.note || e.documents.length > 0;
+  };
+  const topics: Topic[] = [];
+  for (const c of items) {
+    let t = topics.find((x) => x.code === c.subCode);
+    if (!t) {
+      t = { code: c.subCode, th: c.subTh, en: c.subEn, catNo: c.catNo, catTh: c.catTh, items: [], filled: 0, total: 0, tone: "empty" };
+      topics.push(t);
+    }
+    t.items.push(c);
+    t.total++;
+    if (isFilled(c)) t.filled++;
+  }
+  const reviewed = status !== "DRAFT";
+  for (const t of topics) {
+    const st = t.items.map((c) => byCode.get(c.code)!.status);
+    if (reviewed && st.includes("FAIL")) t.tone = "fail";
+    else if (reviewed && st.includes("FIX")) t.tone = "fix";
+    else if (reviewed && st.every((s) => s === "PASS")) t.tone = "pass";
+    else if (status === "SUBMITTED") t.tone = "review";
+    else t.tone = t.filled === t.total ? "done" : t.filled > 0 ? "partial" : "empty";
+  }
+  const categories = [...new Set(topics.map((t) => t.catNo))].map((no) => {
+    const list = topics.filter((t) => t.catNo === no);
+    return { no, th: list[0].catTh, topics: list, filled: list.reduce((n, t) => n + t.filled, 0), total: list.reduce((n, t) => n + t.total, 0) };
+  });
+  return { topics, categories, filled: topics.reduce((n, t) => n + t.filled, 0), total: topics.reduce((n, t) => n + t.total, 0), isFilled };
+}
+
+export const pct = (a: number, b: number) => (b ? Math.round((a / b) * 100) : 0);

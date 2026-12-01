@@ -54,6 +54,31 @@ export default async function PortalApplicationsPage() {
                       {!holding ? "ขอใบอนุญาตใหม่" : l === holding ? "ต่ออายุ" : "เลื่อนระดับ"} · {criteriaCount(l)} ข้อ
                     </span>
                     <span className="mt-1 block text-xs text-slate-500">{LEVEL_SUMMARY[l].audience.th}</span>
+                    {/* ต้องมีอะไรบ้าง (ข้อกำหนดหลักของระดับนี้) */}
+                    <span className="mt-3 block space-y-1 border-t border-slate-200 pt-3 text-xs text-slate-600">
+                      <span className="block font-semibold text-[#0b1220]">ต้องมี</span>
+                      <span className="block">
+                        หัวหน้าอคาเดมี: <b className="font-semibold text-[#0b1220]">{LEVEL_SUMMARY[l].head}</b>
+                      </span>
+                      <span className="block">
+                        ผู้ฝึกสอน: <b className="font-semibold text-[#0b1220]">{LEVEL_SUMMARY[l].coaches}</b>
+                        {LEVEL_SUMMARY[l].assistants && (
+                          <>
+                            {" "}
+                            + ผู้ช่วย <b className="font-semibold text-[#0b1220]">{LEVEL_SUMMARY[l].assistants}</b>
+                          </>
+                        )}
+                      </span>
+                      <span className="block">
+                        ทีม: <b className="font-semibold text-[#0b1220]">{LEVEL_SUMMARY[l].teams}</b>
+                      </span>
+                      {LEVEL_SUMMARY[l].highlights.map((h) => (
+                        <span key={h} className="flex gap-1.5">
+                          <span className="mt-1.5 h-1 w-1 flex-none rounded-full bg-[#1e96dc]" />
+                          {h}
+                        </span>
+                      ))}
+                    </span>
                   </span>
                 </label>
               ))}

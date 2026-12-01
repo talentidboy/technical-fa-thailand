@@ -8,13 +8,23 @@ import { HomeButton } from "@/components/HomeButton";
 import { academyFont } from "@/components/typefaces/academy";
 import { academyLogout } from "../account-actions";
 import { LogOut, ExternalLink } from "lucide-react";
+import { AcademyWelcome } from "@/components/academy/AcademyWelcome";
+import { LEVEL_META, currentLicence, isLevel, thaiDate } from "@/lib/academy";
 
 // พอร์ทัลอคาเดมี — ต้องล็อกอินด้วยบัญชีอคาเดมี · ยังไม่ได้รับอนุมัติให้ดูแล = เห็นเฉพาะหน้าภาพรวม (สถานะคำขอ)
 export default async function AcademyPortalLayout({ children }: { children: React.ReactNode }) {
   const au = await getAcademyUser();
   if (!au) redirect("/academies/login");
   const approved = au.member.status === "APPROVED";
-  const unread = approved ? await prisma.academyNotice.count({ where: { academyId: au.member.academyId, readAt: null } }) : 0;
+  const [unread, licences, openApp] = approved
+    ? await Promise.all([
+        prisma.academyNotice.count({ where: { academyId: au.member.academyId, readAt: null } }),
+        prisma.academyLicence.findMany({ where: { academyId: au.member.academyId } }),
+        prisma.academyApplication.findFirst({ where: { academyId: au.member.academyId, status: { in: ["DRAFT", "SUBMITTED", "NEEDS_FIX"] } }, select: { level: true } }),
+      ])
+    : [0, [], null];
+  const current = currentLicence(licences);
+  const activeLevel = current?.status === "ACTIVE" && isLevel(current.level) ? current.level : null;
 
   return (
     <div className={`${academyFont.className} min-h-screen bg-[#f4f8fc]`}>
@@ -32,6 +42,17 @@ export default async function AcademyPortalLayout({ children }: { children: Reac
         <HomeButton />
       </AcademyTopBar>
       {approved && <PortalNav unread={unread} />}
+      {/* แนะนำระบบครั้งแรก: ใบอนุญาตคืออะไร · แต่ละระดับต้องมีอะไร · ขั้นตอนการสมัคร (กด "รับทราบ" แล้วไม่ขึ้นอีก) */}
+      {approved && (
+        <AcademyWelcome
+          status={{
+            academy: au.member.academy.nameEn,
+            level: activeLevel,
+            expires: activeLevel && current?.expiresAt ? thaiDate(current.expiresAt) : null,
+            openApplication: openApp && isLevel(openApp.level) ? `FAT ${LEVEL_META[openApp.level].label}` : null,
+          }}
+        />
+      )}
       <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">{children}</main>
     </div>
   );

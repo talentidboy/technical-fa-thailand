@@ -96,8 +96,15 @@ function createContext(browser, artifactsDir) {
       results.push({ name, ok: !!ok, extra: String(extra ?? "") });
       console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${extra ? `  — ${extra}` : ""}`);
     },
-    async page(token, viewport = { width: 1366, height: 900 }) {
+    // welcome: true = ให้หน้าต่างแนะนำพอร์ทัลอคาเดมีขึ้นตามจริง (ค่าเริ่มต้นถือว่ารับทราบแล้ว ไม่บังหน้าที่ทดสอบ)
+    async page(token, viewport = { width: 1366, height: 900 }, { welcome = false } = {}) {
       const ctx = await browser.newContext({ viewport, locale: "th-TH", acceptDownloads: true });
+      if (!welcome)
+        await ctx.addInitScript(() => {
+          try {
+            localStorage.setItem("fat-academy-welcome-v1", "1");
+          } catch {}
+        });
       if (token) await ctx.addCookies([{ name: "session_token", value: token, url: BASE }]);
       const p = await ctx.newPage();
       p.setDefaultTimeout(30_000);
