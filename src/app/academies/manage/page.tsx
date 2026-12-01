@@ -2,27 +2,39 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { AUDIT_ACTIONS } from "@/lib/audit-actions";
-import { ACADEMY_LEVELS, LEVEL_META, daysUntil, showPublicly, thaiDate } from "@/lib/academy";
+import { ACADEMY_LEVELS, LEVEL_META, daysUntil, isLevel, showPublicly, thaiDate } from "@/lib/academy";
+import { APPLICATION_KINDS } from "@/lib/academy-portal";
 import { loadAcademies } from "@/lib/academy-data";
 import { issueCounts } from "@/lib/academy-issues";
 import { LevelBadge } from "@/components/academy/AcademyUi";
-import { COIN } from "@/components/academy/Podium";
 import { Card, Empty, PageBody, PageHeader, btn, input } from "@/components/academy/ManageUi";
-import { Stat, StatGrid } from "@/components/admin/ui";
-import { ArrowRight, CheckCircle2, Clock, Download, History, Plus, Search, TriangleAlert } from "lucide-react";
+import { CheckCircle2, ChevronRight, Download, History, ListTodo, Plus, Search, ShieldCheck, TriangleAlert } from "lucide-react";
 
 const LEGACY = ["q", "level", "state", "province", "issue", "page"];
+const QUEUE_LIMIT = 12;
 
-// สีแถวงาน (เขียนเต็มชื่อคลาสให้ Tailwind เห็น)
-const TASK_TONE = {
-  sky: { text: "text-indigo-600" },
-  violet: { text: "text-indigo-600" },
-  amber: { text: "text-amber-700" },
-  red: { text: "text-red-700" },
+// ประเภทงานในคิว (เขียนเต็มชื่อคลาสให้ Tailwind เห็น)
+const KIND = {
+  app: { label: "ใบสมัคร", tone: "bg-indigo-50 text-indigo-700 ring-indigo-200" },
+  member: { label: "คำขอผู้ดูแล", tone: "bg-slate-100 text-slate-700 ring-slate-200" },
+  expired: { label: "หมดอายุแล้ว", tone: "bg-red-50 text-red-700 ring-red-200" },
+  expiring: { label: "ใกล้หมดอายุ", tone: "bg-amber-50 text-amber-800 ring-amber-200" },
+} as const;
+
+type QueueItem = {
+  key: string;
+  kind: keyof typeof KIND;
+  academy: string;
+  level: string | null;
+  detail: string;
+  when: string;
+  urgent?: boolean;
+  href: string;
+  action: string;
 };
-type Task = { n: number; title: string; done: string; hint: string; action: string; href: string; tone: keyof typeof TASK_TONE };
 
-// หน้าแรกของระบบจัดการ: ค้นหา/เพิ่ม/ส่งออกที่หัวหน้า → งานที่ต้องทำ → ตัวเลขสรุป → ใกล้หมดอายุ + กิจกรรมล่าสุด (เมนูอื่นอยู่ที่แถบซ้าย)
+// หน้าแรกของระบบจัดการ Academy Licensing
+// ตัวเลขสำคัญ 4 ช่อง → คิวงานที่รอทำ (รายการจริง พร้อมปุ่มทำต่อ เรียงตามความเร่งด่วน) → ด้านขวา: ระดับบนทำเนียบ / ข้อมูลที่ควรตรวจ / กิจกรรมล่าสุด
 export default async function ManageDashboard({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   // ลิงก์เดิม /academies/manage?state=... (ตอนหน้านี้เป็นทะเบียน) → ส่งต่อไปหน้าทะเบียน
   const sp = await searchParams;
@@ -30,33 +42,91 @@ export default async function ManageDashboard({ searchParams }: { searchParams: 
   if (legacy.size) redirect(`/academies/manage/academies?${legacy}`);
 
   const now = new Date();
-  const [rows, submitted, pendingMembers, logs] = await Promise.all([
+  const [rows, apps, members, logs] = await Promise.all([
     loadAcademies(now),
-    prisma.academyApplication.count({ where: { status: "SUBMITTED" } }),
-    prisma.academyMember.count({ where: { status: "PENDING" } }),
-    prisma.auditLog.findMany({ where: { action: { startsWith: "ACADEMY_" } }, orderBy: { createdAt: "desc" }, take: 5 }),
+    prisma.academyApplication.findMany({
+      where: { status: "SUBMITTED" },
+      include: { academy: { select: { nameEn: true } }, evidence: { select: { status: true } } },
+      orderBy: { submittedAt: "asc" },
+    }),
+    prisma.academyMember.findMany({
+      where: { status: "PENDING" },
+      include: { academy: { select: { nameEn: true } }, user: { select: { email: true } } },
+      orderBy: { createdAt: "asc" },
+    }),
+    prisma.auditLog.findMany({ where: { action: { startsWith: "ACADEMY_" } }, orderBy: { createdAt: "desc" }, take: 6 }),
   ]);
+
   const listed = rows.filter((a) => showPublicly(a.active, a.state));
   const live = rows.filter((a) => a.active);
+  const expired = live.filter((a) => a.state === "expired").sort((a, b) => a.current!.expiresAt!.getTime() - b.current!.expiresAt!.getTime());
   const expiring = live.filter((a) => a.state === "expiring").sort((a, b) => a.current!.expiresAt!.getTime() - b.current!.expiresAt!.getTime());
-  const expired = live.filter((a) => a.state === "expired").length;
+  const unrated = rows.filter((a) => a.active && a.state === "pending").length;
   const issues = issueCounts(rows).sort((a, b) => b.n - a.n);
   const issueTotal = issues.reduce((n, i) => n + i.n, 0);
 
-  const tasks: Task[] = [
-    { n: submitted, title: `มีใบสมัคร ${submitted} ใบรอตรวจ`, done: "ใบสมัครรอตรวจ", hint: "เปิดดูเอกสารทีละข้อ แล้วอนุมัติ ส่งกลับให้แก้ไข หรือไม่อนุมัติ", action: "ตรวจใบสมัคร", href: "/academies/manage/applications", tone: "sky" },
-    { n: pendingMembers, title: `มีคนขอเป็นผู้ดูแลอคาเดมี ${pendingMembers} คน`, done: "คำขอเป็นผู้ดูแล", hint: "ตรวจว่าเป็นผู้ดูแลจริง แล้วกดอนุมัติหรือไม่อนุมัติ", action: "ตรวจคำขอ", href: "/academies/manage/accounts", tone: "violet" },
-    { n: expired, title: `ใบอนุญาตหมดอายุแล้ว ${expired} ใบ`, done: "ใบอนุญาตหมดอายุ", hint: "ต่ออายุให้ ถ้าอคาเดมีผ่านการประเมินแล้ว หรือปิดการแสดงบนทำเนียบ", action: "ดูรายชื่อ", href: "/academies/manage/licences?tab=expired", tone: "red" },
-    { n: expiring.length, title: `ใบอนุญาต ${expiring.length} ใบจะหมดอายุภายใน 60 วัน`, done: "ใบอนุญาตใกล้หมดอายุ", hint: "แจ้งอคาเดมีให้เตรียมยื่นต่ออายุ", action: "ดูรายชื่อ", href: "/academies/manage/licences?tab=expiring", tone: "amber" },
+  // คิวงาน: ใบสมัคร (ส่งก่อนตรวจก่อน) → คำขอผู้ดูแล → ใบหมดอายุแล้ว → ใบใกล้หมดอายุ (ใกล้สุดก่อน)
+  const queue: QueueItem[] = [
+    ...apps.map((a) => ({
+      key: `app-${a.id}`,
+      kind: "app" as const,
+      academy: a.academy.nameEn,
+      level: a.level,
+      detail: `${APPLICATION_KINDS[a.kind] ?? a.kind} · ตรวจแล้ว ${a.evidence.filter((e) => e.status !== "PENDING").length}/${a.evidence.length} ข้อ`,
+      when: a.submittedAt ? `ส่ง ${thaiDate(a.submittedAt)}` : "",
+      href: `/academies/manage/applications/${a.id}`,
+      action: "ตรวจ",
+      urgent: true,
+    })),
+    ...members.map((m) => ({
+      key: `member-${m.id}`,
+      kind: "member" as const,
+      academy: m.academy.nameEn,
+      level: null,
+      detail: `${m.name} (${m.user.email}) ขอเป็นผู้ดูแล`,
+      when: `ขอ ${thaiDate(m.createdAt)}`,
+      href: "/academies/manage/accounts",
+      action: "ตรวจคำขอ",
+      urgent: true,
+    })),
+    ...[...expired, ...expiring].map((a) => {
+      const d = daysUntil(a.current!.expiresAt!, now);
+      return {
+        key: `lic-${a.id}`,
+        kind: (d < 0 ? "expired" : "expiring") as "expired" | "expiring",
+        academy: a.nameEn,
+        level: a.level,
+        detail: `ใบอนุญาต${a.current!.licenceNo ? ` ${a.current!.licenceNo}` : ""} หมดอายุ ${thaiDate(a.current!.expiresAt)}`,
+        when: d < 0 ? `เกินมา ${-d} วัน` : `อีก ${d} วัน`,
+        href: `/academies/manage/${a.id}?tab=licences&do=renew`,
+        action: "ต่ออายุ",
+        urgent: d < 0 || d <= 14,
+      };
+    }),
   ];
-  const todo = tasks.filter((t) => t.n > 0);
-  const clear = tasks.filter((t) => t.n === 0);
+
+  const levelCount = (l: (typeof ACADEMY_LEVELS)[number]) => listed.filter((a) => a.level === l).length;
+  const levels = [...ACADEMY_LEVELS].reverse();
+  const ratedTotal = levels.reduce((n, l) => n + levelCount(l), 0);
+
+  const kpis = [
+    { label: "อคาเดมีบนทำเนียบ", value: listed.length, sub: `ในทะเบียนทั้งหมด ${rows.length.toLocaleString()} แห่ง`, href: "/academies/manage/academies", alert: false },
+    { label: "ใบสมัครรอตรวจ", value: apps.length, sub: apps.length ? `เก่าสุดส่งเมื่อ ${thaiDate(apps[0].submittedAt)}` : "ไม่มีค้าง", href: "/academies/manage/applications", alert: apps.length > 0 },
+    { label: "คำขอผู้ดูแลรออนุมัติ", value: members.length, sub: members.length ? "ตรวจตัวตนก่อนอนุมัติ" : "ไม่มีค้าง", href: "/academies/manage/accounts", alert: members.length > 0 },
+    {
+      label: "ใบอนุญาตต้องต่ออายุ",
+      value: expired.length + expiring.length,
+      sub: `หมดแล้ว ${expired.length} · ภายใน 60 วัน ${expiring.length}`,
+      href: `/academies/manage/licences?tab=${expired.length ? "expired" : "expiring"}`,
+      alert: expired.length + expiring.length > 0,
+    },
+  ];
 
   return (
     <>
       <PageHeader
-        title="ภาพรวม"
-        description={`ข้อมูล ณ ${thaiDate(now, "long")}`}
+        title="Academy Licensing"
+        description={`ภาพรวมระบบรับรองมาตรฐานอคาเดมี · ข้อมูล ณ ${thaiDate(now, "long")}`}
         actions={
           <>
             <form action="/academies/manage/academies" className="relative">
@@ -77,114 +147,147 @@ export default async function ManageDashboard({ searchParams }: { searchParams: 
         }
       />
       <PageBody>
-        {/* วันนี้ต้องทำอะไร: แสดงเฉพาะงานที่มีจริง เรียงตามความเร่งด่วน */}
-        <section aria-labelledby="todo">
-          <h2 id="todo" className="text-base font-semibold text-slate-900">
-            งานที่ต้องทำวันนี้
-          </h2>
-          {todo.length === 0 ? (
-            <p className="mt-3 flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-4 text-sm text-slate-600">
-              <CheckCircle2 className="h-5 w-5 flex-none text-emerald-600" />
-              ไม่มีงานค้าง ไม่ต้องทำอะไรเพิ่ม
-            </p>
-          ) : (
-            <ul className="mt-3 divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white">
-              {todo.map((t) => {
-                const c = TASK_TONE[t.tone];
-                return (
-                  <li key={t.href}>
-                    <Link href={t.href} className="group flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3.5 hover:bg-slate-50">
-                      <span className="min-w-60 flex-1">
-                        <span className="block font-medium text-slate-900">{t.title}</span>
-                        <span className="mt-0.5 block text-sm text-slate-500">{t.hint}</span>
-                      </span>
-                      <span className={`inline-flex items-center gap-1 text-sm font-medium ${c.text}`}>
-                        {t.action}
-                        <ArrowRight className="h-4 w-4" />
-                      </span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-          {todo.length > 0 && clear.length > 0 && (
-            <p className="mt-2.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-slate-500">
-              <CheckCircle2 className="h-3.5 w-3.5 flex-none text-emerald-600" />
-              ไม่มีงานค้าง: {clear.map((t) => t.done).join(" · ")}
-            </p>
-          )}
+        {/* ตัวเลขสำคัญ — กดเพื่อไปหน้านั้น · ช่องที่มีงานค้างมีจุดสีเหลือง */}
+        <section aria-label="ตัวเลขสำคัญ" className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          {kpis.map((k) => (
+            <Link key={k.label} href={k.href} className="group rounded-xl border border-slate-200 bg-white p-4 transition-colors hover:border-slate-300 sm:p-5">
+              <span className="flex items-center justify-between gap-2 text-sm text-slate-500">
+                {k.label}
+                {k.alert ? <span className="h-2 w-2 flex-none rounded-full bg-amber-500" /> : <ChevronRight className="h-4 w-4 flex-none text-slate-300 group-hover:text-slate-500" />}
+              </span>
+              <span className="mt-2 block text-3xl font-semibold tabular-nums tracking-tight text-slate-900">{k.value.toLocaleString()}</span>
+              <span className="mt-1 block truncate text-xs text-slate-500">{k.sub}</span>
+            </Link>
+          ))}
         </section>
 
-        {/* ตัวเลขสรุป */}
-        <StatGrid cols={4}>
-          <Stat label="แสดงบนทำเนียบ" value={listed.length.toLocaleString()} href="/academies/manage/academies" />
-          {[...ACADEMY_LEVELS].reverse().map((l) => (
-            <Stat
-              key={l}
-              href={`/academies/manage/academies?level=${l}`}
-              value={listed.filter((a) => a.level === l).length.toLocaleString()}
-              label={
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full" style={{ background: COIN[l].face }} />
-                  ระดับ {LEVEL_META[l].label}
-                </span>
-              }
-            />
-          ))}
-        </StatGrid>
-
-        {/* ข้อมูลไม่ครบ: ไม่ใช่งานเร่งด่วน จึงแยกจากงานที่ต้องทำ */}
-        {issueTotal > 0 && (
-          <Link href="/academies/manage/academies" className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm hover:border-slate-300">
-            <TriangleAlert className="h-4 w-4 flex-none text-amber-500" />
-            <span className="min-w-60 flex-1 text-slate-600">
-              <span className="font-semibold text-slate-800">ข้อมูลที่ควรตรวจสอบ {issueTotal} รายการ</span> · ไม่เร่งด่วน ค่อยเติมเมื่อมีเวลา (มากสุดคือ {issues[0].label} {issues[0].n} แห่ง)
-            </span>
-            <span className={btn.link}>ดูรายการ</span>
-          </Link>
-        )}
-
-        <div className={`grid gap-6 ${expiring.length ? "lg:grid-cols-2" : ""}`}>
-          {expiring.length > 0 && (
-            <Card title="ใกล้หมดอายุ" icon={Clock} tone="amber" flush actions={<Link href="/academies/manage/licences?tab=expiring" className={`${btn.link} text-xs`}>ทั้งหมด</Link>}>
-              <ul className="divide-y divide-slate-100 text-sm">
-                {expiring.slice(0, 6).map((a) => {
-                  const days = daysUntil(a.current!.expiresAt!, now);
-                  return (
-                    <li key={a.id}>
-                      <Link href={`/academies/manage/${a.id}?tab=licences`} className="flex items-center gap-3 px-5 py-2.5 hover:bg-slate-50">
-                        <LevelBadge level={a.level} />
-                        <span className="min-w-0 flex-1 truncate font-medium text-slate-900">{a.nameEn}</span>
-                        <span className={`flex-none text-xs tabular-nums ${days <= 14 ? "font-medium text-red-600" : "text-slate-500"}`}>อีก {days} วัน</span>
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+          {/* คิวงานที่รอทำ */}
+          <Card
+            flush
+            icon={ListTodo}
+            title={`งานที่รอดำเนินการ (${queue.length})`}
+            actions={queue.length > QUEUE_LIMIT ? <span className="text-xs text-slate-500">แสดง {QUEUE_LIMIT} รายการแรก</span> : null}
+          >
+            {queue.length === 0 ? (
+              <div className="flex flex-col items-center px-6 py-14 text-center">
+                <CheckCircle2 className="h-10 w-10 text-emerald-500" />
+                <p className="mt-3 font-medium text-slate-900">ไม่มีงานค้าง</p>
+                <p className="mt-1 text-sm text-slate-500">ไม่มีใบสมัคร คำขอผู้ดูแล หรือใบอนุญาตที่ต้องต่ออายุ</p>
+              </div>
+            ) : (
+              <>
+                <ul className="divide-y divide-slate-100">
+                  {queue.slice(0, QUEUE_LIMIT).map((q) => (
+                    <li key={q.key} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3 sm:flex-nowrap">
+                      <span className={`w-24 flex-none rounded-md px-2 py-0.5 text-center text-[11px] font-medium ring-1 ${KIND[q.kind].tone}`}>{KIND[q.kind].label}</span>
+                      <span className="min-w-0 flex-1">
+                        <span className="flex min-w-0 items-center gap-2">
+                          <span className="truncate font-medium text-slate-900">{q.academy}</span>
+                          {isLevel(q.level) && <LevelBadge level={q.level} />}
+                        </span>
+                        <span className="block truncate text-xs text-slate-500">{q.detail}</span>
+                      </span>
+                      <span className={`hidden w-28 flex-none text-right text-xs tabular-nums sm:block ${q.kind === "expired" ? "font-medium text-red-600" : q.urgent && q.kind === "expiring" ? "font-medium text-amber-700" : "text-slate-500"}`}>
+                        {q.when}
+                      </span>
+                      <Link href={q.href} className={`${q.kind === "app" ? btn.primary : btn.secondary} h-8 w-24 flex-none px-3 text-xs`}>
+                        {q.action}
                       </Link>
                     </li>
-                  );
-                })}
-              </ul>
-            </Card>
-          )}
-
-          <Card title="กิจกรรมล่าสุด" icon={History} flush actions={<Link href="/academies/manage/activity" className={`${btn.link} text-xs`}>ดูทั้งหมด</Link>}>
-            {logs.length === 0 ? (
-              <Empty>ยังไม่มีกิจกรรม</Empty>
-            ) : (
-              <ul className="divide-y divide-slate-100">
-                {logs.map((log) => {
-                  const meta = AUDIT_ACTIONS[log.action] ?? { label: log.action, tone: "bg-slate-100 text-slate-600" };
-                  return (
-                    <li key={log.id} className="px-5 py-2.5 text-sm">
-                      <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                        <span className={`rounded-md px-1.5 py-0.5 text-[11px] font-semibold ${meta.tone}`}>{meta.label}</span>
-                        <span className="text-xs text-slate-400">{log.createdAt.toLocaleString("th-TH", { dateStyle: "short", timeStyle: "short", timeZone: "Asia/Bangkok" })}</span>
-                      </span>
-                      <span className="mt-1 block text-slate-700">{log.summary}</span>
-                    </li>
-                  );
-                })}
-              </ul>
+                  ))}
+                </ul>
+                <div className="flex flex-wrap gap-x-5 gap-y-1 border-t border-slate-100 px-5 py-2.5 text-xs">
+                  <Link href="/academies/manage/applications" className={btn.link}>
+                    ใบสมัครทั้งหมด
+                  </Link>
+                  <Link href="/academies/manage/accounts" className={btn.link}>
+                    บัญชีอคาเดมี
+                  </Link>
+                  <Link href="/academies/manage/licences" className={btn.link}>
+                    ใบอนุญาตทั้งหมด
+                  </Link>
+                </div>
+              </>
             )}
           </Card>
+
+          <div className="space-y-6">
+            {/* ระดับบนทำเนียบ */}
+            <Card title="ระดับบนทำเนียบ" icon={ShieldCheck}>
+              <div className="flex h-2.5 overflow-hidden rounded-full bg-slate-100" aria-hidden>
+                {levels.map((l) => (
+                  <span key={l} style={{ width: `${ratedTotal ? (levelCount(l) / ratedTotal) * 100 : 0}%`, background: LEVEL_META[l].hex }} />
+                ))}
+              </div>
+              <ul className="mt-4 space-y-1">
+                {levels.map((l) => (
+                  <li key={l}>
+                    <Link href={`/academies/manage/academies?level=${l}`} className="-mx-2 flex items-center gap-2.5 rounded-md px-2 py-1.5 text-sm hover:bg-slate-50">
+                      <span className="h-2.5 w-2.5 flex-none rounded-full" style={{ background: LEVEL_META[l].hex }} />
+                      <span className="flex-1 text-slate-700">{LEVEL_META[l].label}</span>
+                      <span className="font-semibold tabular-nums text-slate-900">{levelCount(l).toLocaleString()}</span>
+                      <span className="w-10 text-right text-xs tabular-nums text-slate-400">{ratedTotal ? Math.round((levelCount(l) / ratedTotal) * 100) : 0}%</span>
+                    </Link>
+                  </li>
+                ))}
+                {unrated > 0 && (
+                  <li>
+                    <Link href="/academies/manage/academies?level=PENDING" className="-mx-2 flex items-center gap-2.5 rounded-md px-2 py-1.5 text-sm hover:bg-slate-50">
+                      <span className="h-2.5 w-2.5 flex-none rounded-full bg-slate-300" />
+                      <span className="flex-1 text-slate-500">ยังไม่ระบุระดับ</span>
+                      <span className="font-semibold tabular-nums text-slate-900">{unrated.toLocaleString()}</span>
+                      <span className="w-10" />
+                    </Link>
+                  </li>
+                )}
+              </ul>
+            </Card>
+
+            {/* ข้อมูลไม่ครบ: ไม่เร่งด่วน */}
+            <Card title={issueTotal ? `ข้อมูลที่ควรตรวจสอบ (${issueTotal})` : "ข้อมูลที่ควรตรวจสอบ"} icon={TriangleAlert} flush>
+              {issues.length === 0 ? (
+                <p className="flex items-center gap-2 px-5 py-4 text-sm text-slate-600">
+                  <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                  ข้อมูลครบถ้วน
+                </p>
+              ) : (
+                <ul className="divide-y divide-slate-100 text-sm">
+                  {issues.map((i) => (
+                    <li key={i.key}>
+                      <Link href={`/academies/manage/academies?issue=${i.key}`} className="flex items-center gap-3 px-5 py-2.5 hover:bg-slate-50">
+                        <span className="min-w-0 flex-1 text-slate-700">{i.label}</span>
+                        <span className="font-semibold tabular-nums text-slate-900">{i.n}</span>
+                        <ChevronRight className="h-4 w-4 flex-none text-slate-300" />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Card>
+
+            {/* กิจกรรมล่าสุด */}
+            <Card title="กิจกรรมล่าสุด" icon={History} flush actions={<Link href="/academies/manage/activity" className={`${btn.link} text-xs`}>ทั้งหมด</Link>}>
+              {logs.length === 0 ? (
+                <Empty>ยังไม่มีกิจกรรม</Empty>
+              ) : (
+                <ul className="divide-y divide-slate-100">
+                  {logs.map((log) => {
+                    const meta = AUDIT_ACTIONS[log.action] ?? { label: log.action, tone: "bg-slate-100 text-slate-600" };
+                    return (
+                      <li key={log.id} className="px-5 py-2.5">
+                        <span className="flex items-center justify-between gap-2">
+                          <span className={`rounded px-1.5 py-0.5 text-[11px] font-medium ${meta.tone}`}>{meta.label}</span>
+                          <span className="text-[11px] text-slate-400">{log.createdAt.toLocaleString("th-TH", { dateStyle: "short", timeStyle: "short", timeZone: "Asia/Bangkok" })}</span>
+                        </span>
+                        <span className="mt-1 line-clamp-2 block text-xs text-slate-600">{log.summary}</span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </Card>
+          </div>
         </div>
       </PageBody>
     </>
