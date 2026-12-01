@@ -1,3 +1,4 @@
+import { timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { currentLicenseRecords, daysUntil, formatThaiDate } from "@/lib/license-renewal";
@@ -9,14 +10,21 @@ import { isEmailConfigured, sendEmail } from "@/lib/email";
 // 2) ส่งอีเมลของการแจ้งเตือนที่ค้าง  3) วันจันทร์: สรุปงานค้างให้แอดมินทางอีเมล
 export const maxDuration = 60;
 
+// ต้องตั้ง CRON_SECRET ใน Vercel (Settings → Environment Variables) — Vercel Cron ส่ง "Authorization: Bearer <CRON_SECRET>" มาให้เอง
+// ไม่มีทางเลือกสำรองแบบดู user-agent แล้ว เพราะใครก็ปลอม user-agent ได้ (เคยยิง ?digest=1 ส่งอีเมลสรุปถึงแอดมินรัวๆ ได้)
 function authorized(request: NextRequest) {
   const secret = process.env.CRON_SECRET;
-  if (secret) return request.headers.get("authorization") === `Bearer ${secret}`;
-  // ยังไม่ได้ตั้ง CRON_SECRET: รับเฉพาะคำขอจาก Vercel Cron (งานนี้ทำซ้ำได้ไม่เกิดผลเสีย — แจ้งเตือนมี key กันซ้ำ)
-  return (request.headers.get("user-agent") ?? "").startsWith("vercel-cron");
+  if (!secret) return false;
+  const given = Buffer.from(request.headers.get("authorization") ?? "");
+  const expected = Buffer.from(`Bearer ${secret}`);
+  return given.length === expected.length && timingSafeEqual(given, expected);
 }
 
 export async function GET(request: NextRequest) {
+  if (!process.env.CRON_SECRET) {
+    console.error("[cron] ยังไม่ได้ตั้ง CRON_SECRET — งานอัตโนมัติรายวันไม่ทำงานจนกว่าจะตั้งค่า");
+    return new NextResponse("CRON_SECRET is not configured", { status: 503 });
+  }
   if (!authorized(request)) return new NextResponse("Unauthorized", { status: 401 });
   const now = new Date();
 

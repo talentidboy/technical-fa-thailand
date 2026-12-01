@@ -50,7 +50,11 @@ export async function resetCoachPassword(formData: FormData) {
   }
 
   const passwordHash = await hashPassword(newPassword);
-  await prisma.systemUser.update({ where: { coachId }, data: { passwordHash } });
+  // ตั้งรหัสใหม่ = ออกจากระบบทุกเครื่องด้วย (ถ้าบัญชีถูกขโมย คนที่ล็อกอินค้างอยู่จะหลุดทันที)
+  await prisma.$transaction(async (tx) => {
+    const user = await tx.systemUser.update({ where: { coachId }, data: { passwordHash }, select: { id: true } });
+    await tx.session.deleteMany({ where: { userId: user.id } });
+  });
   await audit(admin.email, "ACCOUNT_RESET", { coachId, summary: "ตั้งรหัสผ่านใหม่" });
 
   revalidate();

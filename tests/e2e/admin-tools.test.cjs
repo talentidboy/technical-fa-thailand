@@ -164,6 +164,10 @@ module.exports = {
     // ===== แจ้งเตือน: งานอัตโนมัติรายวัน =====
     const noAuth = await fetch(`${BASE}/api/cron/daily`);
     check("งานอัตโนมัติ: ไม่มีรหัส → 401", noAuth.status === 401);
+    const spoofed = await fetch(`${BASE}/api/cron/daily?digest=1`, { headers: { "user-agent": "vercel-cron/1.0" } });
+    check("งานอัตโนมัติ: ปลอม user-agent เป็น Vercel Cron → 401", spoofed.status === 401);
+    const wrongSecret = await fetch(`${BASE}/api/cron/daily`, { headers: { authorization: `Bearer ${ctx.CRON_SECRET}x` } });
+    check("งานอัตโนมัติ: รหัสผิด → 401", wrongSecret.status === 401);
     const cron = async () => (await fetch(`${BASE}/api/cron/daily`, { headers: { authorization: `Bearer ${ctx.CRON_SECRET}` } })).json();
     const first = await cron();
     const notes = await sql("select type from notifications where coach_id=$1 order by type", [s.member]);

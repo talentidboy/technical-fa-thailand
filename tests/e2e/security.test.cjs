@@ -24,6 +24,31 @@ module.exports = {
     const staffExport = await fetchAs("/coaches/export", staff);
     check("เจ้าหน้าที่ยังส่งออกรายชื่อผู้ฝึกสอนได้", staffExport.status === 200, String(staffExport.status));
 
+    // ===== 1b) แอดมินตั้งรหัสใหม่ให้โค้ช → เครื่องที่โค้ชล็อกอินค้างไว้หลุดทันที (กรณีบัญชีถูกขโมย) =====
+    const resetCoachId = (await sql(`insert into coaches (name_th, surname_th, updated_at) values ('รีเซ็ต','รหัสผ่าน', now()) returning id`))[0].id;
+    const resetCoach = await ctx.login("COACH", { coachId: resetCoachId });
+    const before = await fetchAs("/me", resetCoach);
+    const ap = await ctx.page(await ctx.login("ADMIN"));
+    await ap.goto(`${BASE}/coaches/accounts`, { waitUntil: "networkidle", timeout: 240_000 });
+    const resetForm = ap
+      .locator("form")
+      .filter({ has: ap.locator(`input[name="coachId"][value="${resetCoachId}"]`) })
+      .filter({ has: ap.locator('input[name="newPassword"]') });
+    await resetForm.locator('input[name="newPassword"]').fill("New-Pass-123");
+    await resetForm.getByRole("button", { name: "รีเซ็ตรหัสผ่าน" }).click();
+    let sessionsLeft = 1;
+    for (let i = 0; i < 40 && sessionsLeft > 0; i++) {
+      await new Promise((r) => setTimeout(r, 250));
+      sessionsLeft = (await sql(`select count(*)::int n from sessions s join system_users u on u.user_id = s.user_id where u.coach_id = $1`, [resetCoachId]))[0].n;
+    }
+    const after = await fetchAs("/me", resetCoach);
+    check(
+      "แอดมินตั้งรหัสใหม่ให้โค้ช → โค้ชที่ล็อกอินค้างอยู่ถูกออกจากระบบ",
+      !(before.headers.get("location") ?? "").includes("login") && sessionsLeft === 0 && (after.headers.get("location") ?? "").includes("/coach-center/login"),
+      `before=${before.status} sessionsLeft=${sessionsLeft} after=${after.status} ${after.headers.get("location")}`,
+    );
+    await ap.close();
+
     // ===== 2) หัวข้อความความปลอดภัย =====
     const home = await fetchAs("/", null);
     check(
