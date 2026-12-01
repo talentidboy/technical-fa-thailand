@@ -73,7 +73,6 @@ export function DashboardHero({ summary }: { summary: HeroSummary }) {
         />
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="max-w-2xl">
-            <p className="mb-1.5 text-[11px] font-bold uppercase tracking-[0.2em] text-amber-300">FAT · Coaching Education Report</p>
             <h1 className="text-xl font-extrabold leading-snug sm:text-2xl">สรุปข้อมูลผู้ฝึกสอนฟุตบอลไทย จากฐานข้อมูลใบอนุญาต AFC/FAT</h1>
             <p className="mt-2 text-xs leading-relaxed text-indigo-200 sm:text-sm">
               นับเฉพาะผู้ที่มีใบอนุญาตผู้ฝึกสอน (รวมผู้ที่ยังไม่ได้รับเลข ID AFC) · ผู้ที่สมัครบัญชีอย่างเดียวไม่นับ — ดูรายละเอียดและกรองข้อมูลได้ที่แท็บ &quot;รายงานเชิงลึก&quot;

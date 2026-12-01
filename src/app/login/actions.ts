@@ -1,35 +1,12 @@
 "use server";
 
-import { prisma } from "@/lib/prisma";
-import { createSession, destroySession, verifyPassword } from "@/lib/auth";
-import { clearFailedLogins, loginLocked, recordFailedLogin } from "@/lib/login-guard";
+import { destroySession } from "@/lib/auth";
+import { signIn } from "@/lib/sign-in";
 import { redirect } from "next/navigation";
 
+// โค้ช → หน้าของฉัน · อคาเดมี → พอร์ทัล · แอดมิน/เจ้าหน้าที่ → ศูนย์ควบคุม (งานค้างทุกหมวด)
 export async function login(formData: FormData) {
-  const email = String(formData.get("email") ?? "")
-    .trim()
-    .toLowerCase();
-  const password = String(formData.get("password") ?? "");
-
-  if (await loginLocked(email)) redirect("/login?error=locked");
-  const user = await prisma.systemUser.findUnique({ where: { email } });
-  if (!user || !(await verifyPassword(password, user.passwordHash))) {
-    await recordFailedLogin(email);
-    redirect("/login?error=1");
-  }
-  await clearFailedLogins(email);
-  if (user.role === "COACH") {
-    redirect("/login?error=coach");
-  }
-  if (!user.isActive) {
-    redirect("/login?error=disabled");
-  }
-
-  await prisma.systemUser.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
-  await createSession(user.id);
-  // บัญชีอคาเดมีเข้าได้เฉพาะพอร์ทัลของตัวเอง
-  // แอดมิน/เจ้าหน้าที่ → ศูนย์ควบคุม (งานค้างทุกหมวด)
-  redirect(user.role === "ACADEMY" ? "/academies/portal" : "/admin");
+  await signIn(formData, "/login");
 }
 
 export async function logout() {

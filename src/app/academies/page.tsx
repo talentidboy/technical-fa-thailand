@@ -30,13 +30,11 @@ export const metadata: Metadata = pageMeta({
 const PAGE = 12;
 const LEVELS_DESC = [...ACADEMY_LEVELS].reverse();
 const P = academyPoster.className;
-const eyebrow = "text-[11px] font-bold uppercase tracking-[0.26em]";
 const inkLink = "inline-flex min-h-10 items-center font-bold text-(--ink) underline decoration-(--ink)/30 decoration-2 underline-offset-[6px] transition-colors hover:decoration-(--ink)";
 const i = (n: number) => ({ "--i": n }) as React.CSSProperties;
 // ตัวอักษรสีระดับบนพื้นขาว (เข้มกว่าสีเหรียญให้อ่านง่าย)
 const LEVEL_TEXT: Record<AcademyLevel, string> = { BRONZE: "#c14d14", SILVER: "#5b6b80", GOLD: "#a77700" };
 
-const RIBBON = ["FAT Academy Licensing", "2025 Edition", "Gold", "Silver", "Bronze", "Youth Football"];
 
 const STEPS = [
   { title: "สมัครบัญชีอคาเดมี", text: "ลงทะเบียนผู้ดูแลอคาเดมี ใช้งานพอร์ทัลได้ทันที" },
@@ -110,22 +108,18 @@ export default async function AcademiesPage({
         <Parallax className="relative isolate overflow-hidden bg-(--sky)">
           <span aria-hidden className="absolute -bottom-24 -left-24 -z-10 h-72 w-72 rounded-full bg-white/10" />
 
-          <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-6 px-4 pb-36 pt-10 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,38rem)] lg:pb-40 lg:pt-12">
+          <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-6 px-4 pb-16 pt-10 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,38rem)] lg:pb-20 lg:pt-12">
             <div>
-              <p className={`${theme.rise} ${eyebrow} flex items-center gap-3 text-(--ink)`} style={i(0)}>
+              <p className={`${theme.rise} flex items-center gap-3 text-sm font-bold text-(--ink)`} style={i(0)}>
                 <span className="h-1 w-10 rounded-full bg-(--ink)" />
-                FAT Academy Licensing · 2025 Edition
+                ระบบรับรองมาตรฐานอคาเดมีฟุตบอล
               </p>
               <h1 className={`${P} mt-5 text-[2.8rem] font-extrabold leading-[1.02] text-(--ink) sm:text-7xl xl:text-[4.9rem]`}>
                 <span className={`${theme.rise} block`} style={i(1)}>
                   อคาเดมีฟุตบอล
                 </span>
-                <span className={`${theme.rise} flex items-center gap-4`} style={i(2)}>
+                <span className={`${theme.rise} block`} style={i(2)}>
                   เยาวชน
-                  <span aria-hidden className="inline-flex -rotate-6 flex-col rounded-2xl bg-(--yellow) px-3.5 py-1.5 text-center shadow-[4px_4px_0_var(--ink)] transition-transform duration-300 hover:rotate-3">
-                    <span className="text-[11px] font-bold uppercase tracking-[0.2em]">Criteria</span>
-                    <span className="text-2xl leading-none sm:text-3xl">2025</span>
-                  </span>
                 </span>
                 <span className={`${theme.rise} block text-white [text-shadow:4px_4px_0_var(--ink)]`} style={i(3)}>
                   ที่ผ่านการรับรอง
@@ -167,7 +161,7 @@ export default async function AcademiesPage({
                 <InfoDialog title="Academy Licensing คืออะไร" className={inkLink} label="เกี่ยวกับโครงการ">
                   <p className="text-sm leading-relaxed">
                     ระบบการออกใบอนุญาตรับรองมาตรฐานศูนย์ฝึกเยาวชนหรืออคาเดมีฟุตบอล (Youth Football Academy) ที่จัดทำโดยสมาคมกีฬาฟุตบอลแห่งประเทศไทย ในพระบรมราชูปถัมภ์ (FAT)
-                    อิงเกณฑ์มาตรฐานของสมาพันธ์ฟุตบอลแห่งเอเชีย (AFC) · เกณฑ์ฉบับปี 2025 (2025 Edition)
+                    อิงเกณฑ์มาตรฐานของสมาพันธ์ฟุตบอลแห่งเอเชีย (AFC)
                   </p>
                   <ul className="mt-5 space-y-2">
                     {ACADEMY_LEVELS.map((l) => (
@@ -205,41 +199,6 @@ export default async function AcademiesPage({
             </div>
           </div>
 
-          {/* แถบตัวอักษรวิ่งไขว้กันท้ายฮีโร่ */}
-          <div aria-hidden className={`${P} pointer-events-none absolute inset-x-0 bottom-8 h-16 select-none text-sm font-extrabold uppercase tracking-[0.18em] sm:text-base`}>
-            <div className="absolute -inset-x-12 top-1 rotate-[1.6deg] overflow-hidden bg-(--yellow) py-2.5 text-(--ink)">
-              <div className={`${theme.ribbon} ${theme.ribbonBack}`}>
-                {[0, 1].map((k) => (
-                  <span key={k} className="flex flex-none">
-                    {Array.from({ length: 4 }, (_, n) =>
-                      RIBBON.map((w) => (
-                        <span key={`${n}-${w}`} className="flex items-center gap-5 pr-5 whitespace-nowrap">
-                          {w}
-                          <span className="h-2 w-2 rotate-45 bg-(--ink)" />
-                        </span>
-                      )),
-                    )}
-                  </span>
-                ))}
-              </div>
-            </div>
-            <div className="absolute -inset-x-12 top-1 -rotate-[1.6deg] overflow-hidden bg-(--ink) py-2.5 text-white">
-              <div className={theme.ribbon}>
-                {[0, 1].map((k) => (
-                  <span key={k} className="flex flex-none">
-                    {Array.from({ length: 4 }, (_, n) =>
-                      RIBBON.map((w) => (
-                        <span key={`${n}-${w}`} className="flex items-center gap-5 pr-5 whitespace-nowrap">
-                          {w}
-                          <span className="h-2 w-2 rotate-45 bg-(--yellow)" />
-                        </span>
-                      )),
-                    )}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </div>
         </Parallax>
 
         {/* ===== แผนที่ ===== */}
@@ -247,8 +206,7 @@ export default async function AcademiesPage({
           <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-[minmax(0,30rem)_minmax(0,1fr)] lg:py-20">
             <ThailandMap academies={all.map((a) => ({ id: a.id, nameEn: a.nameEn, nameTh: a.nameTh, province: a.province, level: a.level }))} />
             <InView>
-              <p className={`${theme.up} ${eyebrow} text-(--sky-deep)`}>Academy map</p>
-              <h2 className={`${P} mt-3 text-4xl font-extrabold leading-tight text-(--ink) sm:text-5xl`}>
+              <h2 className={`${P} text-4xl font-extrabold leading-tight text-(--ink) sm:text-5xl`}>
                 <span className={theme.line}>
                   <span style={i(0)}>อคาเดมีทั่วประเทศ</span>
                 </span>
@@ -309,8 +267,7 @@ export default async function AcademiesPage({
         <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:py-24">
           <InView className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className={`${theme.up} ${eyebrow} text-(--sky-deep)`}>Official registry</p>
-              <h2 className={`${P} mt-3 text-4xl font-extrabold leading-tight text-(--ink) sm:text-5xl`}>
+              <h2 className={`${P} text-4xl font-extrabold leading-tight text-(--ink) sm:text-5xl`}>
                 <span className={theme.line}>
                   <span style={i(0)}>ทำเนียบอคาเดมี</span>
                 </span>
@@ -455,8 +412,7 @@ export default async function AcademiesPage({
         <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:py-28">
           <InView className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-end">
             <div>
-              <p className={`${theme.up} ${eyebrow} text-(--ink)`}>Standards 2025</p>
-              <h2 className={`${P} mt-3 text-4xl font-extrabold leading-tight text-(--ink) sm:text-6xl`}>
+              <h2 className={`${P} text-4xl font-extrabold leading-tight text-(--ink) sm:text-6xl`}>
                 <span className={theme.line}>
                   <span style={i(0)}>ใบอนุญาต 3 ระดับ</span>
                 </span>
@@ -556,8 +512,7 @@ export default async function AcademiesPage({
         <div className="mx-auto max-w-7xl">
           <InView className="flex flex-wrap items-end justify-between gap-6">
             <div>
-              <p className={`${theme.up} ${eyebrow} text-(--sky-deep)`}>How to apply</p>
-              <h2 className={`${P} mt-3 text-4xl font-extrabold leading-tight text-(--ink) sm:text-5xl`}>
+              <h2 className={`${P} text-4xl font-extrabold leading-tight text-(--ink) sm:text-5xl`}>
                 <span className={theme.line}>
                   <span style={i(0)}>ขอใบอนุญาตออนไลน์</span>
                 </span>

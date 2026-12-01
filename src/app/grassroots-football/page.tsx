@@ -530,7 +530,6 @@ export default async function GrassrootsFootballPage({ searchParams }: { searchP
     { href: "#map", label: t.nav.provinces },
     ...(detail?.events.length ? [{ href: "#events", label: t.nav.events }] : []),
   ];
-  const ribbon = [...t.pillars.map(([title]) => title), "Grassroots Football", t.season(year)];
 
   return (
     <div lang={lang} className="min-h-screen overflow-x-clip text-slate-900" style={{ background: C.cream }}>
@@ -613,24 +612,6 @@ export default async function GrassrootsFootballPage({ searchParams }: { searchP
         </div>
       </section>
 
-      {/* ===== ริบบิ้นข้อความวิ่ง ===== */}
-      <div className="relative z-10 -rotate-[1.5deg] py-3.5 text-white shadow-md" style={{ background: C.green }}>
-        <div className={styles.marquee}>
-          <div className={styles.track}>
-            {[0, 1].map((copy) => (
-              <div key={copy} aria-hidden={copy === 1} className="flex flex-none items-center">
-                {ribbon.map((r) => (
-                  <span key={r} className={`${g} flex items-center gap-6 whitespace-nowrap px-6 text-xl font-medium sm:text-2xl`}>
-                    {r}
-                    <Ball className="h-5 w-5 text-[#ffcc29]" />
-                  </span>
-                ))}
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
       {/* ===== หลักการ ===== */}
       <section id="principles" className="scroll-mt-20 px-4 pb-20 pt-24 sm:px-6">
         <div className="mx-auto max-w-7xl">
@@ -662,7 +643,7 @@ export default async function GrassrootsFootballPage({ searchParams }: { searchP
           <div className="flex flex-wrap items-end justify-between gap-6">
             <div>
               <p className={`${g} text-base`} style={{ color: C.yellow }}>
-                Season report {year}
+                {t.nav.overview} {year}
               </p>
               <h2 className={`${g} mt-1 text-4xl font-semibold sm:text-5xl`}>{t.statsTitle(year)}</h2>
               <p className="mt-2 text-white/75">{t.statsSub}</p>
@@ -722,7 +703,7 @@ export default async function GrassrootsFootballPage({ searchParams }: { searchP
       {/* ===== นักฟุตบอล ===== */}
       <section id="players" className="scroll-mt-16 px-4 py-20 sm:px-6">
         <div className="mx-auto max-w-7xl">
-          <SectionHead kicker={`Players · ${year}`} title={t.playersTitle(players.total)} sub={t.playersSub} />
+          <SectionHead kicker={`${t.nav.players} · ${year}`} title={t.playersTitle(players.total)} sub={t.playersSub} />
           <div className="mt-10 grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
             <Card title={t.genderCard}>
               <PairSplit
@@ -761,7 +742,7 @@ export default async function GrassrootsFootballPage({ searchParams }: { searchP
       {/* ===== ผู้ฝึกสอน ===== */}
       <section id="coaches" className="scroll-mt-16 bg-white px-4 py-20 sm:px-6">
         <div className="mx-auto max-w-7xl">
-          <SectionHead kicker={`Coaches · ${year}`} title={t.coachesTitle(coaches.total)} sub={t.coachesSub} />
+          <SectionHead kicker={`${t.nav.coaches} · ${year}`} title={t.coachesTitle(coaches.total)} sub={t.coachesSub} />
           <div className="mt-10 grid grid-cols-1 gap-5 lg:grid-cols-2">
             <Card title={t.genderCard} className="bg-[#fffbf3]">
               <PairSplit
@@ -815,7 +796,7 @@ export default async function GrassrootsFootballPage({ searchParams }: { searchP
       {/* ===== จังหวัด: แผนที่ + รายการทุกจังหวัด ===== */}
       <section id="map" className="scroll-mt-16 px-4 py-20 sm:px-6">
         <div className="mx-auto max-w-7xl">
-          <SectionHead kicker={`Provinces · ${year}`} title={t.mapTitle(report.provinces)} sub={allProvinces ? t.mapSubAll(players.byProvince.length) : t.mapSubTop} />
+          <SectionHead kicker={`${t.nav.provinces} · ${year}`} title={t.mapTitle(report.provinces)} sub={allProvinces ? t.mapSubAll(players.byProvince.length) : t.mapSubTop} />
           <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)_minmax(0,1fr)]">
             <figure className="mx-auto w-full max-w-sm rounded-[1.75rem] bg-white p-6 shadow-sm ring-1 ring-black/5 lg:sticky lg:top-24 lg:self-start">
               <ProvinceMap
@@ -856,7 +837,7 @@ export default async function GrassrootsFootballPage({ searchParams }: { searchP
       {detail && detail.events.length > 0 && (
         <section id="events" className="scroll-mt-16 bg-white px-4 py-20 sm:px-6">
           <div className="mx-auto max-w-5xl">
-            <SectionHead kicker={`Activities · ${year}`} title={t.eventsTitle(detail.events.length)} sub={t.eventsSub} />
+            <SectionHead kicker={`${t.nav.events} · ${year}`} title={t.eventsTitle(detail.events.length)} sub={t.eventsSub} />
             <div className="mt-10">
               <EventTimeline events={detail.events} t={t} name={province} />
             </div>

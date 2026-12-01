@@ -5,7 +5,7 @@ import { requireAdmin } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 import { audit } from "@/lib/audit";
 import { notifyCoaches } from "@/lib/notify";
-import { assertNoSameLevel } from "@/lib/license-guard";
+import { assertNoSameLevel, licenseDatesError } from "@/lib/license-guard";
 import { normalizeCertNo } from "@/lib/cert-no";
 import { coachName } from "@/lib/coach-name";
 import type { FormResult } from "@/components/ResultForm";
@@ -33,6 +33,8 @@ export async function createLicenseRecord(formData: FormData): Promise<FormResul
   const recordType = String(formData.get("recordType") ?? "").trim();
 
   if (!licenseType || !recordType) return { ok: false, error: "กรุณาเลือกระดับใบอนุญาตและประเภทการได้มา" };
+  const dateError = licenseDatesError(optionalDate(formData, "issueDate"), optionalDate(formData, "expireDate"));
+  if (dateError) return { ok: false, error: dateError };
   try {
     await assertNoSameLevel(coachId, licenseType);
   } catch (e) {
@@ -73,6 +75,8 @@ export async function confirmLicenseUpgrade(formData: FormData) {
   if (!confirmedPass) {
     throw new Error("กรุณายืนยันว่าผู้ฝึกสอนผ่านการประเมิน/อบรมระดับนี้แล้ว");
   }
+  const dateError = licenseDatesError(optionalDate(formData, "issueDate"), optionalDate(formData, "expireDate"));
+  if (dateError) throw new Error(dateError);
   await assertNoSameLevel(coachId, licenseType);
 
   const created = await prisma.licenseRecord.create({
@@ -105,7 +109,8 @@ export async function updateLicenseRecord(formData: FormData): Promise<FormResul
     const certificateNo = optionalString(formData, "certificateNo");
     const issueDate = optionalDate(formData, "issueDate");
     const expireDate = optionalDate(formData, "expireDate");
-    if (issueDate && expireDate && expireDate <= issueDate) return { ok: false, error: "วันหมดอายุต้องหลังวันที่ออกใบ" };
+    const dateError = licenseDatesError(issueDate, expireDate);
+    if (dateError) return { ok: false, error: dateError };
     if (certificateNo) {
       const key = normalizeCertNo(certificateNo);
       const same = await prisma.licenseRecord.findMany({

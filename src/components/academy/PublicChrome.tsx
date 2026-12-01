@@ -73,7 +73,7 @@ export function PublicFooter() {
             FAT <span className="text-(--yellow)">Academy Licensing</span>
           </p>
           <p className="mt-2 max-w-sm text-sm leading-relaxed">
-            ใบอนุญาตรับรองมาตรฐานศูนย์ฝึกเยาวชนและอคาเดมีฟุตบอล โดยสมาคมกีฬาฟุตบอลแห่งประเทศไทย ในพระบรมราชูปถัมภ์ ตามเกณฑ์มาตรฐานปี 2025
+            ใบอนุญาตรับรองมาตรฐานศูนย์ฝึกเยาวชนและอคาเดมีฟุตบอล โดยสมาคมกีฬาฟุตบอลแห่งประเทศไทย ในพระบรมราชูปถัมภ์
           </p>
         </div>
         <div className="text-sm">

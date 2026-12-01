@@ -12,6 +12,7 @@ import { GENDER_OPTIONS } from "@/lib/constants";
 import { getCountryOptions, getFlagEmoji } from "@/lib/countries";
 import { getProvinceOptions, getDistrictOptions, getSubdistrictOptions } from "@/lib/thai-address";
 import { ArrowLeft, Save, UserRound, ShieldCheck, KeyRound, LogOut, CheckCircle2, Mail, BadgeCheck } from "lucide-react";
+import { ThaiFileInput } from "@/components/ThaiInputs";
 
 function formatDate(date: Date | null) {
   if (!date) return "-";
@@ -117,12 +118,7 @@ export default async function CoachSettingsPage({ searchParams }: { searchParams
                   <span className="text-sm font-medium text-slate-700">
                     รูปถ่าย {coach.photoUrl && <span className="font-normal text-slate-400">(เลือกไฟล์ใหม่เพื่อแทนรูปเดิม)</span>}
                   </span>
-                  <input
-                    name="photo"
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    className="rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-50 file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-indigo-700"
-                  />
+                  <ThaiFileInput name="photo" accept="image/jpeg,image/png,image/webp" />
                 </label>
               </div>
 

@@ -78,6 +78,25 @@ module.exports = {
     const ok = await attempt("Correct-Pass-1");
     check("พ้นช่วงพัก → เข้าสู่ระบบได้ และล้างประวัติผิด", ok === null && (await sql(`select count(*)::int n from login_attempts where email=$1`, [email]))[0].n === 0, ok);
 
+    // ===== 3b) เข้าสู่ระบบจากหน้าไหนก็ได้ → ไปหน้าของบัญชีนั้น (เดิมโค้ชที่กดปุ่มบนหน้าแรกเจอข้อความผิดพลาดก่อน) =====
+    const anyCoachId = (await sql(`insert into coaches (name_th, surname_th, updated_at) values ('เข้าได้','ทุกหน้า', now()) returning id`))[0].id;
+    await sql(`insert into system_users (email, password_hash, role, coach_id) values ($1,$2,'COACH',$3)`, ["anypage-coach@test.invalid", await bcrypt.hash("Coach-Pass-1", 10), anyCoachId]);
+    await sql(`insert into system_users (email, password_hash, role) values ($1,$2,'STAFF')`, ["anypage-staff@test.invalid", await bcrypt.hash("Staff-Pass-1", 10)]);
+    const loginAt = async (path, mail, pass) => {
+      const lp = await ctx.page(null);
+      await lp.goto(`${BASE}${path}`, { waitUntil: "networkidle", timeout: 240_000 });
+      await lp.locator('input[name="email"]').fill(mail);
+      await lp.locator('input[name="password"]').fill(pass);
+      await Promise.all([lp.waitForURL((u) => !u.pathname.endsWith("/login") || u.searchParams.has("error"), { timeout: 30_000 }), lp.locator('form button[type="submit"]').first().click()]);
+      const where = new URL(lp.url());
+      await lp.close();
+      return where.pathname + where.search;
+    };
+    const coachVia = await loginAt("/login", "anypage-coach@test.invalid", "Coach-Pass-1");
+    check("โค้ชเข้าสู่ระบบจากหน้า /login (ปุ่มบนหน้าแรก) → ไปหน้าของฉันทันที", coachVia === "/me", coachVia);
+    const staffVia = await loginAt("/coach-center/login", "anypage-staff@test.invalid", "Staff-Pass-1");
+    check("เจ้าหน้าที่เข้าสู่ระบบจากหน้าศูนย์อบรม → ไปศูนย์ควบคุม", staffVia === "/admin", staffVia);
+
     // ===== 4) กันยิงบันทึกข้อผิดพลาดจากหน้าเว็บ =====
     let last = 0;
     for (let i = 0; i < 32; i++) {

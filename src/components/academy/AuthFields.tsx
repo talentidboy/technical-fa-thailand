@@ -38,3 +38,19 @@ export function LoginSubmit({ tone = "bg-linear-to-r from-indigo-700 to-indigo-9
     </button>
   );
 }
+
+// ลืมรหัสผ่าน — ยังไม่มีระบบรีเซ็ตเอง เจ้าหน้าที่ตั้งรหัสใหม่ให้ (บอกช่องทางติดต่อให้ชัด ไม่ให้ผู้ใช้ติดอยู่หน้าเข้าสู่ระบบ)
+export function ForgotPassword({ who }: { who: string }) {
+  return (
+    <details className="group mt-4 text-sm">
+      <summary className="ml-auto flex min-h-10 w-fit cursor-pointer list-none items-center font-semibold text-indigo-600 hover:text-indigo-800">ลืมรหัสผ่าน?</summary>
+      <p className="mt-2 rounded-xl bg-slate-50 p-3 text-xs leading-relaxed text-slate-600">
+        อีเมลถึงฝ่ายเทคนิคของสมาคมฯ ที่{" "}
+        <a href="mailto:technical@fathailand.org" className="font-semibold text-indigo-700 underline">
+          technical@fathailand.org
+        </a>{" "}
+        แจ้ง{who} — เจ้าหน้าที่จะตั้งรหัสผ่านใหม่ให้
+      </p>
+    </details>
+  );
+}

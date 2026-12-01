@@ -138,6 +138,11 @@ export default async function CoachHomePage({
       (a, b) =>
         Number(b.canApply) - Number(a.canApply) || Number(b.eligible) - Number(a.eligible) || Number(a.passed) - Number(b.passed),
     );
+  // หน้านี้แสดงเฉพาะรุ่นที่เป็นระดับของฉัน (ระดับถัดไป / อบรมทั่วไป) — เดิมรุ่นที่ยังสมัครไม่ได้ (ติดล็อก) ขึ้นเป็นใบแรก
+  // รุ่นระดับอื่นดูได้ที่ "ดูทั้งหมด" (/me/courses)
+  const myRows = sessionRows.filter((r) => r.eligible && !r.passed);
+  const otherCount = sessionRows.length - myRows.length;
+  const canApplyCount = myRows.filter((r) => r.canApply).length;
 
   // นับสถานะเฉพาะใบระดับสูงสุดของแต่ละสาย — ใบที่อัปเกรดไปแล้ว (เช่น B เมื่อมี A) ไม่นับว่า "หมดอายุ"
   const current = currentLicenseRecords(coach.licenseRecords);
@@ -185,8 +190,7 @@ export default async function CoachHomePage({
                   </div>
                 )}
                 <div className="min-w-0">
-                  <p className={`${display.className} text-[11px] font-extrabold uppercase tracking-[0.25em] text-amber-300`}>Coach Dashboard</p>
-                  <h1 className="mt-1 text-2xl font-extrabold leading-tight sm:text-3xl">
+                  <h1 className="text-2xl font-extrabold leading-tight sm:text-3xl">
                     {coachName(coach)}
                   </h1>
                   {fullNameEn && <p className="truncate text-sm text-white/55">{fullNameEn}</p>}
@@ -206,12 +210,17 @@ export default async function CoachHomePage({
                 )}
               </div>
               <div className="mt-6 grid grid-cols-3 gap-2 sm:flex sm:flex-wrap">
+                {/* ปุ่มเด่นเฉพาะตอนมีรุ่นที่สมัครได้จริง — ไม่มีก็เป็นปุ่มธรรมดาไปดูหลักสูตร/ใบสมัคร */}
                 <Link
                   href="/me/courses"
-                  className="inline-flex flex-col items-center justify-center gap-1 rounded-xl bg-amber-400 px-4 py-2.5 text-xs font-bold text-amber-950 shadow-lg shadow-amber-500/20 transition-colors hover:bg-amber-300 sm:flex-row sm:gap-2 sm:text-sm"
+                  className={`inline-flex flex-col items-center justify-center gap-1 rounded-xl px-4 py-2.5 text-xs transition-colors sm:flex-row sm:gap-2 sm:text-sm ${
+                    canApplyCount > 0
+                      ? "bg-amber-400 font-bold text-amber-950 shadow-lg shadow-amber-500/20 hover:bg-amber-300"
+                      : "bg-white/10 font-semibold ring-1 ring-white/20 backdrop-blur hover:bg-white/20"
+                  }`}
                 >
                   <GraduationCap className="h-4 w-4" />
-                  สมัครเข้าอบรม
+                  {canApplyCount > 0 ? `สมัครเข้าอบรม (${canApplyCount})` : "หลักสูตร / ใบสมัคร"}
                 </Link>
                 <Link
                   href="/me/card"
@@ -326,8 +335,6 @@ export default async function CoachHomePage({
       {/* ===== หลักสูตรอบรม (แสดงก่อน) ===== */}
       <section>
         <SectionHead
-          no="01"
-          eyebrow="Courses"
           title="หลักสูตรอบรม"
           sub={
             nextLevel ? (
@@ -346,9 +353,9 @@ export default async function CoachHomePage({
         />
 
         {/* รุ่นที่เปิดรับสมัคร */}
-        {sessionRows.length > 0 ? (
+        {myRows.length > 0 ? (
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            {sessionRows.map(({ s, isGeneral, eligible, applied: done, canApply, reason, passed }) => (
+            {myRows.map(({ s, isGeneral, eligible, applied: done, canApply, reason, passed }) => (
               <Reveal key={s.id}>
                 <div
                   className={`flex h-full flex-col overflow-hidden rounded-3xl bg-white shadow-sm ring-1 transition-all hover:-translate-y-0.5 hover:shadow-lg ${
@@ -436,8 +443,15 @@ export default async function CoachHomePage({
             <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
               <CalendarDays className="h-6 w-6" />
             </span>
-            <p className="font-semibold text-slate-700">ยังไม่มีรุ่นอบรมที่เปิดรับสมัครในขณะนี้</p>
-            <p className="text-sm text-slate-500">เมื่อมีรุ่นใหม่เปิดรับ จะแสดงที่นี่และสมัครได้ทันที</p>
+            <p className="font-semibold text-slate-700">
+              {nextLevel ? `ยังไม่มีรุ่นระดับ ${nextLevel} หรืออบรมทั่วไปที่เปิดรับในขณะนี้` : "ยังไม่มีรุ่นอบรมทั่วไปที่เปิดรับในขณะนี้"}
+            </p>
+            <p className="text-sm text-slate-500">เมื่อมีรุ่นที่คุณสมัครได้เปิดรับ จะแสดงที่นี่ทันที</p>
+            {otherCount > 0 && (
+              <Link href="/me/courses" className="mt-1 text-sm font-semibold text-indigo-700 hover:text-indigo-900">
+                ดูรุ่นระดับอื่นที่เปิดอยู่ ({otherCount}) →
+              </Link>
+            )}
           </div>
         )}
 
@@ -446,7 +460,7 @@ export default async function CoachHomePage({
           <div className="mt-6 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-200 sm:p-6">
             <p className="mb-4 flex items-center gap-2 font-bold text-slate-900">
               <Sparkles className="h-4 w-4 text-amber-500" />
-              เส้นทางใบอนุญาตของฉัน <span className="hidden text-sm font-normal text-slate-400 sm:inline">/ AFC Coaching Pathway</span>
+              เส้นทางใบอนุญาตของฉัน
             </p>
             <ol className="grid grid-cols-5 gap-1.5 sm:gap-3">
               {CORE_LICENSE_PROGRESSION.map((level, i) => {
@@ -533,7 +547,7 @@ export default async function CoachHomePage({
 
       {/* ===== ใบอนุญาตของฉัน ===== */}
       <section>
-        <SectionHead no="02" eyebrow="My Licences" title="ใบอนุญาตของฉัน" sub="ดาวน์โหลดใบประกาศ (Diploma) / บัตรใบอนุญาต (Licence) และขอต่ออายุได้ที่การ์ดแต่ละใบ" />
+        <SectionHead title="ใบอนุญาตของฉัน" sub="ดาวน์โหลดใบประกาศ (Diploma) / บัตรใบอนุญาต (Licence) และขอต่ออายุได้ที่การ์ดแต่ละใบ" />
         <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
           {[
             { label: "ใบอนุญาตทั้งหมด", value: counts.total, tone: "bg-indigo-50 text-indigo-700" },
@@ -662,7 +676,7 @@ export default async function CoachHomePage({
 
       {/* ===== ข้อมูลส่วนตัว + ประวัติการทำงาน ===== */}
       <section>
-        <SectionHead no="03" eyebrow="Profile" title="ข้อมูลของฉัน" />
+        <SectionHead title="ข้อมูลของฉัน" />
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <div className="overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-slate-200">
             <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-5 py-3.5">

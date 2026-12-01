@@ -8,18 +8,19 @@ import { getCurrentUser } from "@/lib/auth";
 import { login } from "./actions";
 import { COVER_URL } from "@/lib/brand";
 import { ArrowLeft } from "lucide-react";
+import { ForgotPassword } from "@/components/academy/AuthFields";
 import { pageMeta } from "@/lib/seo";
 
-export const metadata = pageMeta({ title: "เข้าสู่ระบบเจ้าหน้าที่", description: "เข้าสู่ระบบสำหรับผู้ดูแลระบบและเจ้าหน้าที่ฝ่ายเทคนิค สมาคมกีฬาฟุตบอลแห่งประเทศไทย", path: "/login" });
+export const metadata = pageMeta({ title: "เข้าสู่ระบบ", description: "เข้าสู่ระบบสำหรับผู้ฝึกสอน อคาเดมี และเจ้าหน้าที่ฝ่ายเทคนิค สมาคมกีฬาฟุตบอลแห่งประเทศไทย", path: "/login" });
 
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: "1" | "disabled" | "coach" | "locked" }>;
+  searchParams: Promise<{ error?: "1" | "disabled" | "locked" }>;
 }) {
   const currentUser = await getCurrentUser();
   if (currentUser) {
-    redirect(currentUser.role === "COACH" ? "/me" : "/");
+    redirect(currentUser.role === "COACH" ? "/me" : currentUser.role === "ACADEMY" ? "/academies/portal" : "/admin");
   }
 
   const userCount = await prisma.systemUser.count();
@@ -63,7 +64,7 @@ export default async function LoginPage({
               เข้าสู่ระบบ
             </p>
             <p className="text-sm text-slate-500">
-              สำหรับผู้ดูแลระบบและเจ้าหน้าที่
+              ผู้ฝึกสอน · อคาเดมี · เจ้าหน้าที่ — ระบบพาไปหน้าของบัญชีคุณเอง
             </p>
           </div>
 
@@ -73,26 +74,20 @@ export default async function LoginPage({
                 {error === "locked"
                   ? LOCKED_MESSAGE
                   : error === "disabled"
-                  ? "บัญชีนี้ถูกระงับการใช้งาน กรุณาติดต่อผู้ดูแลระบบ"
-                  : error === "coach"
-                    ? (
-                        <>
-                          บัญชีนี้เป็นบัญชีผู้ฝึกสอน กรุณาเข้าสู่ระบบที่{" "}
-                          <Link href="/coach-center/login" className="font-medium underline">
-                            หน้าศูนย์อบรมผู้ฝึกสอน
-                          </Link>
-                        </>
-                      )
-                    : "อีเมลหรือรหัสผ่านไม่ถูกต้อง"}
+                    ? "บัญชีนี้ถูกระงับการใช้งาน กรุณาติดต่อผู้ดูแลระบบ"
+                    : "อีเมล/Username หรือรหัสผ่านไม่ถูกต้อง"}
               </p>
             )}
             <label className="flex flex-col gap-1.5">
               <span className="text-sm font-medium text-slate-700">
-                อีเมล
+                อีเมล / Username
               </span>
               <input
                 name="email"
-                type="email"
+                type="text"
+                autoComplete="username"
+                autoCapitalize="none"
+                spellCheck={false}
                 required
                 autoFocus
                 className="rounded-lg border border-slate-200 px-3.5 py-2.5 text-sm focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
@@ -116,6 +111,18 @@ export default async function LoginPage({
               เข้าสู่ระบบ
             </button>
           </form>
+          <ForgotPassword who="ชื่อ-นามสกุล (หรือชื่ออคาเดมี) และอีเมลที่ใช้สมัคร" />
+
+          <p className="mt-6 border-t border-slate-100 pt-4 text-center text-xs text-slate-500">
+            ยังไม่มีบัญชี?{" "}
+            <Link href="/register" className="font-semibold text-indigo-700 hover:underline">
+              สมัครผู้ฝึกสอน
+            </Link>
+            {" · "}
+            <Link href="/academies/register" className="font-semibold text-indigo-700 hover:underline">
+              สมัครอคาเดมี
+            </Link>
+          </p>
         </div>
       </div>
     </div>

@@ -4,8 +4,9 @@ import { redirect } from "next/navigation";
 // อ่านผ่านตัวเก็บผลซ้ำ (60 วินาที) — หน้าแรกเป็นหน้าที่คนเข้าเยอะที่สุด
 import { minuteNow, publicDb as prisma } from "@/lib/cached-db";
 import { getCurrentUser } from "@/lib/auth";
-import { ACADEMY_LEVELS, showPublicly, type AcademyLevel } from "@/lib/academy";
-import { coreProgramSteps } from "@/lib/coach-program";
+import { showPublicly } from "@/lib/academy";
+import { ThailandMap } from "@/components/academy/ThailandMap";
+import academyTheme from "@/components/academy/public.module.css";
 import { ROUND_FINAL, matchWinnerId } from "@/lib/g15-stage";
 import { loadAcademies } from "@/lib/academy-data";
 import { COVER_URL } from "@/lib/brand";
@@ -15,8 +16,7 @@ import { NewsSection } from "@/components/NewsSection";
 import { ProvinceMap, provinceName } from "@/components/ProvinceMap";
 import { HomeHeader } from "@/components/home/HomeHeader";
 import { DEPARTMENTS, departmentHref, type Department } from "@/components/home/departments";
-import { AcademyShowcase, CoachShowcase, DataShowcase, G15Showcase, GrassrootsShowcase, PlayShowcase, TalentShowcase, type G15Board } from "@/components/home/DepartmentShowcases";
-import { ShowcaseCarousel } from "@/components/home/ShowcaseCarousel";
+import type { G15Board } from "@/components/home/types";
 import { HeroUpdates } from "@/components/home/HeroUpdates";
 import tile from "@/components/home/showcase.module.css";
 import { CountUp } from "@/components/play-and-learn/CountUp";
@@ -54,8 +54,6 @@ const SPAN: Record<string, string> = {
   data: "col-span-2",
 };
 
-// ระดับใบอนุญาตหลักของ AFC (ต่ำ → สูง)
-const CORE_LEVELS = ["G", "C", "B", "A", "PRO"];
 // นัด G15 ที่นาฬิกาเกมกำลังเดิน
 const LIVE_PHASES = ["FIRST_HALF", "HALF_TIME", "SECOND_HALF", "PENALTIES"];
 const TEAM = { select: { name: true, logoUrl: true, groupName: true } };
@@ -68,18 +66,17 @@ export default async function HomePage() {
   // ปัดเป็นนาที: เงื่อนไขที่มีเวลาจะเหมือนกันทั้งนาที → ตัวเก็บผลซ้ำ (publicDb) ใช้ผลเดิมได้
   const now = minuteNow();
 
-  const [announcements, events, coachTotal, licensedCoaches, academies, g15Teams, g15Played, byProvince, articleAreas, levelCounts, sessions, g15Live, g15Last, g15Next, articles] = await Promise.all([
+  const [announcements, events, coachTotal, licensedCoaches, academies, g15Teams, g15Played, byProvince, articleAreas, sessions, g15Live, g15Last, g15Next] = await Promise.all([
     prisma.announcement.findMany({ orderBy: { createdAt: "desc" }, take: 6 }),
     isStaff ? prisma.event.findMany({ where: { endDate: { gte: now } }, orderBy: { startDate: "asc" }, take: 6 }) : Promise.resolve([]),
-    prisma.coach.count(),
+    // นิยามเดียวทุกหน้า (หน้าแรก · ศูนย์อบรม · แดชบอร์ด) = ผู้ฝึกสอนที่มีใบอนุญาตอย่างน้อย 1 ใบ — เดิมแต่ละหน้านับต่างกัน (8,121 / 8,118 / 8,115)
+    prisma.coach.count({ where: { licenseRecords: { some: {} } } }),
     prisma.coach.count({ where: { licenseRecords: { some: { OR: [{ expireDate: null }, { expireDate: { gte: now } }] } } } }),
     loadAcademies(now, prisma),
     prisma.g15Team.count(),
     prisma.g15Match.count({ where: { status: "FINISHED" } }),
-    prisma.coach.groupBy({ by: ["provinceCode"], where: { provinceCode: { not: null } }, _count: { _all: true } }),
+    prisma.coach.groupBy({ by: ["provinceCode"], where: { provinceCode: { not: null }, licenseRecords: { some: {} } }, _count: { _all: true } }),
     prisma.trainingArticle.groupBy({ by: ["area"], _count: { _all: true } }),
-    // ผู้ฝึกสอนตามระดับใบอนุญาตสูงสุด (มีระดับนี้ และไม่มีระดับที่สูงกว่า)
-    Promise.all(CORE_LEVELS.map((level, i) => prisma.coach.count({ where: { licenseRecords: { some: { licenseType: level }, none: { licenseType: { in: CORE_LEVELS.slice(i + 1) } } } } }))),
     prisma.courseSession.findMany({
       where: { status: "OPEN", OR: [{ applicationDeadline: null }, { applicationDeadline: { gte: now } }] },
       include: { course: { select: { title: true } } },
@@ -89,18 +86,14 @@ export default async function HomePage() {
     prisma.g15Match.findFirst({ where: { clockPhase: { in: LIVE_PHASES } }, include: TEAMS, orderBy: { matchDate: "desc" } }),
     prisma.g15Match.findFirst({ where: { status: "FINISHED" }, include: TEAMS, orderBy: [{ matchDate: { sort: "desc", nulls: "last" } }, { id: "desc" }] }),
     prisma.g15Match.findFirst({ where: { status: "SCHEDULED", matchDate: { gte: now } }, include: TEAMS, orderBy: { matchDate: "asc" } }),
-    prisma.trainingArticle.findMany({ select: { id: true, title: true, area: true, createdAt: true }, orderBy: { createdAt: "desc" }, take: 3 }),
   ]);
   // สถิติฟุตบอลรากหญ้าปีล่าสุด
   const grassroots = getGrassroots().report;
   const publicAcademies = academies.filter((a) => showPublicly(a.active, a.state));
   const academyCount = publicAcademies.length;
-  const academyByLevel = Object.fromEntries(ACADEMY_LEVELS.map((lv) => [lv, publicAcademies.filter((a) => a.level === lv).length])) as Record<AcademyLevel, number>;
   const loggedIn = !!user;
   const dept = Object.fromEntries(DEPARTMENTS.map((d) => [d.key, { href: departmentHref(d, loggedIn), locked: !d.public && !loggedIn }]));
   const articleTotal = articleAreas.reduce((n, a) => n + a._count._all, 0);
-  const levels = CORE_LEVELS.map((level, i) => ({ level, n: levelCounts[i], title: coreProgramSteps.find((x) => x.level === level)?.title }));
-  const levelTotal = levelCounts.reduce((a, b) => a + b, 0);
   const heroSessions = sessions.map((x) => ({
     id: x.id,
     course: x.course.title,
@@ -131,7 +124,7 @@ export default async function HomePage() {
 
   // ตัวเลขเด่นบนการ์ดหมวดงาน
   const tileExtra: Record<string, string> = {
-    coach: `${coachTotal.toLocaleString("en-US")} ผู้ฝึกสอนในระบบ`,
+    coach: `${coachTotal.toLocaleString("en-US")} ผู้ฝึกสอนที่มีใบอนุญาต`,
     g15: `${g15Teams} ทีม · ${g15Played} นัด`,
     academy: `${academyCount} อคาเดมีที่ได้รับการรับรอง`,
     play: "เด็กหญิงวัย 5–8 ปี",
@@ -165,7 +158,7 @@ export default async function HomePage() {
     date: a.createdAt.toLocaleDateString("th-TH", { ...TZ, year: "numeric", month: "long", day: "numeric" }),
   }));
   const stats = [
-    { n: coachTotal, label: "ผู้ฝึกสอนที่ขึ้นทะเบียน", href: "/coach-center" },
+    { n: coachTotal, label: "ผู้ฝึกสอนที่มีใบอนุญาต", href: "/coach-center" },
     { n: licensedCoaches, label: "ผู้ฝึกสอนที่ใบอนุญาตยังมีผล", href: "/coach-center" },
     { n: academyCount, label: "อคาเดมีที่ได้รับการรับรอง", href: "/academies" },
     { n: g15Teams, label: "ทีมใน G15 Women's Series", href: "/g15-womens-series" },
@@ -185,11 +178,7 @@ export default async function HomePage() {
         {/* ซ้าย: ชื่อ + คำอธิบาย + ปุ่ม · ขวา (มือถืออยู่ใต้ปุ่ม): การ์ดอัปเดตล่าสุด */}
         <div className="mx-auto grid w-full max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_24rem] xl:gap-16">
           <div>
-            <p className={`${styles.rise} flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.24em] text-amber-300`}>
-              <span className="h-px w-8 bg-amber-300" />
-              FA Thailand · Technical Department
-            </p>
-            <h1 className={`${h} mt-5 text-[3.25rem] font-semibold leading-[0.95] tracking-tight sm:mt-6 sm:text-7xl xl:text-8xl`}>
+            <h1 className={`${h} text-[3.25rem] font-semibold leading-[0.95] tracking-tight sm:text-7xl xl:text-8xl`}>
               <span className={`${styles.rise} block`} style={{ animationDelay: "60ms" }}>
                 FA Thailand
               </span>
@@ -225,14 +214,15 @@ export default async function HomePage() {
 
       {/* ===== ตัวเลขจริงจากระบบ ===== */}
       <section aria-label="ตัวเลขสำคัญ" className="relative z-10 -mt-20 px-4 sm:px-6">
-        <div className="mx-auto grid max-w-7xl grid-cols-4 overflow-hidden rounded-2xl bg-white shadow-[0_30px_60px_-30px_rgb(4_34_58/0.45)] ring-1 ring-black/5 lg:grid-cols-4">
+        {/* มือถือ 2×2 (เดิม 4 ช่องในจอ 390px คำไทยถูกหักเป็น 3 บรรทัด) · จอใหญ่ 4 ช่อง */}
+        <div className="mx-auto grid max-w-7xl grid-cols-2 overflow-hidden rounded-2xl bg-white shadow-[0_30px_60px_-30px_rgb(4_34_58/0.45)] ring-1 ring-black/5 sm:grid-cols-4">
           {stats.map((s, i) => (
-            <Link key={s.label} href={s.href} className={`group relative border-slate-100 px-2.5 pb-3.5 pt-4 transition-colors hover:bg-[#f5f4f0] sm:p-8 ${i ? "border-l" : ""}`}>
-              <span className="absolute left-2.5 top-0 h-1 w-6 rounded-b-full bg-amber-400 transition-[width] duration-300 group-hover:w-20 sm:left-8 sm:w-10" />
-              <p className={`${h} text-lg font-semibold text-[#073c5e] sm:text-5xl`}>
+            <Link key={s.label} href={s.href} className={`group relative border-slate-100 px-4 pb-4 pt-5 transition-colors hover:bg-[#f5f4f0] sm:p-8 ${i % 2 ? "border-l" : i ? "sm:border-l" : ""} ${i >= 2 ? "border-t sm:border-t-0" : ""}`}>
+              <span className="absolute left-4 top-0 h-1 w-6 rounded-b-full bg-amber-400 transition-[width] duration-300 group-hover:w-20 sm:left-8 sm:w-10" />
+              <p className={`${h} text-2xl font-semibold text-[#073c5e] sm:text-5xl`}>
                 <CountUp value={s.n.toLocaleString("en-US")} />
               </p>
-              <p className="mt-1 flex items-center gap-1 text-[11px] leading-tight text-slate-500 sm:mt-1.5 sm:text-sm">
+              <p className="mt-1 flex items-center gap-1 text-xs leading-snug text-slate-500 sm:mt-1.5 sm:text-sm">
                 {s.label}
                 <ArrowUpRight className="h-3.5 w-3.5 opacity-0 transition-opacity group-hover:opacity-100" />
               </p>
@@ -241,42 +231,13 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* ===== สไลด์แนะนำหมวดงาน: เลื่อนเองทีละหมวด ===== */}
-      <div className="mt-14 sm:mt-24">
-        <ShowcaseCarousel
-          slides={[
-            {
-              key: "coach",
-              label: "ศูนย์อบรมผู้ฝึกสอน",
-              accent: ACCENT.coach,
-              node: (
-                <CoachShowcase
-                  href={dept.coach.href}
-                  locked={dept.coach.locked}
-                  levels={levels}
-                  total={levelTotal}
-                  sessions={heroSessions}
-                />
-              ),
-            },
-            { key: "g15", label: "G15 Women's Series", accent: ACCENT.g15, node: <G15Showcase teams={g15Teams} played={g15Played} board={g15Board} /> },
-            { key: "academy", label: "Academy Licensing", accent: ACCENT.academy, node: <AcademyShowcase total={academyCount} byLevel={academyByLevel} /> },
-            { key: "play", label: "Play and Learn", accent: ACCENT.play, node: <PlayShowcase /> },
-            { key: "grassroots", label: "Grassroots Football", accent: ACCENT.grassroots, node: <GrassrootsShowcase report={grassroots} /> },
-            { key: "talent", label: "Talent ID", accent: ACCENT.talent, node: <TalentShowcase href={dept.talent.href} locked={dept.talent.locked} /> },
-            { key: "data", label: "Data & Articles", accent: ACCENT.data, node: <DataShowcase articles={articles} total={articleTotal} byArea={Object.fromEntries(articleAreas.map((a) => [a.area, a._count._all]))} /> },
-          ]}
-        />
-      </div>
-
       {/* ===== หมวดงาน: การ์ดภาพแบบ bento — ทางเข้าหมวดงานจุดเดียวบนหน้าแรก ===== */}
       <section id="departments" className="scroll-mt-20 px-4 pb-16 pt-16 sm:px-6 sm:pb-24 sm:pt-24 lg:pt-28">
         <span id="categories" className="sr-only" />
         <div className="mx-auto max-w-7xl">
           <Reveal className="flex items-end justify-between gap-4 sm:gap-6">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-amber-700">Departments</p>
-              <h2 className={`${h} mt-3 whitespace-nowrap text-[1.7rem] font-semibold leading-tight text-[#073c5e] sm:text-6xl`}>
+              <h2 className={`${h} whitespace-nowrap text-[1.7rem] font-semibold leading-tight text-[#073c5e] sm:text-6xl`}>
                 ทุกงานเทคนิค
                 <br />
                 ในที่เดียว
@@ -289,19 +250,37 @@ export default async function HomePage() {
           <div className="mt-8 grid grid-cols-2 gap-3 sm:mt-12 sm:gap-5 lg:auto-rows-[19rem] lg:grid-cols-4">
             {DEPARTMENTS.map((d, i) => (
               <Reveal key={d.key} delay={i * 70} className={`h-full lg:min-h-0 ${d.key === "coach" ? "min-h-[21rem] sm:min-h-[26rem]" : "min-h-[12.5rem] sm:min-h-[19rem]"} ${SPAN[d.key] ?? ""}`}>
-                <DepartmentTile d={d} n={i + 1} href={dept[d.key].href} locked={dept[d.key].locked} big={d.key === "coach"} extra={tileExtra[d.key]} />
+                <DepartmentTile d={d} href={dept[d.key].href} locked={dept[d.key].locked} big={d.key === "coach"} extra={tileExtra[d.key]} />
               </Reveal>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ===== ผู้ฝึกสอนทั่วประเทศ ===== */}
+      {/* ===== อคาเดมีทั่วประเทศ: แผนที่เดียวกับหน้าอคาเดมี (กรองระดับ · แตะจังหวัดดูรายชื่อ) ===== */}
       <section className="bg-white px-4 py-14 sm:px-6 sm:py-24">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 lg:grid-cols-[minmax(0,30rem)_minmax(0,1fr)] lg:gap-14">
+          <div className={`${academyTheme.theme} rounded-3xl`}>
+            <ThailandMap academies={publicAcademies.map((a) => ({ id: a.id, nameEn: a.nameEn, nameTh: a.nameTh, province: a.province, level: a.level }))} />
+          </div>
+          <Reveal>
+            <h2 className={`${h} text-xl font-semibold text-[#073c5e] sm:text-5xl`}>อคาเดมีทั่วประเทศ</h2>
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-500">
+              อคาเดมีที่ได้รับการรับรอง {academyCount.toLocaleString("en-US")} แห่ง — แตะจังหวัดบนแผนที่เพื่อดูรายชื่อ หรือกรองเฉพาะระดับ Gold · Silver · Bronze จากแถบด้านบนของแผนที่
+            </p>
+            <Link href="/academies#directory" className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#073c5e] px-5 text-sm font-semibold text-white hover:bg-[#0a4a73]">
+              ดูทำเนียบอคาเดมีทั้งหมด
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ===== ผู้ฝึกสอนทั่วประเทศ ===== */}
+      <section className="border-t border-slate-100 bg-white px-4 py-14 sm:px-6 sm:py-24">
         <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] items-center gap-4 sm:gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">
           <Reveal>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-amber-700">Coaches Nationwide</p>
-            <h2 className={`${h} mt-3 whitespace-nowrap text-xl font-semibold text-[#073c5e] sm:text-5xl`}>ผู้ฝึกสอนทั่วประเทศ</h2>
+            <h2 className={`${h} whitespace-nowrap text-xl font-semibold text-[#073c5e] sm:text-5xl`}>ผู้ฝึกสอนทั่วประเทศ</h2>
             <p className="mt-3 max-w-xl text-[11px] leading-relaxed text-slate-500 sm:mt-4 sm:text-sm">
               จำนวนผู้ฝึกสอนตามจังหวัดที่ระบุไว้ในระบบ ({mappedCoaches.toLocaleString("en-US")} จาก {coachTotal.toLocaleString("en-US")} คน) — ข้อมูลจังหวัดจะครบขึ้นเมื่อผู้ฝึกสอนอัปเดตข้อมูลของตนเอง
             </p>
@@ -354,9 +333,9 @@ export default async function HomePage() {
               กรุงเทพมหานคร ประเทศไทย
             </p>
           </div>
-          <FooterCol title="Departments" links={DEPARTMENTS.slice(0, 4).map((d) => ({ href: departmentHref(d, loggedIn), label: d.title }))} />
+          <FooterCol title="หมวดงาน" links={DEPARTMENTS.slice(0, 4).map((d) => ({ href: departmentHref(d, loggedIn), label: d.title }))} />
           <FooterCol
-            title="Coaches"
+            title="ผู้ฝึกสอน"
             links={[
               { href: "/courses", label: "หลักสูตรอบรม" },
               { href: "/coach-center", label: "ศูนย์อบรมผู้ฝึกสอน" },
@@ -365,7 +344,7 @@ export default async function HomePage() {
             ]}
           />
           <FooterCol
-            title="Explore"
+            title="อื่นๆ"
             links={[
               { href: "/academies", label: "ทำเนียบอคาเดมี" },
               { href: "/g15-womens-series", label: "G15 Women's Series" },
@@ -384,7 +363,7 @@ export default async function HomePage() {
 
 // การ์ดหมวดงาน: ภาพเต็มช่วงบนไล่กลืนลงพื้นสีประจำหมวด · โลโก้วางคร่อมรอยต่อ · ตัวอักษรอยู่บนพื้นสีทึบเสมอ (อ่านง่ายทุกการ์ด)
 // ชี้แล้ว: การ์ดยกขึ้น · ภาพซูมช้าๆ · เส้นสีประจำหมวดยืดออก · ปุ่มลูกศรเติมสีและหมุนชี้ขึ้น
-function DepartmentTile({ d, n, href, locked, big, extra }: { d: Department; n: number; href: string; locked: boolean; big?: boolean; extra?: string }) {
+function DepartmentTile({ d, href, locked, big, extra }: { d: Department; href: string; locked: boolean; big?: boolean; extra?: string }) {
   const Icon = d.icon;
   return (
     <Link
@@ -407,7 +386,6 @@ function DepartmentTile({ d, n, href, locked, big, extra }: { d: Department; n: 
           <Icon className="absolute -right-6 -top-6 h-36 w-36 text-white/10" />
         )}
         <div className="absolute inset-0 bg-linear-to-t from-(--tile) via-transparent to-black/30" />
-        <span className={`${h} absolute left-3 top-3 rounded-md bg-black/55 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums sm:left-4 sm:top-4 sm:px-2 sm:text-xs`}>{String(n).padStart(2, "0")}</span>
         {locked && (
           <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-md bg-black/55 px-1.5 py-0.5 text-[11px] font-medium sm:right-4 sm:top-4 sm:px-2 sm:py-1 sm:text-[11px]">
             <Lock className="h-3 w-3" />
@@ -447,7 +425,7 @@ function DepartmentTile({ d, n, href, locked, big, extra }: { d: Department; n: 
 function FooterCol({ title, links }: { title: string; links: { href: string; label: string }[] }) {
   return (
     <div>
-      <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/45 sm:text-[11px]">{title}</p>
+      <p className="text-xs font-semibold text-white/50">{title}</p>
       <ul className="mt-2 text-xs sm:mt-3 sm:text-sm">
         {links.map((l) => (
           <li key={l.label}>

@@ -644,9 +644,10 @@ export async function getHeroSummary(
       WHERE f.current_license_type IS NOT NULL
       GROUP BY f.current_license_type
     `),
+    // ปีล่าสุดที่มีการอบรมจริง — ไม่นับวันที่ออกในอนาคต (พิมพ์ปีผิด เช่น 2058 เคยทำให้การ์ดขึ้น "จบอบรมในปี 2058")
     prisma.$queryRaw<{ year: number | null }[]>(Prisma.sql`
       SELECT MAX(EXTRACT(YEAR FROM issue_date))::int AS year
-      FROM license_records WHERE issue_date IS NOT NULL
+      FROM license_records WHERE issue_date IS NOT NULL AND issue_date <= now()
     `),
   ]);
 

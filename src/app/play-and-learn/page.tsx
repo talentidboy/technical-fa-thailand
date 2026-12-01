@@ -373,7 +373,7 @@ export default async function PlayAndLearnPage() {
 
       {/* เกี่ยวกับโครงการ — ซ้าย: กุ๋งกิ๋งบนก้อนสีเปลี่ยนรูป + ไอคอนหมุนรอบ · ขวา: ข้อความ (ย่อหน้าที่เหลือกดอ่านต่อ) */}
       <section id="about" className="relative mx-auto max-w-6xl scroll-mt-32 px-6 pb-14 pt-4">
-        <SectionTitle eyebrow="Introduction" title="PLAY AND LEARN เพลินให้สุดกับฟุตบอล" as="h1" />
+        <SectionTitle title="PLAY AND LEARN เพลินให้สุดกับฟุตบอล" as="h1" />
         <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
           <Reveal className="relative mx-auto aspect-square w-full max-w-64 sm:max-w-sm">
             <div aria-hidden className={`absolute inset-4 bg-linear-to-br from-pink-200 via-fuchsia-200 to-purple-200 ${styles.morph}`} />
@@ -437,7 +437,6 @@ export default async function PlayAndLearnPage() {
       {/* เรียนรู้อะไรบ้าง: 3 เสาหลัก + ปรัชญา Grassroots */}
       <WhiteBand id="learning">
         <SectionTitle
-          eyebrow="Learning Goals"
           title="เป้าหมายแห่งการเรียนรู้คู่ความสนุก"
           desc="การได้ ‘เล่น’ ฟุตบอล คือการได้ ‘เรียนรู้’ ฟุตบอล — เด็กทุกคนเล่นฟุตบอลร่วมกันได้อย่างเท่าเทียม อิสระ และสร้างสรรค์"
         />
@@ -490,7 +489,6 @@ export default async function PlayAndLearnPage() {
       {/* 1 บทเรียน */}
       <section id="lesson" className="relative mx-auto max-w-6xl scroll-mt-32 px-6 py-14">
         <SectionTitle
-          eyebrow="How We Play"
           title="1 บทเรียน สนุกแบบนี้"
           desc={
             // แต่ละวลีขึ้นบรรทัดเป็นก้อนเดียว ไม่ให้ตัดกลางคำ (จอเล็กแตกเป็นวลีย่อย)
@@ -608,7 +606,6 @@ export default async function PlayAndLearnPage() {
             className={`pointer-events-none absolute -left-4 bottom-4 hidden h-auto w-32 lg:block xl:-left-14 xl:w-40 ${styles.sway}`}
           />
           <SectionTitle
-            eyebrow="Adventure Passport"
             title="พาสปอร์ตแห่งความสนุก"
             desc="แผนที่การผจญภัยของกุ๋งกิ๋ง — แต่ละบทมีเรื่องราวและการฝึกทักษะการเคลื่อนไหวพื้นฐาน ให้น้อง ๆ กลับไปทำกิจกรรมที่บ้านร่วมกับครอบครัว"
           />
@@ -625,7 +622,7 @@ export default async function PlayAndLearnPage() {
           height={320}
           className={`pointer-events-none absolute -right-2 top-4 hidden h-auto w-28 lg:block xl:-right-8 xl:w-36 ${styles.float}`}
         />
-        <SectionTitle eyebrow="Activity Centers" title="ศูนย์ฝึกกิจกรรม" desc={s.centersIntro} />
+        <SectionTitle title="ศูนย์ฝึกกิจกรรม" desc={s.centersIntro} />
         {centers.length === 0 ? (
           <p className="rounded-3xl border border-dashed border-purple-200 bg-white/60 px-6 py-16 text-center text-sm text-purple-400">ยังไม่มีข้อมูลศูนย์ฝึก</p>
         ) : (
@@ -648,7 +645,7 @@ export default async function PlayAndLearnPage() {
       {/* กิจกรรม / ข่าวสาร */}
       {upcoming.length + pastShown.length > 0 && (
         <WhiteBand id="events">
-          <SectionTitle eyebrow="Events & News" title="กิจกรรมและข่าวสาร" />
+          <SectionTitle title="กิจกรรมและข่าวสาร" />
           {upcoming.length > 0 && (
             <div className={cardGrid}>
               {upcoming.map((e, i) => (
@@ -676,7 +673,7 @@ export default async function PlayAndLearnPage() {
       {/* แกลเลอรี */}
       {photos.length > 0 && (
         <section id="gallery" className="mx-auto max-w-6xl scroll-mt-32 px-6 py-14">
-          <SectionTitle eyebrow="Gallery" title="ภาพความสนุกในสนาม" />
+          <SectionTitle title="ภาพความสนุกในสนาม" />
           <Gallery photos={photos} />
         </section>
       )}
@@ -684,7 +681,7 @@ export default async function PlayAndLearnPage() {
       {/* วิดีโอ */}
       {videos.length > 0 && (
         <WhiteBand id="videos">
-          <SectionTitle eyebrow="Videos" title="วิดีโอ Play and Learn" />
+          <SectionTitle title="วิดีโอ Play and Learn" />
           <VideoGrid videos={videos} />
         </WhiteBand>
       )}
@@ -692,7 +689,7 @@ export default async function PlayAndLearnPage() {
       {/* เสียงจากผู้ปกครอง */}
       {voices.length > 0 && (
         <section id="voices" className="mx-auto max-w-6xl scroll-mt-32 px-6 py-14">
-          <SectionTitle eyebrow="Voices" title="เสียงจากผู้ปกครอง" />
+          <SectionTitle title="เสียงจากผู้ปกครอง" />
           <div className={cardGrid}>
             {voices.map((v, i) => (
               <Reveal key={v.id} delay={(i % 3) * 110} className="h-full">
@@ -706,7 +703,7 @@ export default async function PlayAndLearnPage() {
       {/* คำถามที่พบบ่อย */}
       {faqs.length > 0 && (
         <WhiteBand id="faq">
-          <SectionTitle eyebrow="FAQ" title="คำถามที่พบบ่อย" />
+          <SectionTitle title="คำถามที่พบบ่อย" />
           <div className="mx-auto max-w-3xl space-y-3">
             {faqs.map((f, i) => (
               <Reveal key={f.id} delay={Math.min(i, 6) * 60}>
@@ -849,14 +846,11 @@ function IntroText({ parts }: { parts: { bold: boolean; text: string }[] }) {
   );
 }
 
-function SectionTitle({ eyebrow, title, desc, as: Heading = "h2" }: { eyebrow: string; title: string; desc?: React.ReactNode; as?: "h1" | "h2" }) {
+// หัวข้อกลาง + เส้นหยัก (เดิมมีป้ายภาษาอังกฤษเล็กด้านบน เช่น "Learning Goals" — ตัดออก ซ้ำกับหัวข้อภาษาไทย)
+function SectionTitle({ title, desc, as: Heading = "h2" }: { title: string; desc?: React.ReactNode; as?: "h1" | "h2" }) {
   return (
     <div className="mb-10 text-center">
-      <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-purple-400">
-        <Image src={PLAY_AND_LEARN_ELEMENTS.star} alt="" width={16} height={16} className={`h-4 w-4 ${styles.twinkle}`} />
-        {eyebrow}
-      </p>
-      <Heading className="mt-2 text-2xl font-extrabold text-slate-900 sm:text-3xl">{title}</Heading>
+      <Heading className="text-2xl font-extrabold text-slate-900 sm:text-3xl">{title}</Heading>
       {/* เส้นหยักใต้หัวข้อ — วาดตัวเองขึ้นตอนเลื่อนมาถึง */}
       <svg viewBox="0 0 124 12" aria-hidden className={`mx-auto mt-2 block h-3 w-24 ${styles.squiggle}`}>
         <path d="M2 6q7.5 -6 15 0t15 0t15 0t15 0t15 0t15 0t15 0t15 0" fill="none" stroke="#f9a8d4" strokeWidth="3" strokeLinecap="round" />

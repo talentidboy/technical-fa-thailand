@@ -42,7 +42,6 @@ export default async function AdminHubPage() {
     { show: true, n: academyExpiring, label: "ใบอนุญาตอคาเดมีจะหมดอายุใน 60 วัน", area: "Academy Licensing", href: "/academies/manage/licences?tab=expiring", icon: BadgeCheck, urgent: false },
   ].filter((t) => t.show);
   const pending = tasks.filter((t) => t.n > 0);
-  const done = tasks.filter((t) => t.n === 0);
   const urgentTotal = pending.filter((t) => t.urgent).reduce((s, t) => s + t.n, 0);
 
   const quick = [
@@ -60,7 +59,7 @@ export default async function AdminHubPage() {
 
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
         <p className="text-sm text-slate-500">{now.toLocaleDateString("th-TH", { timeZone: "Asia/Bangkok", weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p>
-        <h1 className={`${h} mt-1 text-3xl font-semibold text-[#04223a] sm:text-4xl`}>{urgentTotal > 0 ? `มีงานรอคุณ ${urgentTotal.toLocaleString()} รายการ` : "ไม่มีงานค้าง เยี่ยมมาก"}</h1>
+        <h1 className={`${h} mt-1 text-3xl font-semibold text-[#04223a] sm:text-4xl`}>{urgentTotal > 0 ? `มีงานรอคุณ ${urgentTotal.toLocaleString()} รายการ` : pending.length > 0 ? "ไม่มีงานรออนุมัติ — มีเรื่องที่ควรดู" : "ไม่มีงานค้าง"}</h1>
 
         {/* ===== งานที่ต้องทำ ===== */}
         <section aria-label="งานที่ต้องทำ" className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
@@ -97,12 +96,6 @@ export default async function AdminHubPage() {
                   );
                 })}
               </ul>
-            )}
-            {done.length > 0 && (
-              <p className="border-t border-slate-100 bg-slate-50/70 px-5 py-3 text-xs text-slate-500">
-                <CheckCircle2 className="mr-1 inline h-3.5 w-3.5 text-emerald-500" />
-                ไม่มีค้าง: {done.map((t) => t.label).join(" · ")}
-              </p>
             )}
           </div>
 

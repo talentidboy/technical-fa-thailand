@@ -41,9 +41,7 @@ export function LiveClock({
   if (variant === "big") {
     return (
       <div className="flex flex-col items-center">
-        <span className="text-[11px] font-bold uppercase tracking-widest text-g15-300">
-          {label.th} / {label.en}
-        </span>
+        <span className="text-xs font-bold text-g15-300">{label.th}</span>
         <div className="mt-1 flex items-baseline gap-2">
           <span className="font-mono text-5xl font-black tabular-nums text-white sm:text-6xl">{r.main}</span>
           {r.stoppage && <span className="font-mono text-2xl font-bold tabular-nums text-amber-300">{r.stoppage}</span>}

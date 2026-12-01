@@ -14,6 +14,8 @@ import {
   FileSpreadsheet,
 } from "lucide-react";
 import { SelectField } from "@/components/FormField";
+import { AutoSubmitForm } from "@/components/AutoSubmitForm";
+import { ThaiFileInput } from "@/components/ThaiInputs";
 import { AddCoachModal } from "@/components/AddCoachModal";
 import {
   LICENSE_TYPES,
@@ -121,48 +123,8 @@ export default async function CoachesPage({
         </div>
       )}
 
-      {isAdmin && (
-        <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">
-          <div className="flex items-center gap-2 border-b border-slate-100 px-6 py-4">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
-              <Upload className="h-4 w-4" />
-            </div>
-            <h2 className="font-semibold text-slate-900">
-              นำเข้าข้อมูลจากไฟล์ CSV
-            </h2>
-          </div>
-          <form
-            action={importCoachesCsv}
-            className="flex flex-wrap items-end gap-4 p-6"
-          >
-            <input
-              name="file"
-              type="file"
-              accept=".csv,text/csv"
-              required
-              className="rounded-lg border border-slate-200 px-3.5 py-2.5 text-sm text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-amber-50 file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-amber-600"
-            />
-            <button
-              type="submit"
-              className="inline-flex items-center gap-2 rounded-lg bg-amber-500 px-4 py-2.5 text-sm font-medium text-white shadow-sm shadow-amber-200 transition-colors hover:bg-amber-600"
-            >
-              <Upload className="h-4 w-4" />
-              นำเข้าข้อมูล
-            </button>
-            {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- file download endpoint, not a page route */}
-            <a
-              href="/coaches/import/template"
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-slate-700"
-            >
-              <Download className="h-3.5 w-3.5" />
-              ดาวน์โหลดเทมเพลต CSV
-            </a>
-          </form>
-        </div>
-      )}
-
       <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <form className="space-y-4">
+        <AutoSubmitForm className="space-y-4">
           <div className="relative">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
@@ -204,7 +166,7 @@ export default async function CoachesPage({
               type="submit"
               className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700"
             >
-              กรองข้อมูล
+              ค้นหา
             </button>
             {hasFilters && (
               <Link
@@ -219,10 +181,10 @@ export default async function CoachesPage({
               className="ml-auto inline-flex items-center gap-2 rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50"
             >
               <FileSpreadsheet className="h-4 w-4" />
-              ส่งออก Excel
+              {hasFilters ? "ส่งออก Excel (ตามตัวกรอง)" : "ส่งออก Excel"}
             </a>
           </div>
-        </form>
+        </AutoSubmitForm>
       </div>
 
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
@@ -351,6 +313,37 @@ export default async function CoachesPage({
           </div>
         )}
       </div>
+
+      {/* นำเข้า CSV: ใช้นานๆ ครั้ง → พับไว้ท้ายหน้า (เดิมอยู่เหนือรายชื่อ ดันรายชื่อลงไป) */}
+      {isAdmin && (
+        <details className="group rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <summary className="flex cursor-pointer list-none items-center gap-2 px-6 py-4 text-sm font-semibold text-slate-700 hover:text-slate-900">
+            <Upload className="h-4 w-4 text-amber-600" />
+            นำเข้าข้อมูลผู้ฝึกสอนจากไฟล์ CSV
+            <ChevronRight className="ml-auto h-4 w-4 text-slate-400 transition-transform group-open:rotate-90" />
+          </summary>
+          <form action={importCoachesCsv} className="flex flex-wrap items-center gap-4 border-t border-slate-100 p-6">
+            <label className="min-w-0 flex-[1_1_18rem]">
+              <ThaiFileInput name="file" accept=".csv,text/csv" required />
+            </label>
+            <button
+              type="submit"
+              className="inline-flex items-center gap-2 rounded-lg bg-amber-500 px-4 py-2.5 text-sm font-medium text-white shadow-sm shadow-amber-200 transition-colors hover:bg-amber-600"
+            >
+              <Upload className="h-4 w-4" />
+              นำเข้าข้อมูล
+            </button>
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- file download endpoint, not a page route */}
+            <a
+              href="/coaches/import/template"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-slate-700"
+            >
+              <Download className="h-3.5 w-3.5" />
+              ดาวน์โหลดเทมเพลต CSV
+            </a>
+          </form>
+        </details>
+      )}
     </div>
   );
 }

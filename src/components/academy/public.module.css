@@ -202,16 +202,6 @@
   transition: translate 600ms ease-out;
 }
 
-/* แถบตัวอักษรวิ่งเอียงท้ายฮีโร่ */
-.ribbon {
-  display: flex;
-  width: max-content;
-  animation: marquee 40s linear infinite;
-}
-.ribbonBack {
-  animation-direction: reverse;
-}
-
 /* แถบโลโก้อคาเดมีวิ่งยาว (หยุดเมื่อชี้) */
 .marquee {
   overflow: hidden;
@@ -268,7 +258,6 @@
   .fadeIn,
   .confetti,
   .rays,
-  .ribbon,
   .track {
     animation: none;
   }

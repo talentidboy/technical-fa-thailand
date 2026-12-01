@@ -9,9 +9,9 @@ import { coachCentreBg } from "@/lib/section-images";
 import { display } from "@/components/fonts";
 import { CoachCentreLogo } from "@/components/SectionLogos";
 import { authInputClass } from "@/components/academy/AcademyShell";
-import { LoginSubmit, PasswordInput } from "@/components/academy/AuthFields";
+import { ForgotPassword, LoginSubmit, PasswordInput } from "@/components/academy/AuthFields";
 import { HomeButton } from "@/components/HomeButton";
-import { AlertCircle, ArrowLeft, User, UserPlus } from "lucide-react";
+import { AlertCircle, ArrowLeft, CheckCircle2, User, UserPlus } from "lucide-react";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({ title: "เข้าสู่ระบบผู้ฝึกสอน", description: "เข้าสู่ระบบศูนย์อบรมผู้ฝึกสอน ดูใบอนุญาต ประวัติการอบรม และสมัครหลักสูตร", path: "/coach-center/login" });
@@ -25,7 +25,7 @@ const POINTS = [
 export default async function CoachLoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: "1" | "disabled" | "staff" | "locked" }>;
+  searchParams: Promise<{ error?: "1" | "disabled" | "locked" }>;
 }) {
   const currentUser = await getCurrentUser();
   if (currentUser) {
@@ -57,28 +57,24 @@ export default async function CoachLoginPage({
           </div>
 
           <div className="hidden max-w-lg lg:block">
-            <p className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.28em] text-[#e3bb63]">
-              <span className="h-px w-10 bg-[#e3bb63]/70" />
-              Coach Account
-            </p>
-            <h1 className={`${display.className} mt-5 text-5xl font-semibold leading-[1.08]`}>
+            <h1 className={`${display.className} text-5xl font-semibold leading-[1.08]`}>
               ใบอนุญาต ใบประกาศ
               <br />
               และการต่ออายุ
               <br />
               ในบัญชีเดียว
             </h1>
-            <ol className="mt-10 space-y-5 border-t border-white/15 pt-6">
-              {POINTS.map((p, i) => (
-                <li key={p.title} className="flex gap-5">
-                  <span className={`${display.className} w-8 flex-none text-xl font-semibold text-[#e3bb63]`}>{String(i + 1).padStart(2, "0")}</span>
+            <ul className="mt-10 space-y-5 border-t border-white/15 pt-6">
+              {POINTS.map((p) => (
+                <li key={p.title} className="flex gap-4">
+                  <CheckCircle2 className="mt-0.5 h-5 w-5 flex-none text-[#e3bb63]" />
                   <span>
                     <span className="block font-semibold">{p.title}</span>
                     <span className="block text-sm text-white/60">{p.text}</span>
                   </span>
                 </li>
               ))}
-            </ol>
+            </ul>
           </div>
 
           <p className="hidden text-xs text-white/45 lg:block">ฝ่ายเทคนิค สมาคมกีฬาฟุตบอลแห่งประเทศไทย ในพระบรมราชูปถัมภ์</p>
@@ -95,26 +91,17 @@ export default async function CoachLoginPage({
             กลับหน้าศูนย์อบรมผู้ฝึกสอน
           </Link>
           <h2 className={`${display.className} mt-6 text-4xl font-semibold text-[#073c5e]`}>เข้าสู่ระบบ</h2>
-          <p className="mt-2 text-sm text-slate-500">สำหรับผู้ฝึกสอนเท่านั้น</p>
+          <p className="mt-2 text-sm text-slate-500">ด้วยอีเมลหรือ Username ของบัญชีผู้ฝึกสอน</p>
 
           {error && (
             <p role="alert" className="mt-6 flex items-start gap-2 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700 ring-1 ring-red-100">
               <AlertCircle className="mt-0.5 h-4 w-4 flex-none" />
               <span>
-                {error === "locked" ? (
-                  LOCKED_MESSAGE
-                ) : error === "disabled" ? (
-                  "บัญชีนี้ถูกระงับการใช้งาน กรุณาติดต่อผู้ดูแลระบบ"
-                ) : error === "staff" ? (
-                  <>
-                    บัญชีนี้ไม่ใช่บัญชีผู้ฝึกสอน กรุณาเข้าสู่ระบบที่{" "}
-                    <Link href="/login" className="font-medium underline">
-                      หน้าเข้าสู่ระบบผู้ดูแลระบบ
-                    </Link>
-                  </>
-                ) : (
-                  "อีเมล/Username หรือรหัสผ่านไม่ถูกต้อง"
-                )}
+                {error === "locked"
+                  ? LOCKED_MESSAGE
+                  : error === "disabled"
+                    ? "บัญชีนี้ถูกระงับการใช้งาน กรุณาติดต่อผู้ดูแลระบบ"
+                    : "อีเมล/Username หรือรหัสผ่านไม่ถูกต้อง"}
               </span>
             </p>
           )}
@@ -135,6 +122,7 @@ export default async function CoachLoginPage({
             </label>
             <LoginSubmit tone="bg-[#031a2c] hover:bg-[#073c5e]" />
           </form>
+          <ForgotPassword who="ชื่อ-นามสกุล และอีเมลที่ใช้สมัคร" />
 
           <div className="mt-10 flex items-center gap-3 text-xs text-slate-400">
             <span className="h-px flex-1 bg-slate-200" />

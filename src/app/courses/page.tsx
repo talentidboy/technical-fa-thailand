@@ -33,11 +33,7 @@ export default function CoursesPage() {
       <section className="bg-[#031a2c] text-white">
         <div className="mx-auto grid max-w-7xl grid-cols-1 items-end gap-12 px-4 pb-16 pt-14 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,34rem)] lg:pt-20">
           <div>
-            <p className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.3em]" style={{ color: GOLD }}>
-              <span className="h-px w-10" style={{ background: GOLD }} />
-              Coaching Courses · AFC
-            </p>
-            <h1 className={`${display.className} mt-6 text-5xl font-semibold leading-[1.05] sm:text-7xl`}>
+            <h1 className={`${display.className} text-5xl font-semibold leading-[1.05] sm:text-7xl`}>
               หลักสูตรอบรม
               <br />
               <span style={{ color: GOLD }}>ผู้ฝึกสอน</span>

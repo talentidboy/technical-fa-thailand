@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Search, UserPlus, Download, Bell, Inbox, Clock } from "lucide-react";
 import { AdminTabs } from "@/components/AdminTabs";
+import { PathGate } from "@/components/admin/PathGate";
 import { display } from "@/components/fonts";
 import { LICENSE_TYPES, labelFor } from "@/lib/constants";
 
@@ -45,8 +46,9 @@ export function AdminTopBar({
     expiringSoonCount + (role === "ADMIN" ? pendingRequestCount : 0);
 
   return (
-    <div className="mb-8 space-y-4">
-      {/* แถบค้นหา + ปุ่มลัด + แจ้งเตือน */}
+    <div className="mb-8 space-y-4 empty:hidden">
+      {/* แถบค้นหา + ปุ่มลัด + แจ้งเตือน — หน้ารายชื่อผู้ฝึกสอนมีค้นหา/เพิ่ม/ส่งออกของตัวเองอยู่แล้ว จึงไม่แสดงซ้ำ */}
+      <PathGate except={["/coaches"]}>
       <div className="rounded-xl border border-slate-200 bg-white p-2.5 sm:p-3">
         <div className="flex flex-wrap items-center gap-2">
           <form action="/coaches" className="relative min-w-0 flex-[1_1_16rem]">
@@ -160,8 +162,10 @@ export function AdminTopBar({
           </div>
         </div>
       </div>
+      </PathGate>
 
-      {/* ตัวเลขหลัก — กดเพื่อไปหน้านั้น · ตัวที่ต้องจัดการ (ใกล้หมดอายุ/คำขอ) ขึ้นสีเตือนเมื่อมีรายการ */}
+      {/* ตัวเลขหลัก (เฉพาะหน้าแดชบอร์ด — เดิมขึ้นทุกหน้า บนมือถือกินพื้นที่เต็มจอก่อนถึงเนื้อหา) — กดเพื่อไปหน้านั้น · ตัวที่ต้องจัดการขึ้นสีเตือนเมื่อมีรายการ */}
+      <PathGate only={["/dashboard"]}>
       <div
         className={`grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-slate-200 bg-slate-200 sm:grid-cols-3 [&>*:last-child]:col-span-2 sm:[&>*:last-child]:col-span-1 ${role === "ADMIN" ? "lg:grid-cols-5" : ""}`}
       >
@@ -175,6 +179,7 @@ export function AdminTopBar({
           </>
         )}
       </div>
+      </PathGate>
 
       {/* แท็บมุมมองแดชบอร์ด (เฉพาะหน้าแดชบอร์ด) */}
       <AdminTabs />

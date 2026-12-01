@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { UserPlus, X } from "lucide-react";
 import { Field, SelectField } from "@/components/FormField";
 import { ThaiAddressFields } from "@/components/ThaiAddressFields";
+import { ThaiFileInput } from "@/components/ThaiInputs";
 import { GENDER_OPTIONS } from "@/lib/constants";
 import type { AddressOption } from "@/lib/thai-address";
 
@@ -63,12 +64,7 @@ export function AddCoachModal({
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <label className="flex flex-col gap-1.5 sm:col-span-2 lg:col-span-3">
               <span className="text-sm font-medium text-slate-700">รูปถ่าย</span>
-              <input
-                name="photo"
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                className="rounded-lg border border-slate-200 px-3.5 py-2.5 text-sm text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-indigo-50 file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-indigo-600"
-              />
+              <ThaiFileInput name="photo" accept="image/jpeg,image/png,image/webp" />
             </label>
             <Field label="ชื่อ (ไทย) — ชาวต่างชาติเว้นว่างได้" name="nameTh" placeholder="สมชาย" />
             <Field

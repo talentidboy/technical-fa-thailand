@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { Loader2, Send } from "lucide-react";
 import { applyToCourse, type ApplyState } from "./actions";
 import { GENDER_OPTIONS } from "@/lib/constants";
+import { ThaiDateSelect, ThaiFileInput } from "@/components/ThaiInputs";
 
 const input =
   "w-full rounded-lg border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100";
@@ -74,7 +75,7 @@ export function ApplyForm({ sessionId }: { sessionId: number }) {
           />
         </F>
         <F label="วันเกิด" required>
-          <input name="dob" type="date" required defaultValue={v.dob} className={input} />
+          <ThaiDateSelect name="dob" required defaultValue={v.dob} selectClassName={`${input} bg-white px-2.5`} />
         </F>
         <F label="เบอร์โทรศัพท์" required>
           <input name="telNo" type="tel" required placeholder="08x-xxx-xxxx" defaultValue={v.telNo} className={input} />
@@ -105,13 +106,8 @@ export function ApplyForm({ sessionId }: { sessionId: number }) {
           <input name="familyNameEn" required placeholder="Jaidee" defaultValue={v.familyNameEn} className={input} />
         </F>
         <div className="sm:col-span-2">
-          <F label="รูปถ่ายหน้าตรง" hint="ไฟล์ JPG หรือ PNG ไม่เกิน 5MB — ใช้บนบัตรใบอนุญาต (เพิ่มภายหลังได้)">
-            <input
-              name="photo"
-              type="file"
-              accept="image/jpeg,image/png"
-              className="rounded-lg border border-slate-200 px-3.5 py-2.5 text-sm text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-indigo-50 file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-indigo-600"
-            />
+          <F label="รูปถ่ายหน้าตรง" hint="ไฟล์ JPG หรือ PNG ไม่เกิน 4MB — ใช้บนบัตรใบอนุญาต (เพิ่มภายหลังได้)">
+            <ThaiFileInput name="photo" accept="image/jpeg,image/png" />
           </F>
         </div>
       </Section>

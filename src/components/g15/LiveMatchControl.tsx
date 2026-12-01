@@ -57,10 +57,10 @@ type TimelineRow =
   | { kind: "sub"; teamId: number; raw: EventSub };
 
 const NEXT_STEP = {
-  PRE: { op: "START_1", label: "เริ่มครึ่งแรก", sub: "Kick-off", icon: Play, tone: "bg-emerald-600 hover:bg-emerald-700" },
-  FIRST_HALF: { op: "END_1", label: "จบครึ่งแรก", sub: "Half-time", icon: Pause, tone: "bg-amber-500 hover:bg-amber-600" },
-  HALF_TIME: { op: "START_2", label: "เริ่มครึ่งหลัง", sub: "Second half", icon: Play, tone: "bg-emerald-600 hover:bg-emerald-700" },
-  SECOND_HALF: { op: "END_2", label: "จบเกม", sub: "Full-time", icon: Square, tone: "bg-red-600 hover:bg-red-700" },
+  PRE: { op: "START_1", label: "เริ่มครึ่งแรก", icon: Play, tone: "bg-emerald-600 hover:bg-emerald-700" },
+  FIRST_HALF: { op: "END_1", label: "จบครึ่งแรก", icon: Pause, tone: "bg-amber-500 hover:bg-amber-600" },
+  HALF_TIME: { op: "START_2", label: "เริ่มครึ่งหลัง", icon: Play, tone: "bg-emerald-600 hover:bg-emerald-700" },
+  SECOND_HALF: { op: "END_2", label: "จบเกม", icon: Square, tone: "bg-red-600 hover:bg-red-700" },
   PENALTIES: null,
   FULL_TIME: null,
 } as const;
@@ -383,7 +383,7 @@ export function LiveMatchControl({
     ...events.subs.map((x) => ({ kind: "sub" as const, teamId: x.teamId, raw: x })),
   ].sort((a, b) => minuteOrder(a.raw.minute, a.raw.addedMinute) - minuteOrder(b.raw.minute, b.raw.addedMinute) || a.raw.id - b.raw.id);
 
-  const actionBtn = "inline-flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold transition-colors disabled:opacity-30";
+  const actionBtn = "inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-xs font-semibold transition-colors disabled:opacity-30";
 
   const scoreBox = (side: Side, score: number | null) => {
     const team = teams[side];
@@ -401,7 +401,7 @@ export function LiveMatchControl({
           >
             <Minus className="h-4 w-4" />
           </button>
-          <span className="w-12 text-center font-mono text-5xl font-black tabular-nums text-white">{score ?? 0}</span>
+          <span className="w-10 text-center font-mono text-4xl font-black tabular-nums text-white sm:w-12 sm:text-5xl">{score ?? 0}</span>
           <button
             type="button"
             disabled={phase === "PRE" || phase === "PENALTIES"}
@@ -434,7 +434,7 @@ export function LiveMatchControl({
   const addedTime = (half: "1" | "2", value: number | null, label: string) => (
     <div className="rounded-xl bg-white/5 p-3 ring-1 ring-white/10">
       <p className="mb-2 text-xs font-semibold text-white/70">
-        ทดเวลา{label} <span className="text-white/40">/ Added time</span>
+        ทดเวลา{label}
         {value != null && value > 0 && <span className="ml-2 rounded bg-emerald-500 px-1.5 py-0.5 font-mono text-[11px] font-black text-white">+{value}</span>}
       </p>
       <div className="flex flex-wrap gap-1.5">
@@ -1017,7 +1017,7 @@ export function LiveMatchControl({
       <div className="flex items-center justify-between gap-2 border-b border-white/10 px-5 py-3">
         <p className="flex items-center gap-2 text-sm font-bold">
           <Flag className="h-4 w-4 text-amber-300" />
-          ควบคุมเกมสด <span className="font-normal text-white/50">/ Live match control</span>
+          ควบคุมเกมสด
           {pending && (
             <span className="inline-flex items-center gap-1 text-[11px] font-normal text-white/60">
               <Loader2 className="h-3 w-3 animate-spin" />
@@ -1039,9 +1039,10 @@ export function LiveMatchControl({
       </div>
 
       <div className="space-y-5 p-5">
-        <div className="flex items-start justify-between gap-3">
+        {/* มือถือ: นาฬิกาแถวบน แล้วสองทีมคู่กันข้างล่าง (เดิมสามคอลัมน์ในจอ 390px ปุ่ม −/+ ล้นขอบจอ กดไม่ถึง) */}
+        <div className="grid grid-cols-2 items-start gap-x-3 gap-y-4 sm:flex sm:justify-between">
           {scoreBox("home", score.home)}
-          <div className="flex-none pt-2">
+          <div className="order-first col-span-2 flex justify-center sm:order-none sm:flex-none sm:pt-2">
             <LiveClock state={clockState} serverNow={serverNow} variant="big" />
           </div>
           {scoreBox("away", score.away)}
@@ -1076,7 +1077,6 @@ export function LiveMatchControl({
               >
                 {toPens ? <Target className="h-6 w-6" /> : <next.icon className="h-6 w-6" />}
                 {toPens ? "จบ 90 นาที → ดวลจุดโทษ" : next.label}
-                <span className="text-sm font-semibold opacity-75">/ {toPens ? "Penalties" : next.sub}</span>
               </button>
             );
           })()
@@ -1166,7 +1166,6 @@ export function LiveMatchControl({
         {
           kind: "goal" as const,
           title: "ประตู",
-          en: "Goals",
           icon: <BallIcon className="h-4.5 w-4.5" />,
           tone: "bg-emerald-50 text-emerald-600",
           empty: "ยังไม่มีประตู",
@@ -1174,7 +1173,6 @@ export function LiveMatchControl({
         {
           kind: "sub" as const,
           title: "เปลี่ยนตัว",
-          en: "Substitutions",
           icon: <ArrowLeftRight className="h-4 w-4" />,
           tone: "bg-sky-50 text-sky-600",
           empty: "ยังไม่มีการเปลี่ยนตัว",
@@ -1182,7 +1180,6 @@ export function LiveMatchControl({
         {
           kind: "card" as const,
           title: "ใบเหลือง / ใบแดง",
-          en: "Cards",
           icon: (
             <span className="flex gap-0.5">
               <span className="h-4 w-3 rounded-[2px] bg-amber-400" />
@@ -1200,7 +1197,7 @@ export function LiveMatchControl({
           <div className="flex items-center gap-2.5 border-b border-slate-100 px-5 py-3.5 sm:px-6">
             <div className={`flex h-9 w-9 items-center justify-center rounded-xl ${sec.tone}`}>{sec.icon}</div>
             <h2 className="font-semibold text-slate-900">
-              {sec.title} <span className="font-normal text-slate-400">/ {sec.en}</span>
+              {sec.title}
             </h2>
             <span className="ml-auto rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-slate-600">{rows.length}</span>
           </div>

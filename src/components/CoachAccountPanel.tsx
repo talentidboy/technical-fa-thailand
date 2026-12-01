@@ -258,9 +258,9 @@ export function CoachAccountPanel({
                     setPassword(randomPassword());
                     setMode("reset");
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500 px-3.5 py-2 text-sm font-semibold text-white hover:bg-amber-600"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
                 >
-                  <RotateCcw className="h-4 w-4" />
+                  <RotateCcw className="h-4 w-4 text-amber-600" />
                   ตั้งรหัสผ่านใหม่
                 </button>
                 <button

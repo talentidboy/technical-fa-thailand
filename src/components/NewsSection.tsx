@@ -29,8 +29,7 @@ export function NewsSection({ items }: { items: NewsItem[] }) {
   return (
     <section id="news" className="scroll-mt-20 px-4 py-14 sm:px-6 sm:py-20">
       <div className="mx-auto max-w-7xl">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-amber-700">News</p>
-        <h2 className={`${display.className} mt-2 text-3xl font-semibold text-[#073c5e] sm:text-5xl`}>ข่าวประกาศ</h2>
+        <h2 className={`${display.className} text-3xl font-semibold text-[#073c5e] sm:text-5xl`}>ข่าวประกาศ</h2>
 
         {!lead ? (
           <p className="mt-8 text-sm text-slate-400">ยังไม่มีข่าวประกาศ</p>

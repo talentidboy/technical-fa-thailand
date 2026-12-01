@@ -238,7 +238,6 @@ export default async function G15ManageMatchPage({
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <ManageDialogButton
             title="ไลน์อัพ"
-            subtitle="Lineups"
             tone="sky"
             icon={<Users className="h-5 w-5" />}
             summary={
@@ -266,8 +265,7 @@ export default async function G15ManageMatchPage({
               />
           </ManageDialogButton>
           <ManageDialogButton
-            title="Player of the Match"
-            subtitle="ผู้เล่นยอดเยี่ยม"
+            title="ผู้เล่นยอดเยี่ยมประจำนัด"
             tone="amber"
             icon={<Star className="h-5 w-5 fill-amber-400" />}
             summary={
@@ -290,7 +288,6 @@ export default async function G15ManageMatchPage({
           </ManageDialogButton>
           <ManageDialogButton
             title="ไลฟ์ / วิดีโอ"
-            subtitle="Live video"
             tone="amber"
             icon={<MonitorPlay className="h-5 w-5" />}
             summary={match.liveVideoUrl ? `${videoEmbed(match.liveVideoUrl)?.provider === "youtube" ? "YouTube" : videoEmbed(match.liveVideoUrl)?.provider === "facebook" ? "Facebook" : "ลิงก์"} · ${match.liveVideoUrl}` : "ยังไม่ได้ใส่ลิงก์"}

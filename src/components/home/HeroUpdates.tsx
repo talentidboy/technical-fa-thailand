@@ -3,7 +3,7 @@ import Image from "next/image";
 import { G15_IMAGE_URL } from "@/lib/brand";
 import { formatMatchDateShort, formatMatchTimeShort } from "@/lib/g15";
 import afcMark from "@/assets/sections/afc-mark.png";
-import type { G15Board, OpenSession } from "./DepartmentShowcases";
+import type { G15Board, OpenSession } from "./types";
 import styles from "./showcase.module.css";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 

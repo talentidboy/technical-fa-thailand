@@ -41,8 +41,6 @@ export function CoursesSection() {
       {/* AFC Core Program — เส้นเวลา */}
       <div>
         <SectionHead
-          no="01"
-          eyebrow="AFC Core Program"
           title={"หลักสูตรหลักผู้ฝึกสอน 5\u00a0ระดับ"}
           sub="สายหลักสูตรที่ 1 — ไต่ขั้นจาก G ถึง PRO · กดที่ขั้นบันไดเพื่อดูรายละเอียด ชั่วโมงเรียน และรายวิชา"
           action={
@@ -62,7 +60,7 @@ export function CoursesSection() {
 
       {/* ผู้รักษาประตู + ฟิตเนส */}
       <div id="specialist" className="scroll-mt-24">
-        <SectionHead no="02" eyebrow="Specialist Courses" title="หลักสูตรเฉพาะทาง" sub="สายหลักสูตรที่ 2 – 3 — ผู้ฝึกสอนผู้รักษาประตู และผู้ฝึกสอนฟิตเนส" />
+        <SectionHead title="หลักสูตรเฉพาะทาง" sub="สายหลักสูตรที่ 2 – 3 — ผู้ฝึกสอนผู้รักษาประตู และผู้ฝึกสอนฟิตเนส" />
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
           {simpleGroups.map(({ code, title, description, href, levels, hex }) => (
             <div key={title} className="relative flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white p-6 sm:p-7">

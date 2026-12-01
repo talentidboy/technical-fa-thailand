@@ -59,7 +59,12 @@ export default async function CoachCenterPage() {
     prisma.licenseRecord.count(),
   ]);
   const now = new Date();
-  const maxHours = Math.max(...coreProgramSteps.map((s) => s.totalHours));
+  // ตัวเลขสรุปใต้ฮีโร่ — "รุ่นที่เปิดรับสมัคร" แสดงเฉพาะตอนมีรุ่นเปิด (เดิมขึ้นตัวเลข 0 ตัวใหญ่)
+  const stats = [
+    { value: coachCount.toLocaleString("en-US"), label: "ผู้ฝึกสอนที่มีใบอนุญาต" },
+    { value: licenseCount.toLocaleString("en-US"), label: "ใบอนุญาตที่ออกแล้ว" },
+    ...(openSessions.length > 0 ? [{ value: String(openSessions.length), label: "รุ่นที่เปิดรับสมัคร" }] : []),
+  ];
 
   return (
     <div className="min-h-screen overflow-x-clip bg-[#f6f4ef] text-slate-900" style={{ "--paper": "#f6f4ef" } as React.CSSProperties}>
@@ -91,11 +96,7 @@ export default async function CoachCenterPage() {
         <Image src={coachCentreBg} alt="" fill priority placeholder="blur" sizes="100vw" className="-z-10 object-cover object-[60%_30%] opacity-20 grayscale" />
         <div className="mx-auto grid max-w-7xl grid-cols-1 items-end gap-12 px-4 pb-14 pt-14 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,34rem)] lg:pb-20 lg:pt-24">
           <div>
-            <p className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.3em]" style={{ color: GOLD }}>
-              <span className="h-px w-10" style={{ background: GOLD }} />
-              AFC Coaching Convention · FA Thailand
-            </p>
-            <h1 className={`${h} mt-6 text-5xl font-semibold leading-[1.05] sm:text-7xl`}>
+            <h1 className={`${h} text-5xl font-semibold leading-[1.05] sm:text-7xl`}>
               ศูนย์อบรม
               <br />
               ผู้ฝึกสอน<span style={{ color: GOLD }}>ฟุตบอล</span>
@@ -117,29 +118,17 @@ export default async function CoachCenterPage() {
             </div>
           </div>
           <div>
-            <p className="mb-4 flex items-baseline justify-between text-[11px] font-semibold uppercase tracking-[0.24em] text-white/50">
-              <span>AFC Core Program</span>
-              <span className="normal-case tracking-normal">G → PRO · 5 ระดับ</span>
-            </p>
             <LicenceFan />
           </div>
         </div>
 
         {/* ตัวเลขสรุป */}
         <div className="border-t border-white/10 bg-[#021424]/80">
-          <dl className="mx-auto grid max-w-7xl grid-cols-2 px-4 sm:px-6 lg:grid-cols-4">
-            {[
-              { value: coachCount.toLocaleString("en-US"), label: "ผู้ฝึกสอนที่มีใบอนุญาต" },
-              { value: licenseCount.toLocaleString("en-US"), label: "ใบอนุญาตที่ออกแล้ว" },
-              { value: String(openSessions.length), label: "รุ่นที่เปิดรับสมัคร" },
-              { value: "3", label: "สายหลักสูตร AFC" },
-            ].map((s, i) => (
-              <div
-                key={s.label}
-                className={`flex flex-col-reverse py-6 ${i % 2 ? "border-l border-white/10 pl-6" : "pr-6"} ${i > 1 ? "border-t border-white/10 lg:border-t-0" : ""} ${i === 2 ? "lg:border-l lg:pl-6" : ""}`}
-              >
+          <dl className={`mx-auto grid max-w-7xl px-4 sm:px-6 ${stats.length === 3 ? "grid-cols-3" : "grid-cols-2"}`}>
+            {stats.map((s, i) => (
+              <div key={s.label} className={`flex flex-col-reverse py-6 ${i ? "border-l border-white/10 pl-4 sm:pl-6" : "pr-4 sm:pr-6"}`}>
                 <dt className="mt-1 text-xs text-white/55">{s.label}</dt>
-                <dd className={`${h} text-4xl font-semibold tabular-nums`} style={{ color: GOLD }}>
+                <dd className={`${h} text-3xl font-semibold tabular-nums sm:text-4xl`} style={{ color: GOLD }}>
                   <CountUp value={s.value} />
                 </dd>
               </div>
@@ -153,8 +142,7 @@ export default async function CoachCenterPage() {
         <div className="mx-auto max-w-7xl">
           <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#a8812f]">Open Courses</p>
-              <h2 className={`${h} mt-2 text-4xl font-semibold text-[#031a2c] sm:text-5xl`}>รุ่นอบรมที่เปิดรับสมัคร</h2>
+              <h2 className={`${h} text-4xl font-semibold text-[#031a2c] sm:text-5xl`}>รุ่นอบรมที่เปิดรับสมัคร</h2>
               <p className="mt-2 text-sm text-slate-500">ยังไม่มีบัญชีก็สมัครได้ — ระบบสร้างบัญชีให้พร้อมกับใบสมัคร</p>
             </div>
             <Link href="/courses" className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-[#031a2c] hover:underline">
@@ -193,7 +181,7 @@ export default async function CoachCenterPage() {
                       <div className="flex w-28 flex-none flex-col items-center justify-center px-3 py-6 text-white sm:w-36" style={{ background: color }}>
                         {s.startDate ? (
                           <>
-                            <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/70">Start</span>
+                            <span className="text-xs font-semibold text-white/70">เริ่มอบรม</span>
                             <span className={`${h} mt-1 text-5xl font-semibold leading-none`}>{s.startDate.toLocaleDateString("th-TH", { ...TZ, day: "numeric" })}</span>
                             <span className="mt-1 text-sm font-medium">{s.startDate.toLocaleDateString("th-TH", { ...TZ, month: "short", year: "2-digit" })}</span>
                           </>
@@ -279,54 +267,37 @@ export default async function CoachCenterPage() {
         <div className="mx-auto max-w-7xl">
           <div className="mb-12 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.28em]" style={{ color: GOLD }}>
-                AFC Core Program
-              </p>
-              <h2 className={`${h} mt-2 text-4xl font-semibold sm:text-5xl`}>
+              <h2 className={`${h} text-4xl font-semibold sm:text-5xl`}>
                 เส้นทางสู่ใบอนุญาต<span className="whitespace-nowrap">ผู้ฝึกสอน</span>
               </h2>
-              <p className="mt-2 max-w-xl text-sm text-white/60">ผ่านระดับก่อนหน้าแล้วจึงสมัครระดับถัดไป — ความสูงของแต่ละขั้นคือชั่วโมงเรียนจริงของหลักสูตร</p>
+              <p className="mt-2 max-w-xl text-sm text-white/60">ผ่านระดับก่อนหน้าแล้วจึงสมัครระดับถัดไป — กดแต่ละระดับเพื่อดูรายวิชาและชั่วโมงเรียน</p>
             </div>
             <Link href="/courses" className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold hover:underline" style={{ color: GOLD }}>
               ดูรายวิชาทุกระดับ <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
 
-          <ol className="grid grid-cols-5 items-end gap-2 sm:gap-4">
-            {coreProgramSteps.map((s, i) => (
-              <li key={s.level} className="flex flex-col">
-                <Reveal delay={i * 90} className="flex flex-col justify-end">
-                  <span className="mb-2 text-xs font-semibold tabular-nums text-white/60 sm:text-sm">{s.totalHours} ชม.</span>
-                  <Link
-                    href={`/courses#level-${s.level}`}
-                    className="flex flex-col justify-between rounded-t-xl p-2.5 transition-[filter] hover:brightness-110 sm:p-4"
-                    style={{ height: `${Math.round(5 + (s.totalHours / maxHours) * 15)}rem`, background: levelTone(s.level).hex }}
-                  >
-                    <span className={`${h} text-2xl font-semibold leading-none sm:text-5xl`}>{s.level}</span>
-                    <span className="hidden text-xs text-white/80 sm:block">{s.days} วัน</span>
-                  </Link>
-                </Reveal>
-                <div className="border-t border-white/15 pt-3">
-                  <p className="hidden text-sm font-semibold leading-snug sm:block">{s.title}</p>
-                  <p className="mt-0.5 hidden text-xs leading-snug text-white/50 md:block">{s.ageGroup}</p>
-                </div>
+          {/* ภาพรวม 5 ระดับแบบสั้น — กราฟชั่วโมงเรียนแบบละเอียดอยู่ที่หน้าหลักสูตร (เดิมมีทั้งสองหน้า) */}
+          <ol className="grid grid-cols-1 gap-px overflow-hidden rounded-xl bg-white/10 ring-1 ring-white/10 sm:grid-cols-5">
+            {coreProgramSteps.map((s) => (
+              <li key={s.level} className="bg-[#031a2c]">
+                <Link href={`/courses#level-${s.level}`} className="flex h-full items-center gap-4 p-4 transition-colors hover:bg-white/[0.05] sm:flex-col sm:items-start sm:gap-3 sm:p-5">
+                  <span className={`${h} w-12 flex-none text-3xl font-semibold leading-none sm:w-auto sm:text-4xl`}>
+                    {s.level}
+                    <span className="mt-2 block h-1 w-8 rounded-full" style={{ background: levelTone(s.level).hex }} />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-semibold leading-snug">{s.title}</span>
+                    <span className="mt-0.5 block text-xs text-white/55">
+                      {s.totalHours} ชม. · {s.days} วัน
+                    </span>
+                  </span>
+                </Link>
               </li>
             ))}
           </ol>
-          {/* โทรศัพท์: รายชื่อหลักสูตรใต้บันได */}
-          <ul className="mt-6 divide-y divide-white/10 border-y border-white/10 sm:hidden">
-            {coreProgramSteps.map((s) => (
-              <li key={s.level} className="flex items-baseline gap-3 py-2.5 text-sm">
-                <span className={`${h} w-9 font-semibold`} style={{ color: GOLD }}>
-                  {s.level}
-                </span>
-                <span className="flex-1 truncate">{s.title}</span>
-                <span className="text-xs text-white/50">{s.days} วัน</span>
-              </li>
-            ))}
-          </ul>
 
-          <div className="mt-14 grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
             {TRACKS.map((t) => (
               <Link
                 key={t.title}
@@ -337,7 +308,7 @@ export default async function CoachCenterPage() {
                   {t.code}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[11px] font-semibold uppercase tracking-[0.2em] text-white/45">Specialist track</span>
+                  <span className="block text-xs font-semibold text-white/45">หลักสูตรเฉพาะทาง</span>
                   <span className={`${h} block text-lg font-semibold`}>{t.title}</span>
                   <span className="block text-sm text-white/60">{t.text}</span>
                 </span>
@@ -351,8 +322,7 @@ export default async function CoachCenterPage() {
       {/* ===== ขั้นตอนการสมัคร ===== */}
       <section id="how" className="scroll-mt-20 px-4 py-20 sm:px-6">
         <div className="mx-auto max-w-7xl">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#a8812f]">How it works</p>
-          <h2 className={`${h} mt-2 text-4xl font-semibold text-[#031a2c] sm:text-5xl`}>สมัครอบรม 3 ขั้นตอน</h2>
+          <h2 className={`${h} text-4xl font-semibold text-[#031a2c] sm:text-5xl`}>สมัครอบรม 3 ขั้นตอน</h2>
           <ol className="relative mt-12 grid grid-cols-1 gap-10 md:grid-cols-3 md:gap-8">
             <span aria-hidden className="absolute left-7 right-[16%] top-7 hidden h-px bg-[#031a2c]/15 md:block" />
             {STEPS.map((s, i) => (
@@ -368,27 +338,6 @@ export default async function CoachCenterPage() {
             ))}
           </ol>
         </div>
-      </section>
-
-      {/* ===== ชวนสมัคร (แถบทอง) ===== */}
-      <section className="px-4 pb-20 sm:px-6">
-        <Reveal className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-8 rounded-2xl bg-[#e3bb63] p-8 text-[#031a2c] sm:p-12 lg:flex-row lg:items-center">
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#031a2c]/60">Start your journey</p>
-            <h2 className={`${h} mt-3 text-3xl font-semibold leading-tight sm:text-4xl`}>พร้อมก้าวสู่ผู้ฝึกสอนมืออาชีพแล้วหรือยัง?</h2>
-            <p className="mt-2 max-w-xl text-[#031a2c]/75">มีบัญชีแล้ว เข้าสู่ระบบเพื่อดูใบอนุญาต ดาวน์โหลดใบประกาศ และขอต่ออายุได้ทันที</p>
-          </div>
-          <div className="flex flex-wrap gap-3">
-            <Link href="/coach-center/login" className="inline-flex h-12 items-center gap-2 rounded-lg bg-[#031a2c] px-6 text-sm font-semibold text-white hover:bg-[#073c5e]">
-              <LogIn className="h-4 w-4" />
-              เข้าสู่ระบบ
-            </Link>
-            <Link href="/register" className="inline-flex h-12 items-center gap-2 rounded-lg border-2 border-[#031a2c] px-6 text-sm font-semibold hover:bg-[#031a2c]/5">
-              <UserPlus className="h-4 w-4" />
-              สมัครบัญชีผู้ฝึกสอน
-            </Link>
-          </div>
-        </Reveal>
       </section>
 
       <footer className="bg-[#031a2c] px-4 py-10 text-white/60 sm:px-6">

@@ -15,13 +15,18 @@ const fmt = (d: Date | null) => (d ? d.toLocaleDateString("th-TH", { day: "numer
 const NAME = { nameTh: true, surnameTh: true, nameEn: true, familyNameEn: true } as const;
 
 // ตรวจข้อมูลผู้ฝึกสอน (แอดมิน): ① เลขใบเดียวกันอยู่หลายประวัติ (คนเดียวกันบันทึกซ้ำ → รวมประวัติ)
-// ② คนเดียวมีใบระดับเดียวกันหลายใบ (ผิดกฎ 1 คน 1 ใบต่อ 1 ระดับ) ③ ใบที่ไม่มีเลขที่หรือไม่มีวันที่ → แก้ได้ในแถวเลย
+// ② คนเดียวมีใบระดับเดียวกันหลายใบ (ผิดกฎ 1 คน 1 ใบต่อ 1 ระดับ) ③ ใบที่ไม่มีเลขที่ / ไม่มีวันที่ / วันที่ผิด → แก้ได้ในแถวเลย
+// วันที่ผิด = วันออกใบอยู่ในอนาคต (พิมพ์ปีผิด เช่น 2058) หรือวันหมดอายุไม่หลังวันออก — เดิมทำให้แดชบอร์ดขึ้น "จบอบรมในปี 2058"
+const badDates = (r: { issueDate: Date | null; expireDate: Date | null }, now: number) =>
+  !!r.issueDate && (r.issueDate.getTime() > now || (!!r.expireDate && r.expireDate <= r.issueDate));
+
 export default async function CoachDataCheckPage({ searchParams }: { searchParams: Promise<{ missing?: string; type?: string; page?: string }> }) {
   await requireAdmin();
   const sp = await searchParams;
-  const missing = sp.missing === "date" ? "date" : "cert";
+  const missing = sp.missing === "date" ? "date" : sp.missing === "bad" ? "bad" : "cert";
   const type = LICENSE_TYPES.some((t) => t.value === sp.type) || ["GK_I", "GK_II", "SC_I"].includes(sp.type ?? "") ? sp.type! : null;
 
+  const now = new Date().getTime();
   const records = await prisma.licenseRecord.findMany({
     select: { id: true, coachId: true, licenseType: true, certificateNo: true, issueDate: true, expireDate: true },
   });
@@ -56,7 +61,7 @@ export default async function CoachDataCheckPage({ searchParams }: { searchParam
   };
 
   // ③ ใบที่ข้อมูลไม่ครบ
-  const incomplete = records.filter((r) => (missing === "cert" ? !r.certificateNo : !r.issueDate || !r.expireDate));
+  const incomplete = records.filter((r) => (missing === "cert" ? !r.certificateNo : missing === "bad" ? badDates(r, now) : !r.issueDate || !r.expireDate));
   const typeCounts = [...new Set(incomplete.map((r) => r.licenseType))].map((t) => ({ t, n: incomplete.filter((r) => r.licenseType === t).length })).sort((a, b) => b.n - a.n);
   const listed = incomplete.filter((r) => !type || r.licenseType === type).sort((a, b) => a.licenseType.localeCompare(b.licenseType) || a.coachId - b.coachId);
   const pages = Math.max(1, Math.ceil(listed.length / PAGE));
@@ -70,6 +75,7 @@ export default async function CoachDataCheckPage({ searchParams }: { searchParam
   };
   const noCert = records.filter((r) => !r.certificateNo).length;
   const noDate = records.filter((r) => !r.issueDate || !r.expireDate).length;
+  const badDate = records.filter((r) => badDates(r, now)).length;
 
   return (
     <div className="space-y-6">
@@ -78,11 +84,12 @@ export default async function CoachDataCheckPage({ searchParams }: { searchParam
         <p className="mt-1 text-sm text-slate-500">เก็บกวาดข้อมูลใบอนุญาตที่ซ้ำหรือไม่ครบ — กฎของระบบ: ผู้ฝึกสอน 1 คนมีใบอนุญาตได้ 1 ใบต่อ 1 ระดับ</p>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {[
           { n: dupGroups.length, label: "เลขใบซ้ำกันหลายประวัติ", href: "#duplicates" },
           { n: noCert, label: "ใบที่ไม่มีเลขที่ใบ", href: href({ missing: "cert" }) },
           { n: noDate, label: "ใบที่ไม่มีวันที่ออก / วันหมดอายุ", href: href({ missing: "date" }) },
+          { n: badDate, label: "ใบที่วันที่ผิด (ออกในอนาคต / หมดอายุก่อนออก)", href: href({ missing: "bad" }) },
         ].map((s) => (
           <a key={s.label} href={s.href} className="rounded-2xl border border-slate-200 bg-white px-5 py-4 hover:border-slate-400">
             <span className={`block text-3xl font-bold tabular-nums ${s.n ? "text-amber-600" : "text-emerald-600"}`}>{s.n.toLocaleString()}</span>
@@ -176,13 +183,14 @@ export default async function CoachDataCheckPage({ searchParams }: { searchParam
         <div className="border-b border-slate-100 px-5 py-4">
           <h2 className="flex items-center gap-2 font-bold text-slate-900">
             <FileQuestion className="h-5 w-5 text-amber-500" />
-            ใบที่ข้อมูลไม่ครบ
+            ใบที่ข้อมูลไม่ครบหรือผิด
           </h2>
           <p className="mt-0.5 text-sm text-slate-500">กด “แก้ไข” ในแถวเพื่อใส่เลขที่ใบหรือวันที่ได้ทันที — แก้แล้วรายการจะหายจากหน้านี้</p>
           <div className="mt-3 flex flex-wrap gap-1.5">
             {[
               { k: "cert", label: `ไม่มีเลขที่ใบ (${noCert})` },
               { k: "date", label: `ไม่มีวันที่ (${noDate})` },
+              { k: "bad", label: `วันที่ผิด (${badDate})` },
             ].map((t) => (
               <Link key={t.k} href={href({ missing: t.k, type: null })} className={`rounded-full px-3 py-1.5 text-sm font-semibold ${missing === t.k ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100"}`}>
                 {t.label}

@@ -44,9 +44,6 @@ import {
   Calendar,
   MapPin,
   ChevronRight,
-  Globe2,
-  Award,
-  Rocket,
   Users,
   CheckCircle2,
   ShieldHalf,
@@ -78,30 +75,6 @@ function SectionHead({ en, th, href }: { en: string; th: string; href?: string }
     </div>
   );
 }
-
-const highlights = [
-  {
-    icon: Globe2,
-    title: "ทีมเข้าร่วมทั่วประเทศ",
-    titleEn: "Nationwide Teams",
-    description: "เชื่อมนักฟุตบอลหญิงจากภาคเหนือ ใต้ กลาง และอีสาน ไว้ในเวทีเดียวกัน",
-    descriptionEn: "Bringing together young female footballers from the North, South, Central, and Northeast.",
-  },
-  {
-    icon: Award,
-    title: "มาตรฐานระดับ FIFA",
-    titleEn: "FIFA Standard",
-    description: "จัดการแข่งขันภายใต้การสนับสนุนและกำกับดูแลจากผู้เชี่ยวชาญของ FIFA",
-    descriptionEn: "Organised with support and oversight from FIFA development experts.",
-  },
-  {
-    icon: Rocket,
-    title: "เส้นทางสู่ความเป็นเลิศ",
-    titleEn: "Path to Excellence",
-    description: "ปูพื้นฐานและเก็บเกี่ยวประสบการณ์แข่งขันจริง สู่เส้นทางนักฟุตบอลอาชีพ",
-    descriptionEn: "Building the foundations and match experience for a future in professional football.",
-  },
-];
 
 const quickLinks = [
   { href: "/g15-womens-series/matches", icon: Calendar, label: "การแข่งขันและผล", labelEn: "Matches & Results", color: "bg-g15-50 text-g15-600" },
@@ -265,27 +238,6 @@ export default async function G15WomensSeriesPage({
       </section>
 
       <div className="mx-auto max-w-6xl px-6 pb-20">
-        {/* จุดเด่นของรายการ — ลอยทับแค่ขอบล่างสุดของภาพ ไม่ทับตัวอักษรในภาพ · ซ่อนบนโทรศัพท์ (3 ใบเต็มจอเกือบ 2 หน้าจอ กว่าจะถึงผลการแข่งขัน) */}
-        <div className="relative z-10 -mt-10 hidden grid-cols-3 gap-6 sm:grid">
-          {highlights.map(({ icon: Icon, title, titleEn, description, descriptionEn }, i) => (
-            <Reveal key={title} delay={i * 120}>
-              <div className="group flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-6 shadow-xl shadow-g15-950/10 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-2xl">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-g15-50 text-g15-600 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6">
-                  <Icon className="h-5 w-5" />
-                </div>
-                <div>
-                  <h3 className="font-semibold text-slate-900">{title}</h3>
-                  <p className="text-xs font-medium text-g15-500">{titleEn}</p>
-                </div>
-                <div>
-                  <p className="text-sm text-slate-500">{description}</p>
-                  <p className="mt-1 text-xs text-slate-400">{descriptionEn}</p>
-                </div>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-
         {/* สลับรอบ — สถิติ/ผล/ตารางคะแนนด้านล่างทั้งหมดเปลี่ยนตามรอบที่เลือก */}
         <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -299,24 +251,21 @@ export default async function G15WomensSeriesPage({
         <Reveal delay={150}>
           <div className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-3xl bg-slate-200 shadow-sm ring-1 ring-black/5 sm:grid-cols-4">
             {[
-              { label: "ทีมเข้าร่วม", en: "Teams", value: teams.length, icon: Users, color: "bg-g15-50 text-g15-600" },
+              { label: "ทีมเข้าร่วม", value: teams.length, icon: Users, color: "bg-g15-50 text-g15-600" },
               {
                 label: isNational ? "กลุ่ม" : "ภาคทั่วประเทศ",
-                en: isNational ? "Groups" : "Regions",
                 value: isNational ? nationalGroups.length : regionOrder.length,
                 icon: MapPin,
                 color: "bg-fuchsia-50 text-fuchsia-600",
               },
               {
                 label: "นัดการแข่งขัน",
-                en: "Matches",
                 value: matches.length,
                 icon: Calendar,
                 color: "bg-amber-50 text-amber-600",
               },
               {
                 label: "นัดที่แข่งจบแล้ว",
-                en: "Finished",
                 value: finishedMatches.length,
                 icon: CheckCircle2,
                 color: "bg-emerald-50 text-emerald-600",
@@ -330,7 +279,7 @@ export default async function G15WomensSeriesPage({
                   <AnimatedCounter value={s.value} />
                 </p>
                 <p className="mt-1 text-xs font-medium text-slate-500">
-                  {s.label} <span className="text-slate-400">/ {s.en}</span>
+                  {s.label}
                 </p>
               </div>
             ))}

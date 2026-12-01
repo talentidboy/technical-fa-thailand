@@ -15,17 +15,13 @@ export const LEVEL_TONE: Record<string, { hex: string; bar: string; text: string
 };
 export const levelTone = (level: string | null | undefined) => LEVEL_TONE[level ?? ""] ?? LEVEL_TONE.G;
 
-// หัวข้อ section แบบชิดซ้าย: ป้ายภาษาอังกฤษเล็ก + หัวข้อใหญ่ (no = ลำดับ ใส่หรือไม่ก็ได้)
+// หัวข้อ section แบบชิดซ้าย: หัวข้อใหญ่ + คำอธิบาย (เดิมมีป้ายภาษาอังกฤษเล็ก + เลข 01/02 ด้านบน — ตัดออก ดูเป็นเทมเพลตและซ้ำกับหัวข้อ)
 export function SectionHead({
-  no,
-  eyebrow,
   title,
   sub,
   action,
   dark = false,
 }: {
-  no?: string;
-  eyebrow: string;
   title: string;
   sub?: React.ReactNode;
   action?: React.ReactNode;
@@ -34,12 +30,7 @@ export function SectionHead({
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
-        <p className={`flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.24em] ${dark ? "text-amber-300" : "text-amber-700"}`}>
-          {no && <span className={`${display.className} tracking-normal ${dark ? "text-white/40" : "text-slate-400"}`}>{no}</span>}
-          {no && <span className={`h-px w-6 ${dark ? "bg-amber-300/60" : "bg-amber-600/50"}`} />}
-          {eyebrow}
-        </p>
-        <h2 className={`${display.className} mt-2 text-3xl font-semibold leading-tight sm:text-4xl ${dark ? "text-white" : "text-[#073c5e]"}`}>{title}</h2>
+        <h2 className={`${display.className} text-3xl font-semibold leading-tight sm:text-4xl ${dark ? "text-white" : "text-[#073c5e]"}`}>{title}</h2>
         {sub && <p className={`mt-1.5 text-sm ${dark ? "text-white/60" : "text-slate-500"}`}>{sub}</p>}
       </div>
       {action}

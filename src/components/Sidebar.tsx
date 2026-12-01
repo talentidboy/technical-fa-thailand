@@ -133,6 +133,8 @@ export function Sidebar({
             {adminItems.map(navLink)}
           </div>
         )}
+        {/* เงาจางท้ายเมนู: จอเตี้ยแล้วรายการล่างถูกตัด → บอกว่าเลื่อนลงได้อีก (เลื่อนสุดแล้วเงาอยู่ใต้รายการสุดท้าย ไม่บัง) */}
+        <div aria-hidden className="pointer-events-none sticky bottom-0 -mx-3 -mb-4 h-8 bg-linear-to-t from-[#04223a] to-transparent" />
       </nav>
 
       <ManageExits site="/coach-center" email={email} roleLabel={roleLabel} />
