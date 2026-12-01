@@ -9,7 +9,7 @@ import { LevelBadge } from "@/components/academy/AcademyUi";
 import { COIN } from "@/components/academy/Podium";
 import { Card, Empty, PageBody, PageHeader, btn, input } from "@/components/academy/ManageUi";
 import { Stat, StatGrid } from "@/components/admin/ui";
-import { ArrowRight, BadgeCheck, CheckCircle2, Clock, Download, FileCheck2, History, KeyRound, Plus, Search, TriangleAlert, type LucideIcon } from "lucide-react";
+import { ArrowRight, CheckCircle2, Clock, Download, History, Plus, Search, TriangleAlert } from "lucide-react";
 
 const LEGACY = ["q", "level", "state", "province", "issue", "page"];
 
@@ -22,15 +22,7 @@ const TASK_TONE = {
 };
 type Task = { n: number; title: string; done: string; hint: string; action: string; href: string; tone: keyof typeof TASK_TONE };
 
-// งานที่คนดูแลทำบ่อย — ตอบคำถาม "ถ้าจะทำสิ่งนี้ ต้องไปที่ไหน"
-const GOALS: { title: string; hint: string; href: string; icon: LucideIcon }[] = [
-  { title: "เพิ่มอคาเดมีใหม่", hint: "กรอกชื่อและจังหวัด แล้วออกใบอนุญาตต่อได้เลย", href: "/academies/manage/academies/new", icon: Plus },
-  { title: "ต่ออายุใบอนุญาต", hint: "ดูรายชื่อที่ใกล้หมดอายุ แล้วกดปุ่มต่ออายุท้ายแถว", href: "/academies/manage/licences", icon: BadgeCheck },
-  { title: "ตรวจใบสมัคร", hint: "ตรวจเอกสารที่อคาเดมีส่งมาทีละข้อ แล้วอนุมัติหรือส่งกลับ", href: "/academies/manage/applications", icon: FileCheck2 },
-  { title: "สร้างบัญชี / ตั้งรหัสผ่านใหม่", hint: "ให้อคาเดมีเข้าสู่ระบบ หรือช่วยเมื่อลืมรหัสผ่าน", href: "/academies/manage/accounts", icon: KeyRound },
-];
-
-// หน้าแรกของระบบจัดการ: วันนี้ต้องทำอะไร → อยากทำอะไร (ค้นหา + ทางลัด) → ตัวเลขสรุป → ใกล้หมดอายุ + กิจกรรมล่าสุด
+// หน้าแรกของระบบจัดการ: ค้นหา/เพิ่ม/ส่งออกที่หัวหน้า → งานที่ต้องทำ → ตัวเลขสรุป → ใกล้หมดอายุ + กิจกรรมล่าสุด (เมนูอื่นอยู่ที่แถบซ้าย)
 export default async function ManageDashboard({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   // ลิงก์เดิม /academies/manage?state=... (ตอนหน้านี้เป็นทะเบียน) → ส่งต่อไปหน้าทะเบียน
   const sp = await searchParams;
@@ -62,7 +54,28 @@ export default async function ManageDashboard({ searchParams }: { searchParams: 
 
   return (
     <>
-      <PageHeader title="ภาพรวม" description={`วันนี้ต้องทำอะไรบ้าง · ข้อมูล ณ ${thaiDate(now, "long")}`} />
+      <PageHeader
+        title="ภาพรวม"
+        description={`ข้อมูล ณ ${thaiDate(now, "long")}`}
+        actions={
+          <>
+            <form action="/academies/manage/academies" className="relative">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <input name="q" aria-label="ค้นหาอคาเดมี" placeholder="ค้นหาอคาเดมี" className={`${input} h-9 w-56 py-0 pl-9`} />
+            </form>
+            {/* ลิงก์ดาวน์โหลดไฟล์ (route handler) — ใช้ <a> ธรรมดา ไม่ให้ <Link> prefetch สร้างไฟล์ล่วงหน้า */}
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+            <a href="/academies/manage/export" className={btn.secondary}>
+              <Download className="h-4 w-4" />
+              ส่งออก Excel
+            </a>
+            <Link href="/academies/manage/academies/new" className={btn.primary}>
+              <Plus className="h-4 w-4" />
+              เพิ่มอคาเดมี
+            </Link>
+          </>
+        }
+      />
       <PageBody>
         {/* วันนี้ต้องทำอะไร: แสดงเฉพาะงานที่มีจริง เรียงตามความเร่งด่วน */}
         <section aria-labelledby="todo">
@@ -101,42 +114,6 @@ export default async function ManageDashboard({ searchParams }: { searchParams: 
               ไม่มีงานค้าง: {clear.map((t) => t.done).join(" · ")}
             </p>
           )}
-        </section>
-
-        {/* อยากทำอะไร: ค้นหา + ทางลัดงานที่ทำบ่อย */}
-        <section aria-labelledby="goals">
-          <h2 id="goals" className="text-base font-semibold text-slate-900">
-            ทางลัด
-          </h2>
-          <form action="/academies/manage/academies" className="mt-3 flex gap-2">
-            <label className="relative min-w-0 flex-1">
-              <span className="sr-only">ค้นหาอคาเดมี</span>
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-              <input name="q" placeholder="ค้นหาอคาเดมีเพื่อดูหรือแก้ไขข้อมูล เช่น พิมพ์ชื่ออคาเดมี" className={`${input} pl-9`} />
-            </label>
-            <button type="submit" className={btn.primary}>
-              ค้นหา
-            </button>
-          </form>
-          <ul className="mt-3 grid gap-2 sm:grid-cols-2">
-            {GOALS.map((g) => (
-              <li key={g.href}>
-                <Link href={g.href} className="group flex h-full items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 transition-colors hover:border-slate-300">
-                  <g.icon className="mt-0.5 h-5 w-5 flex-none text-slate-400 group-hover:text-slate-700" />
-                  <span className="min-w-0">
-                    <span className="block font-medium text-slate-900 group-hover:underline">{g.title}</span>
-                    <span className="mt-0.5 block text-sm text-slate-500">{g.hint}</span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-          {/* ลิงก์ดาวน์โหลดไฟล์ (route handler) — ใช้ <a> ธรรมดา ไม่ให้ <Link> prefetch สร้างไฟล์ล่วงหน้า */}
-          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-          <a href="/academies/manage/export" className={`${btn.link} mt-3 inline-flex items-center gap-1.5 text-sm`}>
-            <Download className="h-4 w-4" />
-            ดาวน์โหลดรายชื่ออคาเดมีเป็น Excel
-          </a>
         </section>
 
         {/* ตัวเลขสรุป */}

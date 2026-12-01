@@ -41,11 +41,12 @@ export function PortalTitle({ title, description, actions }: { title: React.Reac
 }
 
 // แถบความคืบหน้า (ฟ้า · ครบ = เขียว)
-export function Progress({ value, max, className = "" }: { value: number; max: number; className?: string }) {
+// bar: สีแถบ (พอร์ทัลอคาเดมีใช้ฟ้าประจำหมวด · หลังบ้านส่งสีหลักของหลังบ้านมา)
+export function Progress({ value, max, className = "", bar = "bg-[#1e96dc]" }: { value: number; max: number; className?: string; bar?: string }) {
   const pct = max ? Math.min(100, (value / max) * 100) : 0;
   return (
     <div className={`h-2.5 overflow-hidden rounded-full bg-slate-100 ${className}`}>
-      <div className={`h-full rounded-full transition-all ${pct >= 100 ? "bg-emerald-500" : "bg-[#1e96dc]"}`} style={{ width: `${pct}%` }} />
+      <div className={`h-full rounded-full transition-all ${pct >= 100 ? "bg-emerald-500" : bar}`} style={{ width: `${pct}%` }} />
     </div>
   );
 }

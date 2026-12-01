@@ -5,12 +5,12 @@ import { LevelBadge, StateChip } from "@/components/academy/AcademyUi";
 import { Card, Empty, PageBody, PageHeader, TabLinks, btn } from "@/components/academy/ManageUi";
 
 // เรียงแท็บที่มีงานไว้ก่อน
-const TABS: { key: AcademyState; label: string; hint: string; empty: string }[] = [
-  { key: "expired", label: "หมดอายุ", hint: "พ้นวันหมดอายุแล้ว ยังไม่มีใบใหม่ — กด “ต่ออายุ” ท้ายแถว ถ้าอคาเดมีผ่านการประเมินแล้ว", empty: "ไม่มีใบอนุญาตที่หมดอายุ" },
-  { key: "expiring", label: "ใกล้หมดอายุ", hint: "หมดอายุภายใน 60 วัน — ควรแจ้งอคาเดมีให้เตรียมยื่นต่ออายุ", empty: "ไม่มีใบอนุญาตที่จะหมดอายุใน 60 วัน" },
-  { key: "active", label: "มีผล", hint: "ใบอนุญาตที่ยังใช้ได้ตามปกติ ไม่ต้องทำอะไร", empty: "ไม่มีรายการ" },
-  { key: "revoked", label: "พักใช้", hint: "ถูกพักใช้หรือเพิกถอน จึงไม่แสดงบนหน้าสาธารณะ — กด “จัดการ” เพื่อคืนสถานะหรือออกใบใหม่", empty: "ไม่มีใบอนุญาตที่ถูกพักใช้" },
-  { key: "pending", label: "รอระบุระดับ", hint: "มีใบอนุญาตแต่ยังไม่รู้ระดับ (ข้อมูลจากทะเบียนเดิม) — กด “จัดการ” แล้วเลือกแก้ไขรายละเอียดเพื่อใส่ระดับ", empty: "ไม่มีใบอนุญาตที่รอระบุระดับ" },
+const TABS: { key: AcademyState; label: string; empty: string }[] = [
+  { key: "expired", label: "หมดอายุ", empty: "ไม่มีใบอนุญาตที่หมดอายุ" },
+  { key: "expiring", label: "ใกล้หมดอายุ", empty: "ไม่มีใบอนุญาตที่จะหมดอายุใน 60 วัน" },
+  { key: "active", label: "มีผล", empty: "ไม่มีรายการ" },
+  { key: "revoked", label: "พักใช้", empty: "ไม่มีใบอนุญาตที่ถูกพักใช้" },
+  { key: "pending", label: "รอระบุระดับ", empty: "ไม่มีใบอนุญาตที่รอระบุระดับ" },
 ];
 
 // ใบอนุญาตปัจจุบันของทุกอคาเดมี แยกตามสถานะ — ใช้ติดตามวันหมดอายุและการต่ออายุ
@@ -29,15 +29,14 @@ export default async function LicencesPage({ searchParams }: { searchParams: Pro
 
   return (
     <>
-      <PageHeader title="ใบอนุญาต" description="ใบอนุญาตปัจจุบันของแต่ละอคาเดมี · ดูวันหมดอายุ แล้วกดปุ่มท้ายแถวเพื่อต่ออายุหรือจัดการ">
+      <PageHeader title="ใบอนุญาต" description="ใบอนุญาตปัจจุบันของแต่ละอคาเดมี แยกตามสถานะ">
         <TabLinks
           active={tab.key}
           tabs={TABS.map((t) => ({ key: t.key, href: `/academies/manage/licences?tab=${t.key}`, label: t.label, count: count(t.key), alert: (t.key === "expiring" || t.key === "expired") && count(t.key) > 0 }))}
         />
       </PageHeader>
       <PageBody>
-        <p className="text-sm text-slate-600">{tab.hint}</p>
-        <Card flush tone="amber">
+        <Card flush>
           {list.length === 0 ? (
             <Empty>{tab.empty}</Empty>
           ) : (
@@ -63,7 +62,7 @@ export default async function LicencesPage({ searchParams }: { searchParams: Pro
                     return (
                       <tr key={a.id} className="hover:bg-slate-50">
                         <td className="px-5 py-2.5">
-                          <Link href={`/academies/manage/${a.id}?tab=licences`} className="font-semibold text-slate-900 hover:underline">
+                          <Link href={`/academies/manage/${a.id}?tab=licences`} className="font-medium text-slate-900 hover:underline">
                             {a.nameEn}
                           </Link>
                           {a.province && <p className="text-xs text-slate-500">{a.province}</p>}
@@ -81,7 +80,7 @@ export default async function LicencesPage({ searchParams }: { searchParams: Pro
                           <StateChip state={a.state} />
                         </td>
                         <td className="px-5 py-2.5 text-right">
-                          <Link href={`/academies/manage/${a.id}?tab=licences${canRenew ? "&do=renew" : ""}`} className={`${canRenew && byExpiry ? btn.primary : btn.secondary} whitespace-nowrap px-3 py-1.5 text-xs`}>
+                          <Link href={`/academies/manage/${a.id}?tab=licences${canRenew ? "&do=renew" : ""}`} className={`${canRenew && byExpiry ? btn.primary : btn.secondary} h-8 px-3 text-xs`}>
                             {canRenew ? "ต่ออายุ" : "จัดการ"}
                           </Link>
                         </td>

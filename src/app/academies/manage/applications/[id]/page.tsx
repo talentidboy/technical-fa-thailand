@@ -90,48 +90,31 @@ export default async function ReviewApplicationPage({ params, searchParams }: { 
         actions={<span className={`rounded-full px-3 py-1 text-sm font-semibold ring-1 ${status.tone}`}>{status.label}</span>}
       />
       <PageBody>
-        {/* ความคืบหน้าการตรวจ + วิธีตรวจ */}
-        <section className="grid gap-5 rounded-xl bg-indigo-600 p-5 text-slate-900 sm:p-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
-          <div className="flex items-center gap-4">
-            <Coin level={app.level} className="w-16 flex-none" />
+        {/* ความคืบหน้าการตรวจ */}
+        <section className="rounded-xl border border-slate-200 bg-white p-5">
+          <div className="flex flex-wrap items-center gap-4">
+            <Coin level={app.level} className="w-12 flex-none" />
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold">ตรวจแล้ว</p>
-              <p className="text-3xl font-semibold">
-                {reviewed}
-                <span className="text-lg font-bold opacity-70">/{total} ข้อ</span>
-              </p>
-              <Progress value={reviewed} max={total} className="mt-2 bg-white/40" />
-              <p className="mt-2 flex flex-wrap gap-1.5 text-xs font-bold">
-                {(["PASS", "FIX", "FAIL", "PENDING"] as const).map((s) => (
-                  <span key={s} className={`rounded-md px-2 py-0.5 ${EVIDENCE_STATUS[s].tone}`}>
-                    {EVIDENCE_STATUS[s].label} {tally(s)}
-                  </span>
-                ))}
-              </p>
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
+                <p className="text-sm text-slate-500">
+                  ตรวจแล้ว <span className="text-2xl font-semibold tabular-nums text-slate-900">{reviewed}</span>
+                  <span className="text-slate-400">/{total} ข้อ</span>
+                </p>
+                <p className="flex flex-wrap gap-1.5 text-xs font-medium">
+                  {(["PASS", "FIX", "FAIL", "PENDING"] as const).map((s) => (
+                    <span key={s} className={`rounded-md px-2 py-0.5 ${EVIDENCE_STATUS[s].tone}`}>
+                      {EVIDENCE_STATUS[s].label} {tally(s)}
+                    </span>
+                  ))}
+                </p>
+              </div>
+              <Progress value={reviewed} max={total} className="mt-2" bar="bg-indigo-500" />
             </div>
           </div>
-          {reviewing ? (
-            <ol className="grid gap-2 text-sm sm:grid-cols-3">
-              {[
-                ["ตรวจทีละข้อ", "ดูคำอธิบายและเอกสาร แล้วเลือก ผ่าน / ต้องแก้ไข / ไม่ผ่าน"],
-                ["เขียนสิ่งที่ต้องแก้", "ข้อที่ไม่ผ่านให้บอกว่าแก้อะไร อย่างไร แล้วกด “บันทึกผล”"],
-                ["ตัดสินผล", "กล่องขวามือ: อนุมัติ · ส่งกลับให้แก้ไข · ไม่อนุมัติ"],
-              ].map(([t, d], i) => (
-                <li key={t} className="rounded-xl bg-white p-3">
-                  <span className="flex items-center gap-2 font-bold">
-                    <span className="flex h-6 w-6 flex-none items-center justify-center rounded-full bg-slate-100 text-xs font-semibold text-slate-600">{i + 1}</span>
-                    {t}
-                  </span>
-                  <span className="mt-1 block text-xs text-slate-600">{d}</span>
-                </li>
-              ))}
-            </ol>
-          ) : (
-            <p className="flex items-start gap-2 self-center rounded-xl bg-white p-4 text-sm">
-              <Info className="mt-0.5 h-4 w-4 flex-none text-indigo-600" />
-              {STATE_HELP[app.status]}
-            </p>
-          )}
+          <p className="mt-4 flex items-start gap-2 border-t border-slate-100 pt-3 text-sm text-slate-600">
+            <Info className="mt-0.5 h-4 w-4 flex-none text-slate-400" />
+            {reviewing ? "ตรวจทีละข้อ เลือก ผ่าน / ต้องแก้ไข / ไม่ผ่าน (ข้อที่ไม่ผ่านให้เขียนสิ่งที่ต้องแก้) แล้วตัดสินผลที่กล่องด้านขวา" : STATE_HELP[app.status]}
+          </p>
         </section>
 
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_23rem]">
@@ -145,7 +128,7 @@ export default async function ReviewApplicationPage({ params, searchParams }: { 
                   className={`inline-flex flex-none items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium ${show === k ? "bg-slate-100 text-slate-900 ring-1 ring-slate-300" : "text-slate-500 hover:text-slate-900"}`}
                 >
                   {SHOW[k].label}
-                  <span className={`rounded-full px-1.5 text-[11px] font-bold ${show === k ? "bg-white/20" : "bg-slate-100"}`}>{count(k)}</span>
+                  <span className="rounded-full bg-slate-100 px-1.5 text-[11px] font-semibold tabular-nums text-slate-600">{count(k)}</span>
                 </Link>
               ))}
             </nav>
@@ -157,15 +140,14 @@ export default async function ReviewApplicationPage({ params, searchParams }: { 
               return (
                 <div key={c.code} className="space-y-3">
                   {newCat && (
-                    <h2 className="flex items-center gap-2 pt-2 text-sm font-bold text-slate-900">
-                      <span className="flex h-7 w-7 flex-none items-center justify-center rounded-lg bg-slate-100 text-xs font-semibold text-slate-600">{c.catNo}</span>
+                    <h2 className="pt-3 text-sm font-semibold text-slate-900">
                       หมวดที่ {c.catNo} · {c.catTh}
                     </h2>
                   )}
                   <article id={`c-${c.code}`} className={`scroll-mt-24 rounded-xl border border-l-4 border-slate-200 bg-white p-5 ${BORDER[e.status] ?? BORDER.PENDING}`}>
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div className="min-w-0 flex-1">
-                        <p className="text-xs font-semibold text-indigo-700">
+                        <p className="text-xs font-medium text-slate-500">
                           {c.code} · {c.subTh}
                         </p>
                         <p className="font-semibold text-slate-900">{c.th}</p>
@@ -174,7 +156,7 @@ export default async function ReviewApplicationPage({ params, searchParams }: { 
                     </div>
 
                     <div className="mt-3 space-y-2">
-                      <p className="text-xs font-bold text-slate-500">สิ่งที่อคาเดมีส่งมา</p>
+                      <p className="text-xs font-medium text-slate-500">สิ่งที่อคาเดมีส่งมา</p>
                       {auto[c.code] && <AutoCheckBox check={auto[c.code]} />}
                       {e.note && <p className="whitespace-pre-line rounded-xl bg-slate-50 px-3 py-2 text-sm text-slate-700">{e.note}</p>}
                       {e.documents.length > 0 && (
@@ -215,7 +197,7 @@ export default async function ReviewApplicationPage({ params, searchParams }: { 
                       <input type="hidden" name="id" value={app.id} />
                       <ConfirmSubmit
                         message={`ให้ผ่านทั้ง ${tally("PENDING")} ข้อที่ยังรอตรวจใช่ไหม? (ข้อที่ตรวจแล้วไม่เปลี่ยน)`}
-                        className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-emerald-50 px-3 py-2.5 text-sm font-bold text-emerald-700 ring-1 ring-emerald-200 hover:bg-emerald-100"
+                        className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-emerald-50 px-3 py-2.5 text-sm font-semibold text-emerald-700 ring-1 ring-emerald-200 hover:bg-emerald-100"
                       >
                         <CheckCheck className="h-4 w-4" />
                         ผ่านทุกข้อที่ยังรอตรวจ ({tally("PENDING")})
@@ -254,7 +236,7 @@ export default async function ReviewApplicationPage({ params, searchParams }: { 
                         <textarea name="note" rows={2} placeholder="ข้อความแสดงความยินดีถึงอคาเดมี (ไม่บังคับ)" className={`${fieldClass} py-2`} />
                         <ConfirmSubmit
                           message={`อนุมัติและออกใบอนุญาต FAT ${LEVEL_META[app.level].label} ให้ ${app.academy.nameEn} ใช่ไหม?`}
-                          className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2.5 text-sm font-bold text-white hover:bg-emerald-700"
+                          className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"
                         >
                           <ShieldCheck className="h-4 w-4" />
                           อนุมัติ
@@ -290,7 +272,7 @@ export default async function ReviewApplicationPage({ params, searchParams }: { 
                       <ResultForm action={requestFix} className="space-y-2">
                         <input type="hidden" name="id" value={app.id} />
                         <textarea name="note" rows={2} placeholder="ข้อความรวมถึงอคาเดมี (ไม่บังคับ) เช่น กำหนดส่งกลับ" className={`${fieldClass} py-2`} />
-                        <button type="submit" className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-amber-500 px-3 py-2.5 text-sm font-bold text-white hover:bg-amber-600">
+                        <button type="submit" className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-amber-500 px-3 py-2.5 text-sm font-semibold text-white hover:bg-amber-600">
                           <Send className="h-4 w-4" />
                           ส่งกลับให้แก้ไข
                         </button>
@@ -308,7 +290,7 @@ export default async function ReviewApplicationPage({ params, searchParams }: { 
                       <ResultForm action={rejectApplication} className="space-y-2">
                         <input type="hidden" name="id" value={app.id} />
                         <textarea name="note" rows={3} required placeholder="เหตุผล (แจ้งให้อคาเดมีทราบ)" className={`${fieldClass} py-2`} />
-                        <ConfirmSubmit message="ยืนยันไม่อนุมัติใบสมัครนี้?" className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-red-600 px-3 py-2.5 text-sm font-bold text-white hover:bg-red-700">
+                        <ConfirmSubmit message="ยืนยันไม่อนุมัติใบสมัครนี้?" className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-red-600 px-3 py-2.5 text-sm font-semibold text-white hover:bg-red-700">
                           <XCircle className="h-4 w-4" />
                           ไม่อนุมัติ
                         </ConfirmSubmit>

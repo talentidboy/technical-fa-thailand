@@ -56,17 +56,14 @@ export default async function AcademyAccountsPage({ searchParams }: { searchPara
 
   return (
     <>
-      <PageHeader title="บัญชีอคาเดมี" description="บัญชีที่อคาเดมีใช้เข้าสู่ระบบเพื่อดูแลข้อมูลของตัวเอง · อนุมัติคำขอ สร้างบัญชีให้ หรือตั้งรหัสผ่านใหม่เมื่อลืมรหัส" />
+      <PageHeader title="บัญชีอคาเดมี" description="บัญชีที่อคาเดมีใช้เข้าสู่ระบบเพื่อดูแลข้อมูลของตัวเอง" />
       <PageBody>
-        <Card title={`คำขอสิทธิ์ดูแลอคาเดมี — รอตรวจสอบ (${pending.length})`} icon={Inbox} tone={pending.length ? "amber" : "sky"} flush>
+        <Card title={`คำขอสิทธิ์ดูแลอคาเดมี — รอตรวจสอบ (${pending.length})`} icon={Inbox} flush>
           {pending.length === 0 ? (
-            <div className="px-5 py-4 text-sm">
-              <p className="flex items-center gap-2 font-semibold text-emerald-700">
-                <Check className="h-4 w-4" />
-                ไม่มีคำขอที่รออนุมัติ
-              </p>
-              <p className="mt-1 text-xs text-slate-500">คำขอจะมาที่นี่เมื่อมีคนสมัครขอดูแลอคาเดมีที่มีในทะเบียนแล้ว ส่วนอคาเดมีใหม่ที่สมัครเองใช้งานได้ทันที ไม่ต้องอนุมัติ</p>
-            </div>
+            <p className="flex items-center gap-2 px-5 py-4 text-sm text-slate-600">
+              <Check className="h-4 w-4 text-emerald-600" />
+              ไม่มีคำขอที่รออนุมัติ
+            </p>
           ) : (
             <ul className="divide-y divide-slate-100">
               {pending.map((m) => {
@@ -75,8 +72,8 @@ export default async function AcademyAccountsPage({ searchParams }: { searchPara
                   <li key={m.id} className="grid gap-4 px-5 py-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_17rem]">
                     {/* ผู้ขอ */}
                     <div className="min-w-0">
-                      <p className="text-xs font-bold text-slate-500">ผู้ขอสิทธิ์</p>
-                      <p className="mt-0.5 font-bold text-slate-900">
+                      <p className="text-xs font-medium text-slate-500">ผู้ขอสิทธิ์</p>
+                      <p className="mt-0.5 font-semibold text-slate-900">
                         {m.name}
                         {m.position && <span className="font-normal text-slate-500"> · {m.position}</span>}
                       </p>
@@ -84,13 +81,13 @@ export default async function AcademyAccountsPage({ searchParams }: { searchPara
                         {m.user.email}
                         {m.phone && ` · ${m.phone}`}
                       </p>
-                      {m.note && <p className="mt-2 whitespace-pre-line rounded-xl bg-slate-50 px-3 py-2 text-sm text-slate-700">“{m.note}”</p>}
+                      {m.note && <p className="mt-2 whitespace-pre-line rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-700">“{m.note}”</p>}
                       <p className="mt-1.5 text-xs text-slate-400">ส่งคำขอ {thaiDate(m.createdAt)}</p>
                     </div>
 
                     {/* ข้อมูลสำหรับตรวจสอบ */}
-                    <div className="min-w-0 rounded-xl bg-amber-50/60 p-3 ring-1 ring-amber-200">
-                      <p className="text-xs font-bold text-amber-800">ตรวจสอบก่อนอนุมัติ</p>
+                    <div className="min-w-0 rounded-lg bg-slate-50 p-3 ring-1 ring-slate-200">
+                      <p className="text-xs font-medium text-slate-500">ตรวจสอบก่อนอนุมัติ</p>
                       <p className="mt-1 text-sm">
                         ขอดูแล{" "}
                         <Link href={`/academies/manage/${m.academy.id}`} className={btn.link}>
@@ -100,7 +97,7 @@ export default async function AcademyAccountsPage({ searchParams }: { searchPara
                       </p>
                       {(m.academy.contactName || m.academy.phone || m.academy.email) ? (
                         <p className="mt-1.5 flex items-start gap-1.5 text-xs text-slate-700">
-                          <Phone className="mt-0.5 h-3.5 w-3.5 flex-none text-amber-600" />
+                          <Phone className="mt-0.5 h-3.5 w-3.5 flex-none text-slate-400" />
                           <span>
                             ติดต่อในทะเบียน: {[m.academy.contactName, m.academy.phone, m.academy.email].filter(Boolean).join(" · ")}
                             <span className="block text-slate-500">โทรยืนยันกับผู้ติดต่อนี้ได้ว่าผู้ขอเป็นผู้ดูแลจริง</span>
@@ -109,7 +106,7 @@ export default async function AcademyAccountsPage({ searchParams }: { searchPara
                       ) : (
                         <p className="mt-1.5 text-xs text-slate-500">ไม่มีข้อมูลติดต่อในทะเบียน</p>
                       )}
-                      <p className={`mt-1.5 text-xs ${managers.length ? "font-semibold text-amber-800" : "text-slate-500"}`}>
+                      <p className={`mt-1.5 text-xs ${managers.length ? "font-medium text-amber-800" : "text-slate-500"}`}>
                         {managers.length ? `อคาเดมีนี้มีผู้ดูแลแล้ว ${managers.length} คน: ${managers.map((x) => x.user.email).join(", ")}` : "อคาเดมีนี้ยังไม่มีผู้ดูแลในระบบ"}
                       </p>
                     </div>
@@ -119,13 +116,13 @@ export default async function AcademyAccountsPage({ searchParams }: { searchPara
                       <ResultForm action={decideMember} quiet>
                         <input type="hidden" name="id" value={m.id} />
                         <input type="hidden" name="decision" value="APPROVE" />
-                        <button type="submit" className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2.5 text-sm font-bold text-white hover:bg-emerald-700">
+                        <button type="submit" className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-3 text-sm font-medium text-white hover:bg-emerald-700">
                           <Check className="h-4 w-4" />
                           อนุมัติสิทธิ์
                         </button>
                       </ResultForm>
-                      <details className="rounded-xl bg-white ring-1 ring-red-200 open:bg-red-50">
-                        <summary className="cursor-pointer px-3 py-2 text-center text-sm font-bold text-red-600">ไม่อนุมัติ</summary>
+                      <details className="rounded-lg bg-white ring-1 ring-red-200 open:bg-red-50">
+                        <summary className="cursor-pointer px-3 py-2 text-center text-sm font-medium text-red-600">ไม่อนุมัติ</summary>
                         <ResultForm action={decideMember} className="space-y-2 px-3 pb-3">
                           <input type="hidden" name="id" value={m.id} />
                           <input type="hidden" name="decision" value="REJECT" />
@@ -139,7 +136,7 @@ export default async function AcademyAccountsPage({ searchParams }: { searchPara
                               </option>
                             ))}
                           </select>
-                          <button type="submit" className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-red-600 px-3 py-2 text-sm font-bold text-white hover:bg-red-700">
+                          <button type="submit" className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-red-600 px-3 text-sm font-medium text-white hover:bg-red-700">
                             <X className="h-4 w-4" />
                             ยืนยันไม่อนุมัติ
                           </button>
@@ -162,9 +159,9 @@ export default async function AcademyAccountsPage({ searchParams }: { searchPara
           )}
         </Card>
 
-        <details className="overflow-hidden rounded-xl border border-t-4 border-slate-200 border-t-emerald-500 bg-white" open={!!initial}>
-          <summary className="flex cursor-pointer items-center gap-2 px-5 py-4 text-[15px] font-bold text-slate-900">
-            <Plus className="h-4.5 w-4.5 text-emerald-600" />
+        <details className="overflow-hidden rounded-xl border border-slate-200 bg-white" open={!!initial}>
+          <summary className="flex cursor-pointer items-center gap-2 px-5 py-3 text-sm font-semibold text-slate-900 hover:bg-slate-50">
+            <Plus className="h-4 w-4 text-slate-400" />
             สร้างบัญชีให้อคาเดมีในทะเบียน
           </summary>
           <ResultForm action={createAcademyAccount} resetOnSuccess successText="สร้างบัญชีแล้ว — แจ้งอีเมลและรหัสผ่านให้อคาเดมี" className="grid gap-4 border-t border-slate-100 p-5 sm:grid-cols-2">
@@ -203,7 +200,7 @@ export default async function AcademyAccountsPage({ searchParams }: { searchPara
           <Card
             title={`บัญชีทั้งหมด (${others.length})`}
             icon={Users}
-            tone="violet"
+           
             flush
             actions={
               <form action="/academies/manage/accounts" className="relative">
@@ -228,14 +225,14 @@ export default async function AcademyAccountsPage({ searchParams }: { searchPara
                   return (
                     <li key={m.id} className={`flex flex-wrap items-center gap-3 px-5 py-3.5 ${m.user.isActive ? "" : "bg-slate-50"}`}>
                       <div className="min-w-0 flex-1">
-                        <p className="text-sm font-bold text-slate-900">
+                        <p className="text-sm font-medium text-slate-900">
                           {m.name}
-                          <span className={`ml-2 rounded-full px-2 py-0.5 text-[11px] font-bold ${status?.tone ?? ""}`}>{status?.label ?? m.status}</span>
-                          {!m.user.isActive && <span className="ml-1 rounded-full bg-slate-200 px-2 py-0.5 text-[11px] font-bold text-slate-600">ระงับ</span>}
+                          <span className={`ml-2 rounded-full px-2 py-0.5 text-[11px] font-medium ${status?.tone ?? ""}`}>{status?.label ?? m.status}</span>
+                          {!m.user.isActive && <span className="ml-1 rounded-full bg-slate-200 px-2 py-0.5 text-[11px] font-medium text-slate-600">ระงับ</span>}
                         </p>
                         <p className="truncate text-xs text-slate-500">
                           {m.user.email} ·{" "}
-                          <Link href={`/academies/manage/${m.academy.id}`} className="font-semibold text-indigo-700 hover:underline">
+                          <Link href={`/academies/manage/${m.academy.id}`} className="font-medium text-slate-700 hover:underline">
                             {m.academy.nameEn}
                           </Link>
                           {m.user.lastLoginAt ? ` · เข้าใช้ล่าสุด ${thaiDate(m.user.lastLoginAt)}` : " · ยังไม่เคยเข้าใช้"}

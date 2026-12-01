@@ -6,7 +6,7 @@ import { getProvinceOptions } from "@/lib/thai-address";
 import { AUDIT_ACTIONS } from "@/lib/audit-actions";
 import { LEVEL_META, LICENCE_STATUS, currentLicence, daysUntil, isLevel, levelRank, licenceState, showPublicly, thaiDate } from "@/lib/academy";
 import { APPLICATION_KINDS, APPLICATION_STATUS, MEMBER_STATUS } from "@/lib/academy-portal";
-import { LICENCE_LEVELS, POSITIONS, STAFF_ROLES, teamCheck } from "@/lib/academy-checks";
+import { LICENCE_LEVELS, POSITIONS, STAFF_ROLES, autoChecks, teamCheck } from "@/lib/academy-checks";
 import { loadStaff, loadTeams } from "@/lib/academy-data";
 import { ResultForm } from "@/components/ResultForm";
 import { ConfirmSubmit } from "@/components/ConfirmSubmit";
@@ -22,15 +22,8 @@ import { BadgeCheck, Building2, CheckCircle2, ExternalLink, Eye, EyeOff, FileChe
 const TABS = ["overview", "info", "licences", "people", "applications", "accounts", "history"] as const;
 type Tab = (typeof TABS)[number];
 
-// บอกว่าแท็บนี้ใช้ทำอะไร
-const TAB_HINT: Partial<Record<Tab, string>> = {
-  info: "แก้ชื่อ จังหวัด และข้อมูลติดต่อ แล้วกด “บันทึกข้อมูล” ท้ายฟอร์ม",
-  licences: "ต่ออายุ เปลี่ยนระดับ หรือพักใช้ใบอนุญาต และดูใบเก่าย้อนหลัง",
-  people: "รายชื่อที่อคาเดมีกรอกเองในระบบ ดูได้อย่างเดียว",
-  applications: "ใบสมัครที่อคาเดมีนี้ส่งผ่านระบบ กดรายการเพื่อเปิดตรวจ",
-  accounts: "บัญชีที่อคาเดมีนี้ใช้เข้าสู่ระบบ",
-  history: "ใครแก้ไขอะไรของอคาเดมีนี้ เมื่อไร",
-};
+// ชื่อเกณฑ์ที่ระบบตรวจได้เองจากรายชื่อบุคลากร/ทีม (รหัสตามตารางเกณฑ์)
+const CHECK_LABEL: Record<string, string> = { "1.1.3": "หัวหน้าอคาเดมี", "1.3.1": "ผู้ฝึกสอน", "1.6.1": "ทีม / นักกีฬา", "1.6.2": "นักกีฬาต่อทีม" };
 
 // หน้ารายละเอียดอคาเดมี (หลังบ้าน) — แยกเป็นแท็บ: ภาพรวม / ข้อมูล / ใบอนุญาต / บุคลากรและทีม / ใบสมัคร / บัญชีผู้ดูแล / ประวัติ
 export default async function AcademyManagePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string; do?: string; delete?: string }> }) {
@@ -74,6 +67,17 @@ export default async function AcademyManagePage({ params, searchParams }: { para
   const tabHref = (t: Tab) => (t === "overview" ? base : `${base}?tab=${t}`);
   const days = active?.expiresAt ? daysUntil(active.expiresAt, now) : null;
   const firstSubmitted = academy.applications.find((a) => a.status === "SUBMITTED");
+  const checkLevel = isLevel(current?.level) ? current!.level : null;
+  const checks = checkLevel
+    ? Object.entries(
+        autoChecks(
+          checkLevel,
+          staff.map((s) => ({ name: s.name, role: s.role, licence: s.licence, verifiedLicence: s.verifiedLicence })),
+          teams.map((t) => ({ name: t.name, ageGroup: t.ageGroup, players: t.players })),
+        ),
+      )
+    : [];
+  const checksOk = checks.filter(([, c]) => c.ok).length;
 
   // สิ่งที่ควรทำต่อกับอคาเดมีนี้ เรียงตามความเร่งด่วน (ใบที่ถูกแทนที่แล้วมีแถบ orphanBanner ของตัวเอง)
   const nextSteps: { text: string; href: string; action: string; urgent?: boolean }[] = [
@@ -97,7 +101,7 @@ export default async function AcademyManagePage({ params, searchParams }: { para
       </p>
       <ResultForm action={reactivateLicence} quiet>
         <input type="hidden" name="id" value={orphaned.id} />
-        <button type="submit" className="inline-flex items-center gap-1.5 rounded-md bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-700">
+        <button type="submit" className={btn.primary}>
           <RotateCcw className="h-4 w-4" />
           คืนสถานะใบนี้เป็นมีผล
         </button>
@@ -148,118 +152,153 @@ export default async function AcademyManagePage({ params, searchParams }: { para
 
       <PageBody>
         {(tab === "overview" || tab === "licences") && orphanBanner}
-        {TAB_HINT[tab] && <p className="text-sm text-slate-600">{TAB_HINT[tab]}</p>}
 
-        {tab === "overview" && (nextSteps.length === 0 ? (
-          !orphaned && (
-            <p className="flex items-center gap-2 rounded-xl bg-emerald-50 px-5 py-3.5 text-sm font-semibold text-emerald-800 ring-1 ring-emerald-200">
-              <CheckCircle2 className="h-4 w-4 flex-none" />
-              อคาเดมีนี้เรียบร้อย ไม่มีอะไรต้องทำ
-            </p>
-          )
-        ) : (
-          <section aria-label="สิ่งที่ควรทำต่อ" className="rounded-xl bg-white p-4 ring-1 ring-slate-200">
-            <h2 className="font-bold text-slate-900">สิ่งที่ควรทำต่อ</h2>
-            <ul className="mt-2 divide-y divide-slate-100">
+        {tab === "overview" && nextSteps.length > 0 && (
+          <section aria-label="สิ่งที่ควรทำต่อ" className="overflow-hidden rounded-xl border border-amber-200 bg-white">
+            <h2 className="border-b border-amber-100 bg-amber-50 px-5 py-2.5 text-sm font-semibold text-amber-900">สิ่งที่ควรทำต่อ ({nextSteps.length})</h2>
+            <ul className="divide-y divide-slate-100">
               {nextSteps.map((s) => (
-                <li key={s.text} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 py-2.5 text-sm">
-                  <span className="flex min-w-0 items-center gap-2 text-slate-700">
-                    <TriangleAlert className={`h-4 w-4 flex-none ${s.urgent ? "text-red-500" : "text-amber-500"}`} />
+                <li key={s.text} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 px-5 py-2.5 text-sm">
+                  <span className="flex min-w-0 items-center gap-2 text-slate-800">
+                    <span className={`h-2 w-2 flex-none rounded-full ${s.urgent ? "bg-red-500" : "bg-amber-400"}`} />
                     {s.text}
                   </span>
-                  <Link href={s.href} className={`${s.urgent ? btn.primary : btn.secondary} whitespace-nowrap px-3 py-1.5 text-xs`}>
+                  <Link href={s.href} className={`${s.urgent ? btn.primary : btn.secondary} h-8 px-3 text-xs`}>
                     {s.action}
                   </Link>
                 </li>
               ))}
             </ul>
           </section>
-        ))}
+        )}
 
         {tab === "overview" && (
-          <div className="grid gap-6 lg:grid-cols-3">
-            <Card title="ใบอนุญาตปัจจุบัน" icon={BadgeCheck} tone="amber" className="lg:col-span-2" actions={<Link href={tabHref("licences")} className={`${btn.link} text-xs`}>จัดการใบอนุญาต</Link>}>
-              {current ? (
-                <dl className="grid gap-4 sm:grid-cols-4">
-                  <div>
-                    <dt className="text-xs text-slate-500">ระดับ</dt>
-                    <dd className="mt-1">
-                      <LevelBadge level={current.level} tier={current.tier} />
-                    </dd>
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+            <div className="min-w-0 space-y-6">
+              <Card title="ใบอนุญาตปัจจุบัน" icon={BadgeCheck} actions={<Link href={tabHref("licences")} className={`${btn.link} text-xs`}>จัดการใบอนุญาต</Link>}>
+                {current ? (
+                  <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+                    <div>
+                      <dt className="text-xs text-slate-500">ระดับ</dt>
+                      <dd className="mt-1">
+                        <LevelBadge level={current.level} tier={current.tier} />
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-xs text-slate-500">เลขที่</dt>
+                      <dd className="mt-1 text-sm font-medium text-slate-900">{current.licenceNo ?? "-"}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-xs text-slate-500">วันที่อนุมัติ</dt>
+                      <dd className="mt-1 text-sm font-medium text-slate-900">{thaiDate(current.approvedAt)}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-xs text-slate-500">วันหมดอายุ</dt>
+                      <dd className="mt-1 text-sm font-medium text-slate-900">
+                        {current.expiresAt ? thaiDate(current.expiresAt) : "ไม่ระบุ"}
+                        {days !== null && <span className={`block text-xs font-normal ${days < 0 ? "text-red-600" : days <= 60 ? "text-amber-700" : "text-slate-500"}`}>{days < 0 ? `หมดอายุแล้ว ${-days} วัน` : `อีก ${days} วัน`}</span>}
+                      </dd>
+                    </div>
+                  </dl>
+                ) : (
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <p className="text-sm text-slate-500">ยังไม่มีใบอนุญาตที่มีผล</p>
+                    <Link href={tabHref("licences")} className={btn.primary}>
+                      ออกใบอนุญาต
+                    </Link>
                   </div>
-                  <div>
-                    <dt className="text-xs text-slate-500">เลขที่</dt>
-                    <dd className="mt-1 text-sm font-semibold text-slate-900">{current.licenceNo ?? "-"}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-xs text-slate-500">อนุมัติ</dt>
-                    <dd className="mt-1 text-sm font-semibold text-slate-900">{thaiDate(current.approvedAt)}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-xs text-slate-500">หมดอายุ</dt>
-                    <dd className="mt-1 text-sm font-semibold text-slate-900">
-                      {current.expiresAt ? thaiDate(current.expiresAt) : "ไม่ระบุ"}
-                      {days !== null && <span className={`block text-xs font-normal ${days < 0 ? "text-red-600" : days <= 60 ? "text-amber-700" : "text-slate-500"}`}>{days < 0 ? `หมดอายุแล้ว ${-days} วัน` : `อีก ${days} วัน`}</span>}
-                    </dd>
-                  </div>
-                </dl>
-              ) : (
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <p className="text-sm text-slate-500">ยังไม่มีใบอนุญาตที่มีผล</p>
-                  <Link href={tabHref("licences")} className={btn.primary}>
-                    ออกใบอนุญาต
-                  </Link>
-                </div>
+                )}
+              </Card>
+
+              {checkLevel && (
+                <Card
+                  title={
+                    <>
+                      ตรวจตามเกณฑ์ระดับ {LEVEL_META[checkLevel].label}
+                      <span className={`ml-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${checksOk === checks.length ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-800"}`}>
+                        ผ่าน {checksOk}/{checks.length}
+                      </span>
+                    </>
+                  }
+                  icon={CheckCircle2}
+                  flush
+                  actions={<Link href={tabHref("people")} className={`${btn.link} text-xs`}>ดูบุคลากรและทีม</Link>}
+                >
+                  <ul className="divide-y divide-slate-100">
+                    {checks.map(([code, c]) => (
+                      <li key={code} className="flex items-start gap-3 px-5 py-3 text-sm">
+                        {c.ok ? <CheckCircle2 className="mt-0.5 h-4 w-4 flex-none text-emerald-600" /> : <TriangleAlert className="mt-0.5 h-4 w-4 flex-none text-amber-500" />}
+                        <span className="w-28 flex-none font-medium text-slate-900">{CHECK_LABEL[code] ?? code}</span>
+                        <span className="min-w-0 flex-1 text-slate-600">{c.detail}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="border-t border-slate-100 px-5 py-2.5 text-xs text-slate-500">ตรวจจากรายชื่อบุคลากรและทีมที่อคาเดมีกรอกในระบบ ใช้ประกอบการพิจารณาเท่านั้น</p>
+                </Card>
               )}
-            </Card>
-            <Card title="การแสดงผลบนหน้าสาธารณะ" icon={Globe} tone="emerald">
-              <p className="text-sm text-slate-600">{showPublicly(academy.active, state) ? "แสดงอยู่บนแผนที่และทำเนียบ" : academy.active ? "ไม่แสดง (ไม่มีใบอนุญาตที่มีผล)" : "ปิดการแสดงไว้"}</p>
-              <ResultForm action={toggleAcademyActive} quiet className="mt-3">
-                <input type="hidden" name="id" value={academy.id} />
-                <button type="submit" className={btn.secondary}>
-                  {academy.active ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                  {academy.active ? "ปิดการแสดงบนหน้าสาธารณะ" : "เปิดการแสดงบนหน้าสาธารณะ"}
-                </button>
-              </ResultForm>
-            </Card>
-            <Card title="ติดต่อ (ใช้ภายใน)" icon={Phone} tone="violet" actions={<Link href={tabHref("info")} className={`${btn.link} text-xs`}>แก้ไข</Link>}>
-              <dl className="space-y-2 text-sm">
-                {[
-                  ["ผู้ประสานงาน", academy.contactName],
-                  ["เบอร์โทร", academy.phone],
-                  ["อีเมล", academy.email],
-                  ["สโมสรต้นสังกัด", academy.parentClub],
-                ].map(([k, v]) => (
-                  <div key={k} className="flex justify-between gap-3">
-                    <dt className="text-slate-500">{k}</dt>
-                    <dd className="truncate text-right font-medium text-slate-900">{v || "-"}</dd>
-                  </div>
-                ))}
-              </dl>
-            </Card>
-            <Card title="ข้อมูลที่อคาเดมีกรอกเองในระบบ" icon={LayoutGrid} className="lg:col-span-2">
-              <dl className="grid gap-3 sm:grid-cols-4">
-                {[
-                  { k: "บัญชีผู้ดูแล", v: academy.members.length, sub: pendingMembers ? `รออนุมัติ ${pendingMembers}` : null, t: "accounts" as const },
-                  { k: "บุคลากร", v: staff.length, sub: null, t: "people" as const },
-                  { k: "ทีม / นักเตะ", v: `${teams.length} / ${players}`, sub: null, t: "people" as const },
-                  { k: "ใบสมัคร", v: academy.applications.length, sub: academy.applications[0] ? APPLICATION_STATUS[academy.applications[0].status]?.label : null, t: "applications" as const },
-                ].map((d) => (
-                  <Link key={d.k} href={tabHref(d.t)} className="rounded-md border border-slate-200 p-3 hover:border-slate-400">
-                    <dt className="text-xs text-slate-500">{d.k}</dt>
-                    <dd className="mt-1 text-lg font-semibold text-slate-900">{d.v}</dd>
-                    {d.sub && <dd className="text-xs text-amber-700">{d.sub}</dd>}
-                  </Link>
-                ))}
-              </dl>
-            </Card>
-            <Card title="แก้ไขล่าสุด" icon={History} tone="ink" flush className="lg:col-span-3" actions={<Link href={tabHref("history")} className={`${btn.link} text-xs`}>ทั้งหมด</Link>}>
-              {logs.length === 0 ? <Empty>ยังไม่มีการแก้ไข</Empty> : <LogList logs={logs} />}
-            </Card>
-            <Link href={`${tabHref("info")}&delete=1#delete`} className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-red-600 lg:col-span-3">
-              <Trash2 className="h-3.5 w-3.5" />
-              ต้องการลบอคาเดมีนี้
-            </Link>
+
+              <Card title="แก้ไขล่าสุด" icon={History} flush actions={<Link href={tabHref("history")} className={`${btn.link} text-xs`}>ทั้งหมด</Link>}>
+                {logs.length === 0 ? <Empty>ยังไม่มีการแก้ไข</Empty> : <LogList logs={logs} />}
+              </Card>
+            </div>
+
+            <div className="space-y-6">
+              <Card title="ติดต่อ" icon={Phone} actions={<Link href={tabHref("info")} className={`${btn.link} text-xs`}>แก้ไข</Link>}>
+                <dl className="space-y-2.5 text-sm">
+                  {[
+                    ["ผู้ประสานงาน", academy.contactName],
+                    ["เบอร์โทร", academy.phone],
+                    ["อีเมล", academy.email],
+                    ["สโมสรต้นสังกัด", academy.parentClub],
+                  ].map(([k, v]) => (
+                    <div key={k}>
+                      <dt className="text-xs text-slate-500">{k}</dt>
+                      <dd className="truncate font-medium text-slate-900">{v || "-"}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </Card>
+
+              <Card title="หน้าสาธารณะ" icon={Globe}>
+                <p className="flex items-center gap-2 text-sm text-slate-700">
+                  <span className={`h-2 w-2 flex-none rounded-full ${showPublicly(academy.active, state) ? "bg-emerald-500" : "bg-slate-300"}`} />
+                  {showPublicly(academy.active, state) ? "แสดงอยู่บนแผนที่และทำเนียบ" : academy.active ? "ไม่แสดง (ไม่มีใบอนุญาตที่มีผล)" : "ปิดการแสดงไว้"}
+                </p>
+                <ResultForm action={toggleAcademyActive} quiet className="mt-3">
+                  <input type="hidden" name="id" value={academy.id} />
+                  <button type="submit" className={`${btn.secondary} w-full`}>
+                    {academy.active ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    {academy.active ? "ปิดการแสดงบนหน้าสาธารณะ" : "เปิดการแสดงบนหน้าสาธารณะ"}
+                  </button>
+                </ResultForm>
+              </Card>
+
+              <Card title="ข้อมูลที่อคาเดมีกรอกเอง" icon={LayoutGrid} flush>
+                <ul className="divide-y divide-slate-100 text-sm">
+                  {[
+                    { k: "บัญชีผู้ดูแล", v: academy.members.length, sub: pendingMembers ? `รออนุมัติ ${pendingMembers}` : null, t: "accounts" as const },
+                    { k: "บุคลากร", v: staff.length, sub: null, t: "people" as const },
+                    { k: "ทีม / นักเตะ", v: `${teams.length} / ${players}`, sub: null, t: "people" as const },
+                    { k: "ใบสมัคร", v: academy.applications.length, sub: academy.applications[0] ? APPLICATION_STATUS[academy.applications[0].status]?.label : null, t: "applications" as const },
+                  ].map((d) => (
+                    <li key={d.k}>
+                      <Link href={tabHref(d.t)} className="flex items-center justify-between gap-3 px-5 py-2.5 hover:bg-slate-50">
+                        <span className="text-slate-600">
+                          {d.k}
+                          {d.sub && <span className="block text-xs text-amber-700">{d.sub}</span>}
+                        </span>
+                        <span className="font-semibold tabular-nums text-slate-900">{d.v}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </Card>
+
+              <Link href={`${tabHref("info")}&delete=1#delete`} className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-red-600">
+                <Trash2 className="h-3.5 w-3.5" />
+                ลบอคาเดมีนี้
+              </Link>
+            </div>
           </div>
         )}
 
@@ -323,7 +362,7 @@ export default async function AcademyManagePage({ params, searchParams }: { para
 
         {tab === "licences" && (
           <>
-            <Card title="จัดการใบอนุญาต" icon={Gavel} tone="amber">
+            <Card title="จัดการใบอนุญาต" icon={Gavel}>
               {active ? (
                 <>
                   <p className="text-sm text-slate-600">
@@ -361,7 +400,7 @@ export default async function AcademyManagePage({ params, searchParams }: { para
                 </>
               )}
             </Card>
-            <Card title={`ประวัติใบอนุญาต (${licences.length})`} icon={History} tone="amber" flush>
+            <Card title={`ประวัติใบอนุญาต (${licences.length})`} icon={History} flush>
               {licences.length === 0 ? (
                 <Empty>ยังไม่มีใบอนุญาต</Empty>
               ) : (
@@ -411,7 +450,7 @@ export default async function AcademyManagePage({ params, searchParams }: { para
 
         {tab === "people" && (
           <div className="grid gap-6 lg:grid-cols-2">
-            <Card title={`บุคลากร (${staff.length})`} icon={Users} tone="violet" flush>
+            <Card title={`บุคลากร (${staff.length})`} icon={Users} flush>
               {staff.length === 0 ? (
                 <Empty>อคาเดมียังไม่ได้กรอกรายชื่อบุคลากร</Empty>
               ) : (
@@ -445,7 +484,7 @@ export default async function AcademyManagePage({ params, searchParams }: { para
                 </ul>
               )}
             </Card>
-            <Card title={`ทีมและนักเตะ (${teams.length} ทีม · ${players} คน)`} icon={Shirt} tone="emerald" flush>
+            <Card title={`ทีมและนักเตะ (${teams.length} ทีม · ${players} คน)`} icon={Shirt} flush>
               {academy.playerConsentAt && (
                 <p className="border-b border-slate-100 px-5 py-2 text-xs text-slate-500">
                   ยืนยันความยินยอม PDPA โดย {academy.playerConsentBy} · {thaiDate(academy.playerConsentAt)}
@@ -537,7 +576,7 @@ export default async function AcademyManagePage({ params, searchParams }: { para
           <Card
             title={`บัญชีผู้ดูแล (${academy.members.length})`}
             icon={UserCheck}
-            tone="violet"
+           
             flush
             actions={
               <Link href={`/academies/manage/accounts?academy=${academy.id}`} className={`${btn.link} text-xs`}>
@@ -571,7 +610,7 @@ export default async function AcademyManagePage({ params, searchParams }: { para
         )}
 
         {tab === "history" && (
-          <Card title="ประวัติการแก้ไข" icon={History} tone="ink" flush>
+          <Card title="ประวัติการแก้ไข" icon={History} flush>
             {logs.length === 0 ? <Empty>ยังไม่มีการแก้ไข</Empty> : <LogList logs={logs} />}
           </Card>
         )}

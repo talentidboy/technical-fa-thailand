@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { AUDIT_ACTIONS } from "@/lib/audit-actions";
 import { Card, Empty, PageBody, PageHeader, btn, input } from "@/components/academy/ManageUi";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { AutoSubmitForm } from "@/components/AutoSubmitForm";
 
 const PAGE = 50;
 
@@ -20,9 +21,9 @@ export default async function ActivityPage({ searchParams }: { searchParams: Pro
 
   return (
     <>
-      <PageHeader title="บันทึกการแก้ไข" description={`${total.toLocaleString()} รายการ · ทุกการเพิ่ม แก้ไข ลบ อนุมัติ ถูกบันทึกพร้อมผู้ทำรายการ`} />
+      <PageHeader title="บันทึกการแก้ไข" description={`${total.toLocaleString()} รายการ · ใครทำอะไร เมื่อไร`} />
       <PageBody>
-        <form action="/academies/manage/activity" className="flex flex-wrap gap-2">
+        <AutoSubmitForm className="flex flex-wrap gap-2">
           <select name="action" defaultValue={action ?? ""} aria-label="ประเภท" className={`${input} w-auto`}>
             <option value="">ทุกประเภท</option>
             {types.map((t) => (
@@ -31,11 +32,8 @@ export default async function ActivityPage({ searchParams }: { searchParams: Pro
               </option>
             ))}
           </select>
-          <button type="submit" className={btn.primary}>
-            แสดงรายการ
-          </button>
-        </form>
-        <Card flush tone="ink">
+        </AutoSubmitForm>
+        <Card flush>
           {logs.length === 0 ? (
             <Empty>ยังไม่มีรายการ</Empty>
           ) : (
