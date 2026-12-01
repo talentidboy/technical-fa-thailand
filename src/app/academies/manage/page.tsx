@@ -6,12 +6,12 @@ import { ACADEMY_LEVELS, LEVEL_META, daysUntil, isLevel, showPublicly, thaiDate 
 import { APPLICATION_KINDS } from "@/lib/academy-portal";
 import { loadAcademies } from "@/lib/academy-data";
 import { issueCounts } from "@/lib/academy-issues";
-import { LevelBadge } from "@/components/academy/AcademyUi";
-import { Card, Empty, PageBody, PageHeader, btn, input } from "@/components/academy/ManageUi";
+import { Card, Empty, LevelMark, PageBody, PageHeader, btn, input } from "@/components/academy/ManageUi";
 import { MultiSeriesBarChart } from "@/components/DashboardCharts";
+import { Coin, LEVEL_TEXT } from "@/components/academy/PortalUi";
 import { CumulativeChart } from "@/components/academy/CumulativeChart";
 import { ProvinceMap, provinceCodeByName } from "@/components/ProvinceMap";
-import { BarChart3, CheckCircle2, ChevronRight, Download, History, ListTodo, MapPin, Plus, Search, ShieldCheck, TrendingUp, TriangleAlert } from "lucide-react";
+import { BarChart3, CheckCircle2, ChevronRight, Download, History, ListTodo, MapPin, Plus, Search, TrendingUp, TriangleAlert } from "lucide-react";
 
 const LEGACY = ["q", "level", "state", "province", "issue", "page"];
 const QUEUE_LIMIT = 12;
@@ -181,18 +181,59 @@ export default async function ManageDashboard({ searchParams }: { searchParams: 
         }
       />
       <PageBody>
-        {/* ตัวเลขสำคัญ — กดเพื่อไปหน้านั้น · ช่องที่มีงานค้างมีจุดสีเหลือง */}
-        <section aria-label="ตัวเลขสำคัญ" className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          {kpis.map((k) => (
-            <Link key={k.label} href={k.href} className="group rounded-xl border border-slate-200 bg-white p-4 transition-colors hover:border-slate-300 sm:p-5">
-              <span className="flex items-center justify-between gap-2 text-sm text-slate-500">
-                {k.label}
-                {k.alert ? <span className="h-2 w-2 flex-none rounded-full bg-amber-500" /> : <ChevronRight className="h-4 w-4 flex-none text-slate-300 group-hover:text-slate-500" />}
-              </span>
-              <span className="mt-2 block text-3xl font-semibold tabular-nums tracking-tight text-slate-900">{k.value.toLocaleString()}</span>
-              <span className="mt-1 block truncate text-xs text-slate-500">{k.sub}</span>
-            </Link>
-          ))}
+        {/* สรุปทำเนียบ: จำนวนทั้งหมด + เหรียญแต่ละระดับ · ขวา: งานที่ต้องดู */}
+        <section aria-label="สรุป" className="grid gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+          <div className="rounded-xl border border-slate-200 bg-white">
+            <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3">
+              <h2 className="text-sm font-semibold text-slate-900">อคาเดมีบนทำเนียบ</h2>
+              <Link href="/academies/manage/academies" className={`${btn.link} text-xs`}>
+                ดูทะเบียนทั้งหมด
+              </Link>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-4">
+              <div className="border-b border-slate-100 px-5 py-4 sm:border-b-0 sm:border-r">
+                <p className="text-4xl font-semibold tabular-nums tracking-tight text-slate-900">{listed.length.toLocaleString()}</p>
+                <p className="mt-1 text-xs text-slate-500">แห่ง · ในทะเบียน {rows.length.toLocaleString()}</p>
+                {unrated > 0 && (
+                  <Link href="/academies/manage/academies?level=PENDING" className="mt-1 inline-block text-xs text-sky-700 hover:underline">
+                    ยังไม่ระบุระดับ {unrated}
+                  </Link>
+                )}
+              </div>
+              {levels.map((l, i) => (
+                <Link
+                  key={l}
+                  href={`/academies/manage/academies?level=${l}`}
+                  className={`group flex items-center gap-3 px-5 py-4 transition-colors hover:bg-slate-50 ${i < levels.length - 1 ? "sm:border-r sm:border-slate-100" : ""} ${i === 0 ? "border-b border-slate-100 sm:border-b-0" : ""}`}
+                >
+                  <Coin level={l} className="h-8 w-11 flex-none" />
+                  <span>
+                    <span className="block text-2xl font-semibold tabular-nums leading-tight text-slate-900">{levelCount(l)}</span>
+                    <span className="block text-xs font-medium" style={{ color: LEVEL_TEXT[l] }}>
+                      {LEVEL_META[l].label}
+                      <span className="font-normal text-slate-400"> · {ratedTotal ? Math.round((levelCount(l) / ratedTotal) * 100) : 0}%</span>
+                    </span>
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </div>
+
+          <ul className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white">
+            {kpis.slice(1).map((k) => (
+              <li key={k.label}>
+                <Link href={k.href} className="group flex items-center gap-3 px-5 py-3 transition-colors hover:bg-slate-50">
+                  <span className={`h-2 w-2 flex-none rounded-full ${k.alert ? "bg-amber-500" : "bg-slate-200"}`} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm text-slate-700">{k.label}</span>
+                    <span className="block truncate text-xs text-slate-500">{k.sub}</span>
+                  </span>
+                  <span className={`text-xl font-semibold tabular-nums ${k.alert ? "text-slate-900" : "text-slate-400"}`}>{k.value.toLocaleString()}</span>
+                  <ChevronRight className="h-4 w-4 flex-none text-slate-300 group-hover:text-slate-500" />
+                </Link>
+              </li>
+            ))}
+          </ul>
         </section>
 
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
@@ -218,7 +259,7 @@ export default async function ManageDashboard({ searchParams }: { searchParams: 
                       <span className="min-w-0 flex-1">
                         <span className="flex min-w-0 items-center gap-2">
                           <span className="truncate font-medium text-slate-900">{q.academy}</span>
-                          {isLevel(q.level) && <LevelBadge level={q.level} />}
+                          {isLevel(q.level) && <LevelMark level={q.level} />}
                         </span>
                         <span className="block truncate text-xs text-slate-500">{q.detail}</span>
                       </span>
@@ -247,37 +288,6 @@ export default async function ManageDashboard({ searchParams }: { searchParams: 
           </Card>
 
           <div className="space-y-6">
-            {/* ระดับบนทำเนียบ */}
-            <Card title="ระดับบนทำเนียบ" icon={ShieldCheck}>
-              <div className="flex h-2.5 overflow-hidden rounded-full bg-slate-100" aria-hidden>
-                {levels.map((l) => (
-                  <span key={l} style={{ width: `${ratedTotal ? (levelCount(l) / ratedTotal) * 100 : 0}%`, background: LEVEL_META[l].hex }} />
-                ))}
-              </div>
-              <ul className="mt-4 space-y-1">
-                {levels.map((l) => (
-                  <li key={l}>
-                    <Link href={`/academies/manage/academies?level=${l}`} className="-mx-2 flex items-center gap-2.5 rounded-md px-2 py-1.5 text-sm hover:bg-slate-50">
-                      <span className="h-2.5 w-2.5 flex-none rounded-full" style={{ background: LEVEL_META[l].hex }} />
-                      <span className="flex-1 text-slate-700">{LEVEL_META[l].label}</span>
-                      <span className="font-semibold tabular-nums text-slate-900">{levelCount(l).toLocaleString()}</span>
-                      <span className="w-10 text-right text-xs tabular-nums text-slate-400">{ratedTotal ? Math.round((levelCount(l) / ratedTotal) * 100) : 0}%</span>
-                    </Link>
-                  </li>
-                ))}
-                {unrated > 0 && (
-                  <li>
-                    <Link href="/academies/manage/academies?level=PENDING" className="-mx-2 flex items-center gap-2.5 rounded-md px-2 py-1.5 text-sm hover:bg-slate-50">
-                      <span className="h-2.5 w-2.5 flex-none rounded-full bg-slate-300" />
-                      <span className="flex-1 text-slate-500">ยังไม่ระบุระดับ</span>
-                      <span className="font-semibold tabular-nums text-slate-900">{unrated.toLocaleString()}</span>
-                      <span className="w-10" />
-                    </Link>
-                  </li>
-                )}
-              </ul>
-            </Card>
-
             {/* ข้อมูลไม่ครบ: ไม่เร่งด่วน */}
             <Card title={issueTotal ? `ข้อมูลที่ควรตรวจสอบ (${issueTotal})` : "ข้อมูลที่ควรตรวจสอบ"} icon={TriangleAlert} flush>
               {issues.length === 0 ? (

@@ -61,7 +61,7 @@ module.exports = {
     check("ปุ่มอันดับจังหวัด → เลือกจังหวัดจากอันดับ", await until(async () => (await pub.getByRole("link", { name: /Bangkok Bronze Academy/ }).count()) >= 2, 5000));
     await pub.keyboard.press("Escape");
     await pub.getByRole("button", { name: "เกี่ยวกับโครงการ" }).click();
-    check("ปุ่มเกี่ยวกับโครงการ → เปิดกล่องข้อมูล", await pub.getByRole("dialog").getByText("2025 Edition", { exact: false }).isVisible());
+    check("ปุ่มเกี่ยวกับโครงการ → เปิดกล่องข้อมูล", await pub.getByRole("dialog").getByText("Academy Licensing คืออะไร", { exact: false }).first().isVisible());
     await pub.keyboard.press("Escape");
     check("กด Esc ปิดกล่องข้อมูล", (await pub.getByRole("dialog").count()) === 0);
     await pub.getByRole("button", { name: /^Bronze/ }).click();
@@ -279,6 +279,8 @@ module.exports = {
     await ad.goto(`${BASE}/academies/manage/applications`, { waitUntil: "networkidle" });
     await ad.getByRole("link", { name: /New Star Academy/ }).click();
     await ad.waitForURL(new RegExp(`/academies/manage/applications/${appId}$`));
+    // หน้าตรวจแสดงทีละหัวข้อ — ดูทุกข้อในหน้าเดียวเพื่อหาข้อที่ต้องการ
+    await ad.goto(`${BASE}/academies/manage/applications/${appId}?topic=all`, { waitUntil: "networkidle" });
     check("หน้าตรวจ: เห็นเอกสาร + บุคลากรที่ยืนยันใบอนุญาต", (await ad.getByRole("link", { name: /งบประมาณ 2569\.pdf/ }).count()) === 1 && (await ad.locator("aside").filter({ hasText: "AFC A" }).count()) === 1);
     const target = manual[1];
     const article = ad.locator(`[id="c-${target.criterion}"]`);

@@ -10,11 +10,10 @@ import { LICENCE_LEVELS, POSITIONS, STAFF_ROLES, autoChecks, teamCheck } from "@
 import { loadStaff, loadTeams } from "@/lib/academy-data";
 import { ResultForm } from "@/components/ResultForm";
 import { ConfirmSubmit } from "@/components/ConfirmSubmit";
-import { LevelBadge, StateChip } from "@/components/academy/AcademyUi";
 import { GENDERS } from "@/components/academy/TeamFields";
 import { ActionSwitch } from "@/components/academy/ActionSwitch";
 import { IssueLicenceForm, RevokeLicenceForm } from "@/components/academy/LicenceForms";
-import { Card, Empty, PageBody, PageHeader, TabLinks, btn, input } from "@/components/academy/ManageUi";
+import { Card, Empty, LevelMark, PageBody, RecordHeader, StateDot, TabLinks, btn, input } from "@/components/academy/ManageUi";
 import { deleteAcademy, deleteLicence, reactivateLicence, toggleAcademyActive, updateAcademy, updateLicence } from "../actions";
 import { AcademyFields, LicenceFields } from "../fields";
 import { BadgeCheck, Building2, CheckCircle2, ExternalLink, Eye, EyeOff, FileCheck2, Gavel, Globe, History, LayoutGrid, Phone, RotateCcw, Save, Shirt, Trash2, TriangleAlert, UserCheck, Users } from "lucide-react";
@@ -111,28 +110,48 @@ export default async function AcademyManagePage({ params, searchParams }: { para
 
   return (
     <>
-      <PageHeader
+      <RecordHeader
         crumbs={[{ href: "/academies/manage/academies", label: "อคาเดมี" }]}
+        academy={{ name: academy.nameEn, logoUrl: academy.logoUrl, level: current?.level ?? null }}
         title={academy.nameEn}
-        description={
-          <span className="flex flex-wrap items-center gap-2">
-            {academy.nameTh && <span>{academy.nameTh}</span>}
-            {academy.province && <span>· {academy.province}</span>}
-            <LevelBadge level={current?.level ?? null} tier={current?.tier} />
-            <StateChip state={state} />
-            {!academy.active && <span className="rounded-full bg-slate-200 px-2.5 py-0.5 text-xs font-semibold text-slate-600">ปิดการแสดง</span>}
-          </span>
+        subtitle={academy.nameTh}
+        meta={
+          <>
+            <LevelMark level={current?.level ?? null} tier={current?.tier} />
+            <StateDot state={state} />
+            {academy.province && <span>{academy.province}</span>}
+            {!academy.active && <span className="text-xs font-medium text-slate-500">ปิดการแสดงบนหน้าสาธารณะ</span>}
+          </>
+        }
+        facts={
+          current
+            ? [
+                { label: "เลขที่ใบอนุญาต", value: current.licenceNo ?? "-" },
+                { label: "วันที่อนุมัติ", value: thaiDate(current.approvedAt) },
+                {
+                  label: "วันหมดอายุ",
+                  value: current.expiresAt ? thaiDate(current.expiresAt) : "ไม่ระบุ",
+                  sub:
+                    days !== null ? (
+                      <span className={days < 0 ? "font-medium text-red-600" : days <= 60 ? "font-medium text-amber-700" : "text-slate-500"}>{days < 0 ? `หมดอายุแล้ว ${-days} วัน` : `อีก ${days} วัน`}</span>
+                    ) : undefined,
+                },
+                { label: "ผู้ประสานงาน", value: academy.contactName ?? "-", sub: academy.phone ? <span className="text-slate-500">{academy.phone}</span> : undefined },
+              ]
+            : undefined
         }
         actions={
           <>
-            {showPublicly(academy.active, state) ? (
+            {showPublicly(academy.active, state) && (
               <Link href={`/academies/${academy.id}`} className={btn.secondary}>
                 <ExternalLink className="h-4 w-4" />
                 หน้าสาธารณะ
               </Link>
-            ) : (
-              <span className="text-xs text-slate-400">ไม่แสดงบนหน้าสาธารณะ</span>
             )}
+            <Link href={active ? `${tabHref("licences")}&do=renew` : tabHref("licences")} className={btn.primary}>
+              <BadgeCheck className="h-4 w-4" />
+              {active ? "ต่ออายุใบอนุญาต" : "ออกใบอนุญาต"}
+            </Link>
           </>
         }
       >
@@ -148,7 +167,7 @@ export default async function AcademyManagePage({ params, searchParams }: { para
             { key: "history", href: tabHref("history"), label: "ประวัติการแก้ไข" },
           ]}
         />
-      </PageHeader>
+      </RecordHeader>
 
       <PageBody>
         {(tab === "overview" || tab === "licences") && orphanBanner}
@@ -175,40 +194,16 @@ export default async function AcademyManagePage({ params, searchParams }: { para
         {tab === "overview" && (
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
             <div className="min-w-0 space-y-6">
-              <Card title="ใบอนุญาตปัจจุบัน" icon={BadgeCheck} actions={<Link href={tabHref("licences")} className={`${btn.link} text-xs`}>จัดการใบอนุญาต</Link>}>
-                {current ? (
-                  <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-                    <div>
-                      <dt className="text-xs text-slate-500">ระดับ</dt>
-                      <dd className="mt-1">
-                        <LevelBadge level={current.level} tier={current.tier} />
-                      </dd>
-                    </div>
-                    <div>
-                      <dt className="text-xs text-slate-500">เลขที่</dt>
-                      <dd className="mt-1 text-sm font-medium text-slate-900">{current.licenceNo ?? "-"}</dd>
-                    </div>
-                    <div>
-                      <dt className="text-xs text-slate-500">วันที่อนุมัติ</dt>
-                      <dd className="mt-1 text-sm font-medium text-slate-900">{thaiDate(current.approvedAt)}</dd>
-                    </div>
-                    <div>
-                      <dt className="text-xs text-slate-500">วันหมดอายุ</dt>
-                      <dd className="mt-1 text-sm font-medium text-slate-900">
-                        {current.expiresAt ? thaiDate(current.expiresAt) : "ไม่ระบุ"}
-                        {days !== null && <span className={`block text-xs font-normal ${days < 0 ? "text-red-600" : days <= 60 ? "text-amber-700" : "text-slate-500"}`}>{days < 0 ? `หมดอายุแล้ว ${-days} วัน` : `อีก ${days} วัน`}</span>}
-                      </dd>
-                    </div>
-                  </dl>
-                ) : (
+              {!current && (
+                <Card title="ใบอนุญาต" icon={BadgeCheck}>
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <p className="text-sm text-slate-500">ยังไม่มีใบอนุญาตที่มีผล</p>
                     <Link href={tabHref("licences")} className={btn.primary}>
                       ออกใบอนุญาต
                     </Link>
                   </div>
-                )}
-              </Card>
+                </Card>
+              )}
 
               {checkLevel && (
                 <Card
@@ -366,7 +361,7 @@ export default async function AcademyManagePage({ params, searchParams }: { para
               {active ? (
                 <>
                   <p className="text-sm text-slate-600">
-                    ใบปัจจุบัน: <LevelBadge level={active.level} tier={active.tier} /> {active.licenceNo && <span className="font-semibold">· {active.licenceNo}</span>} · หมดอายุ {active.expiresAt ? thaiDate(active.expiresAt) : "ไม่ระบุ"}
+                    ใบปัจจุบัน: <LevelMark level={active.level} tier={active.tier} /> {active.licenceNo && <span className="font-semibold">· {active.licenceNo}</span>} · หมดอายุ {active.expiresAt ? thaiDate(active.expiresAt) : "ไม่ระบุ"}
                   </p>
                   <ul className="mb-4 mt-2 space-y-0.5 text-xs text-slate-500">
                     <li><span className="font-semibold text-slate-700">ต่ออายุ</span> = ระดับเดิม ออกใบใหม่พร้อมวันหมดอายุใหม่</li>
@@ -408,7 +403,7 @@ export default async function AcademyManagePage({ params, searchParams }: { para
                   {licences.map((l) => (
                     <li key={l.id} className={l.id === current?.id ? "bg-slate-50" : ""}>
                       <div className="flex flex-wrap items-center gap-3 px-5 py-3">
-                        <LevelBadge level={l.level} tier={l.tier} />
+                        <LevelMark level={l.level} tier={l.tier} />
                         <span className={`text-xs font-semibold ${l.status === "ACTIVE" ? "text-emerald-700" : l.status === "REVOKED" ? "text-red-600" : "text-slate-500"}`}>
                           {LICENCE_STATUS[l.status] ?? l.status}
                         </span>

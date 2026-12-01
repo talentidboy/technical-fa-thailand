@@ -2,8 +2,8 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { APPLICATION_KINDS, APPLICATION_STATUS } from "@/lib/academy-portal";
 import { thaiDate } from "@/lib/academy";
-import { LevelBadge } from "@/components/academy/AcademyUi";
-import { Card, Empty, PageBody, PageHeader, TabLinks, btn } from "@/components/academy/ManageUi";
+import { AcademyCrest } from "@/components/academy/AcademyCrest";
+import { Card, Empty, LevelMark, PageBody, PageHeader, TabLinks, btn } from "@/components/academy/ManageUi";
 
 
 const TABS = ["SUBMITTED", "NEEDS_FIX", "DRAFT", "APPROVED", "REJECTED"] as const;
@@ -25,7 +25,7 @@ export default async function ManageApplicationsPage({ searchParams }: { searchP
     prisma.academyApplication.groupBy({ by: ["status"], _count: { _all: true } }),
     prisma.academyApplication.findMany({
       where: { status },
-      include: { academy: { select: { nameEn: true, nameTh: true, province: true } }, evidence: { select: { status: true } } },
+      include: { academy: { select: { nameEn: true, nameTh: true, province: true, logoUrl: true } }, evidence: { select: { status: true } } },
       orderBy: status === "SUBMITTED" ? { submittedAt: "asc" } : { updatedAt: "desc" },
     }),
   ]);
@@ -66,13 +66,18 @@ export default async function ManageApplicationsPage({ searchParams }: { searchP
                     return (
                       <tr key={a.id} className="hover:bg-slate-50">
                         <td className="px-5 py-3">
-                          <Link href={`/academies/manage/applications/${a.id}`} className="font-medium text-slate-900 hover:text-indigo-700 hover:underline">
-                            {a.academy.nameEn}
-                          </Link>
-                          {a.academy.province && <p className="text-xs text-slate-500">{a.academy.province}</p>}
+                          <div className="flex items-center gap-3">
+                            <AcademyCrest name={a.academy.nameEn} logoUrl={a.academy.logoUrl} level={a.level} size="xs" />
+                            <div className="min-w-0">
+                              <Link href={`/academies/manage/applications/${a.id}`} className="font-medium text-slate-900 hover:text-indigo-700 hover:underline">
+                                {a.academy.nameEn}
+                              </Link>
+                              {a.academy.province && <p className="text-xs text-slate-500">{a.academy.province}</p>}
+                            </div>
+                          </div>
                         </td>
                         <td className="px-3 py-3">
-                          <LevelBadge level={a.level} />
+                          <LevelMark level={a.level} />
                         </td>
                         <td className="px-3 py-3 text-slate-600">{APPLICATION_KINDS[a.kind]}</td>
                         <td className="whitespace-nowrap px-3 py-3 text-slate-600">{thaiDate(a.submittedAt ?? a.createdAt)}</td>

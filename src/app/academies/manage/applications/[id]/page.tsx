@@ -3,38 +3,24 @@ import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { parseId } from "@/lib/route-id";
-import { APPLICATION_KINDS, APPLICATION_STATUS, EVIDENCE_STATUS } from "@/lib/academy-portal";
+import { APPLICATION_KINDS, APPLICATION_STATUS } from "@/lib/academy-portal";
 import { LEVEL_META, isLevel, thaiDate, bangkokDay } from "@/lib/academy";
 import { criteriaList } from "@/lib/academy-criteria";
 import { autoChecks, LICENCE_LEVELS, STAFF_ROLES, teamCheck } from "@/lib/academy-checks";
 import { loadStaff, loadTeams } from "@/lib/academy-data";
 import { ResultForm } from "@/components/ResultForm";
 import { ConfirmSubmit } from "@/components/ConfirmSubmit";
-import { Card, PageBody, PageHeader, btn } from "@/components/academy/ManageUi";
+import { Card, LevelMark, PageBody, RecordHeader, btn } from "@/components/academy/ManageUi";
 import { AutoCheckBox, DocumentLink, EvidenceStatusChip } from "@/components/academy/EvidenceBits";
 import { EvidenceReview } from "@/components/academy/EvidenceReview";
-import { Coin, Progress } from "@/components/academy/PortalUi";
+import { Progress } from "@/components/academy/PortalUi";
 import { fieldClass } from "@/components/academy/AcademyShell";
 import { approveApplication, passAllPending, rejectApplication, reopenApplication, requestFix } from "../../review-actions";
-import { BadgeCheck, CheckCheck, CheckCircle2, Gavel, Info, RotateCcw, Send, ShieldCheck, Shirt, TriangleAlert, Users, XCircle } from "lucide-react";
+import { BadgeCheck, CheckCheck, CheckCircle2, ChevronLeft, ChevronRight, Gavel, Info, RotateCcw, Send, ShieldCheck, Shirt, TriangleAlert, Users, XCircle } from "lucide-react";
 
-// ตัวกรองรายการข้อในหน้าตรวจ
-const SHOW = {
-  all: { label: "ทั้งหมด", match: () => true },
-  todo: { label: "รอตรวจ", match: (s: string) => s === "PENDING" },
-  fix: { label: "ต้องแก้ / ไม่ผ่าน", match: (s: string) => s === "FIX" || s === "FAIL" },
-  pass: { label: "ผ่านแล้ว", match: (s: string) => s === "PASS" },
-} as const;
-type Show = keyof typeof SHOW;
 
-// ภาพรวมตามหัวข้อ (แบบไทล์ของระบบเดิม): สีบอกสถานะรวมของหัวข้อ
+// สถานะรวมของแต่ละหัวข้อเกณฑ์ (สีจุดในรายการหัวข้อ)
 type Tone = "pass" | "fix" | "fail" | "pending";
-const TILE: Record<Tone, string> = {
-  pass: "border-emerald-200 bg-emerald-50/60",
-  fix: "border-amber-200 bg-amber-50/60",
-  fail: "border-red-200 bg-red-50/60",
-  pending: "border-slate-200 bg-white",
-};
 const DOT: Record<Tone, string> = { pass: "bg-emerald-500", fix: "bg-amber-500", fail: "bg-red-500", pending: "bg-slate-300" };
 
 const BORDER: Record<string, string> = { PENDING: "border-l-slate-300", PASS: "border-l-emerald-500", FIX: "border-l-amber-500", FAIL: "border-l-red-500" };
@@ -47,13 +33,12 @@ const STATE_HELP: Record<string, string> = {
   REJECTED: "ไม่อนุมัติแล้ว — อคาเดมีต้องเริ่มใบสมัครใหม่ ถ้าตัดสินผิดกด “เปิดตรวจใหม่” ได้",
 };
 
-export default async function ReviewApplicationPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ show?: string }> }) {
+export default async function ReviewApplicationPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ topic?: string }> }) {
   const user = await getCurrentUser();
   if (!user || (user.role !== "ADMIN" && user.role !== "STAFF")) redirect("/academies");
   const id = parseId((await params).id);
   if (!id) notFound();
   const sp = await searchParams;
-  const show: Show = sp.show && sp.show in SHOW ? (sp.show as Show) : "all";
   const app = await prisma.academyApplication.findUnique({
     where: { id },
     include: { academy: true, evidence: { include: { documents: { orderBy: { id: "asc" } } } } },
@@ -76,10 +61,8 @@ export default async function ReviewApplicationPage({ params, searchParams }: { 
   const toFix = items.filter((c) => ["FIX", "FAIL"].includes(byCode.get(c.code)!.status));
   const notPassed = items.filter((c) => byCode.get(c.code)!.status !== "PASS");
   const status = APPLICATION_STATUS[app.status];
-  const shown = items.filter((c) => SHOW[show].match(byCode.get(c.code)!.status));
   // เปิดกล่องผลการพิจารณาที่น่าจะใช้ไว้ก่อน
   const suggest = allPass ? "approve" : toFix.length ? "fix" : null;
-  const count = (k: Show) => items.filter((c) => SHOW[k].match(byCode.get(c.code)!.status)).length;
   // จัดกลุ่ม หมวด → หัวข้อ พร้อมสถานะรวมของแต่ละหัวข้อ
   const groups = [...new Set(items.map((c) => c.catNo))].map((no) => {
     const inCat = items.filter((c) => c.catNo === no);
@@ -92,176 +75,107 @@ export default async function ReviewApplicationPage({ params, searchParams }: { 
     });
     return { no, th: inCat[0].catTh, subs };
   });
+  const topics = groups.flatMap((g) => g.subs.map((t) => ({ ...t, catNo: g.no, catTh: g.th })));
+  const firstOpen = topics.find((t) => t.tone === "pending") ?? topics.find((t) => t.tone === "fix" || t.tone === "fail") ?? topics[0];
+  const topic = sp.topic === "all" ? "all" : (topics.find((t) => t.code === sp.topic) ?? firstOpen)?.code ?? "all";
+  const current = topics.find((t) => t.code === topic) ?? null;
+  const shown = topic === "all" ? items : items.filter((c) => c.subCode === topic);
+  const at = current ? topics.indexOf(current) : -1;
+  const prev = at > 0 ? topics[at - 1] : null;
+  const next = at >= 0 && at < topics.length - 1 ? topics[at + 1] : null;
+  const topicHref = (code: string) => `/academies/manage/applications/${app.id}?topic=${code}`;
 
   return (
     <>
-      <PageHeader
+      <RecordHeader
         crumbs={[{ href: "/academies/manage/applications", label: "ใบสมัคร" }]}
+        academy={{ name: app.academy.nameEn, logoUrl: app.academy.logoUrl, level: app.level }}
         title={
           <Link href={`/academies/manage/${app.academyId}`} className="hover:underline">
             {app.academy.nameEn}
           </Link>
         }
-        description={
+        subtitle={
           <>
-            FAT {LEVEL_META[app.level].label} · {APPLICATION_KINDS[app.kind]}
-            {app.academy.province && ` · ${app.academy.province}`}
-            {app.submittedAt && ` · ส่ง ${thaiDate(app.submittedAt)}`}
+            ใบสมัคร FAT {LEVEL_META[app.level].label} · {APPLICATION_KINDS[app.kind]}
+            {app.submittedAt && ` · ส่งเมื่อ ${thaiDate(app.submittedAt)}`}
           </>
         }
-        actions={<span className={`rounded-full px-3 py-1 text-sm font-semibold ring-1 ${status.tone}`}>{status.label}</span>}
+        meta={
+          <>
+            <LevelMark level={app.level} />
+            <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ${status.tone}`}>{status.label}</span>
+            {app.academy.province && <span>{app.academy.province}</span>}
+          </>
+        }
+        facts={[
+          { label: "ตรวจแล้ว", value: `${reviewed}/${total} ข้อ`, sub: <Progress value={reviewed} max={total} className="mt-1.5 h-1.5" bar="bg-indigo-500" /> },
+          { label: "ผ่าน", value: <span className="text-emerald-700">{tally("PASS")} ข้อ</span> },
+          { label: "ต้องแก้ไข / ไม่ผ่าน", value: <span className={tally("FIX") + tally("FAIL") ? "text-amber-700" : ""}>{tally("FIX") + tally("FAIL")} ข้อ</span> },
+          { label: "รอตรวจ", value: `${tally("PENDING")} ข้อ` },
+        ]}
       />
       <PageBody>
-        {/* ความคืบหน้าการตรวจ */}
-        <section className="rounded-xl border border-slate-200 bg-white p-5">
-          <div className="flex flex-wrap items-center gap-4">
-            <Coin level={app.level} className="w-12 flex-none" />
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
-                <p className="text-sm text-slate-500">
-                  ตรวจแล้ว <span className="text-2xl font-semibold tabular-nums text-slate-900">{reviewed}</span>
-                  <span className="text-slate-400">/{total} ข้อ</span>
-                </p>
-                <p className="flex flex-wrap gap-1.5 text-xs font-medium">
-                  {(["PASS", "FIX", "FAIL", "PENDING"] as const).map((s) => (
-                    <span key={s} className={`rounded-md px-2 py-0.5 ${EVIDENCE_STATUS[s].tone}`}>
-                      {EVIDENCE_STATUS[s].label} {tally(s)}
+        {!reviewing && (
+          <p className="flex items-start gap-2 rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600">
+            <Info className="mt-0.5 h-4 w-4 flex-none text-slate-400" />
+            {STATE_HELP[app.status]}
+          </p>
+        )}
+
+        <div className="grid gap-6 lg:grid-cols-[19rem_minmax(0,1fr)]">
+          <aside className="order-2 space-y-4 lg:order-1">
+            {/* หัวข้อเกณฑ์ (แบบไทล์ของระบบเดิม) — สีบอกสถานะ · กดเพื่อเปิดหัวข้อนั้น */}
+            <nav aria-label="หัวข้อเกณฑ์" className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+              {groups.map((g) => (
+                <div key={g.no} className="border-b border-slate-100 last:border-b-0">
+                  <p className="bg-slate-50 px-4 py-2 text-xs font-semibold text-slate-600">
+                    หมวดที่ {g.no} · {g.th}
+                  </p>
+                  <ul className="py-1">
+                    {g.subs.map((t) => {
+                      const on = t.code === topic;
+                      return (
+                        <li key={t.code}>
+                          <Link
+                            href={topicHref(t.code)}
+                            aria-current={on ? "page" : undefined}
+                            className={`flex items-center gap-2.5 px-4 py-1.5 text-sm transition-colors ${on ? "bg-indigo-50 font-medium text-indigo-900" : "text-slate-700 hover:bg-slate-50"}`}
+                          >
+                            <span className={`h-2 w-2 flex-none rounded-full ${DOT[t.tone]}`} />
+                            <span className="min-w-0 flex-1 truncate">{t.th}</span>
+                            <span className="flex-none text-xs tabular-nums text-slate-500">
+                              {t.pass}/{t.total}
+                            </span>
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              ))}
+              <div className="flex items-center justify-between gap-2 border-t border-slate-100 px-4 py-2.5 text-xs">
+                <span className="flex flex-wrap gap-x-2.5 gap-y-1 text-slate-500">
+                  {(
+                    [
+                      ["pass", "ผ่าน"],
+                      ["fix", "ต้องแก้"],
+                      ["fail", "ไม่ผ่าน"],
+                      ["pending", "รอตรวจ"],
+                    ] as const
+                  ).map(([t, l]) => (
+                    <span key={t} className="inline-flex items-center gap-1">
+                      <span className={`h-1.5 w-1.5 rounded-full ${DOT[t]}`} />
+                      {l}
                     </span>
                   ))}
-                </p>
-              </div>
-              <Progress value={reviewed} max={total} className="mt-2" bar="bg-indigo-500" />
-            </div>
-          </div>
-          <p className="mt-4 flex items-start gap-2 border-t border-slate-100 pt-3 text-sm text-slate-600">
-            <Info className="mt-0.5 h-4 w-4 flex-none text-slate-400" />
-            {reviewing ? "ตรวจทีละข้อ เลือก ผ่าน / ต้องแก้ไข / ไม่ผ่าน (ข้อที่ไม่ผ่านให้เขียนสิ่งที่ต้องแก้) แล้วตัดสินผลที่กล่องด้านขวา" : STATE_HELP[app.status]}
-          </p>
-        </section>
-
-        {/* ภาพรวมตามหัวข้อ — กดหัวข้อเพื่อเลื่อนไปข้อนั้น */}
-        <section aria-labelledby="topics" className="space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 id="topics" className="text-sm font-semibold text-slate-900">
-              ภาพรวมตามหัวข้อ
-            </h2>
-            <p className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-500">
-              {(
-                [
-                  ["pass", "ผ่านครบ"],
-                  ["fix", "มีข้อต้องแก้"],
-                  ["fail", "มีข้อไม่ผ่าน"],
-                  ["pending", "ยังตรวจไม่ครบ"],
-                ] as const
-              ).map(([t, l]) => (
-                <span key={t} className="inline-flex items-center gap-1.5">
-                  <span className={`h-2 w-2 rounded-full ${DOT[t]}`} />
-                  {l}
                 </span>
-              ))}
-            </p>
-          </div>
-          <div className="grid gap-4 lg:grid-cols-3">
-            {groups.map((g) => (
-              <div key={g.no} className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-                <p className="border-b border-slate-200 bg-slate-50 px-4 py-2 text-xs font-semibold text-slate-700">
-                  หมวดที่ {g.no} · {g.th}
-                </p>
-                <ul className="space-y-1.5 p-2.5">
-                  {g.subs.map((sb) => (
-                    <li key={sb.code}>
-                      <Link
-                        href={`/academies/manage/applications/${app.id}#c-${sb.first}`}
-                        className={`flex items-center gap-2.5 rounded-lg border px-3 py-2 text-sm transition-colors hover:border-slate-400 ${TILE[sb.tone]}`}
-                      >
-                        <span className={`h-2 w-2 flex-none rounded-full ${DOT[sb.tone]}`} />
-                        <span className="min-w-0 flex-1 truncate">
-                          <span className="font-medium text-slate-900">{sb.th}</span> <span className="text-xs text-slate-500">{sb.en}</span>
-                        </span>
-                        <span className="flex-none text-xs tabular-nums text-slate-600">
-                          {sb.pass}/{sb.total}
-                        </span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_23rem]">
-          <div className="min-w-0 space-y-3">
-            <nav aria-label="กรองข้อ" className="flex gap-1.5 overflow-x-auto [scrollbar-width:none]">
-              {(Object.keys(SHOW) as Show[]).map((k) => (
-                <Link
-                  key={k}
-                  href={k === "all" ? `/academies/manage/applications/${app.id}` : `/academies/manage/applications/${app.id}?show=${k}`}
-                  aria-current={show === k ? "page" : undefined}
-                  className={`inline-flex flex-none items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium ${show === k ? "bg-slate-100 text-slate-900 ring-1 ring-slate-300" : "text-slate-500 hover:text-slate-900"}`}
-                >
-                  {SHOW[k].label}
-                  <span className="rounded-full bg-slate-100 px-1.5 text-[11px] font-semibold tabular-nums text-slate-600">{count(k)}</span>
+                <Link href={topicHref("all")} aria-current={topic === "all" ? "page" : undefined} className={`flex-none font-medium ${topic === "all" ? "text-indigo-900" : "text-indigo-600 hover:underline"}`}>
+                  ดูทุกข้อ
                 </Link>
-              ))}
+              </div>
             </nav>
 
-            {shown.length === 0 && <p className="rounded-xl bg-white px-5 py-10 text-center text-sm text-slate-400 ring-1 ring-slate-200">ไม่มีข้อในกลุ่มนี้</p>}
-            {shown.map((c, i) => {
-              const e = byCode.get(c.code)!;
-              const newCat = i === 0 || shown[i - 1].catNo !== c.catNo;
-              return (
-                <div key={c.code} className="space-y-3">
-                  {newCat && (
-                    <h2 className="pt-3 text-sm font-semibold text-slate-900">
-                      หมวดที่ {c.catNo} · {c.catTh}
-                    </h2>
-                  )}
-                  <article id={`c-${c.code}`} className={`scroll-mt-24 rounded-xl border border-l-4 border-slate-200 bg-white p-5 ${BORDER[e.status] ?? BORDER.PENDING}`}>
-                    <div className="flex flex-wrap items-start justify-between gap-2">
-                      <div className="min-w-0 flex-1">
-                        <p className="text-xs font-medium text-slate-500">
-                          {c.code} · {c.subTh}
-                        </p>
-                        <p className="font-semibold text-slate-900">{c.th}</p>
-                      </div>
-                      <EvidenceStatusChip status={e.status} />
-                    </div>
-
-                    <div className="mt-3 space-y-2">
-                      <p className="text-xs font-medium text-slate-500">สิ่งที่อคาเดมีส่งมา</p>
-                      {auto[c.code] && <AutoCheckBox check={auto[c.code]} />}
-                      {e.note && <p className="whitespace-pre-line rounded-xl bg-slate-50 px-3 py-2 text-sm text-slate-700">{e.note}</p>}
-                      {e.documents.length > 0 && (
-                        <ul className="space-y-1">
-                          {e.documents.map((d) => (
-                            <li key={d.id}>
-                              <DocumentLink doc={d} />
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                      {!auto[c.code] && !e.note && e.documents.length === 0 && (
-                        <p className="flex items-center gap-1.5 rounded-xl bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800">
-                          <TriangleAlert className="h-3.5 w-3.5" />
-                          อคาเดมีไม่ได้กรอกคำอธิบายและไม่ได้แนบเอกสาร
-                        </p>
-                      )}
-                    </div>
-
-                    {reviewing ? (
-                      <EvidenceReview id={e.id} code={c.code} status={e.status} reviewNote={e.reviewNote} />
-                    ) : (
-                      e.reviewNote && <p className="mt-3 whitespace-pre-line rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900">ความเห็นผู้ตรวจ: {e.reviewNote}</p>
-                    )}
-                    {e.reviewedBy && <p className="mt-1.5 text-[11px] text-slate-400">ตรวจโดย {e.reviewedBy}</p>}
-                  </article>
-                </div>
-              );
-            })}
-          </div>
-
-          <aside className="space-y-4 lg:sticky lg:top-6 lg:self-start">
             {reviewing ? (
               <Card title="ผลการพิจารณา" icon={Gavel} tone="ink">
                 <div className="space-y-3">
@@ -444,6 +358,98 @@ export default async function ReviewApplicationPage({ params, searchParams }: { 
               )}
             </Card>
           </aside>
+
+          <div className="order-1 min-w-0 space-y-4 lg:order-2">
+            {current && (
+              <div className="flex flex-wrap items-end justify-between gap-2 border-b border-slate-200 pb-3">
+                <div className="min-w-0">
+                  <p className="text-xs text-slate-500">
+                    หมวดที่ {current.catNo} · {current.catTh}
+                  </p>
+                  <h2 className="text-lg font-semibold text-slate-900">
+                    {current.code} {current.th} <span className="text-sm font-normal text-slate-400">{current.en}</span>
+                  </h2>
+                </div>
+                <span className="text-sm text-slate-500">
+                  ผ่าน <span className="font-semibold text-slate-900">{current.pass}</span>/{current.total} ข้อ
+                </span>
+              </div>
+            )}
+            {shown.length === 0 && <p className="rounded-xl bg-white px-5 py-10 text-center text-sm text-slate-400 ring-1 ring-slate-200">ไม่มีข้อในกลุ่มนี้</p>}
+            {shown.map((c, i) => {
+              const e = byCode.get(c.code)!;
+              const newCat = topic === "all" && (i === 0 || shown[i - 1].catNo !== c.catNo);
+              return (
+                <div key={c.code} className="space-y-3">
+                  {newCat && (
+                    <h2 className="pt-3 text-sm font-semibold text-slate-900">
+                      หมวดที่ {c.catNo} · {c.catTh}
+                    </h2>
+                  )}
+                  <article id={`c-${c.code}`} className={`scroll-mt-24 rounded-xl border border-l-4 border-slate-200 bg-white p-5 ${BORDER[e.status] ?? BORDER.PENDING}`}>
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div className="min-w-0 flex-1">
+                        <p className="text-xs font-medium text-slate-500">
+                          {c.code} · {c.subTh}
+                        </p>
+                        <p className="font-semibold text-slate-900">{c.th}</p>
+                      </div>
+                      <EvidenceStatusChip status={e.status} />
+                    </div>
+
+                    <div className="mt-3 space-y-2">
+                      <p className="text-xs font-medium text-slate-500">สิ่งที่อคาเดมีส่งมา</p>
+                      {auto[c.code] && <AutoCheckBox check={auto[c.code]} />}
+                      {e.note && <p className="whitespace-pre-line rounded-xl bg-slate-50 px-3 py-2 text-sm text-slate-700">{e.note}</p>}
+                      {e.documents.length > 0 && (
+                        <ul className="space-y-1">
+                          {e.documents.map((d) => (
+                            <li key={d.id}>
+                              <DocumentLink doc={d} />
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                      {!auto[c.code] && !e.note && e.documents.length === 0 && (
+                        <p className="flex items-center gap-1.5 rounded-xl bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800">
+                          <TriangleAlert className="h-3.5 w-3.5" />
+                          อคาเดมีไม่ได้กรอกคำอธิบายและไม่ได้แนบเอกสาร
+                        </p>
+                      )}
+                    </div>
+
+                    {reviewing ? (
+                      <EvidenceReview id={e.id} code={c.code} status={e.status} reviewNote={e.reviewNote} />
+                    ) : (
+                      e.reviewNote && <p className="mt-3 whitespace-pre-line rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900">ความเห็นผู้ตรวจ: {e.reviewNote}</p>
+                    )}
+                    {e.reviewedBy && <p className="mt-1.5 text-[11px] text-slate-400">ตรวจโดย {e.reviewedBy}</p>}
+                  </article>
+                </div>
+              );
+            })}
+
+            {current && (
+              <nav aria-label="หัวข้อก่อนหน้า / ถัดไป" className="flex items-center justify-between gap-3 border-t border-slate-200 pt-4">
+                {prev ? (
+                  <Link href={topicHref(prev.code)} className={btn.secondary}>
+                    <ChevronLeft className="h-4 w-4" />
+                    {prev.th}
+                  </Link>
+                ) : (
+                  <span />
+                )}
+                {next ? (
+                  <Link href={topicHref(next.code)} className={btn.primary}>
+                    หัวข้อถัดไป: {next.th}
+                    <ChevronRight className="h-4 w-4" />
+                  </Link>
+                ) : (
+                  reviewing && <span className="text-sm text-slate-500">หัวข้อสุดท้ายแล้ว — ตัดสินผลที่กล่อง “ผลการพิจารณา” ด้านซ้าย</span>
+                )}
+              </nav>
+            )}
+          </div>
         </div>
       </PageBody>
     </>

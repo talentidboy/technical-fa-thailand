@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { daysUntil, thaiDate, compareAcademies, type AcademyState } from "@/lib/academy";
 import { loadAcademies } from "@/lib/academy-data";
-import { LevelBadge, StateChip } from "@/components/academy/AcademyUi";
-import { Card, Empty, PageBody, PageHeader, TabLinks, btn } from "@/components/academy/ManageUi";
+import { AcademyCrest } from "@/components/academy/AcademyCrest";
+import { Card, Empty, LevelMark, PageBody, PageHeader, StateDot, TabLinks, btn } from "@/components/academy/ManageUi";
 
 // เรียงแท็บที่มีงานไว้ก่อน
 const TABS: { key: AcademyState; label: string; empty: string }[] = [
@@ -62,13 +62,18 @@ export default async function LicencesPage({ searchParams }: { searchParams: Pro
                     return (
                       <tr key={a.id} className="hover:bg-slate-50">
                         <td className="px-5 py-2.5">
-                          <Link href={`/academies/manage/${a.id}?tab=licences`} className="font-medium text-slate-900 hover:underline">
-                            {a.nameEn}
-                          </Link>
-                          {a.province && <p className="text-xs text-slate-500">{a.province}</p>}
+                          <div className="flex items-center gap-3">
+                            <AcademyCrest name={a.nameEn} logoUrl={a.logoUrl} level={a.level} size="xs" />
+                            <div className="min-w-0">
+                              <Link href={`/academies/manage/${a.id}?tab=licences`} className="font-medium text-slate-900 hover:text-indigo-700 hover:underline">
+                                {a.nameEn}
+                              </Link>
+                              {a.province && <p className="text-xs text-slate-500">{a.province}</p>}
+                            </div>
+                          </div>
                         </td>
                         <td className="px-3 py-2.5">
-                          <LevelBadge level={l.level} tier={l.tier} />
+                          <LevelMark level={l.level} tier={l.tier} />
                         </td>
                         <td className="px-3 py-2.5 text-slate-600">{l.licenceNo ?? "-"}</td>
                         <td className="px-3 py-2.5 text-slate-600">{thaiDate(l.approvedAt)}</td>
@@ -77,7 +82,7 @@ export default async function LicencesPage({ searchParams }: { searchParams: Pro
                           {d !== null && byExpiry && <span className={`block text-xs ${d < 0 ? "text-red-600" : "text-amber-700"}`}>{d < 0 ? `เกินมา ${-d} วัน` : `อีก ${d} วัน`}</span>}
                         </td>
                         <td className="px-3 py-2.5">
-                          <StateChip state={a.state} />
+                          <StateDot state={a.state} />
                         </td>
                         <td className="px-5 py-2.5 text-right">
                           <Link href={`/academies/manage/${a.id}?tab=licences${canRenew ? "&do=renew" : ""}`} className={`${canRenew && byExpiry ? btn.primary : btn.secondary} h-8 px-3 text-xs`}>

@@ -2,9 +2,9 @@ import Link from "next/link";
 import { ACADEMY_LEVELS, LEVEL_META, STATE_META, compareAcademies, isLevel, thaiDate, type AcademyState } from "@/lib/academy";
 import { loadAcademies, matchesQuery } from "@/lib/academy-data";
 import { ISSUES, issueCounts as countIssues, type IssueKey } from "@/lib/academy-issues";
-import { LevelBadge, StateChip } from "@/components/academy/AcademyUi";
-import { Card, PageBody, PageHeader, btn, input } from "@/components/academy/ManageUi";
+import { Card, LevelMark, PageBody, PageHeader, StateDot, btn, input } from "@/components/academy/ManageUi";
 import { AutoSubmitForm } from "@/components/AutoSubmitForm";
+import { AcademyCrest } from "@/components/academy/AcademyCrest";
 import { Building2, ChevronLeft, ChevronRight, Download, Plus, Search, TriangleAlert } from "lucide-react";
 
 const PAGE = 50;
@@ -167,18 +167,23 @@ export default async function AcademyRegistryPage({
                   {shown.map((a) => (
                     <tr key={a.id} className={`hover:bg-slate-50 ${a.active ? "" : "opacity-60"}`}>
                       <td className="px-5 py-2.5">
-                        <Link href={`/academies/manage/${a.id}${issue ? `?tab=${ISSUE_TAB[issue]}` : ""}`} className="font-medium text-slate-900 hover:text-indigo-700 hover:underline">
-                          {a.nameEn}
-                        </Link>
-                        {a.nameTh && <p className="text-xs text-slate-500">{a.nameTh}</p>}
-                        {!a.active && <p className="text-xs font-medium text-slate-500">ปิดการแสดง</p>}
+                        <div className="flex items-center gap-3">
+                          <AcademyCrest name={a.nameEn} logoUrl={a.logoUrl} level={a.level} size="xs" />
+                          <div className="min-w-0">
+                            <Link href={`/academies/manage/${a.id}${issue ? `?tab=${ISSUE_TAB[issue]}` : ""}`} className="font-medium text-slate-900 hover:text-indigo-700 hover:underline">
+                              {a.nameEn}
+                            </Link>
+                            {a.nameTh && <p className="truncate text-xs text-slate-500">{a.nameTh}</p>}
+                            {!a.active && <p className="text-xs font-medium text-slate-500">ปิดการแสดง</p>}
+                          </div>
+                        </div>
                       </td>
                       <td className="px-3 py-2.5 text-slate-600">{a.province ?? <span className="text-slate-300">-</span>}</td>
                       <td className="px-3 py-2.5">
-                        <LevelBadge level={a.level} tier={a.current?.tier} />
+                        <LevelMark level={a.level} tier={a.current?.tier} />
                       </td>
                       <td className="px-3 py-2.5">
-                        <StateChip state={a.state} />
+                        <StateDot state={a.state} />
                       </td>
                       <td className="px-3 py-2.5 text-slate-600">{thaiDate(a.current?.approvedAt)}</td>
                       <td className="px-3 py-2.5 text-slate-600">{thaiDate(a.current?.expiresAt)}</td>

@@ -2,6 +2,7 @@ import Image from "next/image";
 import { isLevel, LEVEL_META } from "@/lib/academy";
 
 const SIZE = {
+  xs: { box: "h-8 w-8 rounded-md", text: "text-[11px]", px: 32 },
   sm: { box: "h-11 w-11 rounded-lg", text: "text-sm", px: 44 },
   md: { box: "h-14 w-14 rounded-xl", text: "text-base", px: 56 },
   lg: { box: "h-24 w-24 rounded-2xl sm:h-28 sm:w-28", text: "text-3xl", px: 112 },
