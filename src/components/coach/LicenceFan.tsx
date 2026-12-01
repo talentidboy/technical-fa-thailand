@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { coreProgramSteps } from "@/lib/coach-program";
-import { CoachCentreLogo } from "@/components/SectionLogos";
+import { AfcMark } from "@/components/SectionLogos";
 import { display, levelTone } from "./CoachUi";
 import styles from "./coach.module.css";
 
@@ -36,7 +36,7 @@ export function LicenceFan({ fixed = false }: { fixed?: boolean }) {
                 <br />
                 Licence
               </span>
-              <CoachCentreLogo tone="white" className="h-4" />
+              <AfcMark tone="white" className="h-4" />
             </span>
             {/* ชิปบัตร */}
             <span aria-hidden className="mt-5 grid h-8 w-11 grid-cols-3 gap-px overflow-hidden rounded-md bg-[#e3bb63] p-[3px] opacity-95">

@@ -5,6 +5,7 @@ import { G15_IMAGE_URL, GRASSROOTS_LOGO_URL, PLAY_AND_LEARN_LOGO_URL, TALENT_ID_
 import { academyBg, coachCentreBg, dataCenterBg, g15Bg, grassrootsBg, playAndLearnBg, talentIdBg } from "@/lib/section-images";
 import academyLogo from "@/assets/sections/academy-logo.png";
 import coachCentreLogo from "@/assets/sections/coach-centre-logo.png";
+import afcMark from "@/assets/sections/afc-mark.png";
 import dataCentreLogo from "@/assets/sections/data-centre-logo.png";
 
 // หมวดงานของฝ่ายเทคนิค — ใช้ทั้งหน้าแรก (การ์ด) และเมนูบน (เมนูหมวดงาน)
@@ -40,7 +41,8 @@ export const DEPARTMENTS: Department[] = [
     href: "/coach-center",
     public: true,
     icon: GraduationCap,
-    badge: coachCentreLogo,
+    // ไอคอนสี่เหลี่ยมเล็ก (เมนู) ใช้ตัว AFC อย่างเดียว · การ์ดหน้าแรกใช้โลโก้ AFC Coaching Convention เต็ม
+    badge: afcMark,
     logo: coachCentreLogo,
     logoBoxed: true,
     image: coachCentreBg,

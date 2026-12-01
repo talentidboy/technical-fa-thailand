@@ -2,7 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { G15_IMAGE_URL } from "@/lib/brand";
 import { formatMatchDateShort, formatMatchTimeShort } from "@/lib/g15";
-import coachCentreLogo from "@/assets/sections/coach-centre-logo.png";
+import afcMark from "@/assets/sections/afc-mark.png";
 import type { G15Board, OpenSession } from "./DepartmentShowcases";
 import styles from "./showcase.module.css";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
@@ -35,7 +35,7 @@ export function HeroUpdates({ board, session, news }: { board: G15Board; session
                   <span className="mt-0.5 text-[11px] leading-none">{session.start.toLocaleDateString("th-TH", { ...TZ, month: "short" })}</span>
                 </span>
               ) : (
-                <Image src={coachCentreLogo} alt="" className="h-auto w-9" />
+                <Image src={afcMark} alt="" className="h-auto w-9" />
               )
             }
             label={
@@ -47,7 +47,7 @@ export function HeroUpdates({ board, session, news }: { board: G15Board; session
             title={`${session.course} · ${session.name}`}
           />
         ) : (
-          <Row href="/courses" media={<Image src={coachCentreLogo} alt="" className="h-auto w-9" />} label="หลักสูตรอบรมผู้ฝึกสอน" title="ใบอนุญาตผู้ฝึกสอน AFC ตั้งแต่ระดับ G ถึง PRO" />
+          <Row href="/courses" media={<Image src={afcMark} alt="" className="h-auto w-9" />} label="หลักสูตรอบรมผู้ฝึกสอน" title="ใบอนุญาตผู้ฝึกสอน AFC ตั้งแต่ระดับ G ถึง PRO" />
         )}
         {news && (
           <Row
