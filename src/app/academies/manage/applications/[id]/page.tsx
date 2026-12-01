@@ -27,6 +27,16 @@ const SHOW = {
 } as const;
 type Show = keyof typeof SHOW;
 
+// ภาพรวมตามหัวข้อ (แบบไทล์ของระบบเดิม): สีบอกสถานะรวมของหัวข้อ
+type Tone = "pass" | "fix" | "fail" | "pending";
+const TILE: Record<Tone, string> = {
+  pass: "border-emerald-200 bg-emerald-50/60",
+  fix: "border-amber-200 bg-amber-50/60",
+  fail: "border-red-200 bg-red-50/60",
+  pending: "border-slate-200 bg-white",
+};
+const DOT: Record<Tone, string> = { pass: "bg-emerald-500", fix: "bg-amber-500", fail: "bg-red-500", pending: "bg-slate-300" };
+
 const BORDER: Record<string, string> = { PENDING: "border-l-slate-300", PASS: "border-l-emerald-500", FIX: "border-l-amber-500", FAIL: "border-l-red-500" };
 
 // คำอธิบายสถานะใบสมัครที่ตรวจไม่ได้แล้ว / ยังตรวจไม่ได้
@@ -70,6 +80,18 @@ export default async function ReviewApplicationPage({ params, searchParams }: { 
   // เปิดกล่องผลการพิจารณาที่น่าจะใช้ไว้ก่อน
   const suggest = allPass ? "approve" : toFix.length ? "fix" : null;
   const count = (k: Show) => items.filter((c) => SHOW[k].match(byCode.get(c.code)!.status)).length;
+  // จัดกลุ่ม หมวด → หัวข้อ พร้อมสถานะรวมของแต่ละหัวข้อ
+  const groups = [...new Set(items.map((c) => c.catNo))].map((no) => {
+    const inCat = items.filter((c) => c.catNo === no);
+    const subs = [...new Set(inCat.map((c) => c.subCode))].map((code) => {
+      const list = inCat.filter((c) => c.subCode === code);
+      const st = list.map((c) => byCode.get(c.code)!.status);
+      const pass = st.filter((x) => x === "PASS").length;
+      const tone: Tone = st.includes("FAIL") ? "fail" : st.includes("FIX") ? "fix" : pass === st.length ? "pass" : "pending";
+      return { code, th: list[0].subTh, en: list[0].subEn, pass, total: list.length, tone, first: list[0].code };
+    });
+    return { no, th: inCat[0].catTh, subs };
+  });
 
   return (
     <>
@@ -115,6 +137,57 @@ export default async function ReviewApplicationPage({ params, searchParams }: { 
             <Info className="mt-0.5 h-4 w-4 flex-none text-slate-400" />
             {reviewing ? "ตรวจทีละข้อ เลือก ผ่าน / ต้องแก้ไข / ไม่ผ่าน (ข้อที่ไม่ผ่านให้เขียนสิ่งที่ต้องแก้) แล้วตัดสินผลที่กล่องด้านขวา" : STATE_HELP[app.status]}
           </p>
+        </section>
+
+        {/* ภาพรวมตามหัวข้อ — กดหัวข้อเพื่อเลื่อนไปข้อนั้น */}
+        <section aria-labelledby="topics" className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="topics" className="text-sm font-semibold text-slate-900">
+              ภาพรวมตามหัวข้อ
+            </h2>
+            <p className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-500">
+              {(
+                [
+                  ["pass", "ผ่านครบ"],
+                  ["fix", "มีข้อต้องแก้"],
+                  ["fail", "มีข้อไม่ผ่าน"],
+                  ["pending", "ยังตรวจไม่ครบ"],
+                ] as const
+              ).map(([t, l]) => (
+                <span key={t} className="inline-flex items-center gap-1.5">
+                  <span className={`h-2 w-2 rounded-full ${DOT[t]}`} />
+                  {l}
+                </span>
+              ))}
+            </p>
+          </div>
+          <div className="grid gap-4 lg:grid-cols-3">
+            {groups.map((g) => (
+              <div key={g.no} className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+                <p className="border-b border-slate-200 bg-slate-50 px-4 py-2 text-xs font-semibold text-slate-700">
+                  หมวดที่ {g.no} · {g.th}
+                </p>
+                <ul className="space-y-1.5 p-2.5">
+                  {g.subs.map((sb) => (
+                    <li key={sb.code}>
+                      <Link
+                        href={`/academies/manage/applications/${app.id}#c-${sb.first}`}
+                        className={`flex items-center gap-2.5 rounded-lg border px-3 py-2 text-sm transition-colors hover:border-slate-400 ${TILE[sb.tone]}`}
+                      >
+                        <span className={`h-2 w-2 flex-none rounded-full ${DOT[sb.tone]}`} />
+                        <span className="min-w-0 flex-1 truncate">
+                          <span className="font-medium text-slate-900">{sb.th}</span> <span className="text-xs text-slate-500">{sb.en}</span>
+                        </span>
+                        <span className="flex-none text-xs tabular-nums text-slate-600">
+                          {sb.pass}/{sb.total}
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
         </section>
 
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_23rem]">

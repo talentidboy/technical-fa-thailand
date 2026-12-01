@@ -8,10 +8,16 @@ import { loadAcademies } from "@/lib/academy-data";
 import { issueCounts } from "@/lib/academy-issues";
 import { LevelBadge } from "@/components/academy/AcademyUi";
 import { Card, Empty, PageBody, PageHeader, btn, input } from "@/components/academy/ManageUi";
-import { CheckCircle2, ChevronRight, Download, History, ListTodo, Plus, Search, ShieldCheck, TriangleAlert } from "lucide-react";
+import { MultiSeriesBarChart } from "@/components/DashboardCharts";
+import { CumulativeChart } from "@/components/academy/CumulativeChart";
+import { ProvinceMap, provinceCodeByName } from "@/components/ProvinceMap";
+import { BarChart3, CheckCircle2, ChevronRight, Download, History, ListTodo, MapPin, Plus, Search, ShieldCheck, TrendingUp, TriangleAlert } from "lucide-react";
 
 const LEGACY = ["q", "level", "state", "province", "issue", "page"];
 const QUEUE_LIMIT = 12;
+// สีแผนที่: จำนวนอคาเดมีต่อจังหวัด (ค่าขั้นต่ำของแต่ละช่วง)
+const MAP_BINS = [1, 2, 4, 8, 15];
+const MAP_COLORS = ["#c3cee4", "#8fa3cf", "#5a76b5", "#2c4a8f", "#0b1f44"];
 
 // ประเภทงานในคิว (เขียนเต็มชื่อคลาสให้ Tailwind เห็น)
 const KIND = {
@@ -35,6 +41,7 @@ type QueueItem = {
 
 // หน้าแรกของระบบจัดการ Academy Licensing
 // ตัวเลขสำคัญ 4 ช่อง → คิวงานที่รอทำ (รายการจริง พร้อมปุ่มทำต่อ เรียงตามความเร่งด่วน) → ด้านขวา: ระดับบนทำเนียบ / ข้อมูลที่ควรตรวจ / กิจกรรมล่าสุด
+// → สถิติ (โครงเดียวกับแดชบอร์ดระบบเดิม): แผนที่ตามจังหวัด · อคาเดมีที่ได้รับการรับรองใหม่ต่อปีแยกระดับ · จำนวนสะสม
 export default async function ManageDashboard({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   // ลิงก์เดิม /academies/manage?state=... (ตอนหน้านี้เป็นทะเบียน) → ส่งต่อไปหน้าทะเบียน
   const sp = await searchParams;
@@ -108,6 +115,33 @@ export default async function ManageDashboard({ searchParams }: { searchParams: 
   const levelCount = (l: (typeof ACADEMY_LEVELS)[number]) => listed.filter((a) => a.level === l).length;
   const levels = [...ACADEMY_LEVELS].reverse();
   const ratedTotal = levels.reduce((n, l) => n + levelCount(l), 0);
+
+  // แผนที่: อคาเดมีบนทำเนียบต่อจังหวัด
+  const provinceCounts = new Map<string, number>();
+  for (const a of listed) if (a.province) provinceCounts.set(a.province, (provinceCounts.get(a.province) ?? 0) + 1);
+  const mapValues: Record<number, number> = {};
+  for (const [name, n] of provinceCounts) {
+    const code = provinceCodeByName(name);
+    if (code != null) mapValues[code] = n;
+  }
+  const topProvinces = [...provinceCounts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "th")).slice(0, 5);
+
+  // ปีที่อคาเดมีได้รับการรับรองครั้งแรก (ใบแรกที่มีวันที่อนุมัติ) + ระดับของใบนั้น
+  const firsts = rows.flatMap((a) => {
+    const first = a.licences.filter((l) => l.approvedAt && isLevel(l.level)).sort((x, y) => x.approvedAt!.getTime() - y.approvedAt!.getTime())[0];
+    return first ? [{ year: first.approvedAt!.getFullYear(), level: first.level! }] : [];
+  });
+  const firstYear = Math.min(now.getFullYear(), ...firsts.map((x) => x.year));
+  const years = Array.from({ length: now.getFullYear() - firstYear + 1 }, (_, i) => firstYear + i);
+  const perYear = years.map((y) => ({
+    year: String(y + 543),
+    ...Object.fromEntries(levels.map((l) => [l, firsts.filter((x) => x.year === y && x.level === l).length])),
+  }));
+  let running = 0;
+  const cumulative = years.map((y) => {
+    running += firsts.filter((x) => x.year === y).length;
+    return { year: String(y + 543), total: running };
+  });
 
   const kpis = [
     { label: "อคาเดมีบนทำเนียบ", value: listed.length, sub: `ในทะเบียนทั้งหมด ${rows.length.toLocaleString()} แห่ง`, href: "/academies/manage/academies", alert: false },
@@ -289,6 +323,54 @@ export default async function ManageDashboard({ searchParams }: { searchParams: 
             </Card>
           </div>
         </div>
+
+        {/* สถิติ */}
+        <section aria-labelledby="stats" className="space-y-4">
+          <h2 id="stats" className="text-base font-semibold text-slate-900">
+            สถิติอคาเดมี
+          </h2>
+          <div className="grid gap-6 lg:grid-cols-[22rem_minmax(0,1fr)]">
+            <Card title="อคาเดมีบนทำเนียบตามจังหวัด" icon={MapPin}>
+              <ProvinceMap values={mapValues} bins={MAP_BINS} colors={MAP_COLORS} unit="แห่ง" title={`แผนที่จำนวนอคาเดมีตามจังหวัด ${listed.length} แห่ง`} className="mx-auto max-w-72" />
+              <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500">
+                {[{ l: "0", c: "#e6e8ee" }, ...MAP_BINS.map((b, i) => ({ l: i === MAP_BINS.length - 1 ? `${b}+` : String(b), c: MAP_COLORS[i] }))].map((b) => (
+                  <span key={b.l} className="inline-flex items-center gap-1">
+                    <span className="h-2.5 w-2.5 rounded-sm" style={{ background: b.c }} />
+                    {b.l}
+                  </span>
+                ))}
+              </div>
+              {topProvinces.length > 0 && (
+                <ol className="mt-4 space-y-1 border-t border-slate-100 pt-3 text-sm">
+                  {topProvinces.map(([name, n], i) => (
+                    <li key={name}>
+                      <Link href={`/academies/manage/academies?province=${encodeURIComponent(name)}`} className="-mx-2 flex items-center gap-2 rounded-md px-2 py-1 hover:bg-slate-50">
+                        <span className="w-4 text-xs tabular-nums text-slate-400">{i + 1}</span>
+                        <span className="flex-1 text-slate-700">{name}</span>
+                        <span className="font-semibold tabular-nums text-slate-900">{n}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </Card>
+
+            <div className="min-w-0 space-y-6">
+              <Card title="อคาเดมีที่ได้รับการรับรองใหม่ในแต่ละปี (แยกตามระดับที่ได้รับครั้งแรก)" icon={BarChart3}>
+                <MultiSeriesBarChart
+                  data={perYear}
+                  xKey="year"
+                  stacked
+                  emptyMessage="ยังไม่มีข้อมูลวันที่อนุมัติใบอนุญาต"
+                  series={[...levels].reverse().map((l) => ({ key: l, name: LEVEL_META[l].label, color: LEVEL_META[l].hex }))}
+                />
+              </Card>
+              <Card title="จำนวนอคาเดมีที่เคยได้รับการรับรอง (สะสม)" icon={TrendingUp}>
+                <CumulativeChart data={cumulative} name="อคาเดมีสะสม" />
+              </Card>
+            </div>
+          </div>
+        </section>
       </PageBody>
     </>
   );

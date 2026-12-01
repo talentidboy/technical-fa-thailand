@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { APPLICATION_KINDS, APPLICATION_STATUS } from "@/lib/academy-portal";
-import { LEVEL_META, thaiDate } from "@/lib/academy";
+import { thaiDate } from "@/lib/academy";
 import { LevelBadge } from "@/components/academy/AcademyUi";
 import { Card, Empty, PageBody, PageHeader, TabLinks, btn } from "@/components/academy/ManageUi";
-import { ChevronRight } from "lucide-react";
+
 
 const TABS = ["SUBMITTED", "NEEDS_FIX", "DRAFT", "APPROVED", "REJECTED"] as const;
 
@@ -44,36 +44,58 @@ export default async function ManageApplicationsPage({ searchParams }: { searchP
           {apps.length === 0 ? (
             <Empty>{EMPTY[status as (typeof TABS)[number]]}</Empty>
           ) : (
-            <ul className="divide-y divide-slate-100">
-              {apps.map((a) => {
-                const reviewed = a.evidence.filter((e) => e.status !== "PENDING").length;
-                return (
-                  <li key={a.id}>
-                    <Link href={`/academies/manage/applications/${a.id}`} className="flex items-center gap-4 px-5 py-3.5 hover:bg-slate-50">
-                      <LevelBadge level={a.level} />
-                      <span className="min-w-0 flex-1">
-                        <span className="block font-medium text-slate-900">{a.academy.nameEn}</span>
-                        <span className="block text-xs text-slate-500">
-                          FAT {LEVEL_META[a.level as keyof typeof LEVEL_META]?.label} · {APPLICATION_KINDS[a.kind]}
-                          {a.academy.province && ` · ${a.academy.province}`}
-                        </span>
-                      </span>
-                      <span className="hidden text-right text-xs text-slate-500 sm:block">
-                        {a.submittedAt ? `ส่ง ${thaiDate(a.submittedAt)}` : `เริ่ม ${thaiDate(a.createdAt)}`}
-                        <span className="block">
-                          ตรวจแล้ว {reviewed}/{a.evidence.length}
-                        </span>
-                      </span>
-                      {status === "SUBMITTED" ? (
-                        <span className={`${btn.primary} h-8 px-3 text-xs`}>เปิดตรวจ</span>
-                      ) : (
-                        <ChevronRight className="h-4 w-4 text-slate-300" />
-                      )}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-3xl text-sm">
+                <thead className="border-b border-slate-200 bg-slate-50 text-left text-xs text-slate-500">
+                  <tr>
+                    <th className="px-5 py-2.5 font-medium">อคาเดมี</th>
+                    <th className="px-3 py-2.5 font-medium">ระดับที่ขอ</th>
+                    <th className="px-3 py-2.5 font-medium">ประเภท</th>
+                    <th className="px-3 py-2.5 font-medium">{status === "DRAFT" ? "เริ่มกรอก" : "วันที่ส่ง"}</th>
+                    <th className="w-44 px-3 py-2.5 font-medium">ความคืบหน้าการตรวจ</th>
+                    <th className="px-5 py-2.5 font-medium">
+                      <span className="sr-only">เปิด</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {apps.map((a) => {
+                    const reviewed = a.evidence.filter((e) => e.status !== "PENDING").length;
+                    const passed = a.evidence.filter((e) => e.status === "PASS").length;
+                    const total = a.evidence.length;
+                    return (
+                      <tr key={a.id} className="hover:bg-slate-50">
+                        <td className="px-5 py-3">
+                          <Link href={`/academies/manage/applications/${a.id}`} className="font-medium text-slate-900 hover:text-indigo-700 hover:underline">
+                            {a.academy.nameEn}
+                          </Link>
+                          {a.academy.province && <p className="text-xs text-slate-500">{a.academy.province}</p>}
+                        </td>
+                        <td className="px-3 py-3">
+                          <LevelBadge level={a.level} />
+                        </td>
+                        <td className="px-3 py-3 text-slate-600">{APPLICATION_KINDS[a.kind]}</td>
+                        <td className="whitespace-nowrap px-3 py-3 text-slate-600">{thaiDate(a.submittedAt ?? a.createdAt)}</td>
+                        <td className="px-3 py-3">
+                          <div className="flex h-1.5 overflow-hidden rounded-full bg-slate-100" title={`ผ่าน ${passed} · ตรวจแล้ว ${reviewed} จาก ${total} ข้อ`}>
+                            <span className="bg-emerald-500" style={{ width: `${total ? (passed / total) * 100 : 0}%` }} />
+                            <span className="bg-amber-400" style={{ width: `${total ? ((reviewed - passed) / total) * 100 : 0}%` }} />
+                          </div>
+                          <p className="mt-1 text-xs tabular-nums text-slate-500">
+                            ตรวจแล้ว {reviewed}/{total} · ผ่าน {passed}
+                          </p>
+                        </td>
+                        <td className="px-5 py-3 text-right">
+                          <Link href={`/academies/manage/applications/${a.id}`} className={`${status === "SUBMITTED" ? btn.primary : btn.secondary} h-8 px-3 text-xs`}>
+                            {status === "SUBMITTED" ? "เปิดตรวจ" : "ดู"}
+                          </Link>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
           )}
         </Card>
       </PageBody>
