@@ -12,6 +12,7 @@ import { COVER_URL } from "@/lib/brand";
 import { getGrassroots } from "@/lib/grassroots";
 import { BrandLogo } from "@/components/BrandLogo";
 import { NewsSection } from "@/components/NewsSection";
+import { toNewsItem } from "@/lib/news";
 import { ProvinceMap, provinceName } from "@/components/ProvinceMap";
 import { HomeHeader } from "@/components/home/HomeHeader";
 import { DEPARTMENTS, departmentHref, type Department } from "@/components/home/departments";
@@ -58,7 +59,7 @@ export default async function HomePage() {
   const now = minuteNow();
 
   const [announcements, events, coachTotal, academies, g15Teams, g15Played, byProvince, articleAreas] = await Promise.all([
-    prisma.announcement.findMany({ orderBy: { createdAt: "desc" }, take: 6 }),
+    prisma.announcement.findMany({ orderBy: { createdAt: "desc" }, take: 4 }),
     isStaff ? prisma.event.findMany({ where: { endDate: { gte: now } }, orderBy: { startDate: "asc" }, take: 6 }) : Promise.resolve([]),
     // นิยามเดียวทุกหน้า (หน้าแรก · ศูนย์อบรม · แดชบอร์ด) = ผู้ฝึกสอนที่มีใบอนุญาตอย่างน้อย 1 ใบ — เดิมแต่ละหน้านับต่างกัน (8,121 / 8,118 / 8,115)
     prisma.coach.count({ where: { licenseRecords: { some: {} } } }),
@@ -102,14 +103,7 @@ export default async function HomePage() {
     color: e.color,
     when: day(e.startDate) + (e.endDate.getTime() !== e.startDate.getTime() ? ` – ${day(e.endDate)}` : ""),
   }));
-  const newsItems = announcements.map((a) => ({
-    id: a.id,
-    title: a.title,
-    excerpt: a.excerpt,
-    tag: a.tag,
-    imageUrl: a.imageUrl,
-    date: a.createdAt.toLocaleDateString("th-TH", { ...TZ, year: "numeric", month: "long", day: "numeric" }),
-  }));
+  const newsItems = announcements.map(toNewsItem);
 
   return (
     <div className="min-h-screen bg-[#f5f4f0] text-slate-900">
