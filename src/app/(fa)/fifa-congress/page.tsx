@@ -18,13 +18,13 @@ export default function FifaCongressPage() {
   return (
     <>
       <PageHead id="fifa" intro="ขับเคลื่อนนโยบายธรรมาภิบาล โครงการพัฒนาโครงสร้างพื้นฐาน สิทธิประโยชน์สมาชิก และโครงการเยาวชนร่วมกับ FIFA และ AFC อย่างต่อเนื่อง" />
-      <section className="relative isolate overflow-hidden bg-[#073C5E] text-white">
+      <section className="relative isolate overflow-hidden bg-[#0C3A5D] text-white">
         <span aria-hidden className={`${c} absolute -bottom-10 right-0 -z-10 text-[14rem] font-extrabold uppercase leading-none text-white/5`}>FIFA</span>
         <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
           <div className="grid gap-px bg-white/15 md:grid-cols-3">
             {PILLARS.map((x) => (
-              <div key={x.k} className="bg-[#073C5E] p-6 sm:p-8">
-                <p className={`${c} text-xs font-bold uppercase tracking-[0.2em] text-[#FF8C96]`}>{x.k}</p>
+              <div key={x.k} className="bg-[#0C3A5D] p-6 sm:p-8">
+                <p className={`${c} text-xs font-bold uppercase tracking-[0.2em] text-[#CDBB7E]`}>{x.k}</p>
                 <p className={`${h} mt-2 text-2xl font-bold`}>{x.th}</p>
                 <p className="mt-2 text-sm leading-relaxed text-white/70">{x.text}</p>
               </div>

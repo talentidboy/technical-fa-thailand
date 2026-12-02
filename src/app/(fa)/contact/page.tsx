@@ -12,9 +12,9 @@ export default function ContactPage() {
   return (
     <>
       <PageHead id="contact" intro="ติดต่อสอบถามข้อมูลด้านการแข่งขัน การอบรมผู้ฝึกสอนและผู้ตัดสิน ใบอนุญาตสโมสร แคมเปญชุดแข่งขัน หรือส่งข้อความถึงเจ้าหน้าที่ได้โดยตรง" />
-      <section className="bg-[#F2F4F7]">
+      <section className="bg-[#F6F4EE]">
         <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-12 lg:gap-12">
-          <dl className="divide-y divide-slate-300 self-start border-y-2 border-[#073C5E] lg:col-span-5">
+          <dl className="divide-y divide-slate-300 self-start border-y-2 border-[#0C3A5D] lg:col-span-5">
             <div className="py-5">
               <dt className={`${c} text-xs font-bold uppercase tracking-[0.2em] text-slate-500`}>Address</dt>
               <dd className="mt-1 leading-relaxed">{CONTACT.address}</dd>
@@ -22,7 +22,7 @@ export default function ContactPage() {
             <div className="py-5">
               <dt className={`${c} text-xs font-bold uppercase tracking-[0.2em] text-slate-500`}>Phone</dt>
               <dd className="mt-1">
-                <a href={CONTACT.phoneHref} className={`${c} text-3xl font-extrabold hover:text-[#D6001C]`}>
+                <a href={CONTACT.phoneHref} className={`${c} text-3xl font-extrabold hover:text-[#7D6B2C]`}>
                   {CONTACT.phone}
                 </a>
               </dd>
@@ -30,7 +30,7 @@ export default function ContactPage() {
             <div className="py-5">
               <dt className={`${c} text-xs font-bold uppercase tracking-[0.2em] text-slate-500`}>Email</dt>
               <dd className="mt-1">
-                <a href={`mailto:${CONTACT.email}`} className="font-semibold hover:text-[#D6001C] hover:underline">
+                <a href={`mailto:${CONTACT.email}`} className="font-semibold hover:text-[#7D6B2C] hover:underline">
                   {CONTACT.email}
                 </a>
               </dd>

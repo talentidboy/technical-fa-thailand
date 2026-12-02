@@ -16,7 +16,7 @@ export default function AboutPage() {
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
         <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-5">
-            <p className={`${c} text-[clamp(6rem,15vw,11rem)] font-extrabold leading-[0.8] text-[#073C5E]`}>2459</p>
+            <p className={`${c} text-[clamp(6rem,15vw,11rem)] font-extrabold leading-[0.8] text-[#0C3A5D]`}>2459</p>
             <p className="mt-3 text-sm text-slate-500">ปีที่ก่อตั้ง (ค.ศ. 1916)</p>
           </div>
           <div className="lg:col-span-7">

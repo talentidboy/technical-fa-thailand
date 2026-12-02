@@ -29,22 +29,22 @@ export default async function FaThailandHome() {
   return (
     <>
       {/* ===== ส่วนบน ===== */}
-      <section className="relative isolate overflow-hidden bg-[#04223A] text-white">
+      <section className="relative isolate overflow-hidden bg-[#082941] text-white">
         <div className="absolute inset-y-0 right-0 -z-10 hidden w-[46%] lg:block">
           <Image src={COVER_URL} alt="อาคาร House of Thai Football สำนักงานสมาคมกีฬาฟุตบอลแห่งประเทศไทย" fill priority sizes="46vw" className="object-cover object-[60%_center]" />
-          <div className="absolute inset-0 bg-linear-to-r from-[#04223A] via-[#04223A]/40 to-transparent" />
+          <div className="absolute inset-0 bg-linear-to-r from-[#082941] via-[#082941]/40 to-transparent" />
         </div>
         <div className="mx-auto max-w-7xl px-4 pb-12 pt-12 sm:px-6 sm:pt-16 lg:pb-16">
           <div className="max-w-2xl">
-            <p className={`${h} text-xs font-semibold uppercase text-[#FF8C96]`}>{HERO.eyebrow}</p>
+            <p className={`${h} text-xs font-semibold uppercase text-[#CDBB7E]`}>{HERO.eyebrow}</p>
             <h1 className={`${h} mt-4 text-4xl font-bold italic leading-[1.1] sm:text-6xl`}>สมาคมกีฬาฟุตบอลแห่งประเทศไทย</h1>
             <p className={`${h} mt-2 text-xl font-medium text-white/75 sm:text-2xl`}>ในพระบรมราชูปถัมภ์</p>
             <p className="mt-5 max-w-xl leading-relaxed text-white/80">{HERO.lead}</p>
             <div className="mt-8 flex flex-wrap gap-2">
-              <Link href="/highlights" className={`${h} inline-flex h-12 items-center gap-2 rounded-md bg-[#D6001C] px-6 text-sm font-semibold uppercase text-white hover:bg-[#B00017]`}>
+              <Link href="/highlights" className={`${h} inline-flex h-12 items-center gap-2 rounded-md bg-[#9B8740] px-6 text-sm font-semibold uppercase text-[#051A2B] hover:bg-[#B19C55]`}>
                 ข่าวสารและประกาศล่าสุด <ArrowUpRight className="h-4 w-4" />
               </Link>
-              <Link href="/competitions" className={`${h} inline-flex h-12 items-center gap-2 rounded-md px-6 text-sm font-semibold uppercase text-white ring-1 ring-white/50 hover:bg-white hover:text-[#04223A]`}>
+              <Link href="/competitions" className={`${h} inline-flex h-12 items-center gap-2 rounded-md px-6 text-sm font-semibold uppercase text-white ring-1 ring-white/50 hover:bg-white hover:text-[#082941]`}>
                 โปรแกรมการแข่งขันและทีมชาติ <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
@@ -52,14 +52,14 @@ export default async function FaThailandHome() {
               {HERO.facts.map((f, i) => (
                 <div key={f.l} className={`flex flex-col-reverse justify-end ${i ? "border-l border-white/15 pl-3 sm:pl-6" : "pr-3 sm:pr-4"}`}>
                   <dt className="mt-1 text-xs text-white/60 sm:text-sm">{f.l}</dt>
-                  <dd className={`${h} whitespace-nowrap text-xl font-bold italic sm:text-4xl`}>{f.v}</dd>
+                  <dd className={`${h} whitespace-nowrap text-xl font-bold italic text-[#CDBB7E] sm:text-4xl`}>{f.v}</dd>
                 </div>
               ))}
             </dl>
           </div>
         </div>
         {/* Match Hub — ยังไม่มีข้อมูลนัดแข่ง/รายชื่อ: ขึ้นรอประกาศ */}
-        <div className="border-t border-white/10 bg-[#021626]/90">
+        <div className="border-t border-white/10 bg-[#051A2B]/90">
           <div className="mx-auto grid max-w-7xl divide-y divide-white/10 px-4 sm:px-6 md:grid-cols-3 md:divide-x md:divide-y-0">
             <HubCell k="Match Hub • Next Fixture" v="โปรแกรมทีมชาติไทย" note="รอประกาศ" />
             <HubCell k="National Squad Spotlight" v="รายชื่อนักฟุตบอลทีมชาติไทย" note="รอประกาศ" />
@@ -72,7 +72,7 @@ export default async function FaThailandHome() {
             </a>
           </div>
         </div>
-        <p className={`${h} bg-[#021626] py-2 text-center text-[10px] font-semibold uppercase text-white/35`}>{HERO.footnote}</p>
+        <p className={`${h} bg-[#051A2B] py-2 text-center text-[10px] font-semibold uppercase text-white/35`}>{HERO.footnote}</p>
       </section>
 
       {/* ===== 01 ไฮไลต์ ===== */}
@@ -82,27 +82,27 @@ export default async function FaThailandHome() {
           <p className="mt-8 text-slate-500">ยังไม่มีข่าวประกาศ</p>
         ) : (
           <div className="mt-8 grid gap-6 lg:grid-cols-12">
-            <Link href={`/news/${lead.id}`} className="group relative isolate flex min-h-80 flex-col justify-end overflow-hidden rounded-lg bg-[#073C5E] p-6 text-white sm:min-h-[26rem] sm:p-8 lg:col-span-8">
+            <Link href={`/news/${lead.id}`} className="group relative isolate flex min-h-80 flex-col justify-end overflow-hidden rounded-lg bg-[#0C3A5D] p-6 text-white sm:min-h-[26rem] sm:p-8 lg:col-span-8">
               {lead.imageUrl && <Image src={lead.imageUrl} alt="" fill sizes="(min-width: 1024px) 55vw, 100vw" className="-z-20 object-cover transition-transform duration-500 group-hover:scale-105" />}
-              <div className="absolute inset-0 -z-10 bg-linear-to-t from-[#04223A] via-[#04223A]/50 to-transparent" />
+              <div className="absolute inset-0 -z-10 bg-linear-to-t from-[#082941] via-[#082941]/50 to-transparent" />
               <p className={`${h} text-[11px] font-semibold uppercase text-white/80`}>
-                <span className="mr-2 rounded-sm bg-[#D6001C] px-1.5 py-0.5 text-white">News Update</span>
+                <span className="mr-2 rounded-sm bg-[#9B8740] px-1.5 py-0.5 text-[#051A2B]">News Update</span>
                 {lead.date}
               </p>
               <h3 className={`${h} mt-3 max-w-2xl text-2xl font-bold italic leading-snug sm:text-3xl`}>{lead.title}</h3>
             </Link>
             <div className="lg:col-span-4">
-              <p className={`${h} border-b-2 border-[#073C5E] pb-2 text-sm font-bold uppercase italic text-[#073C5E]`}>News Highlight · ประเด็นสำคัญประจำสัปดาห์</p>
-              <ul className="divide-y divide-[#E3E6EB]">
+              <p className={`${h} border-b-2 border-[#0C3A5D] pb-2 text-sm font-bold uppercase italic text-[#0C3A5D]`}>News Highlight · ประเด็นสำคัญประจำสัปดาห์</p>
+              <ul className="divide-y divide-[#E6E1D3]">
                 {rest.slice(0, 4).map((n) => (
                   <li key={n.id}>
                     <Link href={`/news/${n.id}`} className="group flex gap-3 py-4">
-                      <span className="relative h-16 w-24 flex-none overflow-hidden rounded-md bg-[#073C5E]">
+                      <span className="relative h-16 w-24 flex-none overflow-hidden rounded-md bg-[#0C3A5D]">
                         {n.imageUrl && <Image src={n.imageUrl} alt="" fill sizes="96px" className="object-cover" />}
                       </span>
                       <span className="min-w-0">
                         <span className="block text-xs text-slate-500">{n.date}</span>
-                        <span className="mt-0.5 line-clamp-2 block font-semibold leading-snug text-[#073C5E] group-hover:underline">{n.title}</span>
+                        <span className="mt-0.5 line-clamp-2 block font-semibold leading-snug text-[#0C3A5D] group-hover:underline">{n.title}</span>
                       </span>
                     </Link>
                   </li>
@@ -115,7 +115,7 @@ export default async function FaThailandHome() {
       </section>
 
       {/* ===== 02 ข่าวสาร ===== */}
-      <section className="bg-[#F2F4F7]">
+      <section className="bg-[#F6F4EE]">
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16">
           <SectionHead id="news" />
           <div className="mt-6">
@@ -125,20 +125,20 @@ export default async function FaThailandHome() {
       </section>
 
       {/* ===== 03 การแข่งขัน · ทีมชาติ · การอบรม · ใบอนุญาต ===== */}
-      <section className="bg-[#073C5E] text-white">
+      <section className="bg-[#0C3A5D] text-white">
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16">
           <SectionHead id="competitions" dark />
           <div className="mt-8 grid gap-px overflow-hidden rounded-lg bg-white/15 sm:grid-cols-2 lg:grid-cols-4">
             {DIRECTORY.map((t) => (
-              <div key={t.key} className="flex flex-col bg-[#073C5E] p-6">
-                <p className={`${h} text-[11px] font-semibold uppercase text-[#FF8C96]`}>{t.eyebrow}</p>
+              <div key={t.key} className="flex flex-col bg-[#0C3A5D] p-6">
+                <p className={`${h} text-[11px] font-semibold uppercase text-[#CDBB7E]`}>{t.eyebrow}</p>
                 <h3 className={`${h} mt-2 text-xl font-bold italic leading-snug`}>{t.label}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-white/65">{t.desc}</p>
                 <ul className="mt-5 space-y-3 border-t border-white/15 pt-4 text-sm">
                   {t.rows.map((r) => (
                     <li key={r.title}>
                       {r.href ? (
-                        <a href={r.href} {...(r.external ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="group flex items-start justify-between gap-3 font-semibold hover:text-[#FF8C96]">
+                        <a href={r.href} {...(r.external ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="group flex items-start justify-between gap-3 font-semibold hover:text-[#CDBB7E]">
                           <span>{r.title}</span>
                           {r.external ? <ArrowUpRight className="mt-0.5 h-4 w-4 flex-none" /> : <ArrowRight className="mt-0.5 h-4 w-4 flex-none" />}
                         </a>
@@ -161,21 +161,21 @@ export default async function FaThailandHome() {
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16">
         <SectionHead id="jersey" />
         <div className="mt-8 grid gap-6 lg:grid-cols-12">
-          <div className="flex min-h-72 flex-col justify-end rounded-lg bg-[#D6001C] p-7 text-white sm:p-9 lg:col-span-5">
-            <p className={`${h} text-xs font-semibold uppercase text-white/75`}>Jersey Campaign</p>
+          <div className="flex min-h-72 flex-col justify-end rounded-lg border-t-4 border-[#9B8740] bg-[#0C3A5D] p-7 text-white sm:p-9 lg:col-span-5">
+            <p className={`${h} text-xs font-semibold uppercase text-[#CDBB7E]`}>Jersey Campaign</p>
             <p className={`${h} mt-2 text-3xl font-bold italic leading-tight sm:text-4xl`}>แคมเปญชุดแข่งขันทีมชาติไทยและผู้สนับสนุน</p>
-            <p className="mt-3 text-sm text-white/80">Banner Home — ภาพแบนเนอร์แคมเปญจะแสดงที่นี่</p>
+            <p className="mt-3 text-sm text-white/70">Banner Home — ภาพแบนเนอร์แคมเปญจะแสดงที่นี่</p>
           </div>
           <div className="lg:col-span-7">
-            <p className={`${h} border-b-2 border-[#073C5E] pb-2 text-sm font-bold uppercase italic text-[#073C5E]`}>List of supporters · รายชื่อผู้สนับสนุนแคมเปญ</p>
-            <ul className="divide-y divide-[#E3E6EB]">
+            <p className={`${h} border-b-2 border-[#0C3A5D] pb-2 text-sm font-bold uppercase italic text-[#0C3A5D]`}>List of supporters · รายชื่อผู้สนับสนุนแคมเปญ</p>
+            <ul className="divide-y divide-[#E6E1D3]">
               {SUPPORTERS.map((s) => (
                 <li key={s.name} className="flex items-center justify-between gap-4 py-3">
                   <span className="min-w-0">
-                    <span className="block font-semibold text-[#073C5E]">{s.name}</span>
+                    <span className="block font-semibold text-[#0C3A5D]">{s.name}</span>
                     <span className="block text-sm text-slate-500">{s.role}</span>
                   </span>
-                  <span className={`${h} flex-none text-[11px] font-semibold uppercase text-[#D6001C]`}>{s.tag}</span>
+                  <span className={`${h} flex-none text-[11px] font-semibold uppercase text-[#7D6B2C]`}>{s.tag}</span>
                 </li>
               ))}
             </ul>
@@ -184,16 +184,16 @@ export default async function FaThailandHome() {
       </section>
 
       {/* ===== 05 FIFA Congress ===== */}
-      <section className="bg-[#04223A] text-white">
+      <section className="bg-[#082941] text-white">
         <div className="mx-auto grid max-w-7xl gap-6 px-4 py-14 sm:px-6 sm:py-16 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-8">
-            <p className={`${h} text-xs font-semibold uppercase text-[#FF8C96]`}>FIFA Congress • International Relations</p>
+            <p className={`${h} text-xs font-semibold uppercase text-[#CDBB7E]`}>FIFA Congress • International Relations</p>
             <h2 className={`${h} mt-2 text-3xl font-bold italic leading-tight sm:text-4xl`}>ฟีฟ่าคองเกรส (FIFA Congress) และความร่วมมือระดับนานาชาติ</h2>
             <p className="mt-4 max-w-2xl leading-relaxed text-white/75">{FIFA_TEXT}</p>
           </div>
           <div className="flex flex-wrap gap-2 lg:col-span-4 lg:justify-end">
             <span className={`${h} inline-flex h-12 items-center rounded-md bg-white/10 px-5 text-sm font-semibold uppercase text-white/55`}>อ่านรายงาน · เร็วๆ นี้</span>
-            <Link href="/fifa-congress" className={`${h} inline-flex h-12 items-center gap-2 rounded-md px-5 text-sm font-semibold uppercase ring-1 ring-white/50 hover:bg-white hover:text-[#04223A]`}>
+            <Link href="/fifa-congress" className={`${h} inline-flex h-12 items-center gap-2 rounded-md px-5 text-sm font-semibold uppercase ring-1 ring-white/50 hover:bg-white hover:text-[#082941]`}>
               รายละเอียด <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
@@ -206,30 +206,30 @@ export default async function FaThailandHome() {
         <div className="mt-8 grid gap-8 lg:grid-cols-12">
           <div className="lg:col-span-5">
             <p className="leading-relaxed text-slate-700">{ABOUT.lead}</p>
-            <dl className="mt-6 divide-y divide-[#E3E6EB] border-y border-[#E3E6EB]">
+            <dl className="mt-6 divide-y divide-[#E6E1D3] border-y border-[#E6E1D3]">
               {ABOUT.facts.map((f) => (
                 <div key={f.k} className="flex justify-between gap-4 py-3 text-sm">
                   <dt className="text-slate-500">{f.k}</dt>
-                  <dd className="text-right font-semibold text-[#073C5E]">{f.v}</dd>
+                  <dd className="text-right font-semibold text-[#0C3A5D]">{f.v}</dd>
                 </div>
               ))}
             </dl>
           </div>
           <div className="lg:col-span-7">
-            <p className={`${h} border-b-2 border-[#073C5E] pb-2 text-sm font-bold uppercase italic text-[#073C5E]`}>Board · สภากรรมการ</p>
-            <ul className="grid gap-px bg-[#E3E6EB] sm:grid-cols-2">
+            <p className={`${h} border-b-2 border-[#0C3A5D] pb-2 text-sm font-bold uppercase italic text-[#0C3A5D]`}>Board · สภากรรมการ</p>
+            <ul className="grid gap-px bg-[#E6E1D3] sm:grid-cols-2">
               {COMMITTEE.map((p) => (
                 <li key={p.name} className="bg-white py-4 sm:odd:pr-5 sm:even:pl-5">
-                  <p className={`${h} text-lg font-bold italic text-[#073C5E]`}>{p.name}</p>
-                  <p className="text-sm font-semibold text-[#D6001C]">{p.role}</p>
+                  <p className={`${h} text-lg font-bold italic text-[#0C3A5D]`}>{p.name}</p>
+                  <p className="text-sm font-semibold text-[#7D6B2C]">{p.role}</p>
                 </li>
               ))}
             </ul>
-            <p className={`${h} mt-6 border-b-2 border-[#073C5E] pb-2 text-sm font-bold uppercase italic text-[#073C5E]`}>Department · ฝ่ายงาน</p>
+            <p className={`${h} mt-6 border-b-2 border-[#0C3A5D] pb-2 text-sm font-bold uppercase italic text-[#0C3A5D]`}>Department · ฝ่ายงาน</p>
             <ul className="grid gap-x-5 sm:grid-cols-2">
               {DEPARTMENTS.map((d) => (
-                <li key={d.name} className="border-b border-[#E3E6EB] py-3 text-sm">
-                  <span className="font-semibold text-[#073C5E]">{d.name}</span>
+                <li key={d.name} className="border-b border-[#E6E1D3] py-3 text-sm">
+                  <span className="font-semibold text-[#0C3A5D]">{d.name}</span>
                   <span className="block text-slate-500">{d.desc}</span>
                 </li>
               ))}
@@ -239,22 +239,22 @@ export default async function FaThailandHome() {
       </section>
 
       {/* ===== 07 เอกสาร ===== */}
-      <section className="bg-[#F2F4F7]">
+      <section className="bg-[#F6F4EE]">
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16">
           <SectionHead id="documents" />
           <ul className="mt-6 grid gap-3 md:grid-cols-2">
             {DOCUMENTS.map((d) => (
-              <li key={d.code} className="flex items-center gap-4 rounded-lg bg-white p-4 ring-1 ring-[#E3E6EB]">
-                <span className="flex h-11 w-11 flex-none items-center justify-center rounded-md bg-[#F2F4F7] text-[#073C5E]">
+              <li key={d.code} className="flex items-center gap-4 rounded-lg bg-white p-4 ring-1 ring-[#E6E1D3]">
+                <span className="flex h-11 w-11 flex-none items-center justify-center rounded-md bg-[#F6F4EE] text-[#0C3A5D]">
                   <FileText className="h-5 w-5" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className={`${h} block text-[11px] font-semibold uppercase text-[#D6001C]`}>
+                  <span className={`${h} block text-[11px] font-semibold uppercase text-[#7D6B2C]`}>
                     {d.code} · {d.type}
                   </span>
-                  <span className="block text-sm font-semibold leading-snug text-[#073C5E]">{d.title}</span>
+                  <span className="block text-sm font-semibold leading-snug text-[#0C3A5D]">{d.title}</span>
                 </span>
-                <span className="flex-none rounded-sm bg-[#F2F4F7] px-2 py-0.5 text-xs font-semibold text-slate-500">เร็วๆ นี้</span>
+                <span className="flex-none rounded-sm bg-[#F6F4EE] px-2 py-0.5 text-xs font-semibold text-slate-500">เร็วๆ นี้</span>
               </li>
             ))}
           </ul>
@@ -266,7 +266,7 @@ export default async function FaThailandHome() {
         <SectionHead id="sponsors" />
         <ul className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-5">
           {SPONSORS.map((s) => (
-            <li key={s.name} className="relative aspect-16/7 overflow-hidden rounded-md ring-1 ring-[#E3E6EB]">
+            <li key={s.name} className="relative aspect-16/7 overflow-hidden rounded-md ring-1 ring-[#E6E1D3]">
               <Image src={s.logo} alt={s.name} fill sizes="(min-width: 768px) 15rem, 50vw" className="object-cover" />
             </li>
           ))}
@@ -281,17 +281,17 @@ export default async function FaThailandHome() {
 function SectionHead({ id, dark = false }: { id: SectionId; dark?: boolean }) {
   const s = section(id);
   return (
-    <div className={`flex items-end justify-between gap-4 border-b pb-4 ${dark ? "border-white/20" : "border-[#073C5E]/15"}`}>
+    <div className={`flex items-end justify-between gap-4 border-b pb-4 ${dark ? "border-white/20" : "border-[#0C3A5D]/15"}`}>
       <div className="flex items-stretch gap-3">
-        <span className="w-1.5 flex-none rounded-sm bg-[#D6001C]" />
+        <span className="w-1.5 flex-none rounded-sm bg-[#9B8740]" />
         <div>
           <p className={`${h} text-[11px] font-semibold uppercase ${dark ? "text-white/60" : "text-slate-500"}`}>
             {s.no} · {s.en}
           </p>
-          <h2 className={`${h} text-3xl font-bold italic leading-tight sm:text-4xl ${dark ? "text-white" : "text-[#073C5E]"}`}>{s.th}</h2>
+          <h2 className={`${h} text-3xl font-bold italic leading-tight sm:text-4xl ${dark ? "text-white" : "text-[#0C3A5D]"}`}>{s.th}</h2>
         </div>
       </div>
-      <Link href={s.href} className={`${h} inline-flex flex-none items-center gap-1.5 text-sm font-semibold uppercase hover:underline ${dark ? "text-white" : "text-[#D6001C]"}`}>
+      <Link href={s.href} className={`${h} inline-flex flex-none items-center gap-1.5 text-sm font-semibold uppercase hover:underline ${dark ? "text-white" : "text-[#7D6B2C]"}`}>
         ดูทั้งหมด <ArrowRight className="h-4 w-4" />
       </Link>
     </div>

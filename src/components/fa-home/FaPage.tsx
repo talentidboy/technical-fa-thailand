@@ -11,7 +11,7 @@ const h = display.className;
 export function PageHead({ id, intro }: { id: SectionId; intro?: string; dark?: boolean }) {
   const s = section(id);
   return (
-    <section className="bg-[#073C5E] text-white">
+    <section className="bg-[#0C3A5D] text-white">
       <div className="mx-auto max-w-7xl px-4 pb-10 pt-6 sm:px-6 sm:pb-14 sm:pt-8">
         <nav aria-label="เส้นทาง" className="flex items-center gap-2 text-xs text-white/60">
           <Link href="/" className="hover:text-white hover:underline">
@@ -20,7 +20,8 @@ export function PageHead({ id, intro }: { id: SectionId; intro?: string; dark?: 
           <span aria-hidden>/</span>
           <span className="font-semibold text-white">{s.th}</span>
         </nav>
-        <h1 className={`${h} mt-8 text-4xl font-bold italic leading-tight sm:text-6xl`}>{s.th}</h1>
+        <span aria-hidden className="mt-8 block h-1 w-14 bg-[#9B8740]" />
+        <h1 className={`${h} mt-4 text-4xl font-bold italic leading-tight sm:text-6xl`}>{s.th}</h1>
         <p className="mt-3 max-w-2xl leading-relaxed text-white/75 sm:text-lg">{intro ?? s.desc}</p>
       </div>
     </section>
@@ -33,9 +34,9 @@ export function PageNav({ id }: { id: SectionId }) {
   const prev = SECTIONS[i - 1];
   const next = SECTIONS[i + 1];
   return (
-    <nav aria-label="หมวดก่อนหน้าและถัดไป" className="mt-16 border-t border-[#E3E6EB] bg-[#F2F4F7]">
+    <nav aria-label="หมวดก่อนหน้าและถัดไป" className="mt-16 border-t border-[#E6E1D3] bg-[#F6F4EE]">
       <div className="mx-auto grid max-w-7xl sm:grid-cols-2">
-        <Link href={prev ? prev.href : "/"} className="group flex items-center gap-4 px-4 py-6 text-[#073C5E] hover:bg-white sm:px-6">
+        <Link href={prev ? prev.href : "/"} className="group flex items-center gap-4 px-4 py-6 text-[#0C3A5D] hover:bg-white sm:px-6">
           <ArrowLeft className="h-5 w-5 flex-none transition-transform group-hover:-translate-x-1" />
           <span>
             <span className="block text-xs text-slate-500">{prev ? "หน้าก่อนหน้า" : "กลับ"}</span>
@@ -43,7 +44,7 @@ export function PageNav({ id }: { id: SectionId }) {
           </span>
         </Link>
         {next && (
-          <Link href={next.href} className="group flex items-center justify-end gap-4 border-t border-[#E3E6EB] px-4 py-6 text-right text-[#073C5E] hover:bg-white sm:border-l sm:border-t-0 sm:px-6">
+          <Link href={next.href} className="group flex items-center justify-end gap-4 border-t border-[#E6E1D3] px-4 py-6 text-right text-[#0C3A5D] hover:bg-white sm:border-l sm:border-t-0 sm:px-6">
             <span>
               <span className="block text-xs text-slate-500">หน้าถัดไป</span>
               <span className={`${h} text-xl font-bold italic`}>{next.th}</span>
@@ -60,7 +61,7 @@ export function PageNav({ id }: { id: SectionId }) {
 export function FaFooter() {
   return (
     <footer>
-      <div className="bg-[#04223A] text-white/65">
+      <div className="border-t-4 border-[#9B8740] bg-[#082941] text-white/65">
         <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 text-sm sm:px-6 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <Link href="/" className="flex items-center gap-3">

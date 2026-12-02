@@ -10,7 +10,7 @@ export default async function CompetitionsPage({ searchParams }: { searchParams:
   return (
     <>
       <PageHead id="competitions" dark />
-      <section className="bg-[#073C5E] text-white">
+      <section className="bg-[#0C3A5D] text-white">
         <div className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 sm:pb-20">
           <DirectoryTabs initial={tab} />
         </div>

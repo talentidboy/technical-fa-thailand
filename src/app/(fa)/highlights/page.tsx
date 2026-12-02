@@ -19,7 +19,7 @@ export default async function HighlightsPage() {
   return (
     <>
       <PageHead id="highlights" />
-      <section className="bg-[#F2F4F7]">
+      <section className="bg-[#F6F4EE]">
         <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
           {!lead ? (
             <p className="py-6 text-sm text-slate-500">ยังไม่มีข่าวประกาศ</p>
@@ -28,26 +28,26 @@ export default async function HighlightsPage() {
               <div className="lg:col-span-7">
                 <p className={`${c} text-xs font-bold uppercase tracking-[0.2em] text-slate-500`}>News Update</p>
                 <Link href={`/news/${lead.id}`} className="group mt-3 block">
-                  <div className="relative aspect-16/10 overflow-hidden bg-[#073C5E]">
+                  <div className="relative aspect-16/10 overflow-hidden bg-[#0C3A5D]">
                     {lead.imageUrl && <Image src={lead.imageUrl} alt="" fill priority sizes="(min-width: 1024px) 55vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.03]" />}
                   </div>
-                  <p className="mt-5 text-sm font-semibold text-[#D6001C]">{lead.date}</p>
+                  <p className="mt-5 text-sm font-semibold text-[#7D6B2C]">{lead.date}</p>
                   <h2 className={`${h} mt-2 text-2xl font-semibold leading-snug group-hover:underline group-hover:underline-offset-4 sm:text-3xl`}>{lead.title}</h2>
                   <p className="mt-3 line-clamp-3 text-slate-600">{lead.excerpt}</p>
                 </Link>
               </div>
               <div className="lg:col-span-5">
                 <p className={`${c} text-xs font-bold uppercase tracking-[0.2em] text-slate-500`}>News Highlight</p>
-                <ol className="mt-3 divide-y divide-slate-300 border-y-2 border-[#073C5E]">
+                <ol className="mt-3 divide-y divide-slate-300 border-y-2 border-[#0C3A5D]">
                   {rest.map((n, i) => (
                     <li key={n.id}>
                       <Link href={`/news/${n.id}`} className="group grid grid-cols-[2.5rem_1fr_auto] items-start gap-4 py-5">
-                        <span className={`${c} text-3xl font-extrabold leading-none text-slate-300 group-hover:text-[#D6001C]`}>{String(i + 1).padStart(2, "0")}</span>
+                        <span className={`${c} text-3xl font-extrabold leading-none text-slate-300 group-hover:text-[#7D6B2C]`}>{String(i + 1).padStart(2, "0")}</span>
                         <span className="min-w-0">
                           <span className="block text-xs font-semibold text-slate-500">{n.date}</span>
                           <span className={`${h} mt-1 line-clamp-2 block text-lg font-semibold leading-snug group-hover:underline group-hover:underline-offset-4`}>{n.title}</span>
                         </span>
-                        <ArrowUpRight className="mt-1 h-5 w-5 text-slate-400 group-hover:text-[#073C5E]" />
+                        <ArrowUpRight className="mt-1 h-5 w-5 text-slate-400 group-hover:text-[#0C3A5D]" />
                       </Link>
                     </li>
                   ))}
