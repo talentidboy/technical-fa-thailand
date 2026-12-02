@@ -1,11 +1,11 @@
-import { display, mono as condensed } from "@/components/typefaces/editorial";
+import { display } from "@/components/typefaces/federation";
 import { PageHead, PageNav } from "@/components/fa-home/FaPage";
 import { faMeta, section } from "@/lib/fa-home";
 
 export const metadata = faMeta({ title: "FIFA Congress", description: section("fifa").desc, path: "/fifa-congress" });
 
 const h = display.className;
-const c = condensed.className;
+const c = display.className;
 
 const PILLARS = [
   { k: "Governance", th: "ธรรมาภิบาล", text: "แนวทางการบริหารองค์กรตามมาตรฐาน FIFA และ AFC" },
@@ -18,13 +18,13 @@ export default function FifaCongressPage() {
   return (
     <>
       <PageHead id="fifa" intro="ขับเคลื่อนนโยบายธรรมาภิบาล โครงการพัฒนาโครงสร้างพื้นฐาน สิทธิประโยชน์สมาชิก และโครงการเยาวชนร่วมกับ FIFA และ AFC อย่างต่อเนื่อง" />
-      <section className="relative isolate overflow-hidden bg-[#14213D] text-white">
+      <section className="relative isolate overflow-hidden bg-[#073C5E] text-white">
         <span aria-hidden className={`${c} absolute -bottom-10 right-0 -z-10 text-[14rem] font-extrabold uppercase leading-none text-white/5`}>FIFA</span>
         <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
           <div className="grid gap-px bg-white/15 md:grid-cols-3">
             {PILLARS.map((x) => (
-              <div key={x.k} className="bg-[#14213D] p-6 sm:p-8">
-                <p className={`${c} text-xs font-bold uppercase tracking-[0.2em] text-[#FFC9A8]`}>{x.k}</p>
+              <div key={x.k} className="bg-[#073C5E] p-6 sm:p-8">
+                <p className={`${c} text-xs font-bold uppercase tracking-[0.2em] text-[#FF8C96]`}>{x.k}</p>
                 <p className={`${h} mt-2 text-2xl font-bold`}>{x.th}</p>
                 <p className="mt-2 text-sm leading-relaxed text-white/70">{x.text}</p>
               </div>

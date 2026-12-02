@@ -1,4 +1,4 @@
-import { display, mono as condensed } from "@/components/typefaces/editorial";
+import { display } from "@/components/typefaces/federation";
 import { PageHead, PageNav } from "@/components/fa-home/FaPage";
 import { BoardTabs } from "@/components/fa-home/Sections";
 import { ABOUT, faMeta, section } from "@/lib/fa-home";
@@ -6,7 +6,7 @@ import { ABOUT, faMeta, section } from "@/lib/fa-home";
 export const metadata = faMeta({ title: section("about").th, description: ABOUT.lead, path: "/about" });
 
 const h = display.className;
-const c = condensed.className;
+const c = display.className;
 
 // เกี่ยวกับสมาคมฯ: ประวัติย่อ + ข้อมูลสำคัญ + สภากรรมการ / ฝ่ายงาน (แท็บ)
 export default function AboutPage() {
@@ -16,7 +16,7 @@ export default function AboutPage() {
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
         <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-5">
-            <p className={`${c} text-[clamp(6rem,15vw,11rem)] font-extrabold leading-[0.8] text-[#14213D]`}>2459</p>
+            <p className={`${c} text-[clamp(6rem,15vw,11rem)] font-extrabold leading-[0.8] text-[#073C5E]`}>2459</p>
             <p className="mt-3 text-sm text-slate-500">ปีที่ก่อตั้ง (ค.ศ. 1916)</p>
           </div>
           <div className="lg:col-span-7">

@@ -1,4 +1,4 @@
-import { mono as condensed } from "@/components/typefaces/editorial";
+import { display as condensed } from "@/components/typefaces/federation";
 import { PageHead, PageNav } from "@/components/fa-home/FaPage";
 import { SPONSORS, faMeta, section } from "@/lib/fa-home";
 

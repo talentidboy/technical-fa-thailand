@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, FileText } from "lucide-react";
-import { mono as condensed } from "@/components/typefaces/editorial";
+import { display as condensed } from "@/components/typefaces/federation";
 import { PageHead, PageNav } from "@/components/fa-home/FaPage";
 import { DOCUMENTS, faMeta, section } from "@/lib/fa-home";
 
@@ -19,18 +19,18 @@ export default function DocumentsPage() {
             const inner = (
               <>
                 <span className={`${c} hidden w-24 flex-none text-sm font-bold uppercase tracking-[0.15em] text-slate-400 sm:block`}>{d.code}</span>
-                <FileText className="h-5 w-5 flex-none text-[#14213D]" />
+                <FileText className="h-5 w-5 flex-none text-[#073C5E]" />
                 <span className="min-w-0 flex-1">
-                  <span className="block text-xs font-semibold text-[#D9342B]">{d.type}</span>
+                  <span className="block text-xs font-semibold text-[#D6001C]">{d.type}</span>
                   <span className="block font-semibold leading-snug">{d.title}</span>
                 </span>
-                {d.href ? <ArrowRight className="h-5 w-5 flex-none" /> : <span className="flex-none bg-[#EAE3D7] px-2 py-0.5 text-xs font-semibold text-slate-500">เร็วๆ นี้</span>}
+                {d.href ? <ArrowRight className="h-5 w-5 flex-none" /> : <span className="flex-none bg-[#F2F4F7] px-2 py-0.5 text-xs font-semibold text-slate-500">เร็วๆ นี้</span>}
               </>
             );
             return (
               <li key={d.code} className="border-b border-slate-300">
                 {d.href ? (
-                  <Link href={d.href} className="flex items-center gap-4 py-5 hover:text-[#D9342B]">
+                  <Link href={d.href} className="flex items-center gap-4 py-5 hover:text-[#D6001C]">
                     {inner}
                   </Link>
                 ) : (

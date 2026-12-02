@@ -1,329 +1,229 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowDown, ArrowRight, ArrowUpRight, ChevronDown, Flag, Newspaper, Shield, Trophy } from "lucide-react";
-import { BrandLogo } from "@/components/brand/BrandLogo";
-import { accent, display, mono } from "@/components/typefaces/editorial";
+import { ArrowRight, ArrowUpRight, BadgeCheck, CalendarDays, GraduationCap, MapPinned } from "lucide-react";
+import { display } from "@/components/typefaces/federation";
 import { COVER_URL } from "@/lib/brand";
 import { coachCentreBg, g15Bg, grassrootsBg, playAndLearnBg, talentIdBg } from "@/lib/section-images";
 import { publicDb } from "@/lib/cached-db";
-import { toNewsItem } from "@/lib/news";
-import { FAQ, SECTIONS, THAI_LEAGUE_URL, faMeta } from "@/lib/fa-home";
+import { toNewsItem, type NewsItem } from "@/lib/news";
+import { THAI_LEAGUE_URL, faMeta } from "@/lib/fa-home";
 
 export const metadata = faMeta({
   description: "สมาคมกีฬาฟุตบอลแห่งประเทศไทย ในพระบรมราชูปถัมภ์ — ข่าวสาร การแข่งขัน ทีมชาติไทย การอบรมผู้ฝึกสอนและผู้ตัดสิน ใบอนุญาตสโมสร และเอกสารของสมาคมฯ",
   path: "/",
 });
 
-// ข่าวล่าสุดอัปเดตทุก 5 นาที (หน้านี้ไม่อ่านคุกกี้ จึงเป็นหน้าแคชได้)
+// ข่าวอัปเดตทุก 5 นาที (หน้านี้ไม่อ่านคุกกี้ จึงเป็นหน้าแคชได้)
 export const revalidate = 300;
 
 const h = display.className;
-const m = mono.className;
-const a = accent.className;
 
-const GATEWAYS = [
-  { no: "01", th: "ฝ่ายเทคนิค", en: "Technical", text: "ศูนย์อบรมผู้ฝึกสอน อคาเดมี G15 ฟุตบอลรากหญ้า และงานพัฒนาทั้งหมด", href: "/technical", icon: Shield },
-  { no: "02", th: "ไทยลีก", en: "Thai League", text: "โปรแกรม ผลการแข่งขัน และตารางคะแนนลีกอาชีพ T1 · T2 · T3", href: THAI_LEAGUE_URL, external: true, icon: Trophy },
-  { no: "03", th: "ทีมชาติไทย", en: "National Teams", text: "ทีมชาติไทยทุกรุ่น ฟุตบอลหญิง ฟุตซอล และฟุตบอลชายหาด", icon: Flag },
-  { no: "04", th: "ข่าวสาร", en: "News", text: "ข่าวและประกาศล่าสุดของสมาคมฯ แยกตามหมวดหมู่", href: "/news", icon: Newspaper },
+const QUICK = [
+  { icon: BadgeCheck, title: "ตรวจสอบใบอนุญาต", text: "ผู้ฝึกสอนฟุตบอล", href: "/verify", cta: "ตรวจสอบ" },
+  { icon: GraduationCap, title: "สมัครอบรม", text: "หลักสูตรผู้ฝึกสอน AFC", href: "/coach-center", cta: "ดูรุ่นที่เปิดรับ" },
+  { icon: MapPinned, title: "ทำเนียบอคาเดมี", text: "อคาเดมีที่ได้รับการรับรอง", href: "/academies", cta: "ค้นหาอคาเดมี" },
+  { icon: CalendarDays, title: "โปรแกรมไทยลีก", text: "ผลและตารางคะแนน", href: THAI_LEAGUE_URL, cta: "ไปเว็บไทยลีก", external: true },
 ];
 
-// หน้าแรก FA Thailand — ผสมแนวทางจากเว็บต้นแบบ 4 แบบ (ไม่ใช้ชื่อ ข้อความ หรือภาพของต้นแบบ):
-// ภาพหลักกรอบมนเต็มจอ + เมนูแคปซูลลอย + ป้ายข้อมูลลอย · 4 เส้นทางเข้าแบบการ์ดมีเลข · แกลเลอรีภาพแบบช่องโปร่ง · แถบไล่สีแดง-ส้ม
-// · รายการหมวดแบบเส้นบาง (กดแล้วไปหน้านั้น) · แผงตัวเลขสีเข้ม · ข่าวล่าสุด · Match Hub แบบแบ่งซ้าย-ขวา · คำถามที่พบบ่อย · ส่วนชวนปิดท้ายแบ่งครึ่ง
+const TILES = [
+  { href: "/news", label: "ข่าวสาร" },
+  { href: "/competitions", label: "การแข่งขัน" },
+  { href: "/competitions?tab=teams", label: "ทีมชาติไทย" },
+  { href: "/technical", label: "พัฒนาฟุตบอล" },
+  { href: "/contact", label: "ติดต่อสมาคมฯ" },
+];
+
+const PROGRAMS = [
+  { href: "/coach-center", label: "ผู้ฝึกสอน" },
+  { href: "/academies", label: "อคาเดมี" },
+  { href: "/g15-womens-series", label: "ฟุตบอลหญิง" },
+  { href: "/grassroots-football", label: "รากหญ้า" },
+  { href: "/play-and-learn", label: "Play and Learn" },
+];
+
+const SPLITS = [
+  { img: coachCentreBg, alt: "การอบรมผู้ฝึกสอนหลักสูตร AFC", title: "เป็นผู้ฝึกสอนฟุตบอล", text: "เริ่มเส้นทางผู้ฝึกสอนตามหลักสูตรสมาพันธ์ฟุตบอลแห่งเอเชีย ตั้งแต่ระดับ G จนถึง PRO", href: "/coach-center", cta: "ดูหลักสูตรและรุ่นที่เปิดรับ" },
+  { img: g15Bg, alt: "นักฟุตบอลหญิงเยาวชนชูถ้วย G15 Women's Football Series", title: "ฟุตบอลหญิงเยาวชน", text: "G15 Women's Football Series การแข่งขันฟุตบอลหญิงรุ่นอายุไม่เกิน 15 ปีทั่วประเทศ", href: "/g15-womens-series", cta: "ไปที่ G15" },
+  { img: playAndLearnBg, alt: "เด็กหญิงในกิจกรรม Play and Learn", title: "Play and Learn", text: "กิจกรรมฟุตบอลสำหรับเด็กหญิงวัย 5–8 ปี เรียนรู้และสนุกกับฟุตบอลอย่างปลอดภัย", href: "/play-and-learn", cta: "ดูกิจกรรม" },
+];
+
+// หน้าแรก FA Thailand — โครงแบบเว็บสมาคมฟุตบอลต่างประเทศ (อ้างอิง englandfootball.com / fff.fr): ระเบียบ สองสี หัวข้อแบบเดียวทั้งหน้า
+// ข่าวเด่นภาพใหญ่ → การ์ดบริการด่วนวางทับขอบภาพ → ปุ่มหมวด → ข่าวล่าสุด → แถบภาพเต็มกว้าง → โครงการพัฒนา → แถบแดงทำเนียบอคาเดมี → การ์ดแบ่งครึ่งสลับซ้ายขวา → เกี่ยวกับสมาคมฯ
 export default async function FaThailandHome() {
-  const latest = (await publicDb.announcement.findMany({ orderBy: { createdAt: "desc" }, take: 3 })).map(toNewsItem);
+  const news = (await publicDb.announcement.findMany({ orderBy: { createdAt: "desc" }, take: 8 })).map(toNewsItem);
+  const top = news[0];
 
   return (
     <>
-      {/* ===== ภาพหลัก — เลื่อนขึ้นไปอยู่ใต้เมนูแคปซูล ===== */}
-      <section className="-mt-[4.25rem] px-3 sm:px-5">
-        <div className="relative isolate mx-auto flex min-h-[calc(100svh-0.75rem)] max-w-[1600px] flex-col overflow-hidden rounded-[28px] bg-[#0B1A2B] text-[#F2EDE4]">
-          <Image src={COVER_URL} alt="อาคาร House of Thai Football สำนักงานสมาคมกีฬาฟุตบอลแห่งประเทศไทย" fill priority sizes="100vw" className="-z-30 object-cover object-[62%_center]" />
-          {/* ปรับโทนภาพเป็นแสงสนามยามเย็น: ฟ้าเข้มด้านบน → อุ่นด้านล่าง */}
-          <div className="absolute inset-0 -z-20 bg-linear-to-b from-[#0B1A2B]/85 via-[#0B1A2B]/30 to-[#2A1206]/90" />
-          <div className="absolute inset-0 -z-20 bg-linear-to-r from-[#0B1A2B]/70 via-transparent to-transparent" />
-          {/* เส้นตารางบาง + แผ่นไล่สีกับโลโก้ + ป้ายข้อมูลลอย (จอใหญ่) */}
-          <div aria-hidden className="absolute inset-y-0 right-[24%] -z-10 hidden w-px bg-white/15 lg:block" />
-          <div aria-hidden className="absolute inset-y-0 right-[8%] -z-10 hidden w-px bg-white/15 lg:block" />
-          <div aria-hidden className="absolute inset-x-0 top-[30%] -z-10 hidden h-px bg-white/15 lg:block" />
-          <div aria-hidden className="absolute inset-x-0 top-[68%] -z-10 hidden h-px bg-white/15 lg:block" />
-          <div className="absolute right-[8%] top-[30%] -z-10 hidden h-[38%] w-[16%] items-center justify-center bg-linear-to-br from-[#D9342B] via-[#F0712B] to-[#FFB547] lg:flex">
-            <BrandLogo tone="white" className="h-16 xl:h-20" />
-          </div>
-          <Chip className="right-[25%] top-[21%]" k="Founded" v="พ.ศ. 2459 · 1916" />
-          <Chip className="right-[25%] top-[70%]" k="Member of" v="FIFA · AFC" />
-          <Chip className="right-[9%] top-[70%]" k="Three codes" v="ฟุตบอล · ฟุตซอล · ชายหาด" />
-
-          <div className="flex flex-1 flex-col px-6 pb-8 pt-32 sm:px-12 sm:pb-12 sm:pt-40">
-            <p className={`${m} text-[11px] font-bold uppercase tracking-[0.24em] text-[#F2EDE4]/75`}>The Football Association of Thailand · Est. 1916</p>
-            <h1 className={`${h} mt-6 text-[clamp(2.8rem,7vw,6.75rem)] font-medium leading-[1.08] tracking-tight`}>
-              สมาคมกีฬาฟุตบอล
-              <br />
-              แห่งประเทศไทย
-            </h1>
-            <p className={`${a} mt-3 text-[clamp(1.4rem,2.6vw,2.25rem)] italic text-[#FFC9A8]`}>the home of Thai football, since 1916</p>
-
-            <div className="mt-auto flex flex-col gap-6 pt-14 sm:flex-row sm:items-end sm:justify-between">
-              <p className="max-w-md text-[15px] leading-relaxed text-[#F2EDE4]/80">
-                ในพระบรมราชูปถัมภ์ — กำกับดูแลฟุตบอล ฟุตซอล และฟุตบอลชายหาด ทีมชาติไทยทุกรุ่นอายุ การอบรมผู้ฝึกสอนและผู้ตัดสิน ใบอนุญาตสโมสร และการพัฒนาเยาวชนทั่วประเทศ
-              </p>
-              <div className="flex flex-none flex-wrap gap-2">
-                <Link href="/highlights" className="inline-flex h-12 items-center gap-2 rounded-full bg-white/10 px-5 text-sm font-semibold ring-1 ring-white/25 backdrop-blur hover:bg-white/20">
-                  ข่าวล่าสุด
-                </Link>
-                <a href="#gateways" className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 text-sm font-semibold text-[#17130E] hover:bg-[#FFC9A8]">
-                  เลือกเส้นทาง <ArrowDown className="h-4 w-4" />
-                </a>
-              </div>
-            </div>
-          </div>
+      {/* ===== ข่าวเด่น ===== */}
+      <section className="relative isolate flex min-h-[30rem] items-end overflow-hidden bg-[#04223A] text-white sm:min-h-[36rem]">
+        <Image src={top?.imageUrl ?? COVER_URL} alt="" fill priority sizes="100vw" className="-z-20 object-cover" />
+        <div className="absolute inset-0 -z-10 bg-linear-to-t from-[#04223A] via-[#04223A]/55 to-[#04223A]/10" />
+        <div className="mx-auto w-full max-w-4xl px-4 pb-28 pt-24 text-center sm:px-6 sm:pb-36">
+          {top ? (
+            <>
+              <p className={`${h} text-xs font-semibold uppercase tracking-wide text-white/80`}>ข่าวล่าสุด · {top.date}</p>
+              <h1 className={`${h} mt-3 text-3xl font-bold italic leading-tight sm:text-5xl`}>{top.title}</h1>
+              <p className="mx-auto mt-4 line-clamp-2 max-w-2xl text-white/80">{top.excerpt}</p>
+              <Link href={`/news/${top.id}`} className={`${h} mt-7 inline-flex h-12 items-center gap-2 rounded-md bg-white px-8 text-sm font-semibold uppercase text-[#073C5E] hover:bg-[#F2F4F7]`}>
+                อ่านข่าว <ArrowRight className="h-4 w-4" />
+              </Link>
+            </>
+          ) : (
+            <h1 className={`${h} text-3xl font-bold italic leading-tight sm:text-5xl`}>สมาคมกีฬาฟุตบอลแห่งประเทศไทย ในพระบรมราชูปถัมภ์</h1>
+          )}
         </div>
       </section>
 
-      {/* ===== 4 เส้นทางเข้า ===== */}
-      <section id="gateways" className="mx-auto max-w-7xl scroll-mt-24 px-5 py-24 sm:px-8 sm:py-32">
-        <div className="text-center">
-          <Kicker>Gateways — 04</Kicker>
-          <h2 className={`${h} mt-4 text-[clamp(2.25rem,5vw,4.25rem)] font-medium leading-[1.1]`}>เลือกเส้นทางของคุณ</h2>
-          <p className={`${a} mt-1 text-2xl italic text-[#D9342B] sm:text-3xl`}>four ways into Thai football</p>
-        </div>
-        <ol className="mt-14 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {GATEWAYS.map((g) => {
-            const Icon = g.icon;
-            const body = (
-              <>
-                <span className="flex items-center justify-between">
-                  <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#F2EDE4] text-[#17130E] transition-colors group-hover:bg-white/10 group-hover:text-[#F2EDE4]">
-                    <Icon className="h-5 w-5" />
+      {/* ===== การ์ดบริการด่วน — วางทับขอบภาพ ===== */}
+      <section className="relative z-10 -mt-20 px-4 sm:-mt-24 sm:px-6">
+        <div className="mx-auto max-w-6xl rounded-lg bg-white shadow-[0_18px_40px_-20px_rgb(4_34_58/0.45)] ring-1 ring-[#E3E6EB]">
+          <p className={`${h} border-b border-dashed border-[#E3E6EB] px-6 py-4 text-center text-xs font-semibold uppercase text-[#073C5E]/70`}>บริการของสมาคมฯ</p>
+          <ul className="grid grid-cols-2 lg:grid-cols-4">
+            {QUICK.map((q, i) => {
+              const Icon = q.icon;
+              const cls = `${h} mt-4 inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-md bg-[#D6001C] px-3 text-xs font-semibold uppercase text-white hover:bg-[#B00017]`;
+              return (
+                <li key={q.title} className={`flex flex-col items-center px-4 py-6 text-center sm:px-6 ${i % 2 ? "border-l border-[#E3E6EB]" : ""} ${i >= 2 ? "border-t border-[#E3E6EB] lg:border-t-0" : ""} ${i === 2 ? "lg:border-l" : ""}`}>
+                  <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#F2F4F7] text-[#073C5E]">
+                    <Icon className="h-6 w-6" />
                   </span>
-                  <span className={`${m} text-xs font-bold text-[#17130E]/35 group-hover:text-[#F2EDE4]/45`}>{g.no}</span>
-                </span>
-                <span className={`${h} mt-10 text-3xl font-medium`}>{g.th}</span>
-                <span className={`${m} text-[10px] font-bold uppercase tracking-[0.2em] text-[#17130E]/45 group-hover:text-[#F2EDE4]/50`}>{g.en}</span>
-                <span className="mt-4 text-sm leading-relaxed text-[#17130E]/60 group-hover:text-[#F2EDE4]/70">{g.text}</span>
-                <span className="mt-auto pt-8 text-sm font-semibold">
-                  {g.href ? (
-                    <span className="inline-flex items-center gap-1.5 text-[#D9342B] group-hover:text-[#FFC9A8]">
-                      {g.external ? "ไปเว็บไซต์" : "เข้าสู่หน้า"} {g.external ? <ArrowUpRight className="h-4 w-4" /> : <ArrowRight className="h-4 w-4" />}
-                    </span>
+                  <p className={`${h} mt-3 text-lg font-bold italic text-[#073C5E]`}>{q.title}</p>
+                  <p className="text-sm text-slate-500">{q.text}</p>
+                  {q.external ? (
+                    <a href={q.href} target="_blank" rel="noopener noreferrer" className={cls}>
+                      {q.cta} <ArrowUpRight className="h-3.5 w-3.5" />
+                    </a>
                   ) : (
-                    <span className="rounded-full bg-[#F2EDE4] px-3 py-1 text-xs text-[#17130E]/55">กำลังจัดทำ</span>
+                    <Link href={q.href} className={cls}>
+                      {q.cta}
+                    </Link>
                   )}
-                </span>
-              </>
-            );
-            const cls = "group flex h-full min-h-80 flex-col rounded-[22px] bg-white p-6 ring-1 ring-[#17130E]/10 transition-colors sm:p-7";
-            return (
-              <li key={g.no}>
-                {!g.href ? (
-                  <div className={cls}>{body}</div>
-                ) : g.external ? (
-                  <a href={g.href} target="_blank" rel="noopener noreferrer" className={`${cls} hover:bg-[#17130E] hover:text-[#F2EDE4]`}>
-                    {body}
-                  </a>
-                ) : (
-                  <Link href={g.href} className={`${cls} hover:bg-[#17130E] hover:text-[#F2EDE4]`}>
-                    {body}
-                  </Link>
-                )}
-              </li>
-            );
-          })}
-        </ol>
-      </section>
-
-      {/* ===== แกลเลอรีภาพแบบช่องโปร่ง ===== */}
-      <section className="border-t border-[#17130E]/10">
-        <div className="mx-auto grid max-w-7xl gap-6 px-5 py-16 sm:px-8 lg:grid-cols-12 lg:items-end">
-          <div className="lg:col-span-7">
-            <Kicker>On the pitch</Kicker>
-            <h2 className={`${h} mt-4 text-[clamp(2.25rem,5vw,4.25rem)] font-medium leading-[1.1]`}>ฟุตบอลไทย ทุกระดับ</h2>
-          </div>
-          <p className="text-[15px] leading-relaxed text-[#17130E]/65 lg:col-span-5">ตั้งแต่เด็กที่เพิ่งเริ่มเตะบอล เยาวชนที่ถูกค้นพบ ผู้ฝึกสอนที่ผ่านการอบรม ไปจนถึงทีมชาติ — งานของสมาคมฯ ครอบคลุมทุกช่วงของเส้นทางฟุตบอลไทย</p>
-        </div>
-        <div className="mx-auto max-w-7xl px-5 pb-24 sm:px-8 sm:pb-32">
-          <div className="grid grid-cols-2 gap-px overflow-hidden rounded-[22px] bg-[#17130E]/10 ring-1 ring-[#17130E]/10 lg:grid-cols-4 lg:grid-rows-[repeat(3,15rem)]">
-            <PhotoCell src={talentIdBg} caption="Talent ID · ค้นหานักฟุตบอลเยาวชน" className="col-span-2 aspect-4/3 lg:col-span-2 lg:row-span-2 lg:aspect-auto" sizes="(min-width: 1024px) 40vw, 100vw" pos="object-[50%_70%]" />
-            <EmptyCell className="hidden lg:flex" label="01 / Youth" />
-            <PhotoCell src={coachCentreBg} caption="การอบรมผู้ฝึกสอน AFC" className="aspect-square lg:aspect-auto" sizes="(min-width: 1024px) 20vw, 50vw" />
-            <PhotoCell src={g15Bg} caption="G15 Women's Football Series" className="aspect-square lg:row-span-2 lg:aspect-auto" sizes="(min-width: 1024px) 20vw, 50vw" pos="object-[45%_center]" />
-            <EmptyCell className="hidden lg:flex" label="02 / Every level" text="เด็ก · เยาวชน · ผู้ฝึกสอน · ทีมชาติ" />
-            <PhotoCell src={grassrootsBg} caption="ฟุตบอลรากหญ้า" className="col-span-2 aspect-video lg:aspect-auto" sizes="(min-width: 1024px) 40vw, 100vw" />
-            <EmptyCell className="hidden lg:flex" label="03 / Nationwide" />
-          </div>
+                </li>
+              );
+            })}
+          </ul>
         </div>
       </section>
 
-      {/* ===== แถบไล่สีแดง-ส้ม ===== */}
-      <section className="px-3 sm:px-5">
-        <div className="mx-auto max-w-[1600px] rounded-[28px] bg-linear-to-b from-[#B92720] via-[#D9342B] to-[#F0712B] px-6 py-28 text-center text-[#FFF6EC] sm:py-36">
-          <p className={`${m} text-[11px] font-bold uppercase tracking-[0.24em] text-[#FFF6EC]/75`}>Our mission</p>
-          <h2 className={`${h} mx-auto mt-5 max-w-4xl text-[clamp(2.4rem,5.6vw,5rem)] font-medium leading-[1.1]`}>
-            ยกระดับฟุตบอลไทย
-            <br />
-            อย่างยั่งยืน
-          </h2>
-          <p className="mx-auto mt-6 max-w-xl text-base font-medium leading-relaxed text-[#FFF6EC]/90">ยกระดับมาตรฐานฟุตบอล ฟุตซอล และฟุตบอลชายหาดไทย ครอบคลุมทีมชาติไทยทุกรุ่นอายุ การอบรมผู้ฝึกสอนและผู้ตัดสิน ใบอนุญาตสโมสร และโครงการพัฒนาเยาวชนทั่วประเทศ</p>
-          <Link href="/about" className="mt-10 inline-flex h-12 items-center gap-2 rounded-full bg-[#FFF6EC] px-6 text-sm font-semibold text-[#17130E] hover:bg-white">
-            เกี่ยวกับสมาคมฯ <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
-      </section>
-
-      {/* ===== ทุกหมวด: รายการเส้นบาง กดแล้วไปหน้านั้น ===== */}
-      <section className="mx-auto grid max-w-7xl gap-12 px-5 py-24 sm:px-8 sm:py-32 lg:grid-cols-12">
-        <div className="lg:col-span-4">
-          <div className="lg:sticky lg:top-28">
-            <Kicker>Explore — 09</Kicker>
-            <h2 className={`${h} mt-4 text-[clamp(2.25rem,4.6vw,3.75rem)] font-medium leading-[1.1]`}>ทุกเรื่องของสมาคมฯ</h2>
-            <p className={`${a} mt-1 text-2xl italic text-[#D9342B]`}>nine pages, one association</p>
-          </div>
-        </div>
-        <ul className="border-t border-[#17130E]/15 lg:col-span-8">
-          {SECTIONS.map((s) => (
-            <li key={s.id} className="border-b border-[#17130E]/15">
-              <Link href={s.href} className="group grid grid-cols-[2.75rem_minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-1 py-6 sm:grid-cols-[3rem_minmax(0,0.9fr)_minmax(0,1.1fr)_auto]">
-                <span className={`${m} text-xs font-bold text-[#17130E]/35 group-hover:text-[#D9342B]`}>{s.no}</span>
-                <span className="text-lg font-semibold group-hover:text-[#D9342B]">{s.th}</span>
-                <span className="col-start-2 text-sm leading-relaxed text-[#17130E]/55 sm:col-start-auto">{s.desc}</span>
-                <ArrowRight className="col-start-3 row-start-1 h-5 w-5 self-center text-[#17130E]/30 transition-transform group-hover:translate-x-1 group-hover:text-[#17130E] sm:col-start-auto sm:row-start-auto" />
+      {/* ===== คำนำ + ปุ่มหมวด ===== */}
+      <section className="mx-auto max-w-5xl px-4 py-14 text-center sm:px-6 sm:py-16">
+        <p className="leading-relaxed text-slate-600 sm:text-lg">
+          สมาคมกีฬาฟุตบอลแห่งประเทศไทย ในพระบรมราชูปถัมภ์ กำกับดูแลฟุตบอล ฟุตซอล และฟุตบอลชายหาดของประเทศ
+          <br className="hidden sm:block" />
+          ทีมชาติไทยทุกรุ่นอายุ การอบรมผู้ฝึกสอนและผู้ตัดสิน ใบอนุญาตสโมสร และการพัฒนาเยาวชนทั่วประเทศ
+        </p>
+        <ul className="mt-8 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+          {TILES.map((t) => (
+            <li key={t.href}>
+              <Link href={t.href} className={`${h} flex h-16 items-center justify-center rounded-md bg-[#073C5E] px-3 text-sm font-bold uppercase italic text-white transition-colors hover:bg-[#04223A]`}>
+                {t.label}
               </Link>
             </li>
           ))}
         </ul>
       </section>
 
-      {/* ===== แผงตัวเลขสีเข้ม ===== */}
-      <section className="px-3 sm:px-5">
-        <div className="mx-auto max-w-[1600px] rounded-[28px] bg-[#17130E] px-6 py-16 text-[#F2EDE4] sm:px-12 sm:py-20">
-          <dl className="mx-auto grid max-w-7xl grid-cols-2 gap-y-10 lg:grid-cols-4">
-            {[
-              { v: "1916", l: "ปีที่ก่อตั้งสมาคมฯ (พ.ศ. 2459)" },
-              { v: "FIFA", l: "สมาชิกสหพันธ์ฟุตบอลนานาชาติ" },
-              { v: "AFC", l: "สมาชิกสมาพันธ์ฟุตบอลแห่งเอเชีย" },
-              { v: "3", l: "ฟุตบอล · ฟุตซอล · ฟุตบอลชายหาด" },
-            ].map((s, i) => (
-              <div key={s.v} className={`flex flex-col-reverse px-4 sm:px-8 ${i % 2 ? "border-l border-[#F2EDE4]/15" : ""} ${i === 2 ? "lg:border-l" : ""}`}>
-                <dt className="mt-3 text-sm text-[#F2EDE4]/55">{s.l}</dt>
-                <dd className={`${h} text-5xl font-medium sm:text-7xl`}>{s.v}</dd>
-              </div>
-            ))}
-          </dl>
+      {/* ===== ข่าวล่าสุด ===== */}
+      <section className="bg-[#F2F4F7]">
+        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20">
+          <SectionTitle title="ข่าวล่าสุด" href="/news" link="ข่าวทั้งหมด" />
+          {news.length === 0 ? (
+            <p className="mt-8 text-slate-500">ยังไม่มีข่าวประกาศ</p>
+          ) : (
+            <div className={`mt-8 grid gap-5 sm:grid-cols-2 ${news.length >= 4 ? "lg:grid-cols-4" : news.length === 3 ? "lg:grid-cols-3" : ""}`}>
+              {news.map((n) => (
+                <NewsCard key={n.id} n={n} wide={news.length <= 2} />
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
-      {/* ===== ข่าวล่าสุด ===== */}
-      <section className="mx-auto max-w-7xl px-5 py-24 sm:px-8 sm:py-32">
-        <div className="flex flex-wrap items-end justify-between gap-6">
-          <div>
-            <Kicker>Latest</Kicker>
-            <h2 className={`${h} mt-4 text-[clamp(2.25rem,5vw,4.25rem)] font-medium leading-[1.1]`}>ข่าวล่าสุด</h2>
-            <p className={`${a} mt-1 text-2xl italic text-[#D9342B]`}>from the association</p>
-          </div>
-          <Link href="/news" className="inline-flex h-12 items-center gap-2 rounded-full bg-[#17130E] px-6 text-sm font-semibold text-white hover:bg-[#D9342B]">
-            ข่าวทั้งหมด <ArrowRight className="h-4 w-4" />
+      {/* ===== แถบภาพเต็มกว้าง ===== */}
+      <section className="relative isolate overflow-hidden bg-[#04223A] text-white">
+        <Image src={talentIdBg} alt="" fill placeholder="blur" sizes="100vw" className="-z-20 object-cover object-[50%_65%]" />
+        <div className="absolute inset-0 -z-10 bg-linear-to-r from-[#04223A] via-[#04223A]/75 to-[#04223A]/10" />
+        <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-28">
+          <p className={`${h} text-xs font-semibold uppercase text-white/75`}>ฝ่ายเทคนิค</p>
+          <h2 className={`${h} mt-2 text-4xl font-bold italic leading-tight sm:text-6xl`}>
+            พัฒนาฟุตบอลไทย
+            <br />
+            ทุกระดับ
+          </h2>
+          <p className="mt-4 max-w-lg leading-relaxed text-white/80">ตั้งแต่ฟุตบอลรากหญ้า เยาวชน อคาเดมี จนถึงการอบรมผู้ฝึกสอน — รวมทุกงานพัฒนาฟุตบอลของสมาคมฯ ไว้ที่เดียว</p>
+          <Link href="/technical" className={`${h} mt-8 inline-flex h-12 items-center gap-2 rounded-md bg-[#D6001C] px-7 text-sm font-semibold uppercase text-white hover:bg-[#B00017]`}>
+            เข้าสู่ฝ่ายเทคนิค <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
-        {latest.length === 0 ? (
-          <p className="mt-12 text-sm text-[#17130E]/55">ยังไม่มีข่าวประกาศ</p>
-        ) : (
-          <div className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {latest.map((n, i) => (
-              <Link key={n.id} href={`/news/${n.id}`} className={`group flex flex-col rounded-[22px] p-3 ring-1 ring-[#17130E]/10 transition-colors hover:ring-[#17130E]/30 ${["bg-white", "bg-[#FFF6EC]", "bg-[#EEF1F7]"][i % 3]}`}>
-                <div className="relative aspect-16/10 overflow-hidden rounded-[14px] bg-[#14213D]">
-                  {n.imageUrl && <Image src={n.imageUrl} alt="" fill sizes="(min-width: 1024px) 26rem, (min-width: 640px) 50vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.03]" />}
-                </div>
-                <div className="flex flex-1 flex-col px-3 pb-3 pt-5">
-                  <p className="flex flex-wrap items-center gap-2 text-xs text-[#17130E]/55">
-                    <span className="rounded-full bg-[#17130E]/5 px-2.5 py-0.5 font-semibold text-[#17130E]/70">{n.tag ?? "ข่าวสาร"}</span>
-                    {n.date}
-                  </p>
-                  <h3 className={`${h} mt-3 line-clamp-3 text-xl font-medium leading-snug`}>{n.title}</h3>
-                  <span className="mt-auto inline-flex items-center gap-1.5 pt-6 text-sm font-semibold text-[#D9342B]">
-                    อ่านต่อ <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                  </span>
-                </div>
+      </section>
+
+      {/* ===== โครงการพัฒนา ===== */}
+      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20">
+        <SectionTitle title="โครงการพัฒนาฟุตบอล" />
+        <ul className="mt-8 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+          {PROGRAMS.map((p) => (
+            <li key={p.href}>
+              <Link href={p.href} className={`${h} flex h-16 items-center justify-center rounded-md bg-[#073C5E] px-3 text-sm font-bold uppercase italic text-white transition-colors hover:bg-[#04223A]`}>
+                {p.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* ===== แถบแดง: ทำเนียบอคาเดมี ===== */}
+      <section className="relative isolate overflow-hidden bg-[#D6001C] text-white">
+        <div className="absolute inset-y-0 right-0 -z-10 hidden w-1/2 lg:block">
+          <Image src={grassrootsBg} alt="" fill placeholder="blur" sizes="50vw" className="object-cover" />
+          <div className="absolute inset-y-0 -left-px w-40 bg-[#D6001C] [clip-path:polygon(0_0,100%_0,0_100%)]" />
+        </div>
+        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
+          <div className="max-w-lg">
+            <h2 className={`${h} text-4xl font-bold uppercase italic leading-tight sm:text-5xl`}>ค้นหาอคาเดมี</h2>
+            <p className="mt-4 leading-relaxed text-white/90">อคาเดมีที่ได้รับใบอนุญาตจากสมาคมฯ ระดับ Bronze · Silver · Gold ทั่วประเทศ — ค้นหาตามจังหวัดได้ในทำเนียบอคาเดมี</p>
+            <Link href="/academies" className={`${h} mt-8 inline-flex h-12 items-center gap-2 rounded-md bg-white px-7 text-sm font-semibold uppercase text-[#D6001C] hover:bg-white/90`}>
+              ดูทำเนียบอคาเดมี <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* ===== การ์ดแบ่งครึ่ง สลับซ้ายขวา ===== */}
+      <section className="mx-auto max-w-7xl space-y-6 px-4 py-14 sm:px-6 sm:py-20">
+        {SPLITS.map((s, i) => (
+          <div key={s.title} className="grid overflow-hidden rounded-lg ring-1 ring-[#E3E6EB] md:grid-cols-2">
+            <div className={`relative min-h-64 ${i % 2 ? "md:order-2" : ""}`}>
+              <Image src={s.img} alt={s.alt} fill placeholder="blur" sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
+            </div>
+            <div className="flex flex-col justify-center bg-[#073C5E] p-8 text-white sm:p-12">
+              <h3 className={`${h} text-3xl font-bold italic leading-tight sm:text-4xl`}>{s.title}</h3>
+              <p className="mt-3 max-w-md leading-relaxed text-white/80">{s.text}</p>
+              <Link href={s.href} className={`${h} mt-7 inline-flex h-11 w-fit items-center gap-2 rounded-md px-6 text-sm font-semibold uppercase text-white ring-1 ring-white/60 hover:bg-white hover:text-[#073C5E]`}>
+                {s.cta} <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+          </div>
+        ))}
+      </section>
+
+      {/* ===== เกี่ยวกับสมาคมฯ ===== */}
+      <section className="border-t border-[#E3E6EB] bg-[#F2F4F7]">
+        <div className="mx-auto grid max-w-7xl gap-8 px-4 py-14 sm:px-6 sm:py-16 lg:grid-cols-12 lg:items-center">
+          <div className="lg:col-span-6">
+            <h2 className={`${h} text-3xl font-bold italic text-[#073C5E] sm:text-4xl`}>เกี่ยวกับสมาคมฯ</h2>
+            <p className="mt-3 max-w-2xl leading-relaxed text-slate-600">ก่อตั้งขึ้นเมื่อปี พ.ศ. 2459 ในพระบรมราชูปถัมภ์ เป็นสมาชิกสหพันธ์ฟุตบอลนานาชาติ (FIFA) และสมาพันธ์ฟุตบอลแห่งเอเชีย (AFC) สำนักงานอยู่ที่อาคาร House of Thai Football หัวหมาก กรุงเทพฯ</p>
+          </div>
+          <div className="grid gap-2 sm:grid-cols-3 lg:col-span-6">
+            {[
+              { href: "/about", label: "สภากรรมการและฝ่ายงาน" },
+              { href: "/documents", label: "เอกสารดาวน์โหลด" },
+              { href: "/fifa-congress", label: "FIFA Congress" },
+            ].map((l) => (
+              <Link key={l.href} href={l.href} className={`${h} inline-flex h-12 items-center justify-between gap-2 rounded-md bg-white px-4 text-sm font-semibold text-[#073C5E] ring-1 ring-[#E3E6EB] hover:ring-[#073C5E]`}>
+                {l.label} <ArrowRight className="h-4 w-4" />
               </Link>
             ))}
-          </div>
-        )}
-      </section>
-
-      {/* ===== Match Hub — แบ่งซ้าย-ขวา ===== */}
-      <section className="border-y border-[#17130E]/10 bg-[#EAE3D7]">
-        <div className="mx-auto grid max-w-7xl gap-10 px-5 py-24 sm:px-8 sm:py-28 lg:grid-cols-12 lg:items-end">
-          <div className="lg:col-span-7">
-            <p className={`${m} text-[11px] font-bold uppercase tracking-[0.24em] text-[#D9342B]`}>Match Hub — National Team</p>
-            <p className={`${h} mt-4 text-[clamp(3.25rem,9vw,8rem)] font-medium leading-none tracking-tight`}>ทีมชาติไทย</p>
-          </div>
-          <div className="border-l-2 border-[#D9342B] pl-6 lg:col-span-5">
-            <p className="text-[15px] leading-relaxed text-[#17130E]/70">โปรแกรมการแข่งขันและรายชื่อนักฟุตบอลทีมชาติไทยจะประกาศที่นี่เมื่อพร้อม — ระหว่างนี้ติดตามโปรแกรมและผลการแข่งขันลีกอาชีพได้ที่ไทยลีก</p>
-            <div className="mt-6 flex flex-wrap gap-2">
-              <a href={THAI_LEAGUE_URL} target="_blank" rel="noopener noreferrer" className="inline-flex h-11 items-center gap-2 rounded-full bg-[#17130E] px-5 text-sm font-semibold text-white hover:bg-[#D9342B]">
-                ไปเว็บไทยลีก <ArrowUpRight className="h-4 w-4" />
-              </a>
-              <Link href="/competitions?tab=teams" className="inline-flex h-11 items-center gap-2 rounded-full bg-white px-5 text-sm font-semibold ring-1 ring-[#17130E]/10 hover:bg-[#F2EDE4]">
-                ทีมชาติและเยาวชน
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ===== คำถามที่พบบ่อย ===== */}
-      <section className="mx-auto max-w-3xl px-5 py-24 sm:py-32">
-        <div className="text-center">
-          <Kicker>FAQ</Kicker>
-          <h2 className={`${h} mt-4 text-[clamp(2.25rem,5vw,4rem)] font-medium leading-[1.1]`}>คำถามที่พบบ่อย</h2>
-          <p className={`${a} mt-1 text-2xl italic text-[#D9342B]`}>good to know</p>
-        </div>
-        <div className="mt-12 space-y-3">
-          {FAQ.map((f, i) => (
-            <details key={f.q} open={i === 0} className="group rounded-[20px] bg-white px-6 ring-1 ring-[#17130E]/10 open:pb-6 sm:px-7">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 font-semibold [&::-webkit-details-marker]:hidden">
-                {f.q}
-                <span className="flex h-8 w-8 flex-none items-center justify-center rounded-full ring-1 ring-[#17130E]/15 transition-transform group-open:rotate-180">
-                  <ChevronDown className="h-4 w-4" />
-                </span>
-              </summary>
-              <p className="text-[15px] leading-relaxed text-[#17130E]/65">{f.a}</p>
-              {f.external ? (
-                <a href={f.href} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-[#D9342B] hover:underline">
-                  {f.link} <ArrowUpRight className="h-4 w-4" />
-                </a>
-              ) : (
-                <Link href={f.href} className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-[#D9342B] hover:underline">
-                  {f.link} <ArrowRight className="h-4 w-4" />
-                </Link>
-              )}
-            </details>
-          ))}
-        </div>
-      </section>
-
-      {/* ===== ส่วนชวนปิดท้าย — แบ่งครึ่ง ===== */}
-      <section className="px-3 sm:px-5">
-        <div className="mx-auto grid max-w-[1600px] overflow-hidden rounded-[28px] lg:grid-cols-2">
-          <div className="flex min-h-[30rem] flex-col bg-[#14213D] p-8 text-[#F2EDE4] sm:p-14">
-            <p className={`${m} text-[11px] font-bold uppercase tracking-[0.24em] text-[#FFC9A8]`}>Join the game</p>
-            <p className={`${h} mt-6 text-[clamp(2.5rem,5vw,4.5rem)] font-medium leading-[1.1]`}>
-              ร่วมเดินหน้า
-              <br />
-              ฟุตบอลไทย
-            </p>
-            <p className="mt-5 max-w-md text-[15px] leading-relaxed text-[#F2EDE4]/70">สอบถามข้อมูลการแข่งขัน การอบรม ใบอนุญาตสโมสร หรือร่วมงานกับสมาคมฯ — ติดต่อเจ้าหน้าที่ได้โดยตรง</p>
-            <div className="mt-auto flex flex-wrap gap-2 pt-10">
-              <Link href="/contact" className="inline-flex h-12 items-center gap-2 rounded-full bg-[#D9342B] px-6 text-sm font-semibold text-white hover:bg-[#B92720]">
-                ติดต่อสมาคมฯ <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link href="/technical" className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 text-sm font-semibold text-[#17130E] hover:bg-[#F2EDE4]">
-                เข้าสู่ฝ่ายเทคนิค
-              </Link>
-            </div>
-          </div>
-          <div className="relative min-h-80">
-            <Image src={playAndLearnBg} alt="เด็กหญิงในกิจกรรม Play and Learn ของสมาคมฯ" fill placeholder="blur" sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
           </div>
         </div>
       </section>
@@ -331,36 +231,32 @@ export default async function FaThailandHome() {
   );
 }
 
-function Kicker({ children }: { children: React.ReactNode }) {
-  return <p className={`${m} text-[11px] font-bold uppercase tracking-[0.24em] text-[#17130E]/55`}>{children}</p>;
-}
-
-// ป้ายข้อมูลลอยบนภาพหลัก (จอใหญ่)
-function Chip({ k, v, className }: { k: string; v: string; className: string }) {
+function SectionTitle({ title, href, link }: { title: string; href?: string; link?: string }) {
   return (
-    <div className={`absolute hidden lg:block ${className}`}>
-      <p className={`${m} text-[10px] font-bold uppercase tracking-[0.2em] text-[#F2EDE4]/60`}>{k}</p>
-      <p className="mt-1 text-sm font-semibold text-[#F2EDE4]">{v}</p>
+    <div className="flex items-end justify-between gap-4 border-b border-[#073C5E]/15 pb-4">
+      <h2 className={`${h} text-3xl font-bold italic text-[#073C5E] sm:text-4xl`}>{title}</h2>
+      {href && (
+        <Link href={href} className={`${h} inline-flex flex-none items-center gap-1.5 text-sm font-semibold uppercase text-[#D6001C] hover:underline`}>
+          {link} <ArrowRight className="h-4 w-4" />
+        </Link>
+      )}
     </div>
   );
 }
 
-function PhotoCell({ src, caption, className, sizes, pos = "" }: { src: Parameters<typeof Image>[0]["src"]; caption: string; className: string; sizes: string; pos?: string }) {
+// การ์ดข่าวแบบภาพบน + แผงน้ำเงินล่าง (ขนาดเท่ากันทุกใบ)
+// wide = ข่าวน้อย (1–2 ข่าว) — การ์ดกว้างขึ้น ภาพแนวนอน ไม่ปล่อยแถวว่างครึ่งหนึ่ง
+function NewsCard({ n, wide = false }: { n: NewsItem; wide?: boolean }) {
   return (
-    <figure className={`relative bg-[#F2EDE4] p-2 sm:p-3 ${className}`}>
-      <div className="relative h-full w-full overflow-hidden rounded-[14px]">
-        <Image src={src} alt={caption} fill placeholder="blur" sizes={sizes} className={`object-cover ${pos}`} />
+    <Link href={`/news/${n.id}`} className="group flex flex-col overflow-hidden rounded-lg bg-white ring-1 ring-[#E3E6EB] transition-shadow hover:shadow-[0_14px_30px_-18px_rgb(4_34_58/0.5)]">
+      <div className={`relative overflow-hidden bg-[#073C5E] ${wide ? "aspect-video" : "aspect-4/3"}`}>
+        {n.imageUrl && <Image src={n.imageUrl} alt="" fill sizes={wide ? "(min-width: 640px) 50vw, 100vw" : "(min-width: 1024px) 20rem, (min-width: 640px) 50vw, 100vw"} className="object-cover transition-transform duration-500 group-hover:scale-105" />}
       </div>
-      <figcaption className="absolute bottom-5 left-5 rounded-full bg-[#F2EDE4]/90 px-3 py-1 text-xs font-semibold text-[#17130E] backdrop-blur sm:bottom-6 sm:left-6">{caption}</figcaption>
-    </figure>
-  );
-}
-
-function EmptyCell({ label, text, className }: { label: string; text?: string; className: string }) {
-  return (
-    <div className={`flex-col justify-between bg-[#F2EDE4] p-6 ${className}`}>
-      <span className={`${m} text-[10px] font-bold uppercase tracking-[0.2em] text-[#17130E]/40`}>{label}</span>
-      {text && <span className="text-sm leading-relaxed text-[#17130E]/55">{text}</span>}
-    </div>
+      <div className="flex flex-1 flex-col bg-[#073C5E] p-4 text-white">
+        <p className={`${h} text-[11px] font-semibold uppercase text-white/70`}>{n.tag ?? "ข่าวสมาคมฯ"}</p>
+        <h3 className={`mt-1.5 line-clamp-3 font-semibold leading-snug ${wide ? "text-lg" : ""}`}>{n.title}</h3>
+        <p className="mt-auto pt-4 text-xs text-white/60">{n.date}</p>
+      </div>
+    </Link>
   );
 }
