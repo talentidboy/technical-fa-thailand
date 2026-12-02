@@ -7,7 +7,9 @@ import { logout } from "@/app/login/actions";
 import { areasFor, type AdminArea } from "@/components/admin/areas";
 import { DEPARTMENTS, type Department } from "@/components/home/departments";
 import { BrandLogo } from "@/components/BrandLogo";
-import { ArrowRight, House, LogOut, Settings, TriangleAlert } from "lucide-react";
+import { CopyLinkButton } from "@/components/course/CopyLinkButton";
+import { staffLoginPath } from "@/lib/staff-login";
+import { ArrowRight, House, LogOut, Settings, ShieldCheck, TriangleAlert } from "lucide-react";
 
 export const metadata: Metadata = { title: "ระบบจัดการ | FA Thailand Technical" };
 
@@ -137,6 +139,23 @@ export default async function AdminHubPage() {
             </ul>
           </section>
         )}
+
+        {/* ลิงก์ลับสำหรับเข้าสู่ระบบเจ้าหน้าที่ — หน้า /login ทั่วไปไม่รับบัญชีเจ้าหน้าที่ (lib/staff-login.ts) */}
+        <section aria-labelledby="staff-link" className="mt-12 flex flex-col gap-3 rounded-xl bg-white p-4 ring-1 ring-slate-200 sm:flex-row sm:items-center">
+          <span className="flex h-10 w-10 flex-none items-center justify-center rounded-lg bg-[#04223a]/8 text-[#04223a]">
+            <ShieldCheck className="h-5 w-5" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <h2 id="staff-link" className="font-medium text-slate-900">
+              ลิงก์เข้าสู่ระบบเจ้าหน้าที่
+            </h2>
+            <p className="text-xs leading-relaxed text-slate-500">
+              บุ๊กมาร์กไว้ และส่งให้เฉพาะเจ้าหน้าที่ — หน้าเข้าสู่ระบบทั่วไปไม่รับบัญชีเจ้าหน้าที่ และไม่มีลิงก์นี้อยู่ที่ไหนในเว็บ
+            </p>
+            <p className="mt-1 truncate font-mono text-xs text-slate-700">{staffLoginPath()}</p>
+          </div>
+          <CopyLinkButton path={staffLoginPath()} label="คัดลอกลิงก์" />
+        </section>
       </main>
     </div>
   );

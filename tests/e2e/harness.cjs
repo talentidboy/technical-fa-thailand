@@ -11,6 +11,8 @@ const SCHEMA = process.env.E2E_SCHEMA || "e2e_test";
 const PORT = Number(process.env.E2E_PORT || 3491);
 const BASE = `http://localhost:${PORT}`;
 const CRON_SECRET = "e2e-cron-secret";
+// ลิงก์ลับหน้าเข้าสู่ระบบเจ้าหน้าที่ของเซิร์ฟเวอร์ทดสอบ (/staff-access/<key> · ส่งเป็น ADMIN_LOGIN_KEY)
+const STAFF_LOGIN_KEY = "e2e-staff-login-key-0001";
 
 if (!/^[a-z_][a-z0-9_]*$/.test(SCHEMA) || SCHEMA === "public") throw new Error(`E2E_SCHEMA ไม่ถูกต้อง: ${SCHEMA}`);
 
@@ -85,6 +87,7 @@ function createContext(browser, artifactsDir) {
     BASE,
     SCHEMA,
     CRON_SECRET,
+    STAFF_LOGIN_KEY,
     sql,
     login,
     thaiMidnight,
@@ -114,4 +117,4 @@ function createContext(browser, artifactsDir) {
   };
 }
 
-module.exports = { ROOT, SCHEMA, PORT, BASE, CRON_SECRET, schemaUrl, sql, withDb, resetSchema, dropSchema, login, thaiMidnight, todayThai, browserOptions, createContext };
+module.exports = { ROOT, SCHEMA, PORT, BASE, CRON_SECRET, STAFF_LOGIN_KEY, schemaUrl, sql, withDb, resetSchema, dropSchema, login, thaiMidnight, todayThai, browserOptions, createContext };

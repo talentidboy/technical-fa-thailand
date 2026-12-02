@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { G15_IMAGE_URL } from "@/lib/brand";
 import { withStage, DEFAULT_STAGE, type G15Stage } from "@/lib/g15-stage";
 import { HomeButton } from "@/components/HomeButton";
-import { Settings, LogIn, Home, CalendarDays, Trophy, BarChart3, Users, MapPin, Images, Award } from "lucide-react";
+import { Settings, Home, CalendarDays, Trophy, BarChart3, Users, MapPin, Images, Award } from "lucide-react";
 
 const NAV_LINKS = [
   { href: "/g15-womens-series", label: "หน้าแรก", short: "หน้าแรก", en: "Home", icon: Home },
@@ -73,18 +73,12 @@ export function G15Chrome({ user, stage = DEFAULT_STAGE }: { user: { role: strin
           <div className="flex-1 md:hidden" />
 
           <div className="flex flex-none items-center gap-1.5">
-            {canManage ? (
+            {/* ผู้ชมทั่วไปไม่มีปุ่มเข้าสู่ระบบ — จัดการ G15 ได้เฉพาะเจ้าหน้าที่ ซึ่งเข้าสู่ระบบผ่านลิงก์ลับ */}
+            {canManage && (
               <Link href={withStage("/g15-womens-series/manage", stage)} className={headerButton} aria-label="จัดการข้อมูล">
                 <Settings className="h-4 w-4 flex-none" />
                 <span className="hidden xl:inline">จัดการข้อมูล</span>
               </Link>
-            ) : (
-              !user && (
-                <Link href="/login" className={headerButton} aria-label="เข้าสู่ระบบ">
-                  <LogIn className="h-4 w-4 flex-none" />
-                  <span className="hidden xl:inline">เข้าสู่ระบบ</span>
-                </Link>
-              )
             )}
             <HomeButton tone="dark" />
           </div>

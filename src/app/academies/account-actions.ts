@@ -13,9 +13,9 @@ const text = (fd: FormData, key: string) =>
     .trim();
 const optional = (fd: FormData, key: string) => text(fd, key) || null;
 
-// เข้าสู่ระบบ: บัญชีอคาเดมี → พอร์ทัล · แอดมิน/เจ้าหน้าที่ → หน้าจัดการอคาเดมี · โค้ช → หน้าของฉัน
+// เข้าสู่ระบบ: บัญชีอคาเดมี → พอร์ทัล · โค้ช → หน้าของฉัน · แอดมิน/เจ้าหน้าที่เข้าทางนี้ไม่ได้ (ใช้ลิงก์ลับ — lib/staff-login.ts)
 export async function academyLogin(formData: FormData) {
-  await signIn(formData, "/academies/login", "/academies/manage");
+  await signIn(formData, "/academies/login");
 }
 
 export async function academyLogout() {

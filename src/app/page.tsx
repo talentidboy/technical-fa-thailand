@@ -349,7 +349,6 @@ export default async function HomePage() {
               { href: "/academies", label: "ทำเนียบอคาเดมี" },
               { href: "/g15-womens-series", label: "G15 Women's Series" },
               { href: "/#news", label: "ข่าวประกาศ" },
-              { href: "/login", label: "เข้าสู่ระบบเจ้าหน้าที่" },
             ]}
           />
         </div>

@@ -38,7 +38,7 @@ export default async function AcademyLoginPage({ searchParams }: { searchParams:
         ทำเนียบอคาเดมี
       </Link>
       <h2 className={`${academyPoster.className} mt-6 text-4xl font-extrabold text-[#0b1220]`}>เข้าสู่ระบบ</h2>
-      <p className="mt-2 text-sm text-slate-500">สำหรับผู้ดูแลอคาเดมี และเจ้าหน้าที่สมาคมฯ</p>
+      <p className="mt-2 text-sm text-slate-500">สำหรับผู้ดูแลอคาเดมี</p>
 
       {error && ERRORS[error] && (
         <p role="alert" className="mt-6 flex items-center gap-2 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700 ring-1 ring-red-100">

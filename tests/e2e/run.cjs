@@ -66,7 +66,7 @@ ${String(err.stderr ?? "").slice(-2000)}`);
   const server = spawn("npx", ["next", devMode ? "dev" : "start", "-p", String(h.PORT)], {
     cwd: h.ROOT,
     // ปิดอีเมลจริง + กำหนดรหัสงานอัตโนมัติสำหรับทดสอบ + เอกสารอคาเดมีเก็บในโฟลเดอร์ทดสอบ (ไม่ขึ้นที่เก็บไฟล์จริง)
-    env: { ...process.env, TEST_DB_SCHEMA: h.SCHEMA, EMAIL_DISABLED: "1", CRON_SECRET: h.CRON_SECRET, ACADEMY_DOCS_DIR: path.join(ARTIFACTS, "academy-docs") },
+    env: { ...process.env, TEST_DB_SCHEMA: h.SCHEMA, EMAIL_DISABLED: "1", CRON_SECRET: h.CRON_SECRET, ADMIN_LOGIN_KEY: h.STAFF_LOGIN_KEY, ACADEMY_DOCS_DIR: path.join(ARTIFACTS, "academy-docs") },
     shell: process.platform === "win32",
     detached: process.platform !== "win32",
   });

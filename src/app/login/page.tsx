@@ -7,11 +7,13 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { login } from "./actions";
 import { COVER_URL } from "@/lib/brand";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ShieldCheck } from "lucide-react";
+import { cookies } from "next/headers";
 import { ForgotPassword } from "@/components/academy/AuthFields";
 import { pageMeta } from "@/lib/seo";
+import { STAFF_DEVICE_COOKIE, isStaffLoginKey, staffLoginPath } from "@/lib/staff-login";
 
-export const metadata = pageMeta({ title: "เข้าสู่ระบบ", description: "เข้าสู่ระบบสำหรับผู้ฝึกสอน อคาเดมี และเจ้าหน้าที่ฝ่ายเทคนิค สมาคมกีฬาฟุตบอลแห่งประเทศไทย", path: "/login" });
+export const metadata = pageMeta({ title: "เข้าสู่ระบบ", description: "เข้าสู่ระบบสำหรับผู้ฝึกสอนและอคาเดมี สมาคมกีฬาฟุตบอลแห่งประเทศไทย", path: "/login" });
 
 export default async function LoginPage({
   searchParams,
@@ -29,6 +31,9 @@ export default async function LoginPage({
   }
 
   const { error } = await searchParams;
+  // เครื่องที่เจ้าหน้าที่เคยเข้าสู่ระบบผ่านลิงก์ลับ (session หมดอายุแล้วถูกพามาหน้านี้) → มีปุ่มไปหน้าเข้าสู่ระบบเจ้าหน้าที่ · เครื่องอื่นไม่เห็น
+  const staffDevice = (await cookies()).get(STAFF_DEVICE_COOKIE)?.value;
+  const staffHref = staffDevice && isStaffLoginKey(staffDevice) ? staffLoginPath() : null;
 
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden px-4">
@@ -64,7 +69,7 @@ export default async function LoginPage({
               เข้าสู่ระบบ
             </p>
             <p className="text-sm text-slate-500">
-              ผู้ฝึกสอน · อคาเดมี · เจ้าหน้าที่ — ระบบพาไปหน้าของบัญชีคุณเอง
+              ผู้ฝึกสอน · อคาเดมี — ระบบพาไปหน้าของบัญชีคุณเอง
             </p>
           </div>
 
@@ -112,6 +117,15 @@ export default async function LoginPage({
             </button>
           </form>
           <ForgotPassword who="ชื่อ-นามสกุล (หรือชื่ออคาเดมี) และอีเมลที่ใช้สมัคร" />
+          {staffHref && (
+            <Link
+              href={staffHref}
+              className="mt-2 flex min-h-10 items-center justify-center gap-1.5 rounded-lg bg-slate-50 text-sm font-semibold text-[#04223a] ring-1 ring-slate-200 hover:bg-slate-100"
+            >
+              <ShieldCheck className="h-4 w-4" />
+              เข้าสู่ระบบเจ้าหน้าที่
+            </Link>
+          )}
 
           <p className="mt-6 border-t border-slate-100 pt-4 text-center text-xs text-slate-500">
             ยังไม่มีบัญชี?{" "}

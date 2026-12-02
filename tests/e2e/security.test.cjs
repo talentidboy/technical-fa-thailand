@@ -6,7 +6,8 @@ const bcrypt = require(path.join(ROOT, "node_modules", "bcryptjs"));
 module.exports = {
   name: "ความปลอดภัย: สิทธิ์ + จำกัดการเดารหัสผ่าน",
   async run(ctx) {
-    const { check, sql, BASE } = ctx;
+    const { check, sql, BASE, STAFF_LOGIN_KEY } = ctx;
+    const STAFF_LOGIN = `/staff-access/${STAFF_LOGIN_KEY}`;
     const fetchAs = (url, token, init = {}) => fetch(`${BASE}${url}`, { redirect: "manual", ...init, headers: { ...(init.headers ?? {}), ...(token ? { cookie: `session_token=${token}` } : {}) } });
 
     // ===== 1) บัญชีโค้ชเข้าข้อมูลภายในไม่ได้ =====
@@ -62,10 +63,10 @@ module.exports = {
     await sql(`insert into system_users (email, password_hash, role) values ($1,$2,'STAFF')`, [email, await bcrypt.hash("Correct-Pass-1", 10)]);
     const p = await ctx.page(null);
     const attempt = async (password) => {
-      await p.goto(`${BASE}/login`, { waitUntil: "networkidle", timeout: 240_000 });
+      await p.goto(`${BASE}${STAFF_LOGIN}`, { waitUntil: "networkidle", timeout: 240_000 });
       await p.locator('input[name="email"]').fill(email);
       await p.locator('input[name="password"]').fill(password);
-      await Promise.all([p.waitForURL(/\/login\?error=|\/admin$/, { timeout: 30_000 }), p.locator('form button[type="submit"]').first().click()]);
+      await Promise.all([p.waitForURL(/\?error=|\/admin$/, { timeout: 30_000 }), p.locator('form button[type="submit"]').first().click()]);
       return new URL(p.url()).searchParams.get("error");
     };
     const first = await attempt("wrong-1");
@@ -78,7 +79,7 @@ module.exports = {
     const ok = await attempt("Correct-Pass-1");
     check("พ้นช่วงพัก → เข้าสู่ระบบได้ และล้างประวัติผิด", ok === null && (await sql(`select count(*)::int n from login_attempts where email=$1`, [email]))[0].n === 0, ok);
 
-    // ===== 3b) เข้าสู่ระบบจากหน้าไหนก็ได้ → ไปหน้าของบัญชีนั้น (เดิมโค้ชที่กดปุ่มบนหน้าแรกเจอข้อความผิดพลาดก่อน) =====
+    // ===== 3b) หน้าเข้าสู่ระบบสาธารณะรับโค้ช/อคาเดมี → ไปหน้าของบัญชีนั้น · เจ้าหน้าที่เข้าได้เฉพาะลิงก์ลับ =====
     const anyCoachId = (await sql(`insert into coaches (name_th, surname_th, updated_at) values ('เข้าได้','ทุกหน้า', now()) returning id`))[0].id;
     await sql(`insert into system_users (email, password_hash, role, coach_id) values ($1,$2,'COACH',$3)`, ["anypage-coach@test.invalid", await bcrypt.hash("Coach-Pass-1", 10), anyCoachId]);
     await sql(`insert into system_users (email, password_hash, role) values ($1,$2,'STAFF')`, ["anypage-staff@test.invalid", await bcrypt.hash("Staff-Pass-1", 10)]);
@@ -87,15 +88,26 @@ module.exports = {
       await lp.goto(`${BASE}${path}`, { waitUntil: "networkidle", timeout: 240_000 });
       await lp.locator('input[name="email"]').fill(mail);
       await lp.locator('input[name="password"]').fill(pass);
-      await Promise.all([lp.waitForURL((u) => !u.pathname.endsWith("/login") || u.searchParams.has("error"), { timeout: 30_000 }), lp.locator('form button[type="submit"]').first().click()]);
+      await Promise.all([lp.waitForURL((u) => u.pathname !== path || u.searchParams.has("error"), { timeout: 30_000 }), lp.locator('form button[type="submit"]').first().click()]);
       const where = new URL(lp.url());
       await lp.close();
       return where.pathname + where.search;
     };
     const coachVia = await loginAt("/login", "anypage-coach@test.invalid", "Coach-Pass-1");
     check("โค้ชเข้าสู่ระบบจากหน้า /login (ปุ่มบนหน้าแรก) → ไปหน้าของฉันทันที", coachVia === "/me", coachVia);
-    const staffVia = await loginAt("/coach-center/login", "anypage-staff@test.invalid", "Staff-Pass-1");
-    check("เจ้าหน้าที่เข้าสู่ระบบจากหน้าศูนย์อบรม → ไปหน้าเลือกระบบจัดการ", staffVia === "/admin", staffVia);
+    for (const pub of ["/login", "/coach-center/login", "/academies/login"]) {
+      const staffPub = await loginAt(pub, "anypage-staff@test.invalid", "Staff-Pass-1");
+      check(`เจ้าหน้าที่ (รหัสถูก) เข้าจาก ${pub} ไม่ได้ → ตอบเหมือนรหัสผิด`, staffPub === `${pub}?error=1`, staffPub);
+    }
+    await sql(`delete from login_attempts where email=$1`, ["anypage-staff@test.invalid"]);
+    const staffVia = await loginAt(STAFF_LOGIN, "anypage-staff@test.invalid", "Staff-Pass-1");
+    check("เจ้าหน้าที่เข้าจากลิงก์ลับ → ไปหน้าเลือกระบบจัดการ", staffVia === "/admin", staffVia);
+    const coachSecret = await loginAt(STAFF_LOGIN, "anypage-coach@test.invalid", "Coach-Pass-1");
+    check("โค้ชเข้าจากลิงก์ลับไม่ได้", coachSecret === `${STAFF_LOGIN}?error=1`, coachSecret);
+    const wrongKey = await fetchAs("/staff-access/not-the-key-0000000000", null);
+    check("ลิงก์ลับผิด → 404 (เหมือนหน้าที่ไม่มีอยู่จริง)", wrongKey.status === 404, String(wrongKey.status));
+    const homeLinks = await (await fetchAs("/", null)).text();
+    check("หน้าแรกไม่มีลิงก์ลับ", !homeLinks.includes("/staff-access"));
 
     // ===== 4) กันยิงบันทึกข้อผิดพลาดจากหน้าเว็บ =====
     let last = 0;
