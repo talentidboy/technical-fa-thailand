@@ -4,7 +4,7 @@ import { CoachCentreLogo } from "@/components/SectionLogos";
 import { HomeButton } from "@/components/HomeButton";
 import { display } from "@/components/fonts";
 
-// แถบบนของศูนย์อบรมผู้ฝึกสอน (กรมท่าเข้ม + ทอง) — ใช้ร่วมหน้า /coach-center และ /courses · ปุ่มกลับหน้าแรกอยู่มุมขวาสุดเหมือนทุกหมวด
+// แถบบนของศูนย์อบรมผู้ฝึกสอน (กรมท่าเข้ม + ทอง) — หน้า /coach-center (รวมหลักสูตรไว้ในหน้าเดียว) และ /verify · ปุ่มกลับหน้าแรกอยู่มุมขวาสุดเหมือนทุกหมวด
 export function CoachHeader({ links = [], cta }: { links?: { href: string; label: string }[]; cta?: React.ReactNode }) {
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-[#031a2c] text-white">

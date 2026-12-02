@@ -1,10 +1,10 @@
-import Link from "next/link";
 import { coreProgramSteps } from "@/lib/coach-program";
 import { AfcMark } from "@/components/SectionLogos";
 import { display, levelTone } from "./CoachUi";
 import styles from "./coach.module.css";
 
-// บัตรใบอนุญาต G → PRO วางเรียงแบบไพ่ในมือ — ชี้แล้วกางออก/ยกใบที่เลือก · กดไปที่รายละเอียดระดับนั้นในหน้าหลักสูตร
+// บัตรใบอนุญาต G → PRO วางเรียงแบบไพ่ในมือ — ชี้แล้วกางออก/ยกใบที่เลือก · กดแล้วเลื่อนลงไปเปิดรายละเอียดระดับนั้น (หลักสูตรอยู่หน้าเดียวกัน)
+// ใช้ <a> ธรรมดา: เบราว์เซอร์ส่ง hashchange ให้บันไดหลักสูตรเลือกระดับนั้นเอง
 // fixed = คงรูปพัดทุกขนาดจอ (ใช้คู่กับ FitWidth ที่ย่อทั้งชิ้น) · ปกติจอแคบจะกลายเป็นแถวบัตรเลื่อนแนวนอน
 export function LicenceFan({ fixed = false }: { fixed?: boolean }) {
   const mid = (coreProgramSteps.length - 1) / 2;
@@ -14,9 +14,9 @@ export function LicenceFan({ fixed = false }: { fixed?: boolean }) {
         const tone = levelTone(s.level);
         const k = i - mid;
         return (
-          <Link
+          <a
             key={s.level}
-            href={`/courses#level-${s.level}`}
+            href={`#level-${s.level}`}
             aria-label={`${s.title} — ${s.totalHours} ชั่วโมง`}
             className={`${styles.card} flex flex-col overflow-hidden rounded-2xl p-4 text-white`}
             style={
@@ -51,7 +51,7 @@ export function LicenceFan({ fixed = false }: { fixed?: boolean }) {
                 {s.totalHours} ชม. · {s.days} วัน
               </span>
             </span>
-          </Link>
+          </a>
         );
       })}
     </div>

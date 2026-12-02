@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { ArrowLeft, ArrowRight, BookOpen, CalendarDays, Clock, GraduationCap, Users } from "lucide-react";
 import type { CoreStep } from "@/lib/coach-program";
 import { display, levelTone } from "@/components/coach/CoachUi";
@@ -10,7 +9,7 @@ import { display, levelTone } from "@/components/coach/CoachUi";
 const STEP_H = ["h-16", "h-24", "h-32", "h-40", "h-48"];
 
 // AFC Core Program: บันได 5 ขั้นให้เลือกระดับ + แผงรายละเอียดของระดับที่เลือก + ตารางเปรียบเทียบ
-// ลิงก์ /courses#level-B จากหน้าอื่นเปิดระดับนั้นให้เลย
+// ลิงก์ #level-B ในหน้าศูนย์อบรม (หรือ /coach-center#level-B จากหน้าอื่น) เปิดระดับนั้นให้เลย
 export function CoreProgramExplorer({ steps }: { steps: CoreStep[] }) {
   const [sel, setSel] = useState(0);
   const stairs = useRef<HTMLDivElement>(null);
@@ -164,10 +163,10 @@ export function CoreProgramExplorer({ steps }: { steps: CoreStep[] }) {
               <ArrowRight className="h-4 w-4" />
             </button>
           </div>
-          <Link href="/coach-center#open" className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-[#e3bb63] px-4 text-sm font-semibold text-[#031a2c] hover:bg-[#ecc97b]">
+          <a href="#open" className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-[#e3bb63] px-4 text-sm font-semibold text-[#031a2c] hover:bg-[#ecc97b]">
             <GraduationCap className="h-4 w-4" />
             ดูรุ่นที่เปิดรับสมัคร
-          </Link>
+          </a>
         </div>
       </div>
 

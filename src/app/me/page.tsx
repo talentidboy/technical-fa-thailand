@@ -508,7 +508,7 @@ export default async function CoachHomePage({
                   </p>
                 </div>
                 <Link
-                  href="/courses"
+                  href={`/coach-center#level-${nextStep.level}`}
                   className="inline-flex flex-none items-center justify-center gap-1.5 rounded-xl bg-white px-4 py-2 text-sm font-semibold text-amber-800 ring-1 ring-amber-300 hover:bg-amber-100"
                 >
                   รายละเอียดหลักสูตร <ArrowRight className="h-4 w-4" />

@@ -147,7 +147,7 @@ export default async function HomePage() {
                   สำรวจหมวดงาน
                   <ArrowDown className="h-4 w-4" />
                 </a>
-                <Link href="/courses" className="inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full bg-white/10 px-5 text-[13px] font-semibold text-white ring-1 ring-white/30 backdrop-blur-md transition-colors hover:bg-white/20 sm:min-h-12 sm:px-7 sm:text-sm">
+                <Link href="/coach-center#courses" className="inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full bg-white/10 px-5 text-[13px] font-semibold text-white ring-1 ring-white/30 backdrop-blur-md transition-colors hover:bg-white/20 sm:min-h-12 sm:px-7 sm:text-sm">
                   หลักสูตรอบรมผู้ฝึกสอน
                   <ArrowRight className="h-4 w-4" />
                 </Link>
@@ -269,7 +269,7 @@ export default async function HomePage() {
           <FooterCol
             title="ผู้ฝึกสอน"
             links={[
-              { href: "/courses", label: "หลักสูตรอบรม" },
+              { href: "/coach-center#courses", label: "หลักสูตรอบรม" },
               { href: "/coach-center", label: "ศูนย์อบรมผู้ฝึกสอน" },
               { href: "/coach-center/login", label: "เข้าสู่ระบบผู้ฝึกสอน" },
               { href: "/verify", label: "ตรวจสอบใบอนุญาตผู้ฝึกสอน" },

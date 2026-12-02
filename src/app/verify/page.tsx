@@ -68,7 +68,7 @@ export default async function VerifySearchPage({ searchParams }: { searchParams:
 
   return (
     <div className="min-h-screen bg-[#f6f4ef]">
-      <CoachHeader links={[{ href: "/coach-center", label: "ศูนย์อบรมผู้ฝึกสอน" }, { href: "/courses", label: "หลักสูตร" }]} />
+      <CoachHeader links={[{ href: "/coach-center", label: "ศูนย์อบรมผู้ฝึกสอน" }, { href: "/coach-center#courses", label: "หลักสูตร" }]} />
 
       <section className="bg-[#031a2c] text-white">
         <div className="mx-auto max-w-3xl px-4 pb-10 pt-10 sm:px-6 sm:pt-14">

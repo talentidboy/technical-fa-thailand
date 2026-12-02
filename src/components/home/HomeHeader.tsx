@@ -13,7 +13,7 @@ export type HeaderUser = { email: string; roleLabel: string; isAdmin: boolean; i
 export type HeaderEvent = { id: number; title: string; color: string; when: string };
 
 const LINKS = [
-  { href: "/courses", label: "หลักสูตรอบรม" },
+  { href: "/coach-center", label: "อบรมผู้ฝึกสอน" },
   { href: "/academies", label: "อคาเดมี" },
   { href: "/g15-womens-series", label: "G15" },
   { href: "/#news", label: "ข่าวประกาศ" },
