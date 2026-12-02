@@ -48,33 +48,44 @@ export function HomeHeader({ user, events }: { user: HeaderUser | null; events: 
 
   const light = solid || open !== null;
   const toggle = (k: NonNullable<typeof open>) => setOpen((v) => (v === k ? null : k));
-  const linkTone = light ? "text-slate-600 hover:text-[#073c5e]" : "text-white/80 hover:text-white";
+  // เมนูหลักเป็นแคปซูลเดียวชิดขวา: บนภาพฮีโร่ = กระจกใส · เลื่อนลง/เปิดเมนู = พื้นเทาอ่อน ปุ่มที่ชี้/เปิดอยู่เป็นป้ายขาว
+  const item = `rounded-full px-4 py-2 transition-colors ${light ? "text-slate-600 hover:bg-white hover:text-[#073c5e] hover:shadow-sm" : "text-white/85 hover:bg-white/15 hover:text-white"}`;
 
   return (
-    <header ref={ref} className={`fixed inset-x-0 top-0 z-40 transition-colors duration-300 ${light ? "border-b border-slate-200 bg-white" : "bg-transparent"}`}>
-      <div className="mx-auto flex h-18 max-w-7xl items-center gap-6 px-4 sm:px-6">
-        <Link href="/" className="flex flex-none items-center gap-3" onClick={() => setOpen(null)}>
-          <BrandLogo tone={light ? "navy" : "white"} className="h-10" priority />
-          <span className={`hidden h-8 w-px sm:block ${light ? "bg-slate-200" : "bg-white/25"}`} />
-          <span className={`hidden leading-tight sm:block ${light ? "text-[#073c5e]" : "text-white"}`}>
-            <span className={`${display.className} block text-base font-semibold`}>Technical</span>
-            <span className={`block text-[11px] ${light ? "text-slate-500" : "text-white/70"}`}>ฝ่ายเทคนิค สมาคมฯ</span>
-          </span>
+    <header
+      ref={ref}
+      className={`fixed inset-x-0 top-0 z-40 transition-[background-color,box-shadow] duration-300 ${light ? "bg-white/90 shadow-[0_1px_0_rgb(15_23_42/0.06),0_12px_32px_-20px_rgb(4_34_58/0.45)] backdrop-blur-lg" : "bg-transparent"}`}
+    >
+      <div className="h-0.5 bg-linear-to-r from-amber-500 via-amber-300 to-amber-500" />
+      {/* โลโก้อย่างเดียว (ชื่อเว็บตัวใหญ่อยู่ในฮีโร่แล้ว) · แถบสูงบนภาพฮีโร่ แล้วหดลงเมื่อเลื่อน */}
+      <div className={`mx-auto flex max-w-7xl items-center px-4 transition-[height] duration-300 sm:px-6 ${light ? "h-16" : "h-20"}`}>
+        <Link href="/" aria-label="FA Thailand Technical — หน้าแรก" className="flex flex-none items-center" onClick={() => setOpen(null)}>
+          <BrandLogo tone={light ? "navy" : "white"} className={`transition-[height] duration-300 ${light ? "h-9" : "h-11"}`} priority />
         </Link>
 
-        <nav aria-label="เมนูหลัก" className="hidden flex-1 items-center gap-7 text-sm font-medium lg:flex">
-          <button type="button" aria-expanded={open === "departments"} onClick={() => toggle("departments")} className={`inline-flex items-center gap-1 ${linkTone}`}>
+        <div className="flex-1" />
+
+        <nav
+          aria-label="เมนูหลัก"
+          className={`hidden items-center gap-0.5 rounded-full p-1 text-sm font-medium transition-colors duration-300 lg:flex ${light ? "bg-slate-100/90 ring-1 ring-slate-200/80" : "bg-white/10 ring-1 ring-white/15 backdrop-blur-md"}`}
+        >
+          <button
+            type="button"
+            aria-expanded={open === "departments"}
+            onClick={() => toggle("departments")}
+            className={`inline-flex items-center gap-1 ${item} ${open === "departments" ? "bg-white text-[#073c5e] shadow-sm" : ""}`}
+          >
             หมวดงาน
             <ChevronDown className={`h-4 w-4 transition-transform ${open === "departments" ? "rotate-180" : ""}`} />
           </button>
           {LINKS.map((l) => (
-            <Link key={l.href} href={l.href} className={linkTone}>
+            <Link key={l.href} href={l.href} className={item}>
               {l.label}
             </Link>
           ))}
         </nav>
 
-        <div className="ml-auto flex flex-none items-center gap-2">
+        <div className={`flex flex-none items-center gap-2 ${user ? "lg:ml-3" : ""}`}>
           {/* ยังไม่ล็อกอิน: ไม่มีปุ่มเข้าสู่ระบบ — บัญชีโค้ช/อคาเดมีแยกทางเข้ากัน (เข้าจากหน้าศูนย์อบรมผู้ฝึกสอน / ทำเนียบอคาเดมี) */}
           {user && (
             <button
@@ -93,7 +104,7 @@ export function HomeHeader({ user, events }: { user: HeaderUser | null; events: 
             aria-label="เมนู"
             aria-expanded={open === "mobile"}
             onClick={() => toggle("mobile")}
-            className={`flex h-10 w-10 items-center justify-center rounded-full lg:hidden ${light ? "text-slate-700 hover:bg-slate-100" : "text-white hover:bg-white/10"}`}
+            className={`flex h-10 w-10 items-center justify-center rounded-full transition-colors lg:hidden ${light ? "text-slate-700 hover:bg-slate-100" : "bg-white/10 text-white ring-1 ring-white/20 backdrop-blur-md hover:bg-white/20"}`}
           >
             {open === "mobile" ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -173,7 +184,7 @@ export function HomeHeader({ user, events }: { user: HeaderUser | null; events: 
 
       {/* เมนูมือถือ */}
       {open === "mobile" && (
-        <div className="max-h-[calc(100svh-4.5rem)] overflow-y-auto border-t border-slate-200 bg-white px-4 pb-8 pt-4 shadow-xl lg:hidden">
+        <div className="max-h-[calc(100svh-4.125rem)] overflow-y-auto border-t border-slate-200 bg-white px-4 pb-8 pt-4 shadow-xl lg:hidden">
           <nav aria-label="เมนูมือถือ" className="space-y-1">
             {LINKS.map((l) => (
               <Link key={l.href} href={l.href} onClick={() => setOpen(null)} className={`${display.className} block rounded-lg px-3 py-3 text-lg font-semibold text-slate-900 hover:bg-slate-50`}>
