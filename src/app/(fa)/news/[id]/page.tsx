@@ -6,20 +6,18 @@ import { prisma } from "@/lib/prisma";
 import { parseId } from "@/lib/route-id";
 import { isFacebookUrl } from "@/lib/news/facebook";
 import { newsDate, parseNewsContent, toNewsItem } from "@/lib/news";
-import { pageMeta } from "@/lib/seo";
-import { display } from "@/components/typefaces/display";
-import { NewsHeader, NewsFooter } from "@/components/news/NewsChrome";
-import { StoryCard } from "@/components/news/NewsCards";
+import { faMeta } from "@/lib/fa-home";
+import { display } from "@/components/typefaces/editorial";
 import { CopyLinkButton } from "@/components/course/CopyLinkButton";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const id = parseId((await params).id);
   const a = id ? await prisma.announcement.findUnique({ where: { id }, select: { id: true, title: true, excerpt: true, imageUrl: true } }) : null;
   if (!a) return { title: "ไม่พบข่าว" };
-  return pageMeta({ title: a.title, description: a.excerpt, path: `/news/${a.id}`, image: a.imageUrl });
+  return faMeta({ title: a.title, description: a.excerpt, path: `/news/${a.id}`, image: a.imageUrl });
 }
 
-// หน้าอ่านข่าว: หัวข่าวบนแถบกรมท่า → ภาพปกวางคร่อมแถบ → เนื้อข่าวคอลัมน์อ่านง่าย (ย่อหน้า / รายการลำดับ / แฮชแท็กเป็นป้าย) → โพสต์ต้นฉบับ + คัดลอกลิงก์ → ข่าวอื่นๆ
+// หน้าอ่านข่าว (เว็บสมาคมฯ): หัวข่าวบนแถบสีเข้ม → ภาพปกวางคร่อมแถบ → เนื้อข่าวคอลัมน์อ่านง่าย (ย่อหน้า / รายการลำดับ / แฮชแท็กเป็นป้าย) → โพสต์ต้นฉบับ + คัดลอกลิงก์ → ข่าวอื่นๆ
 // ไม่แสดงอีเมลผู้โพสต์ (เดิมขึ้น "โดย <อีเมลเจ้าหน้าที่>" ให้คนทั่วไปเห็น) · ลิงก์ Facebook เป็นปุ่มไปโพสต์ต้นฉบับ (เดิมฝังโพสต์ ซึ่งลิงก์ share/ ฝังไม่ได้ ขึ้นกล่องว่าง)
 export default async function NewsDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const id = parseId((await params).id) ?? 0;
@@ -34,21 +32,19 @@ export default async function NewsDetailPage({ params }: { params: Promise<{ id:
   const fbLink = announcement.linkUrl && isFacebookUrl(announcement.linkUrl);
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#f5f4f0] text-slate-900">
-      <NewsHeader />
+    <div className="flex flex-col bg-white text-slate-900">
 
       {/* หัวข่าว */}
-      <section className="relative isolate overflow-hidden bg-[#04223a] text-white">
-        <div className="absolute -right-40 -top-40 -z-10 h-120 w-120 rounded-full bg-amber-400/10 blur-3xl" />
+      <section className="relative isolate overflow-hidden bg-[#17130E] text-white">
         <div className={`mx-auto max-w-4xl px-4 pt-8 sm:px-6 sm:pt-12 ${hasImage ? "pb-36 sm:pb-52" : "pb-12 sm:pb-16"}`}>
           <Link href="/news" className="inline-flex min-h-10 items-center gap-1.5 text-sm font-medium text-white/60 transition-colors hover:text-white">
             <ArrowLeft className="h-4 w-4" />
             ข่าวประกาศทั้งหมด
           </Link>
           <p className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-white/70">
-            {announcement.tag && <span className="rounded-full bg-amber-400 px-3 py-0.5 text-xs font-semibold text-[#073c5e]">{announcement.tag}</span>}
+            {announcement.tag && <span className="bg-[#D9342B] px-2.5 py-0.5 text-xs font-semibold text-white">{announcement.tag}</span>}
             <span className="inline-flex items-center gap-1.5">
-              <CalendarDays className="h-4 w-4 text-amber-300" />
+              <CalendarDays className="h-4 w-4 text-[#FFC9A8]" />
               {newsDate(announcement.createdAt)}
             </span>
             <span className="text-white/40">·</span>
@@ -61,7 +57,7 @@ export default async function NewsDetailPage({ params }: { params: Promise<{ id:
       {/* ภาพปก — วางคร่อมแถบหัวข่าว */}
       {hasImage && (
         <div className="mx-auto -mt-28 w-full max-w-5xl px-4 sm:-mt-40 sm:px-6">
-          <div className="relative aspect-video overflow-hidden rounded-3xl bg-slate-200 shadow-[0_40px_80px_-40px_rgb(4_34_58/0.7)] ring-1 ring-black/5">
+          <div className="relative aspect-video overflow-hidden bg-slate-200 shadow-[0_40px_80px_-40px_rgb(4_34_58/0.7)] ring-1 ring-black/5">
             <Image src={announcement.imageUrl!} alt={announcement.title} fill priority sizes="(min-width: 1024px) 64rem, 100vw" className="object-cover" />
           </div>
         </div>
@@ -81,10 +77,10 @@ export default async function NewsDetailPage({ params }: { params: Promise<{ id:
                 ))}
               </p>
             ) : (
-              <ol key={i} start={b.start} className={`rounded-2xl bg-white p-5 text-[0.95rem] leading-relaxed ring-1 ring-slate-200 sm:p-6 ${b.items.length > 8 ? "sm:columns-2 sm:gap-8" : ""}`}>
+              <ol key={i} start={b.start} className={`bg-white p-5 text-[0.95rem] leading-relaxed ring-1 ring-slate-200 sm:p-6 ${b.items.length > 8 ? "sm:columns-2 sm:gap-8" : ""}`}>
                 {b.items.map((item, j) => (
                   <li key={j} className="flex break-inside-avoid gap-3 py-1">
-                    <span className={`${display.className} w-7 flex-none text-right font-semibold tabular-nums text-amber-600`}>{b.start + j}</span>
+                    <span className={`${display.className} w-7 flex-none text-right font-semibold tabular-nums text-[#D9342B]`}>{b.start + j}</span>
                     <span className="min-w-0">{item}</span>
                   </li>
                 ))}
@@ -96,7 +92,7 @@ export default async function NewsDetailPage({ params }: { params: Promise<{ id:
         {hashtags.length > 0 && (
           <ul className="mt-10 flex flex-wrap gap-2">
             {hashtags.map((t) => (
-              <li key={t} className="rounded-full bg-[#073c5e]/6 px-3 py-1 text-xs font-semibold text-[#073c5e]">
+              <li key={t} className="bg-[#EAE3D7] px-3 py-1 text-xs font-semibold text-[#14213D]">
                 {t}
               </li>
             ))}
@@ -109,7 +105,7 @@ export default async function NewsDetailPage({ params }: { params: Promise<{ id:
               href={announcement.linkUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#073c5e] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#0a4a73]"
+              className="inline-flex min-h-11 items-center justify-center gap-2 bg-[#17130E] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#D9342B]"
             >
               <ExternalLink className="h-4 w-4" />
               {fbLink ? "ดูโพสต์ต้นฉบับบน Facebook" : "ดูลิงก์เพิ่มเติม"}
@@ -120,31 +116,36 @@ export default async function NewsDetailPage({ params }: { params: Promise<{ id:
           <CopyLinkButton
             path={`/news/${announcement.id}`}
             label="คัดลอกลิงก์ข่าว"
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-slate-700 ring-1 ring-slate-200 transition-colors hover:bg-slate-50"
+            className="inline-flex min-h-11 items-center justify-center gap-2 bg-white px-5 text-sm font-semibold text-slate-700 ring-1 ring-slate-200 transition-colors hover:bg-slate-50"
           />
         </div>
       </article>
 
       {/* ข่าวอื่นๆ */}
       {others.length > 0 && (
-        <section className="border-t border-slate-200 bg-white px-4 py-14 sm:px-6 sm:py-20">
+        <section className="border-t-2 border-[#17130E] bg-[#EAE3D7] px-4 py-14 sm:px-6 sm:py-20">
           <div className="mx-auto max-w-7xl">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <h2 className={`${display.className} text-3xl font-semibold text-[#073c5e] sm:text-4xl`}>ข่าวอื่นๆ</h2>
-              <Link href="/news" className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-[#073c5e] hover:underline">
+            <div className="flex flex-wrap items-end justify-between gap-4 border-b-2 border-[#17130E] pb-5">
+              <h2 className={`${display.className} text-3xl font-semibold text-[#17130E] sm:text-4xl`}>ข่าวอื่นๆ</h2>
+              <Link href="/news" className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-[#17130E] hover:underline">
                 ดูข่าวทั้งหมด <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
             <div className="mt-8 grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-              {others.map((o) => (
-                <StoryCard key={o.id} item={toNewsItem(o)} sizes="(min-width: 1024px) 26rem, (min-width: 640px) 50vw, 100vw" />
+              {others.map(toNewsItem).map((n) => (
+                <Link key={n.id} href={`/news/${n.id}`} className="group flex flex-col">
+                  <div className="relative aspect-16/10 overflow-hidden bg-[#14213D]">
+                    {n.imageUrl && <Image src={n.imageUrl} alt="" fill sizes="(min-width: 1024px) 26rem, (min-width: 640px) 50vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.03]" />}
+                  </div>
+                  <p className="mt-4 text-xs font-semibold text-slate-500">{n.date}</p>
+                  <h3 className={`${display.className} mt-2 line-clamp-2 text-xl font-semibold leading-snug group-hover:underline group-hover:underline-offset-4`}>{n.title}</h3>
+                </Link>
               ))}
             </div>
           </div>
         </section>
       )}
 
-      <NewsFooter />
     </div>
   );
 }

@@ -2,18 +2,25 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { ArrowRight, ArrowUp, ArrowUpRight, Menu, Search, X } from "lucide-react";
 import { BrandLogo } from "@/components/brand/BrandLogo";
-import { display } from "@/components/typefaces/display";
-import { condensed } from "@/components/typefaces/condensed";
+import { display, mono } from "@/components/typefaces/editorial";
 import { POPUP, PRIVACY, SECTIONS, THAI_LEAGUE_URL } from "@/lib/fa-home";
 
 export type SearchItem = { title: string; sub: string; href: string; kind: string };
+export type Announcement = { title: string; href: string } | null;
 
 const h = display.className;
-const c = condensed.className;
+const m = mono.className;
 const POPUP_KEY = "fa-home-popup-v1";
-const NAV = SECTIONS.filter((s) => ["highlights", "news", "directory", "jersey", "about", "documents", "contact"].includes(s.id));
+const BAR_KEY = "fa-bar-hidden";
+// เมนูในแคปซูล (หมวดที่เหลืออยู่ในสารบัญ MENU) — ทุกหมวดเป็นหน้าของตัวเอง
+const NAV = [
+  { href: "/", label: "หน้าแรก" },
+  ...SECTIONS.filter((s) => ["news", "competitions", "about", "documents", "contact"].includes(s.id)).map((s) => ({ href: s.href, label: s.th.split(" · ")[0] })),
+];
+const isActive = (path: string, href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`));
 
 // เปิดหน้าต่างนโยบายคุ้มครองข้อมูลจากที่ไหนก็ได้ในหน้า (เช่น ลิงก์ท้ายเว็บ)
 export function PrivacyButton({ className = "" }: { className?: string }) {
@@ -24,20 +31,19 @@ export function PrivacyButton({ className = "" }: { className?: string }) {
   );
 }
 
-// ส่วนที่โต้ตอบได้ของหน้าแรก FA Thailand: แถบความคืบหน้าการเลื่อน · แถบบน · หัวเว็บ · สารบัญ (drawer) · ค้นหา · ป๊อปอัปประกาศ (ครั้งเดียวต่อเครื่อง) · นโยบายข้อมูล · ปุ่มขึ้นบนสุด
-export function FaChrome({ today, search }: { today: string; search: SearchItem[] }) {
-  const [progress, setProgress] = useState(0);
+// หัวเว็บของเว็บสมาคมฯ (ทุกหน้าในกลุ่ม (fa)):
+// แถบประกาศบนสุด (ปิดได้) · เมนูแคปซูลสีขาวลอยอยู่ด้านบนตลอด · สารบัญ (drawer) · ค้นหา · ป๊อปอัปประกาศ (ครั้งเดียวต่อเครื่อง) · นโยบายข้อมูล · ปุ่มขึ้นบนสุด
+// หน้าแรกเลื่อนภาพหลักขึ้นไปอยู่ใต้แคปซูล (ดู -mt ในหน้าแรก)
+export function FaChrome({ search, announcement }: { search: SearchItem[]; announcement: Announcement }) {
+  const path = usePathname();
   const [showTop, setShowTop] = useState(false);
+  const [barHidden, setBarHidden] = useState(false);
   const [open, setOpen] = useState<"menu" | "search" | "popup" | "privacy" | null>(null);
   const [q, setQ] = useState("");
   const input = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    const onScroll = () => {
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      setProgress(max > 0 ? Math.min(1, window.scrollY / max) : 0);
-      setShowTop(window.scrollY > 700);
-    };
+    const onScroll = () => setShowTop(window.scrollY > 700);
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpen(null);
       if ((e.key === "k" && (e.metaKey || e.ctrlKey)) || (e.key === "/" && !(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement))) {
@@ -47,8 +53,9 @@ export function FaChrome({ today, search }: { today: string; search: SearchItem[
     };
     const onPrivacy = () => setOpen("privacy");
     const t = window.setTimeout(() => {
+      if (localStorage.getItem(BAR_KEY) === announcement?.href) setBarHidden(true);
       if (!localStorage.getItem(POPUP_KEY)) setOpen((v) => v ?? "popup");
-    }, 900);
+    }, 0);
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("keydown", onKey);
     window.addEventListener("fa:privacy", onPrivacy);
@@ -58,7 +65,7 @@ export function FaChrome({ today, search }: { today: string; search: SearchItem[
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("fa:privacy", onPrivacy);
     };
-  }, []);
+  }, [announcement?.href]);
 
   // ล็อกการเลื่อนหน้าระหว่างเปิดหน้าต่าง
   useEffect(() => {
@@ -81,85 +88,100 @@ export function FaChrome({ today, search }: { today: string; search: SearchItem[
 
   return (
     <>
-      {/* ความคืบหน้าการเลื่อน */}
-      <div aria-hidden className="fixed inset-x-0 top-0 z-60 h-0.5 bg-transparent">
-        <div className="h-full origin-left bg-[#c8102e]" style={{ transform: `scaleX(${progress})` }} />
-      </div>
-
-      {/* แถบบนสุด */}
-      <div className="bg-[#0d1117] text-white/65">
-        <div className="mx-auto flex h-9 max-w-7xl items-center justify-between gap-4 px-4 text-xs sm:px-6">
-          <a href="#highlights" className="flex min-w-0 items-center gap-2 hover:text-white">
-            <span className={`${c} flex-none bg-[#c8102e] px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-[0.15em] text-white`}>Official update</span>
-            <span className="truncate">ข่าวสารและประกาศจากสมาคมกีฬาฟุตบอลแห่งประเทศไทยฯ</span>
-            <ArrowUpRight className="h-3.5 w-3.5 flex-none" />
-          </a>
-          <span className="hidden flex-none items-center gap-4 md:flex">
-            <span>{today}</span>
-            <span className={`${c} font-bold uppercase tracking-[0.18em]`}>Est. 1916</span>
-          </span>
+      {/* แถบประกาศ — ข่าวล่าสุด · ปิดแล้วไม่ขึ้นอีกจนกว่าจะมีข่าวใหม่ */}
+      {announcement && !barHidden && (
+        <div className="relative bg-[#17130E] text-[#F2EDE4]">
+          <Link href={announcement.href} className="mx-auto flex min-h-10 max-w-7xl items-center justify-center gap-3 px-12 py-2 text-center text-xs hover:underline">
+            <span className={`${m} hidden flex-none text-[10px] font-bold uppercase tracking-[0.2em] text-[#FF9A7A] sm:inline`}>Latest</span>
+            <span className="line-clamp-1">{announcement.title}</span>
+            <ArrowRight className="h-3.5 w-3.5 flex-none" />
+          </Link>
+          <button
+            type="button"
+            aria-label="ปิดแถบประกาศ"
+            onClick={() => {
+              localStorage.setItem(BAR_KEY, announcement.href);
+              setBarHidden(true);
+            }}
+            className="absolute right-3 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-[#F2EDE4]/60 hover:bg-white/10 hover:text-white"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
         </div>
-      </div>
+      )}
 
-      {/* หัวเว็บ */}
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3 sm:px-6">
-          <Link href="/" className="flex min-w-0 items-center gap-3">
-            <BrandLogo tone="navy" className="h-11 sm:h-12" priority />
-            <span className="hidden min-w-0 border-l-2 border-[#0d1117] pl-3 leading-tight sm:block">
-              <span className={`${h} block truncate text-[15px] font-semibold`}>สมาคมกีฬาฟุตบอลแห่งประเทศไทย</span>
-              <span className={`${c} block text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500`}>The Football Association of Thailand</span>
+      {/* เมนูแคปซูลลอย */}
+      <header className="sticky top-0 z-40 px-3 pt-3 sm:px-5">
+        <div className="mx-auto flex max-w-6xl items-center gap-3 rounded-full bg-white/95 py-2 pl-3 pr-2 shadow-[0_12px_40px_-24px_rgb(23_19_14/0.55)] ring-1 ring-[#17130E]/10 backdrop-blur sm:pl-5">
+          <Link href="/" className="flex min-w-0 items-center gap-2.5" aria-label="FA Thailand — หน้าแรก">
+            <BrandLogo tone="navy" className="h-9" priority />
+            <span className={`${h} hidden text-sm font-semibold leading-tight text-[#17130E] md:block`}>
+              สมาคมกีฬาฟุตบอล
+              <br />
+              แห่งประเทศไทย
             </span>
           </Link>
-          <nav aria-label="เมนูหลัก" className="ml-auto hidden items-center text-sm font-semibold xl:flex">
-            {NAV.map((s) => (
-              <a key={s.id} href={`#${s.id}`} className="px-2.5 py-2 decoration-[#c8102e] decoration-2 underline-offset-[6px] hover:underline">
-                {s.th.split(" · ")[0]}
-              </a>
-            ))}
+          <nav aria-label="เมนูหลัก" className="mx-auto hidden items-center gap-0.5 text-sm lg:flex">
+            {NAV.map((n) => {
+              const on = isActive(path, n.href);
+              return (
+                <Link
+                  key={n.href}
+                  href={n.href}
+                  aria-current={on ? "page" : undefined}
+                  className={`rounded-full px-3.5 py-2 transition-colors ${on ? "bg-[#17130E] text-white" : "text-[#17130E]/75 hover:bg-[#F2EDE4] hover:text-[#17130E]"}`}
+                >
+                  {n.label}
+                </Link>
+              );
+            })}
           </nav>
-          <div className="ml-auto flex flex-none items-center gap-1.5 xl:ml-2">
-            <button type="button" onClick={() => setOpen("search")} aria-label="ค้นหา" className="flex h-10 w-10 items-center justify-center text-[#0d1117] ring-1 ring-slate-200 hover:bg-slate-50">
+          <div className="ml-auto flex flex-none items-center gap-1.5 lg:ml-0">
+            <button type="button" onClick={() => setOpen("search")} aria-label="ค้นหา" className="flex h-10 w-10 items-center justify-center rounded-full text-[#17130E] hover:bg-[#F2EDE4]">
               <Search className="h-4 w-4" />
             </button>
-            <button type="button" onClick={() => setOpen("menu")} className="flex h-10 items-center gap-2 bg-[#0d1117] px-3.5 text-white hover:bg-[#c8102e]">
+            <button type="button" onClick={() => setOpen("menu")} aria-label="สารบัญทั้งหมด" className="flex h-10 w-10 items-center justify-center rounded-full text-[#17130E] hover:bg-[#F2EDE4]">
               <Menu className="h-4 w-4" />
-              <span className={`${c} text-sm font-bold uppercase tracking-[0.15em]`}>Menu</span>
             </button>
+            <Link href="/technical" className="hidden h-10 items-center gap-1.5 rounded-full bg-[#D9342B] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#B92720] sm:inline-flex">
+              ฝ่ายเทคนิค <ArrowRight className="h-4 w-4" />
+            </Link>
           </div>
         </div>
-        <FlagBand />
       </header>
 
       {/* ===== หน้าต่างซ้อน ===== */}
-      {open && <div className="fixed inset-0 z-50 bg-[#0d1117]/60 backdrop-blur-[2px]" onClick={close} aria-hidden />}
+      {open && <div className="fixed inset-0 z-50 bg-[#17130E]/55 backdrop-blur-[2px]" onClick={close} aria-hidden />}
 
       {/* สารบัญทั้งหมด */}
       {open === "menu" && (
-        <aside role="dialog" aria-modal="true" aria-label="สารบัญ" className="fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col overflow-y-auto bg-white">
-          <div className="flex items-center justify-between border-b-2 border-[#0d1117] px-6 py-5">
+        <aside role="dialog" aria-modal="true" aria-label="สารบัญ" className="fixed inset-y-3 right-3 z-50 flex w-[calc(100%-1.5rem)] max-w-md flex-col overflow-y-auto rounded-[28px] bg-[#F2EDE4]">
+          <div className="flex items-center justify-between px-7 pb-4 pt-7">
             <div>
-              <p className={`${c} text-xs font-bold uppercase tracking-[0.2em] text-[#c8102e]`}>Complete directory</p>
-              <p className={`${h} text-2xl font-bold`}>สารบัญหมวดหมู่ทั้งหมด</p>
+              <p className={`${m} text-[10px] font-bold uppercase tracking-[0.22em] text-[#D9342B]`}>Complete directory</p>
+              <p className={`${h} mt-1 text-3xl font-medium`}>สารบัญทั้งหมด</p>
             </div>
             <CloseButton onClick={close} />
           </div>
-          <ol className="divide-y divide-slate-200 px-6">
+          <ol className="divide-y divide-[#17130E]/10 border-y border-[#17130E]/10 px-7">
             {SECTIONS.map((s) => (
               <li key={s.id}>
-                <a href={`#${s.id}`} onClick={close} className="group grid grid-cols-[2.25rem_1fr_auto] items-center gap-3 py-3.5">
-                  <span className={`${c} text-2xl font-extrabold text-slate-300 group-hover:text-[#c8102e]`}>{s.no}</span>
+                <Link href={s.href} onClick={close} aria-current={isActive(path, s.href) ? "page" : undefined} className="group grid grid-cols-[2.5rem_1fr_auto] items-center gap-3 py-3.5 aria-[current=page]:text-[#D9342B]">
+                  <span className={`${m} text-xs font-bold text-[#17130E]/35 group-hover:text-[#D9342B]`}>{s.no}</span>
                   <span>
                     <span className="block font-semibold">{s.th}</span>
-                    <span className={`${c} block text-xs font-bold uppercase tracking-[0.15em] text-slate-400`}>{s.en}</span>
+                    <span className={`${m} block text-[10px] uppercase tracking-[0.16em] text-[#17130E]/45`}>{s.en}</span>
                   </span>
-                  <ArrowRight className="h-4 w-4 text-slate-300 group-hover:text-[#0d1117]" />
-                </a>
+                  <ArrowRight className="h-4 w-4 text-[#17130E]/30 group-hover:text-[#17130E]" />
+                </Link>
               </li>
             ))}
           </ol>
-          <div className="mt-auto space-y-1 bg-[#eef0f3] px-6 py-5 text-sm font-semibold">
-            <p className={`${c} mb-2 text-xs font-bold uppercase tracking-[0.2em] text-slate-500`}>Gateways</p>
+          <div className="mt-auto space-y-1 px-7 py-6 text-sm font-semibold">
+            <p className={`${m} mb-2 text-[10px] font-bold uppercase tracking-[0.22em] text-[#17130E]/45`}>Gateways</p>
+            <Link href="/" onClick={close} className="flex items-center justify-between py-1.5 hover:underline">
+              หน้าแรก FA Thailand <ArrowRight className="h-4 w-4" />
+            </Link>
             <Link href="/technical" className="flex items-center justify-between py-1.5 hover:underline">
               ฝ่ายเทคนิค <ArrowRight className="h-4 w-4" />
             </Link>
@@ -175,33 +197,33 @@ export function FaChrome({ today, search }: { today: string; search: SearchItem[
 
       {/* ค้นหา */}
       {open === "search" && (
-        <div role="dialog" aria-modal="true" aria-label="ค้นหา" className="fixed inset-x-0 top-0 z-50 mx-auto mt-[10vh] w-[min(42rem,calc(100%-2rem))] bg-white shadow-2xl">
-          <div className="flex items-center gap-3 border-b-2 border-[#0d1117] px-5">
-            <Search className="h-5 w-5 flex-none text-slate-400" />
+        <div role="dialog" aria-modal="true" aria-label="ค้นหา" className="fixed inset-x-0 top-0 z-50 mx-auto mt-[10vh] w-[min(42rem,calc(100%-2rem))] overflow-hidden rounded-[24px] bg-white shadow-2xl">
+          <div className="flex items-center gap-3 border-b border-[#17130E]/10 px-5">
+            <Search className="h-5 w-5 flex-none text-[#17130E]/40" />
             <input
               ref={input}
               autoFocus
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="ค้นหาข่าวสาร เอกสาร และหมวดหมู่ของสมาคมฯ"
-              className="h-16 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-slate-400"
+              className="h-16 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-[#17130E]/40"
             />
-            <kbd className={`${c} flex-none border border-slate-300 px-1.5 text-xs font-bold text-slate-500`}>ESC</kbd>
+            <kbd className={`${m} flex-none rounded-md border border-[#17130E]/15 px-1.5 text-[10px] font-bold text-[#17130E]/50`}>ESC</kbd>
           </div>
           <div className="max-h-[60vh] overflow-y-auto">
             {!q.trim() ? (
-              <p className="px-5 py-8 text-sm text-slate-500">พิมพ์คำค้นหาเพื่อดูรายการข่าวสารและเอกสารของสมาคมฯ</p>
+              <p className="px-5 py-8 text-sm text-[#17130E]/55">พิมพ์คำค้นหาเพื่อดูรายการข่าวสารและเอกสารของสมาคมฯ</p>
             ) : results.length === 0 ? (
-              <p className="px-5 py-8 text-sm text-slate-500">ไม่พบรายการที่ตรงกับ “{q.trim()}”</p>
+              <p className="px-5 py-8 text-sm text-[#17130E]/55">ไม่พบรายการที่ตรงกับ “{q.trim()}”</p>
             ) : (
-              <ul className="divide-y divide-slate-100">
+              <ul className="divide-y divide-[#17130E]/5">
                 {results.map((r) => (
                   <li key={`${r.kind}-${r.href}-${r.title}`}>
-                    <a href={r.href} onClick={close} className="flex items-start gap-3 px-5 py-3.5 hover:bg-slate-50">
-                      <span className={`${c} mt-0.5 w-20 flex-none text-xs font-bold uppercase tracking-[0.12em] text-[#c8102e]`}>{r.kind}</span>
+                    <a href={r.href} onClick={close} {...(r.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="flex items-start gap-3 px-5 py-3.5 hover:bg-[#F2EDE4]">
+                      <span className={`${m} mt-0.5 w-20 flex-none text-[10px] font-bold uppercase tracking-[0.14em] text-[#D9342B]`}>{r.kind}</span>
                       <span className="min-w-0">
                         <span className="block font-semibold leading-snug">{r.title}</span>
-                        <span className="block truncate text-xs text-slate-500">{r.sub}</span>
+                        <span className="block truncate text-xs text-[#17130E]/55">{r.sub}</span>
                       </span>
                     </a>
                   </li>
@@ -214,20 +236,20 @@ export function FaChrome({ today, search }: { today: string; search: SearchItem[
 
       {/* ป๊อปอัปประกาศ — แสดงครั้งแรกครั้งเดียวต่อเครื่อง */}
       {open === "popup" && (
-        <div role="dialog" aria-modal="true" aria-label="ประกาศ" className="fixed left-1/2 top-1/2 z-50 w-[min(30rem,calc(100%-2rem))] -translate-x-1/2 -translate-y-1/2 bg-white">
-          <FlagBand />
-          <div className="p-6 sm:p-8">
+        <div role="dialog" aria-modal="true" aria-label="ประกาศ" className="fixed left-1/2 top-1/2 z-50 w-[min(30rem,calc(100%-2rem))] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-[28px] bg-[#F2EDE4]">
+          <div className="h-2 bg-linear-to-r from-[#D9342B] via-[#F08A2B] to-[#FFC062]" />
+          <div className="p-7 sm:p-9">
             <div className="flex items-start justify-between gap-4">
-              <p className={`${c} text-xs font-bold uppercase tracking-[0.2em] text-[#c8102e]`}>Announcement</p>
+              <p className={`${m} text-[10px] font-bold uppercase tracking-[0.22em] text-[#D9342B]`}>Announcement</p>
               <CloseButton onClick={close} />
             </div>
-            <p className={`${h} mt-2 text-2xl font-bold leading-snug`}>{POPUP.title}</p>
-            <p className="mt-3 text-sm leading-relaxed text-slate-600">{POPUP.text}</p>
-            <div className="mt-6 flex flex-wrap gap-2">
-              <a href="#news" onClick={close} className="inline-flex h-11 items-center gap-2 bg-[#0d1117] px-5 text-sm font-semibold text-white hover:bg-[#c8102e]">
+            <p className={`${h} mt-2 text-2xl font-medium leading-snug`}>{POPUP.title}</p>
+            <p className="mt-3 text-sm leading-relaxed text-[#17130E]/65">{POPUP.text}</p>
+            <div className="mt-7 flex flex-wrap gap-2">
+              <Link href="/news" onClick={close} className="inline-flex h-11 items-center gap-2 rounded-full bg-[#17130E] px-5 text-sm font-semibold text-white hover:bg-[#D9342B]">
                 ไปที่ข่าวสาร <ArrowRight className="h-4 w-4" />
-              </a>
-              <button type="button" onClick={close} className="h-11 px-5 text-sm font-semibold ring-1 ring-slate-300 hover:bg-slate-50">
+              </Link>
+              <button type="button" onClick={close} className="h-11 rounded-full bg-white px-5 text-sm font-semibold ring-1 ring-[#17130E]/10 hover:bg-[#17130E]/5">
                 ปิด
               </button>
             </div>
@@ -237,16 +259,16 @@ export function FaChrome({ today, search }: { today: string; search: SearchItem[
 
       {/* นโยบายคุ้มครองข้อมูลส่วนบุคคล */}
       {open === "privacy" && (
-        <div role="dialog" aria-modal="true" aria-label="นโยบายคุ้มครองข้อมูลส่วนบุคคล" className="fixed left-1/2 top-1/2 z-50 w-[min(36rem,calc(100%-2rem))] -translate-x-1/2 -translate-y-1/2 bg-white p-6 sm:p-8">
-          <div className="flex items-start justify-between gap-4 border-b-2 border-[#0d1117] pb-4">
+        <div role="dialog" aria-modal="true" aria-label="นโยบายคุ้มครองข้อมูลส่วนบุคคล" className="fixed left-1/2 top-1/2 z-50 w-[min(36rem,calc(100%-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-[28px] bg-[#F2EDE4] p-7 sm:p-9">
+          <div className="flex items-start justify-between gap-4">
             <div>
-              <p className={`${c} text-xs font-bold uppercase tracking-[0.2em] text-[#c8102e]`}>Privacy & Policy</p>
-              <p className={`${h} text-2xl font-bold`}>นโยบายคุ้มครองข้อมูลส่วนบุคคล</p>
+              <p className={`${m} text-[10px] font-bold uppercase tracking-[0.22em] text-[#D9342B]`}>Privacy & Policy</p>
+              <p className={`${h} mt-1 text-2xl font-medium`}>นโยบายคุ้มครองข้อมูลส่วนบุคคล</p>
             </div>
             <CloseButton onClick={close} />
           </div>
-          <p className="mt-5 leading-relaxed text-slate-700">{PRIVACY}</p>
-          <button type="button" onClick={close} className="mt-6 h-11 bg-[#0d1117] px-6 text-sm font-semibold text-white hover:bg-[#c8102e]">
+          <p className="mt-5 leading-relaxed text-[#17130E]/75">{PRIVACY}</p>
+          <button type="button" onClick={close} className="mt-7 h-11 rounded-full bg-[#17130E] px-6 text-sm font-semibold text-white hover:bg-[#D9342B]">
             รับทราบ
           </button>
         </div>
@@ -254,7 +276,7 @@ export function FaChrome({ today, search }: { today: string; search: SearchItem[
 
       {/* ขึ้นบนสุด */}
       {showTop && !open && (
-        <a href="#top" aria-label="กลับขึ้นบนสุด" className="fixed bottom-5 right-5 z-30 flex h-11 w-11 items-center justify-center bg-[#0d1117] text-white shadow-lg hover:bg-[#c8102e]">
+        <a href="#top" aria-label="กลับขึ้นบนสุด" className="fixed bottom-5 right-5 z-30 flex h-11 w-11 items-center justify-center rounded-full bg-[#17130E] text-white shadow-lg hover:bg-[#D9342B]">
           <ArrowUp className="h-5 w-5" />
         </a>
       )}
@@ -262,21 +284,22 @@ export function FaChrome({ today, search }: { today: string; search: SearchItem[
   );
 }
 
+// แถบธงชาติ (แดง-ขาว-น้ำเงิน-ขาว-แดง) — ใช้ในหน้าข่าว/หน้าเดิมที่ยังอ้างถึง
 export function FlagBand({ className = "" }: { className?: string }) {
   return (
     <div aria-hidden className={`flex flex-col ${className}`}>
-      <span className="h-0.5 bg-[#c8102e]" />
+      <span className="h-0.5 bg-[#D9342B]" />
       <span className="h-0.5 bg-white" />
-      <span className="h-1 bg-[#1e2b6e]" />
+      <span className="h-1 bg-[#14213D]" />
       <span className="h-0.5 bg-white" />
-      <span className="h-0.5 bg-[#c8102e]" />
+      <span className="h-0.5 bg-[#D9342B]" />
     </div>
   );
 }
 
 function CloseButton({ onClick }: { onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} aria-label="ปิด" className="flex h-10 w-10 flex-none items-center justify-center ring-1 ring-slate-200 hover:bg-slate-50">
+    <button type="button" onClick={onClick} aria-label="ปิด" className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-white ring-1 ring-[#17130E]/10 hover:bg-[#17130E]/5">
       <X className="h-5 w-5" />
     </button>
   );

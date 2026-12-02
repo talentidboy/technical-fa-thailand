@@ -16,7 +16,9 @@ npm run build      # build ให้ผ่านก่อน
 ## โครงสร้างโฟลเดอร์โค้ด
 
 - `src/app/` — หน้าเว็บตาม URL (ชื่อโฟลเดอร์ = ที่อยู่หน้าเว็บ ย้ายไม่ได้ ไม่งั้นลิงก์เปลี่ยน) · ส่วนประกอบที่ใช้หน้าเดียววางไว้ข้างหน้านั้นได้
-  - `src/app/page.tsx` (`/`) = หน้าแรก FA Thailand (ทางเข้ารวมของสมาคมฯ — ตอนนี้เป็นหน้าชั่วคราวมีปุ่มเดียว) · `src/app/technical/` (`/technical`) = หน้าแรกฝ่ายเทคนิค
+  - `src/app/(fa)/` = เว็บสมาคมฯ (FA Thailand): หน้าแรก `/` + หมวดละหน้า (`/highlights` `/news` `/competitions` `/jersey` `/fifa-congress` `/about` `/documents` `/sponsors` `/contact`) ใช้หัว/ท้ายเว็บชุดเดียวกัน · เนื้อหาคงที่อยู่ที่ `src/lib/fa-home.ts`
+  - `src/app/technical/` (`/technical`) = หน้าแรกฝ่ายเทคนิค · หมวดย่อยของฝ่ายเทคนิคอยู่ที่อยู่เดิม (`/coach-center` `/academies` ฯลฯ)
+  - หมวดใหม่ใน `src/app` ต้องเพิ่มใน `KNOWN_SECTIONS` (และ `PUBLIC_PATHS` ถ้าเปิดได้โดยไม่ต้องล็อกอิน) ใน `src/proxy.ts`
   - ปุ่ม/ลิงก์ "หน้าแรก" ในระบบฝ่ายเทคนิคทุกจุดชี้ไป `/technical` (ไม่ใช่ `/`)
 - `src/components/<หมวด>/` — ส่วนประกอบหน้าจอแยกตามหมวดงาน: `academy` `admin` `coach` `course` `g15` `home` `news` `play-and-learn` `renewal` `report` `talent-id` `training`
   - `ui/` ชิ้นส่วนกลางที่ใช้หลายหมวด (Modal ฟอร์ม ช่องกรอกภาษาไทย ปุ่มหน้าแรก) · `brand/` โลโก้ · `maps/` แผนที่จังหวัด · `typefaces/` ตัวอักษร (`display.ts` = Kanit หัวข้อทั้งเว็บ)

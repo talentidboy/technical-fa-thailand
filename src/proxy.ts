@@ -14,6 +14,15 @@ const PUBLIC_PATHS = [
   "/coach-center/login",
   "/verify",
   "/news",
+  // หมวดของเว็บสมาคมฯ (src/app/(fa)) — เปิดได้โดยไม่ต้องล็อกอิน
+  "/highlights",
+  "/competitions",
+  "/jersey",
+  "/fifa-congress",
+  "/about",
+  "/documents",
+  "/sponsors",
+  "/contact",
 ];
 
 // โฟลเดอร์ระดับบนสุดทุกอันใน src/app (รวมในกลุ่ม (admin)) + ไฟล์ใน public — หมวดเหล่านี้ใช้กฎ "ต้องล็อกอินเว้นแต่ระบุว่าเป็นหน้าสาธารณะ"
@@ -21,6 +30,7 @@ const PUBLIC_PATHS = [
 // เพิ่มหมวดใหม่ใน src/app ต้องเพิ่มชื่อที่นี่ด้วย ไม่งั้นหน้าใหม่จะเปิดได้โดยไม่ต้องล็อกอิน
 export const KNOWN_SECTIONS = [
   "",
+  "about",
   "academies",
   "admin",
   "announcements",
@@ -30,14 +40,20 @@ export const KNOWN_SECTIONS = [
   "calendar",
   "coach-center",
   "coaches",
+  "competitions",
+  "contact",
   "course-sessions",
   "courses",
   "dashboard",
+  "documents",
   "errors",
+  "fifa-congress",
   "g15",
   "g15-womens-series",
   "grassroots-football",
+  "highlights",
   "instructors",
+  "jersey",
   "login",
   "me",
   "news",
@@ -48,6 +64,7 @@ export const KNOWN_SECTIONS = [
   "requests",
   "settings",
   "setup",
+  "sponsors",
   "staff-access",
   "talent-id",
   "technical",

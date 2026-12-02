@@ -1,6 +1,9 @@
-// เนื้อหาหน้าแรก FA Thailand (/) — แก้ข้อความ/รายการได้ที่ไฟล์นี้ที่เดียว
+// เนื้อหาเว็บสมาคมฯ (หน้าแรก / และทุกหมวดใน src/app/(fa)) — แก้ข้อความ/รายการได้ที่ไฟล์นี้ที่เดียว
 // ที่มา: ร่างหน้าเว็บของผู้ใช้ (fa_thailand_portal_modern_international_sports_upgrade.html)
 // ไม่ใส่ข้อมูลสมมติที่จะดูเหมือนประกาศจริง (โปรแกรม/ผลการแข่งขัน รายชื่อนักเตะติดทีมชาติ ข่าว) — ส่วนนั้นขึ้น "รอข้อมูล" หรือดึงจากระบบจริง
+
+import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 
 export const THAI_LEAGUE_URL = "https://thaileague.co.th/224";
 
@@ -11,18 +14,28 @@ export const CONTACT = {
   email: "info@fathailand.org",
 };
 
-// ลำดับส่วนของหน้า — ใช้ทั้งเมนู สารบัญ (drawer) และช่องค้นหา
+// หมวดของเว็บสมาคมฯ — แต่ละหมวดเป็นหน้าของตัวเอง (กดแล้วไปหน้านั้น) · ใช้ทั้งเมนู สารบัญ (drawer) การ์ดหน้าแรก และช่องค้นหา
 export const SECTIONS = [
-  { id: "highlights", no: "01", th: "ไฮไลต์", en: "News Update & Highlight" },
-  { id: "news", no: "02", th: "ข่าวสาร", en: "News Hub" },
-  { id: "directory", no: "03", th: "การแข่งขัน · ทีมชาติ · การอบรม", en: "Competitions & Teams" },
-  { id: "jersey", no: "04", th: "ชุดแข่งขัน", en: "Jersey Campaign" },
-  { id: "fifa", no: "05", th: "FIFA Congress", en: "International" },
-  { id: "about", no: "06", th: "เกี่ยวกับสมาคม", en: "About & Board" },
-  { id: "documents", no: "07", th: "เอกสาร", en: "Downloads" },
-  { id: "sponsors", no: "08", th: "ผู้สนับสนุน", en: "Sponsors" },
-  { id: "contact", no: "09", th: "ติดต่อ", en: "Contact" },
+  { id: "highlights", href: "/highlights", no: "01", th: "ไฮไลต์", en: "News Update & Highlight", desc: "ข่าวอัปเดตหลักและประเด็นสำคัญประจำสัปดาห์" },
+  { id: "news", href: "/news", no: "02", th: "ข่าวสาร", en: "News Hub", desc: "ศูนย์รวมข่าวสารและประกาศของสมาคมฯ แยกตามหมวดหมู่" },
+  { id: "competitions", href: "/competitions", no: "03", th: "การแข่งขัน · ทีมชาติ · การอบรม", en: "Competitions & Teams", desc: "การแข่งขัน ทีมชาติไทย การอบรมผู้ฝึกสอนและผู้ตัดสิน และใบอนุญาตสโมสร" },
+  { id: "jersey", href: "/jersey", no: "04", th: "ชุดแข่งขัน", en: "Jersey Campaign", desc: "แคมเปญชุดแข่งขันทีมชาติไทยและผู้สนับสนุน" },
+  { id: "fifa", href: "/fifa-congress", no: "05", th: "FIFA Congress", en: "International", desc: "ฟีฟ่าคองเกรสและความร่วมมือกับ FIFA และ AFC" },
+  { id: "about", href: "/about", no: "06", th: "เกี่ยวกับสมาคม", en: "About & Board", desc: "ประวัติ สภากรรมการ และฝ่ายงานของสมาคมฯ" },
+  { id: "documents", href: "/documents", no: "07", th: "เอกสาร", en: "Downloads", desc: "ข้อบังคับ ระเบียบ และแบบฟอร์มดาวน์โหลด" },
+  { id: "sponsors", href: "/sponsors", no: "08", th: "ผู้สนับสนุน", en: "Sponsors", desc: "ผู้สนับสนุนอย่างเป็นทางการของสมาคมฯ" },
+  { id: "contact", href: "/contact", no: "09", th: "ติดต่อ", en: "Contact", desc: "ที่อยู่ เบอร์โทร อีเมล และแบบฟอร์มติดต่อ" },
 ] as const;
+
+export type SectionId = (typeof SECTIONS)[number]["id"];
+export const section = (id: SectionId) => SECTIONS.find((s) => s.id === id)!;
+
+// ชื่อหน้า/คำอธิบาย/ภาพตัวอย่างลิงก์ของหน้าสมาคมฯ — ท้ายชื่อเป็น "FA Thailand" (ไม่ใช่ "FA Thailand Technical" ของฝ่ายเทคนิค)
+export function faMeta({ title, description, path, image }: { title?: string; description: string; path: string; image?: string | null }): Metadata {
+  const base = pageMeta({ description, path, image });
+  const full = title ? `${title} | FA Thailand` : "สมาคมกีฬาฟุตบอลแห่งประเทศไทย ในพระบรมราชูปถัมภ์ | FA Thailand";
+  return { ...base, title: full, openGraph: { ...base.openGraph, title: full }, twitter: { ...base.twitter, title: full } };
+}
 
 // หมวดข่าว — ข่าวในระบบที่ใส่ "แท็ก" ตรงกับชื่อหมวด (ภาษาอังกฤษตามนี้) จะขึ้นในหมวดนั้น
 export const NEWS_CATEGORIES = [
@@ -146,3 +159,13 @@ export const POPUP = {
 
 export const PRIVACY =
   "สมาคมกีฬาฟุตบอลแห่งประเทศไทย ในพระบรมราชูปถัมภ์ คุ้มครองข้อมูลส่วนบุคคลของสมาชิก สโมสร นักกีฬา บุคลากร และผู้ใช้งานเว็บไซต์ตามกฎหมายว่าด้วยการคุ้มครองข้อมูลส่วนบุคคล และใช้ข้อมูลเพื่อภารกิจของสมาคมฯ เท่านั้น";
+
+// คำถามที่พบบ่อย (หน้าแรก) — ตอบด้วยหน้าที่มีอยู่จริงในเว็บ
+export const FAQ: { q: string; a: string; href: string; link: string; external?: boolean }[] = [
+  { q: "สมัครอบรมผู้ฝึกสอนฟุตบอลได้ที่ไหน?", a: "สมัครออนไลน์ได้ที่ศูนย์อบรมผู้ฝึกสอน — ดูรุ่นที่เปิดรับสมัคร หลักสูตร AFC ทุกระดับ (G · C · B · A · PRO) และหลักสูตรเฉพาะทาง", href: "/coach-center", link: "ไปที่ศูนย์อบรมผู้ฝึกสอน" },
+  { q: "ตรวจสอบใบอนุญาตผู้ฝึกสอนได้อย่างไร?", a: "ค้นหาด้วยชื่อหรือเลขที่ใบอนุญาตได้ที่หน้าตรวจสอบใบอนุญาตผู้ฝึกสอน", href: "/verify", link: "ตรวจสอบใบอนุญาต" },
+  { q: "ดูโปรแกรมและผลการแข่งขันไทยลีกได้ที่ไหน?", a: "โปรแกรม ผลการแข่งขัน และตารางคะแนนลีกอาชีพ T1 · T2 · T3 อยู่ที่เว็บไซต์ไทยลีก", href: THAI_LEAGUE_URL, link: "ไปเว็บไทยลีก", external: true },
+  { q: "อคาเดมีที่ได้รับการรับรองมีที่ไหนบ้าง?", a: "ดูรายชื่ออคาเดมีที่ได้รับใบอนุญาต Bronze · Silver · Gold ทั่วประเทศได้ที่ทำเนียบอคาเดมี", href: "/academies", link: "ดูทำเนียบอคาเดมี" },
+  { q: "ติดตามข่าวและประกาศของสมาคมฯ ได้ที่ไหน?", a: "ข่าวสารและประกาศทั้งหมดของสมาคมฯ อยู่ที่หน้าข่าวสาร แยกตามหมวดหมู่", href: "/news", link: "ไปที่ข่าวสาร" },
+  { q: "ติดต่อสมาคมฯ ได้ทางไหน?", a: `โทร ${CONTACT.phone} · อีเมล ${CONTACT.email} · ${CONTACT.address}`, href: "/contact", link: "ไปที่หน้าติดต่อ" },
+];
