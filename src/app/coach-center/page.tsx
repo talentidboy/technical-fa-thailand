@@ -14,7 +14,7 @@ import { LicenceFan } from "@/components/coach/LicenceFan";
 import { CoursesSection } from "@/components/course/CoursesSection";
 import { display, levelTone } from "@/components/coach/CoachUi";
 import styles from "@/components/coach/coach.module.css";
-import { ArrowRight, CalendarDays, Clock, LogIn, MapPin, Settings, UserPlus, UserRound, Users } from "lucide-react";
+import { ArrowRight, CalendarDays, Clock, LogIn, MapPin, Settings, ShieldCheck, UserPlus, UserRound, Users } from "lucide-react";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({
@@ -133,6 +133,15 @@ export default async function CoachCenterPage() {
               พัฒนาผู้ฝึกสอนฟุตบอลไทยตามมาตรฐานสมาพันธ์ฟุตบอลเอเชีย ตั้งแต่ระดับพื้นฐาน G จนถึง PRO — ดูหลักสูตร สมัครอบรม ติดตามผล รับใบอนุญาต และต่ออายุได้ในที่เดียว
             </p>
             <CtaButtons primary={primary} secondary={secondary} />
+            {/* ตรวจสอบใบอนุญาต — เดิมมีแค่ในเมนูด้านบน (ซ่อนบนมือถือ) */}
+            <Link
+              href="/verify"
+              className="group mt-3 flex min-h-11 w-full items-center justify-center gap-2.5 rounded-lg bg-white/10 px-4 text-sm font-semibold text-white ring-1 ring-white/20 backdrop-blur-sm transition-colors hover:bg-white/15 sm:mt-4 sm:inline-flex sm:w-auto"
+            >
+              <ShieldCheck className="h-4 w-4 flex-none" style={{ color: GOLD }} />
+              ตรวจสอบใบอนุญาตผู้ฝึกสอน
+              <ArrowRight className="h-4 w-4 flex-none text-white/60 transition-transform group-hover:translate-x-0.5" />
+            </Link>
           </div>
           <div>
             <LicenceFan />
