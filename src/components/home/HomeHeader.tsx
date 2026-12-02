@@ -75,7 +75,8 @@ export function HomeHeader({ user, events }: { user: HeaderUser | null; events: 
         </nav>
 
         <div className="ml-auto flex flex-none items-center gap-2">
-          {user ? (
+          {/* ยังไม่ล็อกอิน: ไม่มีปุ่มเข้าสู่ระบบ — บัญชีโค้ช/อคาเดมีแยกทางเข้ากัน (เข้าจากหน้าศูนย์อบรมผู้ฝึกสอน / ทำเนียบอคาเดมี) */}
+          {user && (
             <button
               type="button"
               aria-expanded={open === "user"}
@@ -86,10 +87,6 @@ export function HomeHeader({ user, events }: { user: HeaderUser | null; events: 
               <span className="hidden sm:inline">{user.roleLabel}</span>
               <ChevronDown className="h-4 w-4" />
             </button>
-          ) : (
-            <Link href="/login" className="rounded-full bg-amber-400 px-5 py-2.5 text-sm font-semibold text-[#073c5e] transition-colors hover:bg-amber-300">
-              เข้าสู่ระบบ
-            </Link>
           )}
           <button
             type="button"

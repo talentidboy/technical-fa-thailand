@@ -79,7 +79,7 @@ module.exports = {
     const ok = await attempt("Correct-Pass-1");
     check("พ้นช่วงพัก → เข้าสู่ระบบได้ และล้างประวัติผิด", ok === null && (await sql(`select count(*)::int n from login_attempts where email=$1`, [email]))[0].n === 0, ok);
 
-    // ===== 3b) หน้าเข้าสู่ระบบสาธารณะรับโค้ช/อคาเดมี → ไปหน้าของบัญชีนั้น · เจ้าหน้าที่เข้าได้เฉพาะลิงก์ลับ =====
+    // ===== 3b) บัญชีโค้ช / อคาเดมี / เจ้าหน้าที่ แยกทางเข้ากัน · อีเมลเดียวกันมีได้หลายประเภท · เจ้าหน้าที่เข้าได้เฉพาะลิงก์ลับ =====
     const anyCoachId = (await sql(`insert into coaches (name_th, surname_th, updated_at) values ('เข้าได้','ทุกหน้า', now()) returning id`))[0].id;
     await sql(`insert into system_users (email, password_hash, role, coach_id) values ($1,$2,'COACH',$3)`, ["anypage-coach@test.invalid", await bcrypt.hash("Coach-Pass-1", 10), anyCoachId]);
     await sql(`insert into system_users (email, password_hash, role) values ($1,$2,'STAFF')`, ["anypage-staff@test.invalid", await bcrypt.hash("Staff-Pass-1", 10)]);
@@ -93,9 +93,18 @@ module.exports = {
       await lp.close();
       return where.pathname + where.search;
     };
-    const coachVia = await loginAt("/login", "anypage-coach@test.invalid", "Coach-Pass-1");
-    check("โค้ชเข้าสู่ระบบจากหน้า /login (ปุ่มบนหน้าแรก) → ไปหน้าของฉันทันที", coachVia === "/me", coachVia);
-    for (const pub of ["/login", "/coach-center/login", "/academies/login"]) {
+    const coachVia = await loginAt("/coach-center/login", "anypage-coach@test.invalid", "Coach-Pass-1");
+    check("โค้ชเข้าสู่ระบบจากศูนย์อบรมผู้ฝึกสอน → ไปหน้าของฉันทันที", coachVia === "/me", coachVia);
+    // อีเมลเดียวกับบัญชีโค้ชสร้างเป็นบัญชีอคาเดมีได้ — แต่ละทางเข้าหาเฉพาะบัญชีประเภทของตัวเอง
+    await sql(`insert into system_users (email, password_hash, role) values ($1,$2,'ACADEMY')`, ["anypage-coach@test.invalid", await bcrypt.hash("Academy-Pass-1", 10)]);
+    check("อีเมลเดียวกันมีทั้งบัญชีโค้ชและบัญชีอคาเดมีได้", (await sql(`select count(*)::int n from system_users where email=$1`, ["anypage-coach@test.invalid"]))[0].n === 2);
+    const coachAtAcademy = await loginAt("/academies/login", "anypage-coach@test.invalid", "Coach-Pass-1");
+    check("รหัสบัญชีโค้ชใช้เข้าหน้าอคาเดมีไม่ได้ (คนละบัญชี)", coachAtAcademy === "/academies/login?error=1", coachAtAcademy);
+    const coachAgain = await loginAt("/coach-center/login", "anypage-coach@test.invalid", "Coach-Pass-1");
+    check("มีบัญชีอคาเดมีอีเมลเดียวกันแล้ว โค้ชยังเข้าได้ตามปกติ", coachAgain === "/me", coachAgain);
+    const chooser = await (await fetchAs("/login", null)).text();
+    check("หน้า /login ให้เลือกทางเข้า (โค้ช / อคาเดมี) ไม่มีฟอร์มรวม", chooser.includes('href="/coach-center/login"') && chooser.includes('href="/academies/login"') && !chooser.includes('name="password"'));
+    for (const pub of ["/coach-center/login", "/academies/login"]) {
       const staffPub = await loginAt(pub, "anypage-staff@test.invalid", "Staff-Pass-1");
       check(`เจ้าหน้าที่ (รหัสถูก) เข้าจาก ${pub} ไม่ได้ → ตอบเหมือนรหัสผิด`, staffPub === `${pub}?error=1`, staffPub);
     }
@@ -108,6 +117,8 @@ module.exports = {
     check("ลิงก์ลับผิด → 404 (เหมือนหน้าที่ไม่มีอยู่จริง)", wrongKey.status === 404, String(wrongKey.status));
     const homeLinks = await (await fetchAs("/", null)).text();
     check("หน้าแรกไม่มีลิงก์ลับ", !homeLinks.includes("/staff-access"));
+    const homeHeader = homeLinks.slice(homeLinks.indexOf("<header"), homeLinks.indexOf("</header>"));
+    check("หัวหน้าแรกไม่มีปุ่มเข้าสู่ระบบ (แยกทางเข้าตามประเภทบัญชี)", homeHeader.length > 0 && !homeHeader.includes('href="/login"'));
 
     // ===== 4) กันยิงบันทึกข้อผิดพลาดจากหน้าเว็บ =====
     let last = 0;

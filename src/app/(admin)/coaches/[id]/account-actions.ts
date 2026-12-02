@@ -45,8 +45,9 @@ async function run(coachId: number, action: string, fn: () => Promise<AccountRes
   }
 }
 
+// ซ้ำได้กับบัญชีประเภทอื่น (อคาเดมี/เจ้าหน้าที่) — ห้ามซ้ำเฉพาะในบัญชีโค้ชด้วยกัน
 async function ensureUsernameFree(username: string, exceptUserId?: number) {
-  const taken = await prisma.systemUser.findUnique({ where: { email: username }, select: { id: true } });
+  const taken = await prisma.systemUser.findUnique({ where: { email_role: { email: username, role: "COACH" } }, select: { id: true } });
   if (taken && taken.id !== exceptUserId) throw new Error("ชื่อผู้ใช้นี้มีคนใช้แล้ว");
 }
 

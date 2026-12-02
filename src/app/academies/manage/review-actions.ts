@@ -61,7 +61,7 @@ export async function createAcademyAccount(formData: FormData) {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("อีเมลไม่ถูกต้อง");
     if (!name) throw new Error("กรุณากรอกชื่อผู้ดูแล");
     if (password.length < 8) throw new Error("รหัสผ่านต้องยาวอย่างน้อย 8 ตัวอักษร");
-    if (await prisma.systemUser.findUnique({ where: { email } })) throw new Error("อีเมลนี้มีบัญชีอยู่แล้ว");
+    if (await prisma.systemUser.findUnique({ where: { email_role: { email, role: "ACADEMY" } } })) throw new Error("อีเมลนี้มีบัญชีอคาเดมีอยู่แล้ว");
     const academy = await prisma.academy.findUnique({ where: { id: academyId }, select: { nameEn: true } });
     if (!academy) throw new Error("ไม่พบอคาเดมี");
     await prisma.systemUser.create({

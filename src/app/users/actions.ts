@@ -20,6 +20,10 @@ export async function createSystemUser(formData: FormData) {
   if (!email || password.length < 8) {
     redirect("/users?error=invalid_input");
   }
+  // ADMIN กับ STAFF ใช้ทางเข้าเดียวกัน → อีเมลห้ามซ้ำกันในสองบทบาทนี้ (ซ้ำกับบัญชีโค้ช/อคาเดมีได้)
+  if (await prisma.systemUser.findFirst({ where: { email, role: { in: ["ADMIN", "STAFF"] } }, select: { id: true } })) {
+    redirect("/users?error=email_taken");
+  }
 
   const passwordHash = await hashPassword(password);
   await prisma.systemUser.create({

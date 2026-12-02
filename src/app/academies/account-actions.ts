@@ -13,9 +13,9 @@ const text = (fd: FormData, key: string) =>
     .trim();
 const optional = (fd: FormData, key: string) => text(fd, key) || null;
 
-// เข้าสู่ระบบ: บัญชีอคาเดมี → พอร์ทัล · โค้ช → หน้าของฉัน · แอดมิน/เจ้าหน้าที่เข้าทางนี้ไม่ได้ (ใช้ลิงก์ลับ — lib/staff-login.ts)
+// เข้าสู่ระบบเฉพาะบัญชีอคาเดมี → พอร์ทัล (บัญชีโค้ช/เจ้าหน้าที่มีทางเข้าของตัวเอง — lib/sign-in.ts)
 export async function academyLogin(formData: FormData) {
-  await signIn(formData, "/academies/login");
+  await signIn(formData, "/academies/login", "academy");
 }
 
 export async function academyLogout() {
@@ -35,7 +35,8 @@ export async function registerAcademy(formData: FormData): Promise<FormResult> {
     if (password !== String(formData.get("password2") ?? "")) throw new Error("ยืนยันรหัสผ่านไม่ตรงกัน");
     if (!name) throw new Error("กรุณากรอกชื่อผู้ดูแลบัญชี");
     if (formData.get("consent") !== "on") throw new Error("กรุณายอมรับเงื่อนไขการใช้ข้อมูล");
-    if (await prisma.systemUser.findUnique({ where: { email } })) throw new Error("อีเมลนี้มีบัญชีอยู่แล้ว — เข้าสู่ระบบแทน");
+    // อีเมลเดียวกับบัญชีโค้ช/เจ้าหน้าที่ได้ — ห้ามซ้ำเฉพาะในบัญชีอคาเดมีด้วยกัน
+    if (await prisma.systemUser.findUnique({ where: { email_role: { email, role: "ACADEMY" } } })) throw new Error("อีเมลนี้มีบัญชีอคาเดมีอยู่แล้ว — เข้าสู่ระบบแทน");
 
     let academyId: number;
     let isNew: boolean;

@@ -16,7 +16,12 @@ export default async function UsersPage({
   if (currentUser?.role !== "ADMIN") redirect("/");
 
   const { error } = await searchParams;
-  const errorMessage = error === "invalid_input" ? "กรุณากรอกอีเมลและรหัสผ่านอย่างน้อย 8 ตัวอักษร" : null;
+  const errorMessage =
+    error === "invalid_input"
+      ? "กรุณากรอกอีเมลและรหัสผ่านอย่างน้อย 8 ตัวอักษร"
+      : error === "email_taken"
+        ? "อีเมลนี้มีบัญชีเจ้าหน้าที่อยู่แล้ว"
+        : null;
 
   const users = await prisma.systemUser.findMany({
     where: { role: { in: ["ADMIN", "STAFF"] } },

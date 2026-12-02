@@ -38,7 +38,8 @@ export async function registerCoach(formData: FormData) {
     err("/register", "วันเกิดไม่ถูกต้อง");
   }
 
-  const existingUser = await prisma.systemUser.findUnique({ where: { email } });
+  // อีเมลเดียวกับบัญชีอคาเดมี/เจ้าหน้าที่ได้ — ห้ามซ้ำเฉพาะในบัญชีโค้ชด้วยกัน
+  const existingUser = await prisma.systemUser.findUnique({ where: { email_role: { email, role: "COACH" } } });
   if (existingUser) {
     err("/register", "อีเมลนี้มีผู้ใช้งานแล้ว");
   }

@@ -131,12 +131,14 @@ model Employment {
 }
 
 // ระบบจัดการสิทธิ์ผู้ใช้งาน
-// role: ADMIN, STAFF, COACH
+// role: ADMIN, STAFF, COACH, ACADEMY
+// บัญชีแต่ละประเภทแยกกันคนละส่วน คนละทางเข้า → อีเมลเดียวกันมีได้ทั้งบัญชีโค้ช บัญชีอคาเดมี และบัญชีเจ้าหน้าที่ (unique = อีเมล + role)
+// ADMIN กับ STAFF ใช้ทางเข้าเดียวกัน → ห้ามอีเมลซ้ำกันระหว่างสองบทบาทนี้ (ตรวจในโค้ด — app/users/actions.ts)
 model SystemUser {
   id           Int       @id @default(autoincrement()) @map("user_id")
   coachId      Int?      @unique @map("coach_id")
   coach        Coach?    @relation(fields: [coachId], references: [id])
-  email        String    @unique
+  email        String
   role         String    @default("STAFF")
   passwordHash String    @map("password_hash")
   isActive     Boolean   @default(true) @map("is_active")
@@ -148,6 +150,7 @@ model SystemUser {
   trainingArticles TrainingArticle[]
   academyMember    AcademyMember?
 
+  @@unique([email, role])
   @@map("system_users")
 }
 

@@ -3,21 +3,34 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { createSession, verifyPassword } from "@/lib/auth";
 import { clearFailedLogins, loginLocked, recordFailedLogin } from "@/lib/login-guard";
-import { STAFF_DEVICE_COOKIE, isStaffRole, staffLoginKey } from "@/lib/staff-login";
+import { STAFF_DEVICE_COOKIE, staffLoginKey } from "@/lib/staff-login";
 
-// หน้าเข้าสู่ระบบสาธารณะ (/login · ศูนย์อบรมผู้ฝึกสอน · อคาเดมี) รับเฉพาะโค้ช + อคาเดมี แล้วพาไปหน้าของบัญชีนั้นเอง
-// (เดิมแยกตามประเภท → โค้ชที่กด "เข้าสู่ระบบ" จากหน้าแรกต้องกรอกรหัสแล้วเจอข้อความผิดพลาดก่อนถึงจะรู้ว่าต้องไปอีกหน้า)
-// แอดมิน/เจ้าหน้าที่เข้าได้เฉพาะลิงก์ลับ (audience "staff" — ดู lib/staff-login.ts)
-// ประเภทบัญชีไม่ตรงกับหน้า → ตอบ "รหัสไม่ถูกต้อง" + นับเป็นครั้งที่ผิด เหมือนรหัสผิดทุกประการ (ตรวจรหัสก่อนเสมอ เวลาตอบจึงเท่ากัน)
-export async function signIn(formData: FormData, loginPath: string, audience: "public" | "staff" = "public"): Promise<never> {
+// บัญชีแต่ละประเภทแยกกันคนละส่วน คนละทางเข้า — อีเมลเดียวกันมีได้หลายบัญชี (คนละประเภท) แต่ละหน้าหาเฉพาะบัญชีประเภทของตัวเอง
+// coach   = ศูนย์อบรมผู้ฝึกสอน (/coach-center/login) → หน้าของฉัน
+// academy = พอร์ทัลอคาเดมี (/academies/login) → พอร์ทัล
+// staff   = ลิงก์ลับของแอดมิน/เจ้าหน้าที่ (lib/staff-login.ts) → หน้าเลือกระบบจัดการ
+export type SignInAudience = "coach" | "academy" | "staff";
+
+const HOME: Record<SignInAudience, string> = { coach: "/me", academy: "/academies/portal", staff: "/admin" };
+
+// ไม่พบบัญชี → ยังตรวจรหัสกับค่านี้ ให้เวลาตอบเท่ากับรหัสผิด (เดาจากเวลาไม่ได้ว่าอีเมลนี้มีบัญชีหรือไม่)
+const DUMMY_HASH = "$2b$10$KfX0alNChtqz843xFt/qdOdWYgBBD6G.vMIS2nYdI0B6DW.e3fw.u";
+
+function findAccount(email: string, audience: SignInAudience) {
+  if (audience === "staff") return prisma.systemUser.findFirst({ where: { email, role: { in: ["ADMIN", "STAFF"] } } });
+  return prisma.systemUser.findUnique({ where: { email_role: { email, role: audience === "coach" ? "COACH" : "ACADEMY" } } });
+}
+
+export async function signIn(formData: FormData, loginPath: string, audience: SignInAudience): Promise<never> {
   const email = String(formData.get("email") ?? "")
     .trim()
     .toLowerCase();
   const password = String(formData.get("password") ?? "");
 
   if (await loginLocked(email)) redirect(`${loginPath}?error=locked`);
-  const user = await prisma.systemUser.findUnique({ where: { email } });
-  if (!user || !(await verifyPassword(password, user.passwordHash)) || isStaffRole(user.role) !== (audience === "staff")) {
+  const user = await findAccount(email, audience);
+  const passwordOk = await verifyPassword(password, user?.passwordHash ?? DUMMY_HASH);
+  if (!user || !passwordOk) {
     await recordFailedLogin(email);
     redirect(`${loginPath}?error=1`);
   }
@@ -34,7 +47,6 @@ export async function signIn(formData: FormData, loginPath: string, audience: "p
       path: "/login",
       maxAge: 60 * 60 * 24 * 365,
     });
-    redirect("/admin");
   }
-  redirect(user.role === "COACH" ? "/me" : "/academies/portal");
+  redirect(HOME[audience]);
 }

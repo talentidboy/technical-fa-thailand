@@ -47,7 +47,7 @@ export async function applyToCourse(_prev: ApplyState, formData: FormData): Prom
   if (session.applicationDeadline && session.applicationDeadline < now) return fail("หมดเขตรับสมัครแล้ว");
   if (session.capacity != null && session._count.applications >= session.capacity) return fail("รุ่นอบรมนี้เต็มแล้ว");
 
-  if (await prisma.systemUser.findUnique({ where: { email: values.email } })) {
+  if (await prisma.systemUser.findUnique({ where: { email_role: { email: values.email, role: "COACH" } } })) {
     return fail("อีเมลนี้มีบัญชีอยู่แล้ว — กรุณาเข้าสู่ระบบก่อน แล้วกดสมัครจากหน้านี้อีกครั้ง");
   }
 
