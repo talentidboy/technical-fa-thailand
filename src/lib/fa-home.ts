@@ -62,6 +62,13 @@ export const HERO = {
 };
 
 export const FIFA_TEXT = "ขับเคลื่อนนโยบายธรรมาภิบาล โครงการพัฒนาโครงสร้างพื้นฐาน สิทธิประโยชน์สมาชิก และโครงการเยาวชนร่วมกับ FIFA และ AFC อย่างต่อเนื่อง";
+// 4 ด้านที่ข้อความ FIFA ด้านบนกล่าวถึง — แสดงเป็นการ์ดบนหน้าแรก
+export const FIFA_FOCUS = [
+  { th: "ธรรมาภิบาล", en: "Governance" },
+  { th: "โครงสร้างพื้นฐาน", en: "Infrastructure" },
+  { th: "สิทธิประโยชน์สมาชิก", en: "Member Benefits" },
+  { th: "โครงการเยาวชน", en: "Youth Programmes" },
+];
 
 export type DirectoryRow = { title: string; sub: string; badge: string; href?: string; external?: boolean };
 export type DirectoryTab = { key: string; label: string; eyebrow: string; title: string; desc: string; rows: DirectoryRow[] };
