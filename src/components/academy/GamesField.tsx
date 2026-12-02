@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
-import { GAME_GENDERS, GAME_TEAMS, type GameRow } from "@/lib/academy-inputs";
+import { GAME_GENDERS, GAME_TEAMS, type GameRow } from "@/lib/academy/inputs";
 import { fieldClass } from "@/components/academy/AcademyShell";
 
 // ตารางโปรแกรมการแข่งขัน: 1 แถว = 1 ทีม 1 รายการ (ทีม · เพศ · ชื่อรายการ · จำนวนแมตช์) → ส่งเป็น JSON ในช่องซ่อน

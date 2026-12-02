@@ -1,7 +1,7 @@
-import { BrandLogo } from "@/components/BrandLogo";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 import Link from "next/link";
-import { AcademyLogo } from "@/components/SectionLogos";
-import { HomeButton } from "@/components/HomeButton";
+import { AcademyLogo } from "@/components/brand/SectionLogos";
+import { HomeButton } from "@/components/ui/HomeButton";
 import { academyPoster } from "@/components/typefaces/academy";
 
 type Viewer = "admin" | "academy" | "staff-other" | "guest";

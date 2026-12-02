@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 import { audit } from "@/lib/audit";
-import { notifyCoaches } from "@/lib/notify";
+import { notifyCoaches } from "@/lib/coach/notify";
 
 export async function approveProfileEditRequest(formData: FormData) {
   const admin = await requireAdmin();

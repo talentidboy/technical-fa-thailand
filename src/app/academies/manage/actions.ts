@@ -6,10 +6,10 @@ import { prisma } from "@/lib/prisma";
 import { requireUser, type CurrentUser } from "@/lib/auth";
 import { audit, changedFields } from "@/lib/audit";
 import { ISSUE_KINDS, bangkokDay, currentLicence, isLevel, parseFormDate, LEVEL_META } from "@/lib/academy";
-import { nextLicenceNo } from "@/lib/academy-data";
+import { nextLicenceNo } from "@/lib/academy/data";
 import { saveUploadedPhoto } from "@/lib/upload";
-import { removeStoredDocument } from "@/lib/academy-docs";
-import type { FormResult } from "@/components/ResultForm";
+import { removeStoredDocument } from "@/lib/academy/docs";
+import type { FormResult } from "@/components/ui/ResultForm";
 
 async function requireAdminOrStaff() {
   const user = await requireUser();

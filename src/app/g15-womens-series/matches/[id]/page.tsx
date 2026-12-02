@@ -17,7 +17,7 @@ import {
   matchdayMap,
   hasLiveScore,
   type G15Stage,
-} from "@/lib/g15-stage";
+} from "@/lib/g15/stage";
 import { LivePill } from "@/components/g15/LivePill";
 import { LiveSync } from "@/components/g15/LiveSync";
 import { ResultShareCard } from "@/components/g15/ResultShareCard";
@@ -30,7 +30,7 @@ import { PenaltyShootout } from "@/components/g15/PenaltyShootout";
 import { MatchVideo } from "@/components/g15/MatchVideo";
 import { PlayerOfMatchCard } from "@/components/g15/PlayerOfMatchCard";
 import { GalleryAlbumCard } from "@/components/g15/GalleryAlbumCard";
-import { isClockLive, formatMinute, minuteOrder } from "@/lib/g15-clock";
+import { isClockLive, formatMinute, minuteOrder } from "@/lib/g15/clock";
 import { G15Chrome } from "@/components/g15/G15Chrome";
 import { HeroArt } from "@/components/g15/HeroArt";
 import { TeamBadge } from "@/components/g15/TeamBadge";

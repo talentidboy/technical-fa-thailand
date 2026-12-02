@@ -1,10 +1,10 @@
-import { coachName } from "@/lib/coach-name";
+import { coachName } from "@/lib/coach/name";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
-import { loadCurrentLicenses, matchesLevel, renewalGroup, searchCoachIds, type RenewalGroup } from "@/lib/license-renewal-data";
-import { RENEWAL_STATUS, RENEWAL_WINDOW_DAYS, formatThaiDate } from "@/lib/license-renewal";
+import { loadCurrentLicenses, matchesLevel, renewalGroup, searchCoachIds, type RenewalGroup } from "@/lib/license/renewal-data";
+import { RENEWAL_STATUS, RENEWAL_WINDOW_DAYS, formatThaiDate } from "@/lib/license/renewal";
 import { RenewalBoard, type RenewalRow } from "@/components/renewal/RenewalBoard";
 import { UndoRenewalButton } from "@/components/renewal/UndoRenewalButton";
 import { PageHeader, Tabs, inputCls } from "@/components/admin/ui";

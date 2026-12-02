@@ -1,13 +1,13 @@
-import { coachName } from "@/lib/coach-name";
+import { coachName } from "@/lib/coach/name";
 import Link from "next/link";
 import { Download } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
-import { LicenseTierBars } from "@/components/LicenseTierBars";
+import { LicenseTierBars } from "@/components/admin/LicenseTierBars";
 import { PrintButton } from "@/components/admin/PrintButton";
 import { PageHeader, Panel, Stat, StatGrid, Tabs, btn } from "@/components/admin/ui";
 import { LICENSE_TYPES, labelFor, CORE_LICENSE_PROGRESSION } from "@/lib/constants";
-import { getHeroSummary } from "@/lib/coach-query";
+import { getHeroSummary } from "@/lib/coach/query";
 import { DASHBOARD_TABS } from "./tabs";
 
 type DashboardSearchParams = {

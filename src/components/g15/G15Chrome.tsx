@@ -4,8 +4,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { G15_IMAGE_URL } from "@/lib/brand";
-import { withStage, DEFAULT_STAGE, type G15Stage } from "@/lib/g15-stage";
-import { HomeButton } from "@/components/HomeButton";
+import { withStage, DEFAULT_STAGE, type G15Stage } from "@/lib/g15/stage";
+import { HomeButton } from "@/components/ui/HomeButton";
 import { Settings, Home, CalendarDays, Trophy, BarChart3, Users, MapPin, Images, Award } from "lucide-react";
 
 const NAV_LINKS = [

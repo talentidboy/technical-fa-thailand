@@ -1,0 +1,52 @@
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { prisma } from "@/lib/prisma";
+import { createSession, verifyPassword } from "@/lib/auth";
+import { clearFailedLogins, loginLocked, recordFailedLogin } from "@/lib/auth/login-guard";
+import { STAFF_DEVICE_COOKIE, staffLoginKey } from "@/lib/auth/staff-login";
+
+// บัญชีแต่ละประเภทแยกกันคนละส่วน คนละทางเข้า — อีเมลเดียวกันมีได้หลายบัญชี (คนละประเภท) แต่ละหน้าหาเฉพาะบัญชีประเภทของตัวเอง
+// coach   = ศูนย์อบรมผู้ฝึกสอน (/coach-center/login) → หน้าของฉัน
+// academy = พอร์ทัลอคาเดมี (/academies/login) → พอร์ทัล
+// staff   = ลิงก์ลับของแอดมิน/เจ้าหน้าที่ (lib/auth/staff-login.ts) → หน้าเลือกระบบจัดการ
+export type SignInAudience = "coach" | "academy" | "staff";
+
+const HOME: Record<SignInAudience, string> = { coach: "/me", academy: "/academies/portal", staff: "/admin" };
+
+// ไม่พบบัญชี → ยังตรวจรหัสกับค่านี้ ให้เวลาตอบเท่ากับรหัสผิด (เดาจากเวลาไม่ได้ว่าอีเมลนี้มีบัญชีหรือไม่)
+const DUMMY_HASH = "$2b$10$KfX0alNChtqz843xFt/qdOdWYgBBD6G.vMIS2nYdI0B6DW.e3fw.u";
+
+function findAccount(email: string, audience: SignInAudience) {
+  if (audience === "staff") return prisma.systemUser.findFirst({ where: { email, role: { in: ["ADMIN", "STAFF"] } } });
+  return prisma.systemUser.findUnique({ where: { email_role: { email, role: audience === "coach" ? "COACH" : "ACADEMY" } } });
+}
+
+export async function signIn(formData: FormData, loginPath: string, audience: SignInAudience): Promise<never> {
+  const email = String(formData.get("email") ?? "")
+    .trim()
+    .toLowerCase();
+  const password = String(formData.get("password") ?? "");
+
+  if (await loginLocked(email)) redirect(`${loginPath}?error=locked`);
+  const user = await findAccount(email, audience);
+  const passwordOk = await verifyPassword(password, user?.passwordHash ?? DUMMY_HASH);
+  if (!user || !passwordOk) {
+    await recordFailedLogin(email);
+    redirect(`${loginPath}?error=1`);
+  }
+  await clearFailedLogins(email);
+  if (!user.isActive) redirect(`${loginPath}?error=disabled`);
+
+  await prisma.systemUser.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
+  await createSession(user.id);
+  if (audience === "staff") {
+    (await cookies()).set(STAFF_DEVICE_COOKIE, staffLoginKey(), {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/login",
+      maxAge: 60 * 60 * 24 * 365,
+    });
+  }
+  redirect(HOME[audience]);
+}

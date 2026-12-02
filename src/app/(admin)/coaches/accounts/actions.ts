@@ -1,6 +1,6 @@
 "use server";
 
-import { coachName } from "@/lib/coach-name";
+import { coachName } from "@/lib/coach/name";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin, hashPassword } from "@/lib/auth";
 import { audit } from "@/lib/audit";

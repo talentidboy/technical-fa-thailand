@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { renewLicenses, rejectRenewal, type ActionResult } from "@/app/(admin)/renewals/actions";
-import { renewedExpiry, thaiDate, todayThai, daysUntil, formatThaiDate, RENEWAL_YEARS } from "@/lib/license-renewal";
+import { renewedExpiry, thaiDate, todayThai, daysUntil, formatThaiDate, RENEWAL_YEARS } from "@/lib/license/renewal";
 import { CalendarClock, Check, X, Phone, FileImage, KeyRound, ArrowRight, MessageSquareText } from "lucide-react";
 
 export type RenewalRow = {

@@ -2,8 +2,8 @@
 
 import { prisma } from "@/lib/prisma";
 import { requireCoach } from "@/lib/auth";
-import { getHighestCoreLevel, getNextCoreLevel } from "@/lib/license-rank";
-import { LIVE_APPLICATION_STATUSES } from "@/lib/course-workflow";
+import { getHighestCoreLevel, getNextCoreLevel } from "@/lib/license/rank";
+import { LIVE_APPLICATION_STATUSES } from "@/lib/course/workflow";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 

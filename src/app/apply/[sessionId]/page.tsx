@@ -1,12 +1,12 @@
-import { BrandLogo } from "@/components/BrandLogo";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 import Link from "next/link";
 import { parseId } from "@/lib/route-id";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
-import { getHighestCoreLevel, getNextCoreLevel } from "@/lib/license-rank";
-import { LIVE_APPLICATION_STATUSES, APPLICATION_STATUS } from "@/lib/course-workflow";
+import { getHighestCoreLevel, getNextCoreLevel } from "@/lib/license/rank";
+import { LIVE_APPLICATION_STATUSES, APPLICATION_STATUS } from "@/lib/course/workflow";
 import { applyToSession } from "@/app/me/courses/actions";
 import { COVER_URL } from "@/lib/brand";
 import { ApplyForm } from "./ApplyForm";

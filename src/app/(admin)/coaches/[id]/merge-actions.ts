@@ -4,9 +4,9 @@ import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 import { audit } from "@/lib/audit";
-import { coachName } from "@/lib/coach-name";
-import { searchCoachIds } from "@/lib/license-renewal-data";
-import { previewMerge, mergeCoaches } from "@/lib/coach-merge";
+import { coachName } from "@/lib/coach/name";
+import { searchCoachIds } from "@/lib/license/renewal-data";
+import { previewMerge, mergeCoaches } from "@/lib/coach/merge";
 
 export type MergeCandidate = { id: number; name: string; afcId: string | null; idTail: string | null; licenses: number; hasAccount: boolean };
 

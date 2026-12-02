@@ -1,10 +1,10 @@
-import { coachName } from "@/lib/coach-name";
+import { coachName } from "@/lib/coach/name";
 import Link from "next/link";
 import { requireCoach } from "@/lib/auth";
-import { getCoachCardData } from "@/lib/coach-card-data";
+import { getCoachCardData } from "@/lib/coach/card-data";
 import { getOrigin } from "@/lib/origin";
-import { CoachCard } from "@/components/CoachCard";
-import { formatThaiAddress } from "@/lib/thai-address";
+import { CoachCard } from "@/components/coach/CoachCard";
+import { formatThaiAddress } from "@/lib/geo/thai-address";
 import { ArrowLeft } from "lucide-react";
 
 export default async function MyCardPage() {

@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { OfficialCountdown } from "@/components/g15/OfficialCountdown";
-import { matchdayMap } from "@/lib/g15-stage";
+import { matchdayMap } from "@/lib/g15/stage";
 import { ClipboardList } from "lucide-react";
 
 const BANGKOK_TZ = "Asia/Bangkok";

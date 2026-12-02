@@ -1,6 +1,6 @@
 import { CheckCircle2, FileText, XCircle } from "lucide-react";
-import { EVIDENCE_STATUS } from "@/lib/academy-portal";
-import type { AutoCheck } from "@/lib/academy-checks";
+import { EVIDENCE_STATUS } from "@/lib/academy/portal";
+import type { AutoCheck } from "@/lib/academy/checks";
 
 // ส่วนประกอบที่ใช้ร่วมกันระหว่างหน้าใบสมัคร (อคาเดมี) และหน้าตรวจ (แอดมิน)
 

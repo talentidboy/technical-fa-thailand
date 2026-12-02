@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Building2, Plus, UserPlus } from "lucide-react";
-import { ResultForm } from "@/components/ResultForm";
+import { ResultForm } from "@/components/ui/ResultForm";
 import { registerAcademy } from "@/app/academies/account-actions";
 import { fieldClass as field } from "./AcademyShell";
 import { AcademyPicker, type PickerAcademy } from "./AcademyPicker";

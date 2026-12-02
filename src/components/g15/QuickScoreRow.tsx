@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Check, AlertCircle, ChevronRight, Loader2, MapPin, Radio } from "lucide-react";
 import { TeamBadge } from "./TeamBadge";
 import { LivePill } from "./LivePill";
-import { isKnockoutRound } from "@/lib/g15-stage";
+import { isKnockoutRound } from "@/lib/g15/stage";
 import type { ActionResult } from "@/app/g15-womens-series/manage/actions";
 
 type TeamLite = { name: string; logoUrl: string | null; groupName: string | null };

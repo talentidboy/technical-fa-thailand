@@ -1,4 +1,4 @@
-import { CoachReportDashboard } from "@/components/CoachReportDashboard";
+import { CoachReportDashboard } from "@/components/report/CoachReportDashboard";
 import { PageHeader, Tabs } from "@/components/admin/ui";
 import { DASHBOARD_TABS } from "../tabs";
 import {
@@ -8,7 +8,7 @@ import {
   EMPTY_FILTERS,
   type CoachFilters,
   type SortKey,
-} from "@/lib/coach-query";
+} from "@/lib/coach/query";
 
 type ReportSearchParams = {
   gender?: string;

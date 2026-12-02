@@ -1,19 +1,19 @@
-import { coachName } from "@/lib/coach-name";
+import { coachName } from "@/lib/coach/name";
 import Link from "next/link";
 import { parseId } from "@/lib/route-id";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { AFC_CERTIFICATE_LEVELS, CORE_LICENSE_PROGRESSION } from "@/lib/constants";
-import { getHighestCoreLevel, getNextCoreLevel } from "@/lib/license-rank";
+import { getHighestCoreLevel, getNextCoreLevel } from "@/lib/license/rank";
 import {
   SESSION_STATUS,
   APPLICATION_STATUS,
   LIVE_APPLICATION_STATUSES,
   certificatePrefix,
   toDateInput,
-} from "@/lib/course-workflow";
+} from "@/lib/course/workflow";
 import { setCourseSessionStatus, deleteCourseSession } from "../actions";
-import { ModalTrigger } from "@/components/Modal";
+import { ModalTrigger } from "@/components/ui/Modal";
 import { SessionForm } from "@/components/course/SessionForm";
 import { CopyLinkButton } from "@/components/course/CopyLinkButton";
 import { ApplicantsBoard, type ApplicantRow } from "@/components/course/ApplicantsBoard";

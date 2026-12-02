@@ -5,15 +5,15 @@ import { redirect, unstable_rethrow } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { audit, changedFields } from "@/lib/audit";
 import { saveUploadedPhoto } from "@/lib/upload";
-import { requireAcademy, EDITABLE_STATUSES, OPEN_STATUSES } from "@/lib/academy-portal";
+import { requireAcademy, EDITABLE_STATUSES, OPEN_STATUSES } from "@/lib/academy/portal";
 import { currentLicence, isLevel, levelRank, licenceState, parseFormDate, LEVEL_META } from "@/lib/academy";
-import { criteriaList } from "@/lib/academy-criteria";
-import { autoChecks, LICENCE_RANK, POSITIONS, STAFF_ROLES } from "@/lib/academy-checks";
-import { docsEnabled, removeStoredDocument, storeDocument } from "@/lib/academy-docs";
-import { loadCheckData } from "@/lib/academy-data";
-import { answersFromForm, encodeAnswers, evidenceStates, inputSpec } from "@/lib/academy-inputs";
-import { coachName } from "@/lib/coach-name";
-import type { FormResult } from "@/components/ResultForm";
+import { criteriaList } from "@/lib/academy/criteria";
+import { autoChecks, LICENCE_RANK, POSITIONS, STAFF_ROLES } from "@/lib/academy/checks";
+import { docsEnabled, removeStoredDocument, storeDocument } from "@/lib/academy/docs";
+import { loadCheckData } from "@/lib/academy/data";
+import { answersFromForm, encodeAnswers, evidenceStates, inputSpec } from "@/lib/academy/inputs";
+import { coachName } from "@/lib/coach/name";
+import type { FormResult } from "@/components/ui/ResultForm";
 
 type Ctx = Awaited<ReturnType<typeof requireAcademy>>;
 

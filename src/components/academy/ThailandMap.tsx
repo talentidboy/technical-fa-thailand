@@ -2,10 +2,10 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import map from "@/lib/thailand-map.json";
+import map from "@/lib/geo/thailand-map.json";
 import { ACADEMY_LEVELS, LEVEL_META, levelRank, type AcademyLevel } from "@/lib/academy";
 import { LevelMark } from "./AcademyUi";
-import { display } from "@/components/fonts";
+import { display } from "@/components/typefaces/display";
 import styles from "./ThailandMap.module.css";
 import { ArrowRight, ListOrdered, X } from "lucide-react";
 

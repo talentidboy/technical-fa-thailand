@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { CheckCircle2, PencilLine, Save, XCircle } from "lucide-react";
-import { ResultForm } from "@/components/ResultForm";
+import { ResultForm } from "@/components/ui/ResultForm";
 import { reviewEvidence } from "@/app/academies/manage/review-actions";
 import { fieldClass } from "@/components/academy/AcademyShell";
 

@@ -1,9 +1,9 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { requireAcademy } from "@/lib/academy-portal";
-import { loadTeams } from "@/lib/academy-data";
-import { teamCheck, minPlayers } from "@/lib/academy-checks";
-import { ResultForm } from "@/components/ResultForm";
+import { requireAcademy } from "@/lib/academy/portal";
+import { loadTeams } from "@/lib/academy/data";
+import { teamCheck, minPlayers } from "@/lib/academy/checks";
+import { ResultForm } from "@/components/ui/ResultForm";
 import { GENDERS, TeamFields } from "@/components/academy/TeamFields";
 import { addTeam } from "../actions";
 import { Card, btn } from "@/components/academy/ManageUi";

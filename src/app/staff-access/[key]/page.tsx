@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ArrowLeft, ShieldCheck } from "lucide-react";
-import { BrandLogo } from "@/components/BrandLogo";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 import { getCurrentUser } from "@/lib/auth";
-import { LOCKED_MESSAGE } from "@/lib/login-guard";
-import { isStaffLoginKey, isStaffRole } from "@/lib/staff-login";
+import { LOCKED_MESSAGE } from "@/lib/auth/login-guard";
+import { isStaffLoginKey, isStaffRole } from "@/lib/auth/staff-login";
 import { staffLogin } from "./actions";
 
 // ไม่ให้เครื่องมือค้นหาเก็บ + ไม่ส่งที่อยู่หน้านี้ (ซึ่งมี key) ไปกับลิงก์/ภาพที่โหลดจากหน้านี้
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   referrer: "no-referrer",
 };
 
-// หน้าเข้าสู่ระบบเฉพาะแอดมิน/เจ้าหน้าที่ — key ผิด = 404 เหมือนหน้าที่ไม่มีอยู่จริง (ดู lib/staff-login.ts)
+// หน้าเข้าสู่ระบบเฉพาะแอดมิน/เจ้าหน้าที่ — key ผิด = 404 เหมือนหน้าที่ไม่มีอยู่จริง (ดู lib/auth/staff-login.ts)
 export default async function StaffLoginPage({
   params,
   searchParams,

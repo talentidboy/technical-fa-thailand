@@ -1,5 +1,5 @@
 import { ExternalLink, MonitorPlay, PlayCircle } from "lucide-react";
-import { videoEmbed } from "@/lib/g15-video";
+import { videoEmbed } from "@/lib/g15/video";
 
 // วิดีโอ/ถ่ายทอดสดของนัด — YouTube / Facebook เล่นในหน้าได้เลย, ลิงก์อื่นเป็นปุ่มเปิดลิงก์
 export function MatchVideo({ url, live }: { url: string; live: boolean }) {

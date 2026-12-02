@@ -1,6 +1,6 @@
 import { ACADEMY_LEVELS, LEVEL_META, type AcademyLevel } from "@/lib/academy";
-import { ACADEMY_CRITERIA, LEVEL_INDEX, LEVEL_SUMMARY, criteriaList } from "@/lib/academy-criteria";
-import { inputSpec, type InputSpec } from "@/lib/academy-inputs";
+import { ACADEMY_CRITERIA, LEVEL_INDEX, LEVEL_SUMMARY, criteriaList } from "@/lib/academy/criteria";
+import { inputSpec, type InputSpec } from "@/lib/academy/inputs";
 import { Coin, LEVEL_TEXT } from "@/components/academy/PortalUi";
 import { ModeBadge, MODE_UI } from "@/components/academy/EvidenceFields";
 import { ChevronDown, Columns3, Minus } from "lucide-react";

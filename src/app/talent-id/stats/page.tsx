@@ -1,4 +1,4 @@
-import { getAllMatchStats } from "@/lib/talent-match-stats";
+import { getAllMatchStats } from "@/lib/talent-id/match-stats";
 import { requireStaff } from "@/lib/auth";
 import { Users } from "lucide-react";
 import { Breadcrumb } from "@/components/talent-id/Breadcrumb";

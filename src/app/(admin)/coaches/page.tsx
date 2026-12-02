@@ -1,4 +1,4 @@
-import { coachName, coachInitial } from "@/lib/coach-name";
+import { coachName, coachInitial } from "@/lib/coach/name";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { createCoach } from "./actions";
@@ -6,17 +6,17 @@ import { importCoachesCsv } from "./import/actions";
 import { getCurrentUser } from "@/lib/auth";
 import { Search, ChevronRight, ChevronLeft, Download, Upload } from "lucide-react";
 import { PageHeader, btn, inputCls } from "@/components/admin/ui";
-import { AutoSubmitForm } from "@/components/AutoSubmitForm";
-import { ThaiFileInput } from "@/components/ThaiInputs";
-import { AddCoachModal } from "@/components/AddCoachModal";
+import { AutoSubmitForm } from "@/components/ui/AutoSubmitForm";
+import { ThaiFileInput } from "@/components/ui/ThaiInputs";
+import { AddCoachModal } from "@/components/coach/AddCoachModal";
 import {
   LICENSE_TYPES,
   RECORD_TYPES,
   LICENSE_STATUS_OPTIONS,
 } from "@/lib/constants";
-import { buildCoachWhere, getDistinctResidences } from "@/lib/coach-filters";
-import { getCountryOptions, getFlagEmoji } from "@/lib/countries";
-import { getProvinceOptions } from "@/lib/thai-address";
+import { buildCoachWhere, getDistinctResidences } from "@/lib/coach/filters";
+import { getCountryOptions, getFlagEmoji } from "@/lib/geo/countries";
+import { getProvinceOptions } from "@/lib/geo/thai-address";
 
 const PAGE_SIZE = 50;
 

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { g15Db as prisma } from "@/lib/cached-db";
 import { getCurrentUser } from "@/lib/auth";
 import { getStandings } from "@/lib/g15";
-import { parseStage, stageInfo } from "@/lib/g15-stage";
+import { parseStage, stageInfo } from "@/lib/g15/stage";
 import { G15Chrome } from "@/components/g15/G15Chrome";
 import { HeroArt } from "@/components/g15/HeroArt";
 import { StageSwitcher } from "@/components/g15/StageSwitcher";

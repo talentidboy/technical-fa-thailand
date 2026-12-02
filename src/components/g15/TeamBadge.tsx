@@ -1,4 +1,4 @@
-import { REGION_STYLE, DEFAULT_REGION_STYLE, parseRegionGroup } from "@/lib/g15-region";
+import { REGION_STYLE, DEFAULT_REGION_STYLE, parseRegionGroup } from "@/lib/g15/region";
 
 const SIZE_CLASSES = {
   sm: { box: "h-6 w-6", text: "text-[10px]" },

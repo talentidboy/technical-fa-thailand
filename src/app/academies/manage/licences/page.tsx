@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { daysUntil, thaiDate, compareAcademies, type AcademyState } from "@/lib/academy";
-import { loadAcademies } from "@/lib/academy-data";
+import { loadAcademies } from "@/lib/academy/data";
 import { AcademyCrest } from "@/components/academy/AcademyCrest";
 import { Card, Empty, LevelMark, PageBody, PageHeader, StateDot, TabLinks, btn } from "@/components/academy/ManageUi";
 

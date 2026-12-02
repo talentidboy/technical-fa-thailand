@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { BrandLogo } from "@/components/BrandLogo";
-import { HomeButton } from "@/components/HomeButton";
-import { DataCentreLogo } from "@/components/SectionLogos";
+import { BrandLogo } from "@/components/brand/BrandLogo";
+import { HomeButton } from "@/components/ui/HomeButton";
+import { DataCentreLogo } from "@/components/brand/SectionLogos";
 import { trainingFont } from "@/components/typefaces/training";
 
 // แถบบนของ Technical Data & Articles Centre (ศูนย์ข้อมูลและบทความด้านเทคนิค) — ปุ่มกลับหน้าแรกอยู่มุมขวาสุดเหมือนทุกหมวด

@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Plus, X } from "lucide-react";
-import { REGION_ORDER, parseRegionGroup } from "@/lib/g15-region";
+import { REGION_ORDER, parseRegionGroup } from "@/lib/g15/region";
 
 type TeamOption = { id: number; name: string; groupName: string | null };
 

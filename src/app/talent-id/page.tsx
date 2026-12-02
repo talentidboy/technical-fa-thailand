@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { birthYearCE, getTalentPlayers, POSITIONS, REGIONS, YEARS_OF_BIRTH, type TalentPlayer } from "@/lib/talent-id";
-import { categoryForPosition, POSITION_COLOR, positionColor } from "@/lib/position-color";
+import { categoryForPosition, POSITION_COLOR, positionColor } from "@/lib/talent-id/position-color";
 import { bestGrade, bestRating, display, GRADE_ORDER, gradeHex, HBarList, Panel, ScoreStrip, splitLabel, type BarRow } from "@/components/talent-id/TalentUi";
 import { FormationMap, POSITION_ABBR } from "@/components/talent-id/FormationMap";
 import { talentIdBg } from "@/lib/section-images";

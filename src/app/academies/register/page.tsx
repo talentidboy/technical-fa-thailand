@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { pageMeta } from "@/lib/seo";
 import { prisma } from "@/lib/prisma";
 import { getAcademyUser } from "@/lib/auth";
-import thailandMap from "@/lib/thailand-map.json";
+import thailandMap from "@/lib/geo/thailand-map.json";
 import { AuthShell } from "@/components/academy/AuthShell";
 import { RegisterForm } from "@/components/academy/RegisterForm";
 import { academyPoster } from "@/components/typefaces/academy";

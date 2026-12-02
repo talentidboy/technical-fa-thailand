@@ -1,16 +1,16 @@
-import { BrandLogo } from "@/components/BrandLogo";
-import { LOCKED_MESSAGE } from "@/lib/login-guard";
+import { BrandLogo } from "@/components/brand/BrandLogo";
+import { LOCKED_MESSAGE } from "@/lib/auth/login-guard";
 import Link from "next/link";
 import Image from "next/image";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { coachLogin } from "./actions";
 import { coachCentreBg } from "@/lib/section-images";
-import { display } from "@/components/fonts";
-import { CoachCentreLogo } from "@/components/SectionLogos";
+import { display } from "@/components/typefaces/display";
+import { CoachCentreLogo } from "@/components/brand/SectionLogos";
 import { authInputClass } from "@/components/academy/AcademyShell";
 import { ForgotPassword, LoginSubmit, PasswordInput } from "@/components/academy/AuthFields";
-import { HomeButton } from "@/components/HomeButton";
+import { HomeButton } from "@/components/ui/HomeButton";
 import { AlertCircle, ArrowLeft, CheckCircle2, User, UserPlus } from "lucide-react";
 import { pageMeta } from "@/lib/seo";
 

@@ -7,8 +7,8 @@ import {
   STAT_GROUPS,
   STAT_LABELS,
   STAT_DIRECTION,
-} from "@/lib/talent-match-stats";
-import { PositionPitch } from "@/components/PositionPitch";
+} from "@/lib/talent-id/match-stats";
+import { PositionPitch } from "@/components/talent-id/PositionPitch";
 import { PlayerTabs } from "@/components/talent-id/PlayerTabs";
 import { InfoPill } from "@/components/talent-id/InfoPill";
 import { Breadcrumb } from "@/components/talent-id/Breadcrumb";
@@ -16,7 +16,7 @@ import { display } from "@/components/talent-id/TalentUi";
 import { MatchStatsPanel } from "@/components/talent-id/MatchStatsPanel";
 import { MiniRadar } from "@/components/talent-id/MiniRadar";
 import { TopStatsChart } from "@/components/talent-id/TopStatsChart";
-import { ratingTier } from "@/lib/rating-scale";
+import { ratingTier } from "@/lib/talent-id/rating-scale";
 import {
   Ruler,
   Weight,

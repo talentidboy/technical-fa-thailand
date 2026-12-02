@@ -6,9 +6,9 @@ import { requireStaff } from "@/lib/auth";
 import { logout } from "@/app/login/actions";
 import { areasFor, type AdminArea } from "@/components/admin/areas";
 import { DEPARTMENTS, type Department } from "@/components/home/departments";
-import { BrandLogo } from "@/components/BrandLogo";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 import { CopyLinkButton } from "@/components/course/CopyLinkButton";
-import { staffLoginPath } from "@/lib/staff-login";
+import { staffLoginPath } from "@/lib/auth/staff-login";
 import { ArrowRight, House, LogOut, Settings, ShieldCheck, TriangleAlert } from "lucide-react";
 
 export const metadata: Metadata = { title: "ระบบจัดการ | FA Thailand Technical" };
@@ -140,7 +140,7 @@ export default async function AdminHubPage() {
           </section>
         )}
 
-        {/* ลิงก์ลับสำหรับเข้าสู่ระบบเจ้าหน้าที่ — หน้า /login ทั่วไปไม่รับบัญชีเจ้าหน้าที่ (lib/staff-login.ts) */}
+        {/* ลิงก์ลับสำหรับเข้าสู่ระบบเจ้าหน้าที่ — หน้า /login ทั่วไปไม่รับบัญชีเจ้าหน้าที่ (lib/auth/staff-login.ts) */}
         <section aria-labelledby="staff-link" className="mt-12 flex flex-col gap-3 rounded-xl bg-white p-4 ring-1 ring-slate-200 sm:flex-row sm:items-center">
           <span className="flex h-10 w-10 flex-none items-center justify-center rounded-lg bg-[#04223a]/8 text-[#04223a]">
             <ShieldCheck className="h-5 w-5" />

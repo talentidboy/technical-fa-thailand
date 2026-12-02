@@ -1,10 +1,10 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
-import { parseMinute } from "@/lib/g15-clock";
-import { shootoutState } from "@/lib/g15-penalties";
-import { normalizeVideoUrl } from "@/lib/g15-video";
-import { ALL_AWARDS, BEST_XI_SLOTS, BEST_XI_STAGE } from "@/lib/g15-awards";
+import { parseMinute } from "@/lib/g15/clock";
+import { shootoutState } from "@/lib/g15/penalties";
+import { normalizeVideoUrl } from "@/lib/g15/video";
+import { ALL_AWARDS, BEST_XI_SLOTS, BEST_XI_STAGE } from "@/lib/g15/awards";
 import { requireUser } from "@/lib/auth";
 import { saveUploadedPhoto } from "@/lib/upload";
 import { parseBangkokDateTimeLocal, getNationalBracket } from "@/lib/g15";
@@ -15,7 +15,7 @@ import {
   TEAM_OF_ROUND_SLOTS,
   isKnockoutRound,
   type G15Stage,
-} from "@/lib/g15-stage";
+} from "@/lib/g15/stage";
 import { revalidatePath, updateTag } from "next/cache";
 
 async function requireAdminOrStaff() {

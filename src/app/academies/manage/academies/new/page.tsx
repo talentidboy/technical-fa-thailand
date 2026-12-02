@@ -1,5 +1,5 @@
-import { getProvinceOptions } from "@/lib/thai-address";
-import { ResultForm } from "@/components/ResultForm";
+import { getProvinceOptions } from "@/lib/geo/thai-address";
+import { ResultForm } from "@/components/ui/ResultForm";
 import { Card, PageBody, PageHeader, btn } from "@/components/academy/ManageUi";
 import { createAcademy } from "../../actions";
 import { AcademyFields, LicenceFields } from "../../fields";

@@ -2,9 +2,9 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getCurrentUser, requireStaff } from "@/lib/auth";
-import { BrandLogo } from "@/components/BrandLogo";
-import { HomeButton } from "@/components/HomeButton";
-import { ChangePasswordForm } from "@/components/ChangePasswordForm";
+import { BrandLogo } from "@/components/brand/BrandLogo";
+import { HomeButton } from "@/components/ui/HomeButton";
+import { ChangePasswordForm } from "@/components/ui/ChangePasswordForm";
 import { changeStaffPassword } from "./actions";
 import { ArrowRight, KeyRound, Mail, ShieldCheck } from "lucide-react";
 

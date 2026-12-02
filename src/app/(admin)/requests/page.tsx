@@ -1,10 +1,10 @@
-import { coachName } from "@/lib/coach-name";
+import { coachName } from "@/lib/coach/name";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { approveProfileEditRequest, rejectProfileEditRequest } from "./actions";
-import { getCountryByCode, getFlagEmoji } from "@/lib/countries";
-import { getProvinceNameByCode, getDistrictNameByCode, getSubdistrictNameByCode } from "@/lib/thai-address";
+import { getCountryByCode, getFlagEmoji } from "@/lib/geo/countries";
+import { getProvinceNameByCode, getDistrictNameByCode, getSubdistrictNameByCode } from "@/lib/geo/thai-address";
 import { Check, X } from "lucide-react";
 
 const FIELD_LABEL: Record<string, string> = {

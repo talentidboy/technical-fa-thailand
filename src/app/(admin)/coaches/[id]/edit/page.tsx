@@ -1,15 +1,15 @@
-import { coachName } from "@/lib/coach-name";
+import { coachName } from "@/lib/coach/name";
 import Link from "next/link";
 import { parseId } from "@/lib/route-id";
 import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { updateCoach } from "../../actions";
-import { Field, SelectField } from "@/components/FormField";
-import { ThaiAddressFields } from "@/components/ThaiAddressFields";
+import { Field, SelectField } from "@/components/ui/FormField";
+import { ThaiAddressFields } from "@/components/ui/ThaiAddressFields";
 import { GENDER_OPTIONS } from "@/lib/constants";
-import { getCountryOptions, getFlagEmoji } from "@/lib/countries";
-import { getProvinceOptions, getDistrictOptions, getSubdistrictOptions } from "@/lib/thai-address";
+import { getCountryOptions, getFlagEmoji } from "@/lib/geo/countries";
+import { getProvinceOptions, getDistrictOptions, getSubdistrictOptions } from "@/lib/geo/thai-address";
 import { ArrowLeft, Save } from "lucide-react";
 
 function toDateInput(date: Date | null) {

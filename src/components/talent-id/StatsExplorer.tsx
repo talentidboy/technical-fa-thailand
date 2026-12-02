@@ -3,8 +3,8 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Search, Trophy, Target } from "lucide-react";
-import { POSITION_CATEGORY_LABEL, type MatchStatsRow } from "@/lib/talent-match-stats";
-import { positionColor } from "@/lib/position-color";
+import { POSITION_CATEGORY_LABEL, type MatchStatsRow } from "@/lib/talent-id/match-stats";
+import { positionColor } from "@/lib/talent-id/position-color";
 
 const POSITION_TABS: { key: "ALL" | "FW" | "MF" | "DF" | "GK"; label: string }[] = [
   { key: "ALL", label: "ทั้งหมด" },

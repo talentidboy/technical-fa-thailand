@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Check, ListChecks, Table2, Plus, TrendingUp } from "lucide-react";
 import { ACADEMY_LEVELS, LEVEL_META, type AcademyLevel } from "@/lib/academy";
-import { ACADEMY_CRITERIA, LEVEL_INDEX, LEVEL_SUMMARY, criteriaCount } from "@/lib/academy-criteria";
+import { ACADEMY_CRITERIA, LEVEL_INDEX, LEVEL_SUMMARY, criteriaCount } from "@/lib/academy/criteria";
 
 const COUNTS = Object.fromEntries(ACADEMY_LEVELS.map((l) => [l, criteriaCount(l)])) as Record<AcademyLevel, number>;
 // สีเหรียญของแต่ละระดับ (ตรงกับแท่นในหน้าหลัก)

@@ -7,7 +7,7 @@ import {
   toDateTimeLocalValue,
   type BracketTie,
 } from "@/lib/g15";
-import { REGION_ORDER, parseRegionGroup } from "@/lib/g15-region";
+import { REGION_ORDER, parseRegionGroup } from "@/lib/g15/region";
 import {
   NATIONAL_GROUPS,
   NATIONAL_SEEDS,
@@ -20,7 +20,7 @@ import {
   isLive,
   TEAM_OF_ROUND_SLOTS,
   matchdayMap,
-} from "@/lib/g15-stage";
+} from "@/lib/g15/stage";
 import {
   updateMatchScore,
   updateMatch,
@@ -33,9 +33,9 @@ import {
 import { QuickScoreRow } from "@/components/g15/QuickScoreRow";
 import { ActionForm } from "@/components/g15/ActionForm";
 import { FormWithToast } from "@/components/g15/FormWithToast";
-import { ModalTrigger } from "@/components/Modal";
+import { ModalTrigger } from "@/components/ui/Modal";
 import { TeamBadge } from "@/components/g15/TeamBadge";
-import { Field } from "@/components/FormField";
+import { Field } from "@/components/ui/FormField";
 import { TeamOfRoundPitch } from "@/components/g15/TeamOfRoundPitch";
 import { Pencil, Trash2, CalendarDays, GitBranch, Users, Check, Trophy, ChevronRight, Plus, Wand2, Star, Award } from "lucide-react";
 

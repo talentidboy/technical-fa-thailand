@@ -1,4 +1,4 @@
-import { BrandLogo } from "@/components/BrandLogo";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 import Link from "next/link";
 import Image from "next/image";
 import { cookies } from "next/headers";
@@ -8,7 +8,7 @@ import { getAcademyUser, getCurrentUser } from "@/lib/auth";
 import { COVER_URL } from "@/lib/brand";
 import { ArrowLeft, ChevronRight, Shield, ShieldCheck, User } from "lucide-react";
 import { pageMeta } from "@/lib/seo";
-import { STAFF_DEVICE_COOKIE, isStaffLoginKey, isStaffRole, staffLoginPath } from "@/lib/staff-login";
+import { STAFF_DEVICE_COOKIE, isStaffLoginKey, isStaffRole, staffLoginPath } from "@/lib/auth/staff-login";
 
 export const metadata = pageMeta({ title: "เข้าสู่ระบบ", description: "เลือกทางเข้าสู่ระบบ: ศูนย์อบรมผู้ฝึกสอน หรือพอร์ทัลอคาเดมี สมาคมกีฬาฟุตบอลแห่งประเทศไทย", path: "/login" });
 

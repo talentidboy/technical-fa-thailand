@@ -1,4 +1,4 @@
-import { BrandLogo } from "@/components/BrandLogo";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 import { Fragment } from "react";
 import { parseId } from "@/lib/route-id";
 import Link from "next/link";
@@ -6,8 +6,8 @@ import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { formatMatchDateTime } from "@/lib/g15";
-import { stageInfo, matchdayMap, hasPenalties, type G15Stage } from "@/lib/g15-stage";
-import { formatMinute, minuteOrder } from "@/lib/g15-clock";
+import { stageInfo, matchdayMap, hasPenalties, type G15Stage } from "@/lib/g15/stage";
+import { formatMinute, minuteOrder } from "@/lib/g15/clock";
 import { G15_IMAGE_URL } from "@/lib/brand";
 import { PrintButton } from "@/components/g15/PrintButton";
 import { BallIcon } from "@/components/g15/BallIcon";

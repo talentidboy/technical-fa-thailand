@@ -1,8 +1,8 @@
 "use client";
 
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Cell, ResponsiveContainer } from "recharts";
-import { STAT_GROUPS, STAT_LABELS, statPercentile, type MatchStatsRow } from "@/lib/talent-match-stats";
-import { ratingTier } from "@/lib/rating-scale";
+import { STAT_GROUPS, STAT_LABELS, statPercentile, type MatchStatsRow } from "@/lib/talent-id/match-stats";
+import { ratingTier } from "@/lib/talent-id/rating-scale";
 
 function labelOf(key: string) {
   return STAT_LABELS[key]?.th ?? key;

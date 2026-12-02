@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { createTrainingArticle, deleteTrainingArticle } from "./actions";
-import { Field, SelectField } from "@/components/FormField";
+import { Field, SelectField } from "@/components/ui/FormField";
 import { TRAINING_CENTRE_AREAS, labelFor } from "@/lib/constants";
 import { Trash2, Plus, ImagePlus } from "lucide-react";
 

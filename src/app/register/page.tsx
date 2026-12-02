@@ -1,18 +1,18 @@
-import { BrandLogo } from "@/components/BrandLogo";
-import { CoachCentreLogo } from "@/components/SectionLogos";
+import { BrandLogo } from "@/components/brand/BrandLogo";
+import { CoachCentreLogo } from "@/components/brand/SectionLogos";
 import Link from "next/link";
 import Image from "next/image";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { registerCoach } from "./actions";
-import { Field, SelectField } from "@/components/FormField";
-import { ThaiAddressFields } from "@/components/ThaiAddressFields";
-import { ThaiDateSelect, ThaiFileInput } from "@/components/ThaiInputs";
+import { Field, SelectField } from "@/components/ui/FormField";
+import { ThaiAddressFields } from "@/components/ui/ThaiAddressFields";
+import { ThaiDateSelect, ThaiFileInput } from "@/components/ui/ThaiInputs";
 import { GENDER_OPTIONS } from "@/lib/constants";
-import { getCountryOptions, getFlagEmoji } from "@/lib/countries";
-import { getProvinceOptions } from "@/lib/thai-address";
+import { getCountryOptions, getFlagEmoji } from "@/lib/geo/countries";
+import { getProvinceOptions } from "@/lib/geo/thai-address";
 import { coachCentreBg } from "@/lib/section-images";
-import { HomeButton } from "@/components/HomeButton";
+import { HomeButton } from "@/components/ui/HomeButton";
 import { ArrowLeft, UserPlus } from "lucide-react";
 import { pageMeta } from "@/lib/seo";
 

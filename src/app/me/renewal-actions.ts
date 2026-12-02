@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { requireCoach } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 import { saveUploadedPhoto } from "@/lib/upload";
-import { canRequestRenewal, currentLicenseRecords } from "@/lib/license-renewal";
+import { canRequestRenewal, currentLicenseRecords } from "@/lib/license/renewal";
 
 export type RenewalRequestState = { ok: true; message: string } | { ok: false; error: string } | null;
 

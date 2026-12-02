@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { createSystemUser, deleteSystemUser } from "./actions";
-import { Field, SelectField } from "@/components/FormField";
+import { Field, SelectField } from "@/components/ui/FormField";
 import { ADMIN_STAFF_ROLES } from "@/lib/constants";
 import { UserPlus, Trash2, ShieldCheck } from "lucide-react";
 

@@ -23,7 +23,7 @@ import {
   Users,
   Wallet,
 } from "lucide-react";
-import type { CriterionItem } from "@/lib/academy-criteria";
+import type { CriterionItem } from "@/lib/academy/criteria";
 
 // ไอคอนประจำหัวข้อเกณฑ์ (แบบไทล์ของระบบเดิม)
 export const TOPIC_ICON: Record<string, LucideIcon> = {

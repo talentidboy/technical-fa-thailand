@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
-import { requireAcademy } from "@/lib/academy-portal";
+import { requireAcademy } from "@/lib/academy/portal";
 import { MarkNoticesRead } from "@/components/academy/PortalNav";
 import { Card } from "@/components/academy/ManageUi";
 import { PortalTitle } from "@/components/academy/PortalUi";

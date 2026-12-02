@@ -1,10 +1,10 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
-import { requireAcademy, APPLICATION_KINDS, APPLICATION_STATUS, OPEN_STATUSES } from "@/lib/academy-portal";
+import { requireAcademy, APPLICATION_KINDS, APPLICATION_STATUS, OPEN_STATUSES } from "@/lib/academy/portal";
 import { ACADEMY_LEVELS, LEVEL_META, STATE_META, currentLicence, daysUntil, isLevel, licenceState, showPublicly, thaiDate, tierLabel } from "@/lib/academy";
-import { autoChecks, teamCheck } from "@/lib/academy-checks";
-import { loadCheckData } from "@/lib/academy-data";
+import { autoChecks, teamCheck } from "@/lib/academy/checks";
+import { loadCheckData } from "@/lib/academy/data";
 import { Card, TONES, type Tone } from "@/components/academy/ManageUi";
 import { Coin, LEVEL_TEXT } from "@/components/academy/PortalUi";
 import { academyPoster } from "@/components/typefaces/academy";

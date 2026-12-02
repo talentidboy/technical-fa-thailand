@@ -4,8 +4,8 @@ import { TeamBadge } from "./TeamBadge";
 import { LivePill } from "./LivePill";
 import { Countdown } from "./Countdown";
 import { LiveClock } from "./LiveClock";
-import { isClockLive } from "@/lib/g15-clock";
-import { roundStyle, roundEn, hasPenalties, hasLiveScore } from "@/lib/g15-stage";
+import { isClockLive } from "@/lib/g15/clock";
+import { roundStyle, roundEn, hasPenalties, hasLiveScore } from "@/lib/g15/stage";
 import { formatMatchDateTime } from "@/lib/g15";
 
 export type SpotlightMatch = {

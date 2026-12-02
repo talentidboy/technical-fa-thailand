@@ -1,8 +1,8 @@
 "use client";
 
 import { RadarChart, PolarGrid, PolarAngleAxis, Radar, ResponsiveContainer } from "recharts";
-import { RADAR_AXES, STAT_LABELS, type MatchStatsRow } from "@/lib/talent-match-stats";
-import { positionColor } from "@/lib/position-color";
+import { RADAR_AXES, STAT_LABELS, type MatchStatsRow } from "@/lib/talent-id/match-stats";
+import { positionColor } from "@/lib/talent-id/position-color";
 
 export function MiniRadar({ row, statsMax }: { row: MatchStatsRow; statsMax: Record<string, number> }) {
   const color = positionColor(row.positionCategory);

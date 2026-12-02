@@ -1,18 +1,18 @@
-import { coachInitial } from "@/lib/coach-name";
+import { coachInitial } from "@/lib/coach/name";
 import Link from "next/link";
 import { requireCoach } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { logout } from "@/app/login/actions";
 import { updateMyProfile } from "../actions";
 import { changeMyPassword } from "./actions";
-import { Field, SelectField } from "@/components/FormField";
-import { ThaiAddressFields } from "@/components/ThaiAddressFields";
-import { ChangePasswordForm } from "@/components/ChangePasswordForm";
+import { Field, SelectField } from "@/components/ui/FormField";
+import { ThaiAddressFields } from "@/components/ui/ThaiAddressFields";
+import { ChangePasswordForm } from "@/components/ui/ChangePasswordForm";
 import { GENDER_OPTIONS } from "@/lib/constants";
-import { getCountryOptions, getFlagEmoji } from "@/lib/countries";
-import { getProvinceOptions, getDistrictOptions, getSubdistrictOptions } from "@/lib/thai-address";
+import { getCountryOptions, getFlagEmoji } from "@/lib/geo/countries";
+import { getProvinceOptions, getDistrictOptions, getSubdistrictOptions } from "@/lib/geo/thai-address";
 import { ArrowLeft, Save, UserRound, ShieldCheck, KeyRound, LogOut, CheckCircle2, Mail, BadgeCheck } from "lucide-react";
-import { ThaiFileInput } from "@/components/ThaiInputs";
+import { ThaiFileInput } from "@/components/ui/ThaiInputs";
 
 function formatDate(date: Date | null) {
   if (!date) return "-";

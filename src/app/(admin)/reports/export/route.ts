@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import ExcelJS from "exceljs";
 import { requireUser } from "@/lib/auth";
-import { loadTrainingReport, parseYearRange, thaiYear, REPORT_LEVELS, LEVEL_LABEL } from "@/lib/training-report";
+import { loadTrainingReport, parseYearRange, thaiYear, REPORT_LEVELS, LEVEL_LABEL } from "@/lib/course/training-report";
 
 const HEAD_FONT = { bold: true, color: { argb: "FF3730A3" } } as const;
 const HEAD_FILL = { type: "pattern", pattern: "solid", fgColor: { argb: "FFEEF2FF" } } as const;

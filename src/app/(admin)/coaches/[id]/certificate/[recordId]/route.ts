@@ -1,9 +1,9 @@
-import { coachName } from "@/lib/coach-name";
+import { coachName } from "@/lib/coach/name";
 import { NextResponse } from "next/server";
 import { parseId } from "@/lib/route-id";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/auth";
-import { generateCertificatePdf } from "@/lib/certificate-pdf";
+import { generateCertificatePdf } from "@/lib/license/certificate-pdf";
 import { LICENSE_TYPES, RECORD_TYPES, labelFor } from "@/lib/constants";
 
 export async function GET(

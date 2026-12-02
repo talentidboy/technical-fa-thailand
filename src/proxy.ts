@@ -74,7 +74,7 @@ export function proxy(request: NextRequest) {
     // หน้าสมัครอบรมของแต่ละรุ่น — คนที่ยังไม่มีบัญชีสมัคร + สร้างบัญชีได้ในฟอร์มเดียว
     pathname.startsWith("/apply/") ||
     pathname.startsWith("/news/") ||
-    // หน้าเข้าสู่ระบบเจ้าหน้าที่ (ลิงก์ลับ) — key ผิดหน้าเพจตอบ 404 เอง (lib/staff-login.ts)
+    // หน้าเข้าสู่ระบบเจ้าหน้าที่ (ลิงก์ลับ) — key ผิดหน้าเพจตอบ 404 เอง (lib/auth/staff-login.ts)
     pathname.startsWith("/staff-access/") ||
     G15_PUBLIC_PATHS.includes(pathname) ||
     pathname.startsWith("/g15-womens-series/teams/") ||

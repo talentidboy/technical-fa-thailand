@@ -4,8 +4,8 @@ import { getCurrentUser } from "@/lib/auth";
 import { saveAwards } from "../actions";
 import { ActionForm } from "@/components/g15/ActionForm";
 import { AwardsEditor } from "@/components/g15/AwardsEditor";
-import { ALL_AWARDS, BEST_XI_SLOTS, positionGroup, coachRank } from "@/lib/g15-awards";
-import { loadAwards, awardSuggestions } from "@/lib/g15-awards-data";
+import { ALL_AWARDS, BEST_XI_SLOTS, positionGroup, coachRank } from "@/lib/g15/awards";
+import { loadAwards, awardSuggestions } from "@/lib/g15/awards-data";
 import { Award, ExternalLink, Sparkles } from "lucide-react";
 
 // เลือกผู้ได้รับรางวัลทั้งหมด + ทีมยอดเยี่ยม 4-3-3 (holding) ในหน้าเดียว แล้วบันทึกครั้งเดียว

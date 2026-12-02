@@ -22,8 +22,8 @@ import {
   UsersRound,
   type LucideIcon,
 } from "lucide-react";
-import { BrandLogo } from "@/components/BrandLogo";
-import { display } from "@/components/fonts";
+import { BrandLogo } from "@/components/brand/BrandLogo";
+import { display } from "@/components/typefaces/display";
 import { HubLink } from "./HubLink";
 import { ManageExits } from "./ManageExits";
 import { SidebarShell } from "./SidebarShell";

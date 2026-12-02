@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { getAcademyUser } from "@/lib/auth";
 import { AcademyTopBar } from "@/components/academy/AcademyShell";
 import { PortalNav } from "@/components/academy/PortalNav";
-import { HomeButton } from "@/components/HomeButton";
+import { HomeButton } from "@/components/ui/HomeButton";
 import { academyFont } from "@/components/typefaces/academy";
 import { academyLogout } from "../account-actions";
 import { LogOut, ExternalLink } from "lucide-react";

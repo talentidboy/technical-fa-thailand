@@ -16,12 +16,12 @@ import {
   moveItem,
   importDefaultPassport,
 } from "./actions";
-import { Field } from "@/components/FormField";
+import { Field } from "@/components/ui/FormField";
 import { PlForm } from "@/components/play-and-learn/PlForm";
 import { PhotoUploader } from "@/components/play-and-learn/PhotoUploader";
 import { PassportIcon } from "@/components/play-and-learn/PassportIcon";
 import { PassportScene } from "@/components/play-and-learn/PassportScene";
-import { ConfirmSubmit } from "@/components/ConfirmSubmit";
+import { ConfirmSubmit } from "@/components/ui/ConfirmSubmit";
 import {
   PL_KINDS,
   PL_SETTING_DEFAULTS,

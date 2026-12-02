@@ -1,4 +1,4 @@
-import { formatMinute } from "@/lib/g15-clock";
+import { formatMinute } from "@/lib/g15/clock";
 import Link from "next/link";
 import { ArrowDown, ArrowUp, UserRound } from "lucide-react";
 import { TeamBadge } from "./TeamBadge";

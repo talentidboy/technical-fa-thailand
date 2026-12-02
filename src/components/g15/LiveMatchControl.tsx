@@ -4,10 +4,10 @@ import { useEffect, useOptimistic, useRef, useState, useTransition } from "react
 import { Play, Pause, Square, Undo2, Minus, Plus, Loader2, AlertCircle, Flag, X, ArrowLeftRight, Goal, Pencil, Trash2, Check, Trophy, Target } from "lucide-react";
 import { LiveClock } from "./LiveClock";
 import { TeamBadge } from "./TeamBadge";
-import { asPhase, readClock, clockSkew, formatMinute, minuteOrder, minuteInputValue, type ClockState } from "@/lib/g15-clock";
+import { asPhase, readClock, clockSkew, formatMinute, minuteOrder, minuteInputValue, type ClockState } from "@/lib/g15/clock";
 import { BallIcon } from "./BallIcon";
 import { PenaltyShootout } from "./PenaltyShootout";
-import { shootoutState, type ShootoutKick } from "@/lib/g15-penalties";
+import { shootoutState, type ShootoutKick } from "@/lib/g15/penalties";
 import type { ActionResult } from "@/app/g15-womens-series/manage/actions";
 
 type Team = { name: string; logoUrl: string | null; groupName: string | null };

@@ -3,9 +3,9 @@
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
-import { renewedExpiry, thaiDate, formatThaiDate } from "@/lib/license-renewal";
+import { renewedExpiry, thaiDate, formatThaiDate } from "@/lib/license/renewal";
 import { audit } from "@/lib/audit";
-import { notifyCoaches } from "@/lib/notify";
+import { notifyCoaches } from "@/lib/coach/notify";
 
 export type ActionResult = { ok: true; message?: string } | { ok: false; error: string };
 

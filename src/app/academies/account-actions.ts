@@ -4,8 +4,8 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { createSession, destroySession, hashPassword } from "@/lib/auth";
 import { audit } from "@/lib/audit";
-import { signIn } from "@/lib/sign-in";
-import type { FormResult } from "@/components/ResultForm";
+import { signIn } from "@/lib/auth/sign-in";
+import type { FormResult } from "@/components/ui/ResultForm";
 
 const text = (fd: FormData, key: string) =>
   String(fd.get(key) ?? "")
@@ -13,7 +13,7 @@ const text = (fd: FormData, key: string) =>
     .trim();
 const optional = (fd: FormData, key: string) => text(fd, key) || null;
 
-// เข้าสู่ระบบเฉพาะบัญชีอคาเดมี → พอร์ทัล (บัญชีโค้ช/เจ้าหน้าที่มีทางเข้าของตัวเอง — lib/sign-in.ts)
+// เข้าสู่ระบบเฉพาะบัญชีอคาเดมี → พอร์ทัล (บัญชีโค้ช/เจ้าหน้าที่มีทางเข้าของตัวเอง — lib/auth/sign-in.ts)
 export async function academyLogin(formData: FormData) {
   await signIn(formData, "/academies/login", "academy");
 }

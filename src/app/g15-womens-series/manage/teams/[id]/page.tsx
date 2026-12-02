@@ -13,9 +13,9 @@ import {
   setPlayerActive,
   setOfficialActive,
 } from "../../actions";
-import { Field } from "@/components/FormField";
+import { Field } from "@/components/ui/FormField";
 import { LogoPasteField } from "@/components/g15/LogoPasteField";
-import { ModalTrigger } from "@/components/Modal";
+import { ModalTrigger } from "@/components/ui/Modal";
 import { Shield, Trash2, ChevronDown, UserMinus, UserPlus } from "lucide-react";
 
 function toDateInputValue(date: Date | null) {

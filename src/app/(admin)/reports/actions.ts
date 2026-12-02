@@ -3,7 +3,7 @@
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
-import { thaiYear } from "@/lib/training-report";
+import { thaiYear } from "@/lib/course/training-report";
 import { audit } from "@/lib/audit";
 
 export type ActionResult = { ok: true; message?: string } | { ok: false; error: string };

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { createInstructor, deleteInstructor } from "./actions";
-import { Field, SelectField, CheckboxField } from "@/components/FormField";
+import { Field, SelectField, CheckboxField } from "@/components/ui/FormField";
 import { LICENSE_TYPES, labelFor } from "@/lib/constants";
 import { UserPlus, Pencil, Trash2 } from "lucide-react";
 

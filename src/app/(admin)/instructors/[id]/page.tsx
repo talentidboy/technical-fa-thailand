@@ -1,4 +1,4 @@
-import { coachName } from "@/lib/coach-name";
+import { coachName } from "@/lib/coach/name";
 import Link from "next/link";
 import { parseId } from "@/lib/route-id";
 import { notFound } from "next/navigation";

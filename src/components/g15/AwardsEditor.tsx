@@ -9,7 +9,7 @@ import {
   BEST_XI_SLOTS,
   POSITION_GROUP_LABEL,
   type PositionGroup,
-} from "@/lib/g15-awards";
+} from "@/lib/g15/awards";
 
 export type EdTeam = { id: number; name: string; logoUrl: string | null; groupName: string | null };
 export type EdPlayer = {

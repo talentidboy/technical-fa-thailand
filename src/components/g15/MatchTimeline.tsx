@@ -1,4 +1,4 @@
-import { formatMinute, minuteOrder } from "@/lib/g15-clock";
+import { formatMinute, minuteOrder } from "@/lib/g15/clock";
 import { ArrowLeftRight, Flag } from "lucide-react";
 import { BallIcon } from "./BallIcon";
 

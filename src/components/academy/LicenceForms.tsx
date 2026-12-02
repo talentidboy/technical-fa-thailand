@@ -1,6 +1,6 @@
 import { ACADEMY_LEVELS, ISSUE_KINDS, LEVEL_META, bangkokDay, isLevel } from "@/lib/academy";
-import { ResultForm } from "@/components/ResultForm";
-import { ConfirmSubmit } from "@/components/ConfirmSubmit";
+import { ResultForm } from "@/components/ui/ResultForm";
+import { ConfirmSubmit } from "@/components/ui/ConfirmSubmit";
 import { issueLicence, revokeLicence } from "@/app/academies/manage/actions";
 import { btn, input } from "./ManageUi";
 

@@ -7,7 +7,7 @@ import { dataCenterBg } from "@/lib/section-images";
 import { markerFont, trainingFont } from "@/components/typefaces/training";
 import { TrainingHeader } from "@/components/training/TrainingHeader";
 import { TacticsBoard } from "@/components/training/TacticsBoard";
-import { DataCentreLogo } from "@/components/SectionLogos";
+import { DataCentreLogo } from "@/components/brand/SectionLogos";
 import styles from "@/components/training/training.module.css";
 import { AREA_INFO, areaColor } from "@/components/training/areas";
 import { ArrowRight, Plus, Settings } from "lucide-react";

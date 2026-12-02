@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { BrandLogo } from "@/components/BrandLogo";
-import { display } from "@/components/fonts";
+import { BrandLogo } from "@/components/brand/BrandLogo";
+import { display } from "@/components/typefaces/display";
 import { logout } from "@/app/login/actions";
 import { DEPARTMENTS, departmentHref } from "./departments";
 import { ArrowRight, CalendarDays, ChevronDown, ListChecks, Lock, LogOut, Megaphone, Menu, Settings, UserCog, X } from "lucide-react";

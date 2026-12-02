@@ -4,7 +4,7 @@ import { useRef, useState, useTransition, Fragment } from "react";
 import { createPortal } from "react-dom";
 import { Trash2, X, ExternalLink, Plus } from "lucide-react";
 import { createEvent, updateEvent, deleteEvent } from "./actions";
-import { Field, SelectField } from "@/components/FormField";
+import { Field, SelectField } from "@/components/ui/FormField";
 import ColorField from "./ColorField";
 import { useManagedList } from "./useManagedList";
 

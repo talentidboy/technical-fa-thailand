@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 import { saveUploadedPdf, saveUploadedPhoto } from "@/lib/upload";
-import { videoEmbed } from "@/lib/g15-video";
+import { videoEmbed } from "@/lib/g15/video";
 import { DEFAULT_PASSPORT, PL_KINDS, PL_SETTING_DEFAULTS, PL_SETTING_KEYS, isRequired, type PlField, type PlKind } from "@/lib/play-and-learn";
 
 export type PlResult = { ok: true } | { ok: false; error: string };

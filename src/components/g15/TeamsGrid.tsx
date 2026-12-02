@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Search, MapPin, ChevronRight, Users, UserCog } from "lucide-react";
-import { REGION_STYLE, DEFAULT_REGION_STYLE, regionEn, groupTeamsByRegion } from "@/lib/g15-region";
+import { REGION_STYLE, DEFAULT_REGION_STYLE, regionEn, groupTeamsByRegion } from "@/lib/g15/region";
 import { TeamBadge } from "./TeamBadge";
 
 export type TeamWithCounts = {

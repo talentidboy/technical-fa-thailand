@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { requireCoach } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { getHighestCoreLevel, getNextCoreLevel } from "@/lib/license-rank";
-import { APPLICATION_STATUS, LIVE_APPLICATION_STATUSES } from "@/lib/course-workflow";
+import { getHighestCoreLevel, getNextCoreLevel } from "@/lib/license/rank";
+import { APPLICATION_STATUS, LIVE_APPLICATION_STATUSES } from "@/lib/course/workflow";
 import { applyToSession } from "./actions";
 import { CalendarDays, MapPin, Lock, CheckCircle2, Clock } from "lucide-react";
 

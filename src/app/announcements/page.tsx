@@ -3,8 +3,8 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { createAnnouncement, updateAnnouncement, deleteAnnouncement } from "./actions";
-import { Field } from "@/components/FormField";
-import { ModalTrigger } from "@/components/Modal";
+import { Field } from "@/components/ui/FormField";
+import { ModalTrigger } from "@/components/ui/Modal";
 import { Trash2, Plus, ImagePlus, Link2, Pencil } from "lucide-react";
 
 function formatDate(date: Date) {

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { STAGES, withStage, type G15Stage } from "@/lib/g15-stage";
+import { STAGES, withStage, type G15Stage } from "@/lib/g15/stage";
 import { Trophy, Map as MapIcon } from "lucide-react";
 
 // สลับดูรอบชิงแชมป์ประเทศ / รอบภูมิภาค — ทุกหน้าที่มีสถิติใช้ตัวเดียวกันนี้ (วางบนฮีโร่สีเข้ม)

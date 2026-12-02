@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { BadgeCheck, Loader2, AlertTriangle, UserRound } from "lucide-react";
-import { nthCertificateNo, defaultExpiry, toDateInput } from "@/lib/course-workflow";
+import { nthCertificateNo, defaultExpiry, toDateInput } from "@/lib/course/workflow";
 import { confirmResults, type ActionResult } from "@/app/(admin)/course-sessions/[sessionId]/actions";
 
 export type ResultRow = { id: number; name: string; nameEn: string | null; photoUrl: string | null; warnings: string[] };

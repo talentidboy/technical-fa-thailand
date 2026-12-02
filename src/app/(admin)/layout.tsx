@@ -1,9 +1,9 @@
-import { coachName } from "@/lib/coach-name";
+import { coachName } from "@/lib/coach/name";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { Sidebar } from "@/components/Sidebar";
-import { AdminTopBar } from "@/components/AdminTopBar";
+import { Sidebar } from "@/components/admin/Sidebar";
+import { AdminTopBar } from "@/components/admin/AdminTopBar";
 
 export default async function AdminLayout({
   children,

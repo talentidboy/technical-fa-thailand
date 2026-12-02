@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Star } from "lucide-react";
 import { TeamBadge } from "./TeamBadge";
-import { TEAM_OF_ROUND_SLOTS } from "@/lib/g15-stage";
+import { TEAM_OF_ROUND_SLOTS } from "@/lib/g15/stage";
 
 export type TeamOfRoundPick = {
   slot: string;

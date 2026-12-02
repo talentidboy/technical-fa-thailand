@@ -3,7 +3,7 @@
 import { useRef, useState, useTransition } from "react";
 import { Plus, X } from "lucide-react";
 import { createEvent } from "./actions";
-import { Field, SelectField } from "@/components/FormField";
+import { Field, SelectField } from "@/components/ui/FormField";
 import ColorField from "./ColorField";
 import { useManagedList } from "./useManagedList";
 

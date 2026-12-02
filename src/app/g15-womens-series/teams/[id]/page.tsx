@@ -4,11 +4,11 @@ import { notFound } from "next/navigation";
 // อ่านผ่านตัวเก็บผลซ้ำ (30 วินาที) — รับคนดูพร้อมกันได้มาก · แอดมินบันทึกผลแล้วข้อมูลใหม่ขึ้นทันที (updateTag "g15")
 import { g15Db as prisma } from "@/lib/cached-db";
 import { getStandings, getNationalStandings, formatMatchDateTime, type StandingRow } from "@/lib/g15";
-import { parseRegionGroup, regionEn } from "@/lib/g15-region";
-import { stageInfo, roundStyle, matchWinnerId, hasPenalties, isLive, hasLiveScore, type G15Stage } from "@/lib/g15-stage";
+import { parseRegionGroup, regionEn } from "@/lib/g15/region";
+import { stageInfo, roundStyle, matchWinnerId, hasPenalties, isLive, hasLiveScore, type G15Stage } from "@/lib/g15/stage";
 import { LivePill } from "@/components/g15/LivePill";
 import { SquadCard } from "@/components/g15/SquadCard";
-import { SQUAD_LINES, squadLine, squadLineLabel, staffRank } from "@/lib/g15-squad";
+import { SQUAD_LINES, squadLine, squadLineLabel, staffRank } from "@/lib/g15/squad";
 import { getCurrentUser } from "@/lib/auth";
 import { G15Chrome } from "@/components/g15/G15Chrome";
 import { HeroArt } from "@/components/g15/HeroArt";

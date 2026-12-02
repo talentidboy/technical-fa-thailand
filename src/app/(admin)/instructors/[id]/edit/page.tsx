@@ -4,7 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { updateInstructor } from "../../actions";
-import { Field, SelectField, CheckboxField } from "@/components/FormField";
+import { Field, SelectField, CheckboxField } from "@/components/ui/FormField";
 import { LICENSE_TYPES } from "@/lib/constants";
 import { ArrowLeft, Save } from "lucide-react";
 

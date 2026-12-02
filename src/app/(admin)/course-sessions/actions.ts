@@ -5,7 +5,7 @@ import { requireAdmin } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { CORE_LICENSE_PROGRESSION } from "@/lib/constants";
-import { defaultCourseTitle } from "@/lib/course-workflow";
+import { defaultCourseTitle } from "@/lib/course/workflow";
 
 function optionalString(formData: FormData, key: string) {
   const value = String(formData.get(key) ?? "").trim();

@@ -5,8 +5,8 @@ import { TeamBadge } from "./TeamBadge";
 import { LivePill } from "./LivePill";
 import { LiveClock } from "./LiveClock";
 import { BallIcon } from "./BallIcon";
-import { isClockLive, formatMinute, minuteOrder } from "@/lib/g15-clock";
-import { roundStyle, roundEn, hasPenalties, isLive, hasLiveScore } from "@/lib/g15-stage";
+import { isClockLive, formatMinute, minuteOrder } from "@/lib/g15/clock";
+import { roundStyle, roundEn, hasPenalties, isLive, hasLiveScore } from "@/lib/g15/stage";
 
 const display = Bebas_Neue({ weight: "400", subsets: ["latin"], display: "swap" });
 

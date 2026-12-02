@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@/generated/prisma/client";
-import { coachName } from "@/lib/coach-name";
-import { certNoVariants } from "@/lib/cert-no";
-import { getLicenseStatus } from "@/lib/license-status";
+import { coachName } from "@/lib/coach/name";
+import { certNoVariants } from "@/lib/license/cert-no";
+import { getLicenseStatus } from "@/lib/license/status";
 import { LICENSE_RANK_ORDER, LICENSE_TYPES, labelFor } from "@/lib/constants";
 import { CoachHeader } from "@/components/coach/CoachHeader";
 import { display } from "@/components/coach/CoachUi";

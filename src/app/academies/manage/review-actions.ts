@@ -5,10 +5,10 @@ import { unstable_rethrow } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { requireUser, hashPassword, type CurrentUser } from "@/lib/auth";
 import { audit } from "@/lib/audit";
-import { notifyAcademy, APPLICATION_KINDS } from "@/lib/academy-portal";
+import { notifyAcademy, APPLICATION_KINDS } from "@/lib/academy/portal";
 import { isLevel, parseFormDate, LEVEL_META } from "@/lib/academy";
-import { nextLicenceNo } from "@/lib/academy-data";
-import type { FormResult } from "@/components/ResultForm";
+import { nextLicenceNo } from "@/lib/academy/data";
+import type { FormResult } from "@/components/ui/ResultForm";
 
 async function attempt(fn: (user: CurrentUser) => Promise<void>): Promise<FormResult> {
   try {

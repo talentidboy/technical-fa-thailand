@@ -1,11 +1,11 @@
-import { BrandLogo } from "@/components/BrandLogo";
-import { CoachCentreLogo } from "@/components/SectionLogos";
+import { BrandLogo } from "@/components/brand/BrandLogo";
+import { CoachCentreLogo } from "@/components/brand/SectionLogos";
 import Link from "next/link";
 import { requireCoach } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { logout } from "@/app/login/actions";
-import { MeNav } from "@/components/MeNav";
-import { HomeButton } from "@/components/HomeButton";
+import { MeNav } from "@/components/coach/MeNav";
+import { HomeButton } from "@/components/ui/HomeButton";
 import { LogOut } from "lucide-react";
 
 export default async function MeLayout({

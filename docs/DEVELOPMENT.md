@@ -13,6 +13,16 @@ npm run build      # build ให้ผ่านก่อน
   ชุดทดสอบ E2E บน GitHub จะทำงานเมื่อตั้ง secrets `DATABASE_URL` และ `DIRECT_URL` ใน
   GitHub → Settings → Secrets and variables → Actions
 
+## โครงสร้างโฟลเดอร์โค้ด
+
+- `src/app/` — หน้าเว็บตาม URL (ชื่อโฟลเดอร์ = ที่อยู่หน้าเว็บ ย้ายไม่ได้ ไม่งั้นลิงก์เปลี่ยน) · ส่วนประกอบที่ใช้หน้าเดียววางไว้ข้างหน้านั้นได้
+- `src/components/<หมวด>/` — ส่วนประกอบหน้าจอแยกตามหมวดงาน: `academy` `admin` `coach` `course` `g15` `home` `news` `play-and-learn` `renewal` `report` `talent-id` `training`
+  - `ui/` ชิ้นส่วนกลางที่ใช้หลายหมวด (Modal ฟอร์ม ช่องกรอกภาษาไทย ปุ่มหน้าแรก) · `brand/` โลโก้ · `maps/` แผนที่จังหวัด · `typefaces/` ตัวอักษร (`display.ts` = Kanit หัวข้อทั้งเว็บ)
+- `src/lib/<หมวด>/` — ตรรกะและข้อมูล (ไม่มีหน้าจอ) แยกตามหมวด: `academy` `auth` `coach` `course` `g15` `geo` `license` `news` `talent-id`
+  - ไฟล์หลักของหมวดคือ `index.ts` (import `@/lib/academy`, `@/lib/auth`, `@/lib/g15` ได้ตรงๆ)
+  - ไฟล์ที่ใช้ทั้งระบบอยู่ชั้นบนสุดของ `src/lib/` (prisma, cached-db, audit, email, seo, upload, constants ฯลฯ)
+- ไฟล์ใหม่: วางในโฟลเดอร์หมวดที่ตรงกัน — อย่าวางไฟล์ลอยไว้ชั้นบนสุดของ `src/components/`
+
 ## ชุดทดสอบ E2E (`tests/e2e/`)
 
 - `npm run test:e2e` สร้าง schema ทดสอบแยก (`e2e_test`) → เปิดเว็บโหมด dev ที่ชี้ไปที่นั่น → รันทุกไฟล์ `*.test.cjs` → ลบ schema ทิ้ง **ไม่แตะข้อมูลจริง**
@@ -50,5 +60,5 @@ npm run build      # build ให้ผ่านก่อน
 | หน้าที่เปิดค้างตอน deploy กดบันทึกไม่ได้ | `deploymentId` ใน `next.config.ts` + แถบ "ระบบอัปเดตแล้ว" (`src/instrumentation-client.ts`) + โหลดใหม่อัตโนมัติใน `error.tsx` |
 | รูปจากมือถือใหญ่เกินขีดจำกัด 4MB | ย่อรูปอัตโนมัติก่อนอัปโหลดทุกฟอร์ม (`src/lib/image-shrink.ts`) |
 | ลิงก์ผิด (`/coaches/abc`) ขึ้น error | `parseId()` (`src/lib/route-id.ts`) → ตอบหน้า "ไม่พบ" |
-| ผู้ฝึกสอนต่างชาติชื่อว่างเปล่า | ใช้ `coachName()` (`src/lib/coach-name.ts`) ทุกที่ที่แสดงชื่อ |
+| ผู้ฝึกสอนต่างชาติชื่อว่างเปล่า | ใช้ `coachName()` (`src/lib/coach/name.ts`) ทุกที่ที่แสดงชื่อ |
 | build ล้มเพราะต่อฐานข้อมูลไม่ได้ชั่วคราว | หน้าที่อ่านฐานข้อมูลใช้ `await connection()` ไม่ prerender ตอน build |

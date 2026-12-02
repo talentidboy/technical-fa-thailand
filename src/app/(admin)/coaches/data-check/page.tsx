@@ -2,10 +2,10 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth";
-import { coachName } from "@/lib/coach-name";
-import { normalizeCertNo } from "@/lib/cert-no";
+import { coachName } from "@/lib/coach/name";
+import { normalizeCertNo } from "@/lib/license/cert-no";
 import { LICENSE_TYPES, labelFor } from "@/lib/constants";
-import { LicenseEditForm } from "@/components/LicenseEditForm";
+import { LicenseEditForm } from "@/components/coach/LicenseEditForm";
 import { ArrowRight, CheckCircle2, ChevronLeft, ChevronRight, Combine, CopyX, FileQuestion, KeyRound } from "lucide-react";
 
 export const metadata: Metadata = { title: "ตรวจข้อมูลผู้ฝึกสอน" };

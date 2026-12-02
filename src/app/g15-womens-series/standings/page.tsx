@@ -2,8 +2,8 @@
 import { g15Db as prisma } from "@/lib/cached-db";
 import { getCurrentUser } from "@/lib/auth";
 import { getStandings, getRecentForm, getNationalStandings, getNationalBracket } from "@/lib/g15";
-import { REGION_STYLE, DEFAULT_REGION_STYLE, regionEn, groupStandingsByRegion } from "@/lib/g15-region";
-import { parseStage, isGroupRound, hasLiveScore, projectLive, needsLiveSync } from "@/lib/g15-stage";
+import { REGION_STYLE, DEFAULT_REGION_STYLE, regionEn, groupStandingsByRegion } from "@/lib/g15/region";
+import { parseStage, isGroupRound, hasLiveScore, projectLive, needsLiveSync } from "@/lib/g15/stage";
 import { LiveSync } from "@/components/g15/LiveSync";
 import { G15Chrome } from "@/components/g15/G15Chrome";
 import { HeroArt } from "@/components/g15/HeroArt";

@@ -5,9 +5,9 @@ import { getGrassroots, type CountRow, type GenderRow, type GrassrootsEvent, typ
 import { GRASSROOTS_LOGO_URL } from "@/lib/brand";
 import { grassrootsBg } from "@/lib/section-images";
 import { grassrootsFont } from "@/components/typefaces/grassroots";
-import { BrandLogo } from "@/components/BrandLogo";
-import { HomeButton } from "@/components/HomeButton";
-import { ProvinceMap, provinceCodeByName, provinceEnByName } from "@/components/ProvinceMap";
+import { BrandLogo } from "@/components/brand/BrandLogo";
+import { HomeButton } from "@/components/ui/HomeButton";
+import { ProvinceMap, provinceCodeByName, provinceEnByName } from "@/components/maps/ProvinceMap";
 import { Reveal } from "@/components/g15/Reveal";
 import styles from "./grassroots.module.css";
 import { ArrowDown } from "lucide-react";

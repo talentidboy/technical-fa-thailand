@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LOCKED_MESSAGE } from "@/lib/login-guard";
+import { LOCKED_MESSAGE } from "@/lib/auth/login-guard";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { pageMeta } from "@/lib/seo";

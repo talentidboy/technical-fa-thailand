@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ACADEMY_LEVELS, LEVEL_META, type AcademyLevel } from "@/lib/academy";
-import { ACADEMY_CRITERIA, LEVEL_SUMMARY, criteriaCount } from "@/lib/academy-criteria";
+import { ACADEMY_CRITERIA, LEVEL_SUMMARY, criteriaCount } from "@/lib/academy/criteria";
 import { Coin, LEVEL_TEXT } from "@/components/academy/PortalUi";
 import { academyPoster } from "@/components/typefaces/academy";
 import { TOPIC_ICON, TOPIC_TONE, type TopicTone } from "@/components/academy/ApplicationTopics";

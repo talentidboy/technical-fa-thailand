@@ -1,4 +1,4 @@
-import { coachName } from "@/lib/coach-name";
+import { coachName } from "@/lib/coach/name";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
@@ -9,7 +9,7 @@ import {
   sendCoachAccountEmail,
   deleteCoachAccount,
 } from "./actions";
-import { Field, SelectField } from "@/components/FormField";
+import { Field, SelectField } from "@/components/ui/FormField";
 import { UserPlus, Trash2, KeyRound, ShieldOff, ShieldCheck, Mail, Clock } from "lucide-react";
 
 function formatDateTime(date: Date | null) {

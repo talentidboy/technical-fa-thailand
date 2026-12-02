@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getTalentPlayers, type TalentPlayer } from "@/lib/talent-id";
-import { positionColor, categoryForPosition } from "@/lib/position-color";
+import { positionColor, categoryForPosition } from "@/lib/talent-id/position-color";
 import { Medal } from "lucide-react";
 import { Breadcrumb } from "@/components/talent-id/Breadcrumb";
 import { bestGrade, bestRating, display, GRADE_ORDER, gradeHex, splitLabel, TalentPageHead } from "@/components/talent-id/TalentUi";

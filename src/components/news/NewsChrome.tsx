@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { BrandLogo } from "@/components/BrandLogo";
-import { HomeButton } from "@/components/HomeButton";
-import { display } from "@/components/fonts";
+import { BrandLogo } from "@/components/brand/BrandLogo";
+import { HomeButton } from "@/components/ui/HomeButton";
+import { display } from "@/components/typefaces/display";
 
 // แถบบน/ท้ายของหน้าข่าวประกาศ (รวมข่าว + อ่านข่าว) — กรมท่า + เส้นทองแบบเดียวกับหน้าแรก · ชื่อหมวดพากลับหน้ารวมข่าว · ปุ่มหน้าแรกมุมขวาสุดเหมือนทุกหมวด
 export function NewsHeader() {

@@ -1,4 +1,4 @@
-import { POSITION_COLOR } from "@/lib/position-color";
+import { POSITION_COLOR } from "@/lib/talent-id/position-color";
 import { talentFont } from "@/components/typefaces/talent";
 
 // จำนวนผู้เล่นแต่ละตำแหน่งวางบนสนามจริง (แนวนอน บุกไปทางขวา) — วงใหญ่ = ผู้เล่นมาก · กดวงเพื่อดูรายชื่อตำแหน่งนั้น

@@ -1,4 +1,4 @@
-// สร้างแผนที่ประเทศไทยรายจังหวัด (SVG path) สำหรับหน้า Academy Licensing → src/lib/thailand-map.json
+// สร้างแผนที่ประเทศไทยรายจังหวัด (SVG path) สำหรับหน้า Academy Licensing → src/lib/geo/thailand-map.json
 // ข้อมูลขอบเขต: Natural Earth admin-1 (public domain) — https://www.naturalearthdata.com
 //   ดาวน์โหลด ne_10m_admin_1_states_provinces.geojson แล้วรัน:
 //   node scripts/build-thailand-map.cjs <ไฟล์.geojson>
@@ -95,6 +95,6 @@ const provinces = features
   })
   .sort((a, b) => a.code - b.code);
 
-const out = path.join(ROOT, "src/lib/thailand-map.json");
+const out = path.join(ROOT, "src/lib/geo/thailand-map.json");
 fs.writeFileSync(out, JSON.stringify({ width: WIDTH, height: HEIGHT, provinces }));
 console.log(`✓ ${provinces.length} จังหวัด → ${path.relative(ROOT, out)} (${(fs.statSync(out).size / 1024).toFixed(0)} KB, viewBox ${WIDTH}×${HEIGHT})`);

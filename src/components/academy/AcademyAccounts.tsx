@@ -1,7 +1,7 @@
-import { MEMBER_STATUS } from "@/lib/academy-portal";
+import { MEMBER_STATUS } from "@/lib/academy/portal";
 import { thaiDate } from "@/lib/academy";
-import { ResultForm } from "@/components/ResultForm";
-import { ConfirmSubmit } from "@/components/ConfirmSubmit";
+import { ResultForm } from "@/components/ui/ResultForm";
+import { ConfirmSubmit } from "@/components/ui/ConfirmSubmit";
 import { Card, Empty, btn } from "@/components/academy/ManageUi";
 import { fieldClass } from "@/components/academy/AcademyShell";
 import { Disclosure } from "@/components/academy/Disclosure";

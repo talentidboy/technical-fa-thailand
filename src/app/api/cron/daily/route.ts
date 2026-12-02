@@ -1,8 +1,8 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { currentLicenseRecords, daysUntil, formatThaiDate } from "@/lib/license-renewal";
-import { createNotifications, sendNotificationEmails, type NotificationInput } from "@/lib/notify";
+import { currentLicenseRecords, daysUntil, formatThaiDate } from "@/lib/license/renewal";
+import { createNotifications, sendNotificationEmails, type NotificationInput } from "@/lib/coach/notify";
 import { isEmailConfigured, sendEmail } from "@/lib/email";
 
 // งานอัตโนมัติรายวัน (Vercel Cron 08:00 น. — vercel.json)

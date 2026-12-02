@@ -1,5 +1,5 @@
-import { coreProgramSteps } from "@/lib/coach-program";
-import { AfcMark } from "@/components/SectionLogos";
+import { coreProgramSteps } from "@/lib/coach/program";
+import { AfcMark } from "@/components/brand/SectionLogos";
 import { display, levelTone } from "./CoachUi";
 import styles from "./coach.module.css";
 

@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import ExcelJS from "exceljs";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/auth";
-import { buildCoachWhere } from "@/lib/coach-filters";
+import { buildCoachWhere } from "@/lib/coach/filters";
 import { labelFor, GENDER_OPTIONS } from "@/lib/constants";
 
 export async function GET(request: NextRequest) {

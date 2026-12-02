@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import type { AcademyStaff } from "@/generated/prisma/client";
-import { requireAcademy } from "@/lib/academy-portal";
-import { loadStaff } from "@/lib/academy-data";
-import { LICENCE_LEVELS, STAFF_ROLES } from "@/lib/academy-checks";
-import { ResultForm } from "@/components/ResultForm";
-import { ConfirmSubmit } from "@/components/ConfirmSubmit";
+import { requireAcademy } from "@/lib/academy/portal";
+import { loadStaff } from "@/lib/academy/data";
+import { LICENCE_LEVELS, STAFF_ROLES } from "@/lib/academy/checks";
+import { ResultForm } from "@/components/ui/ResultForm";
+import { ConfirmSubmit } from "@/components/ui/ConfirmSubmit";
 import { TextField, fieldClass } from "@/components/academy/AcademyShell";
 import { addStaff, deleteStaff, updateStaff } from "../actions";
 import { Card, btn } from "@/components/academy/ManageUi";

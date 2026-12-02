@@ -1,15 +1,15 @@
 "use server";
 
-import { coachName } from "@/lib/coach-name";
+import { coachName } from "@/lib/coach/name";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 import { CORE_LICENSE_PROGRESSION } from "@/lib/constants";
-import { getHighestCoreLevel } from "@/lib/license-rank";
-import { ONE_PER_LEVEL_HINT } from "@/lib/license-guard";
-import { nthCertificateNo, LIVE_APPLICATION_STATUSES } from "@/lib/course-workflow";
+import { getHighestCoreLevel } from "@/lib/license/rank";
+import { ONE_PER_LEVEL_HINT } from "@/lib/license/guard";
+import { nthCertificateNo, LIVE_APPLICATION_STATUSES } from "@/lib/course/workflow";
 import { audit } from "@/lib/audit";
-import { notifyCoaches } from "@/lib/notify";
+import { notifyCoaches } from "@/lib/coach/notify";
 
 async function sessionLabel(sessionId: number) {
   const s = await prisma.courseSession.findUnique({ where: { id: sessionId }, select: { name: true, course: { select: { title: true } } } });

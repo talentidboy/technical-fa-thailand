@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireCoach } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { MarkNotificationsRead } from "@/components/MarkNotificationsRead";
+import { MarkNotificationsRead } from "@/components/coach/MarkNotificationsRead";
 import { Bell, BellOff, ArrowRight, Mail } from "lucide-react";
 
 export const metadata = { title: "การแจ้งเตือน — ศูนย์อบรมผู้ฝึกสอน" };

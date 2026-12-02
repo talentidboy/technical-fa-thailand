@@ -1,4 +1,4 @@
-import { display } from "@/components/fonts";
+import { display } from "@/components/typefaces/display";
 
 // ชิ้นส่วนดีไซน์ร่วมของศูนย์อบรมผู้ฝึกสอน (หน้าทางเข้า / หลักสูตร / หน้าโค้ช)
 // ตัวหัวข้อใช้ Kanit ตัวเดียวกับทั้งเว็บ

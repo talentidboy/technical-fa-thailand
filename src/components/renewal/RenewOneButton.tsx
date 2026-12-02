@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { renewLicenses } from "@/app/(admin)/renewals/actions";
-import { renewedExpiry, thaiDate, todayThai, formatThaiDate, RENEWAL_YEARS } from "@/lib/license-renewal";
+import { renewedExpiry, thaiDate, todayThai, formatThaiDate, RENEWAL_YEARS } from "@/lib/license/renewal";
 import { RefreshCw } from "lucide-react";
 
 // ปุ่มต่ออายุใบเดียว (หน้าประวัติโค้ช) — กดแล้วกางช่องวันที่/อายุ พร้อมพรีวิววันหมดอายุใหม่

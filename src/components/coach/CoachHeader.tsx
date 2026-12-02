@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { BrandLogo } from "@/components/BrandLogo";
-import { CoachCentreLogo } from "@/components/SectionLogos";
-import { HomeButton } from "@/components/HomeButton";
-import { display } from "@/components/fonts";
+import { BrandLogo } from "@/components/brand/BrandLogo";
+import { CoachCentreLogo } from "@/components/brand/SectionLogos";
+import { HomeButton } from "@/components/ui/HomeButton";
+import { display } from "@/components/typefaces/display";
 
 // แถบบนของศูนย์อบรมผู้ฝึกสอน (กรมท่าเข้ม + ทอง) — หน้า /coach-center (รวมหลักสูตรไว้ในหน้าเดียว) และ /verify · ปุ่มกลับหน้าแรกอยู่มุมขวาสุดเหมือนทุกหมวด
 export function CoachHeader({ links = [], cta }: { links?: { href: string; label: string }[]; cta?: React.ReactNode }) {

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, ArrowUpRight, Megaphone } from "lucide-react";
-import { display } from "@/components/fonts";
+import { display } from "@/components/typefaces/display";
 import type { NewsItem } from "@/lib/news";
 
 function Meta({ item, dark }: { item: NewsItem; dark?: boolean }) {

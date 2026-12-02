@@ -7,9 +7,9 @@ import {
   RADAR_AXES,
   statPercentile,
   type MatchStatsRow,
-} from "@/lib/talent-match-stats";
-import { ratingTier } from "@/lib/rating-scale";
-import { positionColor } from "@/lib/position-color";
+} from "@/lib/talent-id/match-stats";
+import { ratingTier } from "@/lib/talent-id/rating-scale";
+import { positionColor } from "@/lib/talent-id/position-color";
 import { TopStatsChart } from "@/components/talent-id/TopStatsChart";
 
 function labelOf(key: string) {

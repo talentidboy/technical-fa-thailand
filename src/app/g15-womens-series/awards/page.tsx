@@ -8,8 +8,8 @@ import { Reveal } from "@/components/g15/Reveal";
 import { TeamBadge } from "@/components/g15/TeamBadge";
 import { Countdown } from "@/components/g15/Countdown";
 import { BestXIPitch } from "@/components/g15/BestXIPitch";
-import { INDIVIDUAL_AWARDS, TEAM_AWARDS, type AwardDef } from "@/lib/g15-awards";
-import { loadAwards } from "@/lib/g15-awards-data";
+import { INDIVIDUAL_AWARDS, TEAM_AWARDS, type AwardDef } from "@/lib/g15/awards";
+import { loadAwards } from "@/lib/g15/awards-data";
 import { formatMatchDateTime } from "@/lib/g15";
 import {
   Award,

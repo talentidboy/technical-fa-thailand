@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { ACADEMY_LEVELS, LEVEL_META, STATE_META, compareAcademies, isLevel, thaiDate, type AcademyState } from "@/lib/academy";
-import { loadAcademies, matchesQuery } from "@/lib/academy-data";
-import { ISSUES, issueCounts as countIssues, type IssueKey } from "@/lib/academy-issues";
+import { loadAcademies, matchesQuery } from "@/lib/academy/data";
+import { ISSUES, issueCounts as countIssues, type IssueKey } from "@/lib/academy/issues";
 import { Card, LevelMark, PageBody, PageHeader, StateDot, btn, input } from "@/components/academy/ManageUi";
-import { AutoSubmitForm } from "@/components/AutoSubmitForm";
+import { AutoSubmitForm } from "@/components/ui/AutoSubmitForm";
 import { AcademyCrest } from "@/components/academy/AcademyCrest";
 import { Building2, ChevronLeft, ChevronRight, Download, Plus, Search, TriangleAlert } from "lucide-react";
 

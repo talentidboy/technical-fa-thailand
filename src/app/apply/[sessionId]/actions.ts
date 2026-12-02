@@ -6,8 +6,8 @@ import { prisma } from "@/lib/prisma";
 import { createSession, hashPassword } from "@/lib/auth";
 import { isValidThaiIdNumber } from "@/lib/validation";
 import { saveUploadedPhoto } from "@/lib/upload";
-import { getHighestCoreLevel, getNextCoreLevel } from "@/lib/license-rank";
-import { LIVE_APPLICATION_STATUSES } from "@/lib/course-workflow";
+import { getHighestCoreLevel, getNextCoreLevel } from "@/lib/license/rank";
+import { LIVE_APPLICATION_STATUSES } from "@/lib/course/workflow";
 
 export type ApplyState = { error: string; values: Record<string, string> } | null;
 

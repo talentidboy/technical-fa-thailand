@@ -22,7 +22,7 @@ import {
   undoPenaltyKick,
   updateMatchLiveVideo,
 } from "../../actions";
-import { Field } from "@/components/FormField";
+import { Field } from "@/components/ui/FormField";
 import { TeamBadge } from "@/components/g15/TeamBadge";
 import { FormWithToast } from "@/components/g15/FormWithToast";
 import { QuickScoreRow } from "@/components/g15/QuickScoreRow";
@@ -31,10 +31,10 @@ import { LiveMatchControl, type LiveRoster } from "@/components/g15/LiveMatchCon
 import { PlayerOfMatchPicker } from "@/components/g15/PlayerOfMatchPicker";
 import { LineupEditor } from "@/components/g15/LineupEditor";
 import { ActionForm } from "@/components/g15/ActionForm";
-import { videoEmbed } from "@/lib/g15-video";
+import { videoEmbed } from "@/lib/g15/video";
 import { ManageDialogButton } from "@/components/g15/ManageDialogButton";
 import { formatMatchDateTime } from "@/lib/g15";
-import { stageInfo, isLive, matchdayMap, isKnockoutRound, type G15Stage } from "@/lib/g15-stage";
+import { stageInfo, isLive, matchdayMap, isKnockoutRound, type G15Stage } from "@/lib/g15/stage";
 import { ClipboardList, ExternalLink, Users, Star, FileText, MonitorPlay } from "lucide-react";
 
 type RosterPlayer = {

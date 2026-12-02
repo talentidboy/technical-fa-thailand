@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth";
-import { loadTrainingReport, parseYearRange, thaiYear, REPORT_LEVELS, LEVEL_LABEL, type ReportLevel } from "@/lib/training-report";
-import { SESSION_STATUS } from "@/lib/course-workflow";
+import { loadTrainingReport, parseYearRange, thaiYear, REPORT_LEVELS, LEVEL_LABEL, type ReportLevel } from "@/lib/course/training-report";
+import { SESSION_STATUS } from "@/lib/course/workflow";
 import { FixBuddhistYearsButton } from "@/components/report/FixBuddhistYearsButton";
 import { Download, Combine } from "lucide-react";
 import { PageHeader, Stat, StatGrid, btn, inputCls } from "@/components/admin/ui";

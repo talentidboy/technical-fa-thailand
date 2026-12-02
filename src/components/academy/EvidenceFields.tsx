@@ -1,5 +1,5 @@
 import { Cog, Paperclip, PenLine } from "lucide-react";
-import { answerRows, legacyText, parseAnswers, type Answers, type Field, type GameRow, type InputSpec } from "@/lib/academy-inputs";
+import { answerRows, legacyText, parseAnswers, type Answers, type Field, type GameRow, type InputSpec } from "@/lib/academy/inputs";
 import { fieldClass } from "@/components/academy/AcademyShell";
 import { GamesField } from "@/components/academy/GamesField";
 

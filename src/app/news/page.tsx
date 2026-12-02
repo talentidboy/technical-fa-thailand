@@ -2,7 +2,7 @@ import { Megaphone } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { toNewsItem } from "@/lib/news";
 import { pageMeta } from "@/lib/seo";
-import { display } from "@/components/fonts";
+import { display } from "@/components/typefaces/display";
 import { NewsHeader, NewsFooter } from "@/components/news/NewsChrome";
 import { NewsCard, StoryCard } from "@/components/news/NewsCards";
 

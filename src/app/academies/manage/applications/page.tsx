@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
-import { APPLICATION_KINDS, APPLICATION_STATUS } from "@/lib/academy-portal";
+import { APPLICATION_KINDS, APPLICATION_STATUS } from "@/lib/academy/portal";
 import { thaiDate } from "@/lib/academy";
 import { AcademyCrest } from "@/components/academy/AcademyCrest";
 import { Card, Empty, LevelMark, PageBody, PageHeader, TabLinks, btn } from "@/components/academy/ManageUi";

@@ -1,8 +1,8 @@
 import Image from "next/image";
 import type { Metadata } from "next";
-import { requireAcademy } from "@/lib/academy-portal";
-import thailandMap from "@/lib/thailand-map.json";
-import { ResultForm } from "@/components/ResultForm";
+import { requireAcademy } from "@/lib/academy/portal";
+import thailandMap from "@/lib/geo/thailand-map.json";
+import { ResultForm } from "@/components/ui/ResultForm";
 import { TextField, fieldClass } from "@/components/academy/AcademyShell";
 import { updateProfile } from "../actions";
 import { Card } from "@/components/academy/ManageUi";

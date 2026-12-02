@@ -1,5 +1,5 @@
 import { TextField, fieldClass } from "./AcademyShell";
-import { POSITIONS } from "@/lib/academy-checks";
+import { POSITIONS } from "@/lib/academy/checks";
 import { bangkokDay } from "@/lib/academy";
 
 export const GENDERS: Record<string, string> = { MIXED: "ทีมรวม", BOYS: "ทีมชาย", GIRLS: "ทีมหญิง" };

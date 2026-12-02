@@ -1,4 +1,4 @@
-import { coachName, coachInitial } from "@/lib/coach-name";
+import { coachName, coachInitial } from "@/lib/coach/name";
 import Link from "next/link";
 import { parseId } from "@/lib/route-id";
 import { notFound } from "next/navigation";
@@ -12,8 +12,8 @@ import {
   createEmployment,
   deleteEmployment,
 } from "./actions";
-import { Field, SelectField, CheckboxField } from "@/components/FormField";
-import { CoachAccountPanel } from "@/components/CoachAccountPanel";
+import { Field, SelectField, CheckboxField } from "@/components/ui/FormField";
+import { CoachAccountPanel } from "@/components/coach/CoachAccountPanel";
 import {
   LICENSE_TYPES,
   RECORD_TYPES,
@@ -21,19 +21,19 @@ import {
   AFC_CERTIFICATE_LEVELS,
   labelFor,
 } from "@/lib/constants";
-import { getLicenseStatus, LICENSE_STATUS_STYLES } from "@/lib/license-status";
-import { getHighestCoreLevel, getNextCoreLevel } from "@/lib/license-rank";
-import { currentLicenseRecords, formatThaiDate, RENEWAL_STATUS } from "@/lib/license-renewal";
+import { getLicenseStatus, LICENSE_STATUS_STYLES } from "@/lib/license/status";
+import { getHighestCoreLevel, getNextCoreLevel } from "@/lib/license/rank";
+import { currentLicenseRecords, formatThaiDate, RENEWAL_STATUS } from "@/lib/license/renewal";
 import { RenewOneButton } from "@/components/renewal/RenewOneButton";
-import { MergeCoachPanel } from "@/components/MergeCoachPanel";
-import { LicenseEditForm } from "@/components/LicenseEditForm";
-import { ResultForm } from "@/components/ResultForm";
-import { ConfirmSubmit } from "@/components/ConfirmSubmit";
-import { profileCompleteness } from "@/lib/profile-completeness";
+import { MergeCoachPanel } from "@/components/coach/MergeCoachPanel";
+import { LicenseEditForm } from "@/components/coach/LicenseEditForm";
+import { ResultForm } from "@/components/ui/ResultForm";
+import { ConfirmSubmit } from "@/components/ui/ConfirmSubmit";
+import { profileCompleteness } from "@/lib/coach/profile-completeness";
 import { AUDIT_ACTIONS } from "@/lib/audit-actions";
 import { UndoRenewalButton } from "@/components/renewal/UndoRenewalButton";
-import { getCountryByCode, getFlagEmoji } from "@/lib/countries";
-import { formatThaiAddress } from "@/lib/thai-address";
+import { getCountryByCode, getFlagEmoji } from "@/lib/geo/countries";
+import { formatThaiAddress } from "@/lib/geo/thai-address";
 import {
   ArrowLeft,
   Trash2,

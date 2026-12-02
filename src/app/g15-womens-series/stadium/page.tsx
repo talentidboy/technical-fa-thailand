@@ -4,7 +4,7 @@ import Image from "next/image";
 import { g15Db as prisma } from "@/lib/cached-db";
 import { getCurrentUser } from "@/lib/auth";
 import { formatMatchDateTime, formatMatchDateShort } from "@/lib/g15";
-import { parseStage, roundStyle } from "@/lib/g15-stage";
+import { parseStage, roundStyle } from "@/lib/g15/stage";
 import { G15Chrome } from "@/components/g15/G15Chrome";
 import { HeroArt } from "@/components/g15/HeroArt";
 import { StageSwitcher } from "@/components/g15/StageSwitcher";

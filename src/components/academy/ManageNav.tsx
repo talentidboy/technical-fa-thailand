@@ -1,8 +1,8 @@
 "use client";
 
-import { BrandLogo } from "@/components/BrandLogo";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 import Link from "next/link";
-import { AcademyLogo } from "@/components/SectionLogos";
+import { AcademyLogo } from "@/components/brand/SectionLogos";
 import { usePathname } from "next/navigation";
 import { BadgeCheck, Building2, FileCheck2, History, LayoutDashboard } from "lucide-react";
 import { HubLink } from "@/components/admin/HubLink";

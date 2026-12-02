@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { readClock, isClockRunning, clockSkew, PHASE_LABEL, type ClockState } from "@/lib/g15-clock";
+import { readClock, isClockRunning, clockSkew, PHASE_LABEL, type ClockState } from "@/lib/g15/clock";
 
 // นาฬิกาเกมสด — เดินทุกวินาทีจากเวลาเริ่มครึ่งที่เก็บในฐานข้อมูล
 // serverNow = เวลาฝั่งเซิร์ฟเวอร์ตอน render: ใช้ชดเชยนาฬิกาเครื่องผู้ชมที่เพี้ยน และให้ HTML รอบแรกตรงกันทั้งสองฝั่ง

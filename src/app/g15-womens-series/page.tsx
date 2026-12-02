@@ -9,7 +9,7 @@ import {
   getNationalStandings,
   getNationalBracket,
 } from "@/lib/g15";
-import { REGION_STYLE, DEFAULT_REGION_STYLE, regionEn, groupTeamsByRegion, groupStandingsByRegion } from "@/lib/g15-region";
+import { REGION_STYLE, DEFAULT_REGION_STYLE, regionEn, groupTeamsByRegion, groupStandingsByRegion } from "@/lib/g15/region";
 import {
   parseStage,
   stageInfo,
@@ -20,7 +20,7 @@ import {
   matchdayMap,
   hasLiveScore,
   projectLive,
-} from "@/lib/g15-stage";
+} from "@/lib/g15/stage";
 import { G15_HERO_BANNER_URL } from "@/lib/brand";
 import { G15Chrome } from "@/components/g15/G15Chrome";
 import { HeroArt } from "@/components/g15/HeroArt";

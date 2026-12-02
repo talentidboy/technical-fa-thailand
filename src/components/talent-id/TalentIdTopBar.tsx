@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Activity, ArrowLeft, LayoutDashboard, Trophy, Users } from "lucide-react";
 import { TALENT_ID_LOGO_URL } from "@/lib/brand";
-import { HomeButton } from "@/components/HomeButton";
+import { HomeButton } from "@/components/ui/HomeButton";
 import { talentFont } from "@/components/typefaces/talent";
 
 const NAV = [

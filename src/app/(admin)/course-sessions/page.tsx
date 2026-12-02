@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
-import { SESSION_STATUS } from "@/lib/course-workflow";
-import { ModalTrigger } from "@/components/Modal";
+import { SESSION_STATUS } from "@/lib/course/workflow";
+import { ModalTrigger } from "@/components/ui/Modal";
 import { SessionForm } from "@/components/course/SessionForm";
 import { CopyLinkButton } from "@/components/course/CopyLinkButton";
 import { Plus } from "lucide-react";

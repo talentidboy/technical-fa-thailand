@@ -2,7 +2,7 @@
 
 import { requireStaff } from "@/lib/auth";
 import { audit } from "@/lib/audit";
-import { changeOwnPassword, type PasswordState } from "@/lib/password-change";
+import { changeOwnPassword, type PasswordState } from "@/lib/auth/password-change";
 
 // เปลี่ยนรหัสผ่านของผู้ดูแลระบบ / เจ้าหน้าที่เอง
 export async function changeStaffPassword(_prev: PasswordState, formData: FormData): Promise<PasswordState> {

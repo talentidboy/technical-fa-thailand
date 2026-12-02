@@ -3,7 +3,7 @@
 import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { Check, X, RotateCcw, AlertTriangle, Phone, Mail, Loader2, Merge, UserRound } from "lucide-react";
-import { APPLICATION_STATUS } from "@/lib/course-workflow";
+import { APPLICATION_STATUS } from "@/lib/course/workflow";
 import { reviewApplications, mergeIntoExistingCoach, type ActionResult } from "@/app/(admin)/course-sessions/[sessionId]/actions";
 
 export type ApplicantRow = {

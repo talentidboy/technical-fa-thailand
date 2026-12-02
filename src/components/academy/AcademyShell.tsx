@@ -1,6 +1,6 @@
-import { BrandLogo } from "@/components/BrandLogo";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 import Link from "next/link";
-import { AcademyLogo } from "@/components/SectionLogos";
+import { AcademyLogo } from "@/components/brand/SectionLogos";
 
 // แถบบนของพอร์ทัลอคาเดมี: พื้นฟ้าแบบโปสเตอร์ (เหมือนแผงซ้ายของหน้าเข้าสู่ระบบ)
 // แถบบนสีฟ้าของ Academy Licensing — พอร์ทัลอคาเดมี (href = พอร์ทัล) และหน้าจัดการของสมาคมฯ (href = หน้าจัดการ)

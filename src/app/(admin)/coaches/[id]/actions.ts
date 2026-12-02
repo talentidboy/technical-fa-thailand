@@ -4,11 +4,11 @@ import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 import { audit } from "@/lib/audit";
-import { notifyCoaches } from "@/lib/notify";
-import { assertNoSameLevel, licenseDatesError } from "@/lib/license-guard";
-import { normalizeCertNo } from "@/lib/cert-no";
-import { coachName } from "@/lib/coach-name";
-import type { FormResult } from "@/components/ResultForm";
+import { notifyCoaches } from "@/lib/coach/notify";
+import { assertNoSameLevel, licenseDatesError } from "@/lib/license/guard";
+import { normalizeCertNo } from "@/lib/license/cert-no";
+import { coachName } from "@/lib/coach/name";
+import type { FormResult } from "@/components/ui/ResultForm";
 
 function optionalString(formData: FormData, key: string) {
   const value = String(formData.get(key) ?? "").trim();

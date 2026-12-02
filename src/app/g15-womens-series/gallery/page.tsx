@@ -2,7 +2,7 @@
 import { g15Db as prisma } from "@/lib/cached-db";
 import { getCurrentUser } from "@/lib/auth";
 import { formatMatchDateShort } from "@/lib/g15";
-import { parseStage, matchdayMap } from "@/lib/g15-stage";
+import { parseStage, matchdayMap } from "@/lib/g15/stage";
 import { G15Chrome } from "@/components/g15/G15Chrome";
 import { HeroArt } from "@/components/g15/HeroArt";
 import { GalleryAlbumCard } from "@/components/g15/GalleryAlbumCard";

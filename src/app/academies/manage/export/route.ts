@@ -2,8 +2,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import ExcelJS from "exceljs";
 import { requireUser } from "@/lib/auth";
 import { LEVEL_META, LICENCE_STATUS, STATE_META, compareAcademies, isLevel, thaiDate, tierLabel, type AcademyState } from "@/lib/academy";
-import { loadAcademies, matchesQuery } from "@/lib/academy-data";
-import { ISSUES, type IssueKey } from "@/lib/academy-issues";
+import { loadAcademies, matchesQuery } from "@/lib/academy/data";
+import { ISSUES, type IssueKey } from "@/lib/academy/issues";
 
 const HEAD_FONT = { bold: true, color: { argb: "FF3730A3" } } as const;
 const HEAD_FILL = { type: "pattern", pattern: "solid", fgColor: { argb: "FFEEF2FF" } } as const;

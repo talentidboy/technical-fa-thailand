@@ -3,7 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
-import { videoEmbed } from "@/lib/g15-video";
+import { videoEmbed } from "@/lib/g15/video";
 import {
   PLAY_AND_LEARN_NAV_LOGO_URL,
   PLAY_AND_LEARN_HERO_URL,
@@ -22,7 +22,7 @@ import { VideoGrid, type PlVideo } from "@/components/play-and-learn/VideoGrid";
 import { PassportIcon } from "@/components/play-and-learn/PassportIcon";
 import { PassportScene, PassportZone, PassportZoneDefs, passportTint } from "@/components/play-and-learn/PassportScene";
 import { Reveal } from "@/components/g15/Reveal";
-import { HomeButton } from "@/components/HomeButton";
+import { HomeButton } from "@/components/ui/HomeButton";
 import styles from "./pl.module.css";
 import {
   ArrowLeft,

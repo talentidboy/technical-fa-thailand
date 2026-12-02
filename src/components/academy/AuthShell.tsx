@@ -1,8 +1,8 @@
-import { BrandLogo } from "@/components/BrandLogo";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
-import { AcademyLogo } from "@/components/SectionLogos";
-import { HomeButton } from "@/components/HomeButton";
+import { AcademyLogo } from "@/components/brand/SectionLogos";
+import { HomeButton } from "@/components/ui/HomeButton";
 import { academyFont, academyPoster } from "@/components/typefaces/academy";
 
 // โครงหน้าเข้าสู่ระบบ / สมัครของ Academy Licensing: ซ้ายแผงภาพกิจกรรม Academy Visit ทับสีกรมท่า · ขวาฟอร์ม (มือถือ: แผงซ้ายย่อเป็นแถบบน)

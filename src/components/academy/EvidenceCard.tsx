@@ -1,10 +1,10 @@
 import Link from "next/link";
-import type { CriterionItem } from "@/lib/academy-criteria";
-import type { AutoCheck } from "@/lib/academy-checks";
-import { DOC_ACCEPT } from "@/lib/academy-docs";
-import { legacyText, parseAnswers, type InputSpec, type ItemState } from "@/lib/academy-inputs";
-import { ResultForm } from "@/components/ResultForm";
-import { ConfirmSubmit } from "@/components/ConfirmSubmit";
+import type { CriterionItem } from "@/lib/academy/criteria";
+import type { AutoCheck } from "@/lib/academy/checks";
+import { DOC_ACCEPT } from "@/lib/academy/docs";
+import { legacyText, parseAnswers, type InputSpec, type ItemState } from "@/lib/academy/inputs";
+import { ResultForm } from "@/components/ui/ResultForm";
+import { ConfirmSubmit } from "@/components/ui/ConfirmSubmit";
 import { AutoCheckBox, DocumentLink, EvidenceStatusChip } from "@/components/academy/EvidenceBits";
 import { AnswerList, FormFields, ModeBadge } from "@/components/academy/EvidenceFields";
 import { fieldClass } from "@/components/academy/AcademyShell";
