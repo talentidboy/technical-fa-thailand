@@ -15,15 +15,16 @@ const POPUP_KEY = "fa-home-popup-v1";
 
 // เมนูหลัก (หมวดที่เหลืออยู่ในเมนูทั้งหมด) — ทุกหมวดเป็นหน้าของตัวเอง
 const NAV = [
+  { href: "/", label: "หน้าแรก" },
+  { href: "/highlights", label: "ไฮไลต์" },
   { href: "/news", label: "ข่าวสาร" },
   { href: "/competitions", label: "การแข่งขัน" },
-  { href: "/competitions?tab=teams", label: "ทีมชาติไทย", match: "__none__" },
-  { href: "/technical", label: "พัฒนาฟุตบอล" },
+  { href: "/jersey", label: "ชุดแข่งขัน" },
   { href: "/about", label: "เกี่ยวกับสมาคม" },
   { href: "/documents", label: "เอกสาร" },
   { href: "/contact", label: "ติดต่อ" },
 ];
-const isActive = (path: string, href: string) => path === href || path.startsWith(`${href}/`);
+const isActive = (path: string, href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`));
 
 // เปิดหน้าต่างนโยบายคุ้มครองข้อมูลจากที่ไหนก็ได้ในหน้า (เช่น ลิงก์ท้ายเว็บ)
 export function PrivacyButton({ className = "" }: { className?: string }) {
@@ -35,7 +36,7 @@ export function PrivacyButton({ className = "" }: { className?: string }) {
 }
 
 // หัวเว็บของเว็บสมาคมฯ (ทุกหน้าในกลุ่ม (fa)) — แบบเว็บสมาคมฟุตบอลต่างประเทศ:
-// แถบลิงก์ด่วนสีเทาด้านบน · แถบขาว (โลโก้ + เมนูตัวหนา + ค้นหา + เมนูทั้งหมด) ติดด้านบนตลอด · เมนูทั้งหมด (drawer) · ค้นหา · ป๊อปอัปประกาศ · นโยบายข้อมูล
+// แถบประกาศด้านบน (ตามไฟล์ร่าง) · แถบน้ำเงินเข้ม (โลโก้ขาว + เมนูตามไฟล์ร่าง + ค้นหา + เมนูทั้งหมด) ติดด้านบนตลอด · ไม่มีลิงก์หมวดย่อยของฝ่ายเทคนิค · เมนูทั้งหมด (drawer) · ค้นหา · ป๊อปอัปประกาศ · นโยบายข้อมูล
 export function FaChrome({ search }: { search: SearchItem[] }) {
   const path = usePathname();
   const [showTop, setShowTop] = useState(false);
@@ -88,42 +89,45 @@ export function FaChrome({ search }: { search: SearchItem[] }) {
 
   return (
     <>
-      {/* แถบลิงก์ด่วน */}
-      <div className="hidden bg-[#F2F4F7] text-xs text-[#073C5E]/80 md:block">
-        <div className="mx-auto flex h-9 max-w-7xl items-center justify-end gap-5 px-6">
-          <Link href="/verify" className="hover:text-[#073C5E] hover:underline">
-            ตรวจสอบใบอนุญาตผู้ฝึกสอน
+      {/* แถบบนสุด: ประกาศจากสมาคมฯ + ทางเข้าเว็บในเครือ */}
+      <div className="bg-[#021626] text-xs text-white/70">
+        <div className="mx-auto flex h-9 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
+          <Link href="/highlights" className="flex min-w-0 items-center gap-2 hover:text-white">
+            <span className={`${h} flex-none rounded-sm bg-[#D6001C] px-1.5 py-0.5 text-[10px] font-bold uppercase text-white`}>Official update</span>
+            <span className="truncate">ข่าวสารและประกาศจากสมาคมกีฬาฟุตบอลแห่งประเทศไทยฯ</span>
+            <ArrowUpRight className="h-3 w-3 flex-none" />
           </Link>
-          <span className="h-3.5 w-px bg-[#073C5E]/20" />
-          <Link href="/academies" className="hover:text-[#073C5E] hover:underline">
-            ทำเนียบอคาเดมี
-          </Link>
-          <span className="h-3.5 w-px bg-[#073C5E]/20" />
-          <a href={THAI_LEAGUE_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 hover:text-[#073C5E] hover:underline">
-            ไทยลีก <ArrowUpRight className="h-3 w-3" />
-          </a>
+          <span className="hidden flex-none items-center gap-4 md:flex">
+            <Link href="/technical" className="hover:text-white hover:underline">
+              ฝ่ายเทคนิค
+            </Link>
+            <a href={THAI_LEAGUE_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 hover:text-white hover:underline">
+              ไทยลีก <ArrowUpRight className="h-3 w-3" />
+            </a>
+            <span className={`${h} font-semibold uppercase text-white/45`}>Est. 1916</span>
+          </span>
         </div>
       </div>
 
       {/* แถบหลัก */}
-      <header className="sticky top-0 z-40 bg-white shadow-[0_1px_0_#E3E6EB,0_6px_18px_-12px_rgb(4_34_58/0.35)]">
+      <header className="sticky top-0 z-40 bg-[#04223A] text-white shadow-[0_8px_20px_-14px_rgb(0_0_0/0.6)]">
         <div className="mx-auto flex h-[4.5rem] max-w-7xl items-center gap-6 px-4 sm:px-6">
           <Link href="/" className="flex flex-none items-center gap-3" aria-label="FA Thailand — หน้าแรก">
-            <BrandLogo tone="navy" className="h-11" priority />
-            <span className={`${h} hidden text-[13px] font-bold uppercase italic leading-[1.05] text-[#073C5E] sm:block`}>
+            <BrandLogo tone="white" className="h-11" priority />
+            <span className={`${h} hidden text-[13px] font-bold uppercase italic leading-[1.05] text-white sm:block`}>
               FA Thailand
-              <span className="block text-[11px] font-medium not-italic normal-case text-[#073C5E]/70">สมาคมกีฬาฟุตบอลแห่งประเทศไทย</span>
+              <span className="block text-[11px] font-medium not-italic normal-case text-white/65">สมาคมกีฬาฟุตบอลแห่งประเทศไทย</span>
             </span>
           </Link>
           <nav aria-label="เมนูหลัก" className="ml-auto hidden h-full items-stretch xl:flex">
             {NAV.map((n) => {
-              const on = isActive(path, n.match ?? n.href);
+              const on = isActive(path, n.href);
               return (
                 <Link
                   key={n.href}
                   href={n.href}
                   aria-current={on ? "page" : undefined}
-                  className={`${h} flex items-center border-b-[3px] px-3.5 pt-[3px] text-[13px] font-semibold uppercase transition-colors ${on ? "border-[#D6001C] text-[#073C5E]" : "border-transparent text-[#073C5E]/80 hover:border-[#073C5E]/25 hover:text-[#073C5E]"}`}
+                  className={`${h} flex items-center border-b-[3px] px-3 pt-[3px] text-[13px] font-semibold uppercase transition-colors ${on ? "border-[#D6001C] text-white" : "border-transparent text-white/70 hover:border-white/30 hover:text-white"}`}
                 >
                   {n.label}
                 </Link>
@@ -131,10 +135,10 @@ export function FaChrome({ search }: { search: SearchItem[] }) {
             })}
           </nav>
           <div className="ml-auto flex flex-none items-center gap-1 xl:ml-2">
-            <button type="button" onClick={() => setOpen("search")} aria-label="ค้นหา" className="flex h-11 w-11 items-center justify-center rounded-md text-[#073C5E] hover:bg-[#F2F4F7]">
+            <button type="button" onClick={() => setOpen("search")} aria-label="ค้นหา" className="flex h-11 w-11 items-center justify-center rounded-md text-white hover:bg-white/10">
               <Search className="h-5 w-5" />
             </button>
-            <button type="button" onClick={() => setOpen("menu")} aria-label="เมนูทั้งหมด" className="flex h-11 w-11 items-center justify-center rounded-md text-[#073C5E] hover:bg-[#F2F4F7]">
+            <button type="button" onClick={() => setOpen("menu")} aria-label="เมนูทั้งหมด" className="flex h-11 w-11 items-center justify-center rounded-md text-white hover:bg-white/10">
               <Menu className="h-5 w-5" />
             </button>
           </div>
@@ -170,10 +174,7 @@ export function FaChrome({ search }: { search: SearchItem[] }) {
           </ul>
           <div className="mt-auto space-y-1 bg-[#F2F4F7] px-6 py-5 text-sm font-semibold text-[#073C5E]">
             <Link href="/technical" className="flex items-center justify-between py-1.5 hover:underline">
-              ฝ่ายเทคนิค · พัฒนาฟุตบอล <ArrowRight className="h-4 w-4" />
-            </Link>
-            <Link href="/verify" className="flex items-center justify-between py-1.5 hover:underline">
-              ตรวจสอบใบอนุญาตผู้ฝึกสอน <ArrowRight className="h-4 w-4" />
+              ฝ่ายเทคนิค <ArrowRight className="h-4 w-4" />
             </Link>
             <a href={THAI_LEAGUE_URL} target="_blank" rel="noopener noreferrer" className="flex items-center justify-between py-1.5 hover:underline">
               ไทยลีก <ArrowUpRight className="h-4 w-4" />

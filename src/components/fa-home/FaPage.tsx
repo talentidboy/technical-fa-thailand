@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { display } from "@/components/typefaces/federation";
 import { PrivacyButton } from "@/components/fa-home/FaChrome";
-import { CONTACT, SECTIONS, SPONSORS, THAI_LEAGUE_URL, section, type SectionId } from "@/lib/fa-home";
+import { CONTACT, SECTIONS, THAI_LEAGUE_URL, section, type SectionId } from "@/lib/fa-home";
 
 const h = display.className;
 
@@ -56,22 +56,10 @@ export function PageNav({ id }: { id: SectionId }) {
   );
 }
 
-// ท้ายเว็บ: แถบผู้สนับสนุน · คอลัมน์ลิงก์บนพื้นน้ำเงินเข้ม · บรรทัดลิขสิทธิ์
+// ท้ายเว็บ: คอลัมน์ลิงก์บนพื้นน้ำเงินเข้ม · บรรทัดลิขสิทธิ์ + นโยบายคุ้มครองข้อมูล
 export function FaFooter() {
   return (
     <footer>
-      <div className="border-t border-[#E3E6EB] bg-white">
-        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-          <p className={`${h} text-center text-xs font-semibold uppercase text-slate-400`}>ผู้สนับสนุนอย่างเป็นทางการ</p>
-          <ul className="mt-5 flex flex-wrap items-center justify-center gap-x-10 gap-y-4">
-            {SPONSORS.map((s) => (
-              <li key={s.name} className={`${h} text-xl font-bold uppercase italic text-[#073C5E]/45`}>
-                {s.name}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
       <div className="bg-[#04223A] text-white/65">
         <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 text-sm sm:px-6 lg:grid-cols-12">
           <div className="lg:col-span-4">

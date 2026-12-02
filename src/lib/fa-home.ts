@@ -1,5 +1,6 @@
 // เนื้อหาเว็บสมาคมฯ (หน้าแรก / และทุกหมวดใน src/app/(fa)) — แก้ข้อความ/รายการได้ที่ไฟล์นี้ที่เดียว
-// ที่มา: ร่างหน้าเว็บของผู้ใช้ (fa_thailand_portal_modern_international_sports_upgrade.html)
+// ที่มา: ร่างหน้าเว็บของผู้ใช้ (fa_thailand_portal_modern_international_sports_upgrade.html) — ใช้เนื้อหา ไม่ใช้ดีไซน์
+// หมวดย่อยของฝ่ายเทคนิค (ศูนย์อบรม อคาเดมี G15 ฯลฯ) ไม่แสดงบนเว็บสมาคมฯ — มีแค่ทางเข้า /technical จุดเดียว
 // ไม่ใส่ข้อมูลสมมติที่จะดูเหมือนประกาศจริง (โปรแกรม/ผลการแข่งขัน รายชื่อนักเตะติดทีมชาติ ข่าว) — ส่วนนั้นขึ้น "รอข้อมูล" หรือดึงจากระบบจริง
 
 import type { Metadata } from "next";
@@ -48,6 +49,20 @@ export const NEWS_CATEGORIES = [
   "Congress & Org",
 ];
 
+// ส่วนบนของหน้าแรก — ข้อความตามไฟล์ร่าง
+export const HERO = {
+  eyebrow: "The Football Association of Thailand — Est. 1916",
+  lead: "ยกระดับมาตรฐานฟุตบอล ฟุตซอล และฟุตบอลชายหาดไทยอย่างยั่งยืน ครอบคลุมทีมชาติไทยทุกรุ่นอายุ การอบรมผู้ฝึกสอนและผู้ตัดสิน ใบอนุญาตสโมสร และโครงการพัฒนาเยาวชนทั่วประเทศ",
+  facts: [
+    { v: "1916", l: "ก่อตั้ง พ.ศ. 2459" },
+    { v: "FIFA • AFC", l: "องค์กรกำกับมาตรฐาน" },
+    { v: "3 Codes", l: "ฟุตบอล • ฟุตซอล • ชายหาด" },
+  ],
+  footnote: "Governing body of football in Thailand • House of Thai Football",
+};
+
+export const FIFA_TEXT = "ขับเคลื่อนนโยบายธรรมาภิบาล โครงการพัฒนาโครงสร้างพื้นฐาน สิทธิประโยชน์สมาชิก และโครงการเยาวชนร่วมกับ FIFA และ AFC อย่างต่อเนื่อง";
+
 export type DirectoryRow = { title: string; sub: string; badge: string; href?: string; external?: boolean };
 export type DirectoryTab = { key: string; label: string; eyebrow: string; title: string; desc: string; rows: DirectoryRow[] };
 
@@ -56,47 +71,46 @@ export const DIRECTORY: DirectoryTab[] = [
     key: "competitions",
     label: "การแข่งขัน",
     eyebrow: "Competitions & Fixtures",
-    title: "การแข่งขันและโปรแกรม",
-    desc: "โปรแกรมและผลการแข่งขันของทีมชาติไทยและรายการภายใต้การกำกับดูแลของสมาคมฯ",
+    title: "ตารางการแข่งขันและรายการแข่งขันของสมาคมฯ",
+    desc: "โปรแกรมและผลการแข่งขันของทีมชาติไทยและรายการสำคัญภายใต้การกำกับดูแลของสมาคมฯ",
     rows: [
+      { title: "โปรแกรมการแข่งขันทีมชาติไทย", sub: "ทุกรุ่นอายุ ฟุตซอล และฟุตบอลชายหาด", badge: "รอประกาศ" },
+      { title: "ผลการแข่งขันทีมชาติไทย", sub: "ผลการแข่งขันล่าสุดและสถิติ", badge: "รอประกาศ" },
       { title: "ไทยลีก — โปรแกรม ผลการแข่งขัน ตารางคะแนน", sub: "ลีกอาชีพ T1 · T2 · T3 — เว็บไซต์ thaileague.co.th", badge: "Thai League", href: THAI_LEAGUE_URL, external: true },
-      { title: "โปรแกรมการแข่งขันทีมชาติไทย", sub: "ทุกรุ่นอายุ ฟุตซอล และฟุตบอลชายหาด", badge: "รอข้อมูล" },
-      { title: "ผลการแข่งขันทีมชาติไทย", sub: "ผลการแข่งขันล่าสุดและสถิติ", badge: "รอข้อมูล" },
     ],
   },
   {
     key: "teams",
     label: "ทีมชาติไทย",
-    eyebrow: "Thai Teams · Youth · Women",
-    title: "ทีมชาติไทย อคาเดมี เยาวชน และฟุตบอลหญิง",
-    desc: "การพัฒนาทีมชาติไทยทุกรุ่นอายุ ระบบอคาเดมี โครงการฟุตบอลเยาวชน และฟุตบอลหญิง",
+    eyebrow: "Thai Teams · Academy · Youth · Women",
+    title: "ทำเนียบทีมชาติไทย อะคาเดมี เยาวชน และฟุตบอลหญิง",
+    desc: "การพัฒนาทีมชาติไทยทุกรุ่นอายุ ระบบอะคาเดมี โครงการฟุตบอลเยาวชน และฟุตบอลหญิง",
     rows: [
-      { title: "ทีมชาติไทย (ชาย / ฟุตซอล / ฟุตบอลชายหาด)", sub: "การเตรียมทีมและแข่งขันระดับนานาชาติ", badge: "กำลังจัดทำ" },
-      { title: "Academy & Youth Football", sub: "ทำเนียบอคาเดมีที่ได้รับการรับรอง และโครงการเยาวชนทั่วประเทศ", badge: "Academy", href: "/academies" },
-      { title: "ฟุตบอลหญิง", sub: "ยกระดับฟุตบอลหญิงทีมชาติไทยและการแข่งขันในประเทศ — G15 Women's Football Series", badge: "Women", href: "/g15-womens-series" },
+      { title: "Thai Teams (ทีมชาติไทยชาย / ฟุตซอล / ฟุตบอลชายหาด)", sub: "การเตรียมทีมและแข่งขันระดับนานาชาติ", badge: "National Teams" },
+      { title: "Academy & Youth Football", sub: "พัฒนาผู้เล่นเยาวชนและลีกเยาวชนต่อเนื่องทั่วประเทศ", badge: "Youth & Academy" },
+      { title: "Women Football", sub: "ยกระดับฟุตบอลหญิงทีมชาติไทยและการแข่งขันในประเทศ", badge: "Women Football" },
     ],
   },
   {
     key: "coaching",
     label: "การอบรม · ผู้ตัดสิน",
     eyebrow: "Coaching Education & Referee",
-    title: "การอบรมผู้ฝึกสอนและผู้ตัดสิน",
-    desc: "ยกระดับผู้ฝึกสอนตามหลักสูตร AFC และพัฒนาผู้ตัดสินรวมถึงระบบ VAR",
+    title: "การอบรมผู้ฝึกสอน (Coaching Education) และผู้ตัดสิน (Referee)",
+    desc: "ยกระดับบุคลากรผู้ฝึกสอนตามหลักสูตร AFC และการพัฒนาผู้ตัดสินรวมถึงระบบ VAR",
     rows: [
-      { title: "ศูนย์อบรมผู้ฝึกสอน (AFC PRO / A / B / C / G)", sub: "รุ่นที่เปิดรับสมัคร หลักสูตร และตรวจสอบใบอนุญาตผู้ฝึกสอน", badge: "Coaching", href: "/coach-center" },
-      { title: "ผู้ตัดสินและ VAR", sub: "การอบรมผู้ตัดสิน ทดสอบสมรรถภาพ และมาตรฐานการตัดสิน", badge: "กำลังจัดทำ" },
+      { title: "Coaching Education (AFC Pro / 'A' / 'B' / 'C' Diploma)", sub: "หลักสูตรพัฒนาผู้ฝึกสอนตามมาตรฐานสมาพันธ์ฟุตบอลแห่งเอเชีย — ดูแลโดยฝ่ายเทคนิค", badge: "Coaching", href: "/technical" },
+      { title: "Referee & VAR Development", sub: "การอบรมผู้ตัดสิน ทดสอบสมรรถภาพ และมาตรฐานการตัดสิน", badge: "Referee" },
     ],
   },
   {
     key: "licensing",
     label: "ใบอนุญาต · โครงการ",
-    eyebrow: "Club Licensing & Projects",
-    title: "ใบอนุญาตสโมสรและโครงการพัฒนา",
-    desc: "กำกับดูแลมาตรฐานสโมสรอาชีพ และดำเนินโครงการพัฒนาร่วมกับองค์กรฟุตบอลระดับสากล",
+    eyebrow: "Club Licensing & Project",
+    title: "ใบอนุญาตสโมสร (Club Licensing) และโครงการพัฒนา (Project)",
+    desc: "กำกับดูแลมาตรฐานสโมสรอาชีพตามเกณฑ์ที่กำหนด และดำเนินโครงการพัฒนาร่วมกับองค์กรฟุตบอลระดับสากล",
     rows: [
-      { title: "Club Licensing", sub: "ตรวจสอบและรับรองมาตรฐานสโมสรสมาชิกตามหลักเกณฑ์", badge: "กำลังจัดทำ" },
-      { title: "Academy Licensing", sub: "ใบอนุญาตรับรองมาตรฐานอคาเดมี Bronze · Silver · Gold", badge: "Licensing", href: "/academies" },
-      { title: "ฝ่ายเทคนิค", sub: "รวมทุกหมวดงานพัฒนาฟุตบอลไทยของฝ่ายเทคนิค", badge: "Technical", href: "/technical" },
+      { title: "Club Licensing", sub: "ตรวจสอบและรับรองมาตรฐานสโมสรสมาชิกตามหลักเกณฑ์", badge: "Licensing" },
+      { title: "Federation Projects", sub: "โครงการพัฒนาศูนย์ฝึก กีฬาในสถานศึกษา และโครงการความร่วมมือ", badge: "Project" },
     ],
   },
 ];
@@ -148,7 +162,7 @@ export const DEPARTMENTS = [
 export const DOCUMENTS: { code: string; type: string; title: string; href?: string }[] = [
   { code: "DOC-01", type: "ข้อบังคับ", title: "ข้อบังคับลักษณะปกครองของสมาคมกีฬาฟุตบอลแห่งประเทศไทย ในพระบรมราชูปถัมภ์" },
   { code: "DOC-02", type: "ใบอนุญาตสโมสร", title: "ระเบียบว่าด้วยการขอรับใบอนุญาตสโมสร (Club Licensing Regulations)" },
-  { code: "DOC-03", type: "การอบรม", title: "ใบสมัครและกำหนดการอบรมหลักสูตรผู้ฝึกสอน AFC", href: "/coach-center" },
+  { code: "DOC-03", type: "การอบรม", title: "ใบสมัครและกำหนดการอบรมหลักสูตรผู้ฝึกสอน AFC 'A' Diploma" },
   { code: "DOC-04", type: "กติกา", title: "กติกาการแข่งขันฟุตบอล (Laws of the Game — ฉบับแปลภาษาไทย)" },
 ];
 
@@ -160,12 +174,3 @@ export const POPUP = {
 export const PRIVACY =
   "สมาคมกีฬาฟุตบอลแห่งประเทศไทย ในพระบรมราชูปถัมภ์ คุ้มครองข้อมูลส่วนบุคคลของสมาชิก สโมสร นักกีฬา บุคลากร และผู้ใช้งานเว็บไซต์ตามกฎหมายว่าด้วยการคุ้มครองข้อมูลส่วนบุคคล และใช้ข้อมูลเพื่อภารกิจของสมาคมฯ เท่านั้น";
 
-// คำถามที่พบบ่อย (หน้าแรก) — ตอบด้วยหน้าที่มีอยู่จริงในเว็บ
-export const FAQ: { q: string; a: string; href: string; link: string; external?: boolean }[] = [
-  { q: "สมัครอบรมผู้ฝึกสอนฟุตบอลได้ที่ไหน?", a: "สมัครออนไลน์ได้ที่ศูนย์อบรมผู้ฝึกสอน — ดูรุ่นที่เปิดรับสมัคร หลักสูตร AFC ทุกระดับ (G · C · B · A · PRO) และหลักสูตรเฉพาะทาง", href: "/coach-center", link: "ไปที่ศูนย์อบรมผู้ฝึกสอน" },
-  { q: "ตรวจสอบใบอนุญาตผู้ฝึกสอนได้อย่างไร?", a: "ค้นหาด้วยชื่อหรือเลขที่ใบอนุญาตได้ที่หน้าตรวจสอบใบอนุญาตผู้ฝึกสอน", href: "/verify", link: "ตรวจสอบใบอนุญาต" },
-  { q: "ดูโปรแกรมและผลการแข่งขันไทยลีกได้ที่ไหน?", a: "โปรแกรม ผลการแข่งขัน และตารางคะแนนลีกอาชีพ T1 · T2 · T3 อยู่ที่เว็บไซต์ไทยลีก", href: THAI_LEAGUE_URL, link: "ไปเว็บไทยลีก", external: true },
-  { q: "อคาเดมีที่ได้รับการรับรองมีที่ไหนบ้าง?", a: "ดูรายชื่ออคาเดมีที่ได้รับใบอนุญาต Bronze · Silver · Gold ทั่วประเทศได้ที่ทำเนียบอคาเดมี", href: "/academies", link: "ดูทำเนียบอคาเดมี" },
-  { q: "ติดตามข่าวและประกาศของสมาคมฯ ได้ที่ไหน?", a: "ข่าวสารและประกาศทั้งหมดของสมาคมฯ อยู่ที่หน้าข่าวสาร แยกตามหมวดหมู่", href: "/news", link: "ไปที่ข่าวสาร" },
-  { q: "ติดต่อสมาคมฯ ได้ทางไหน?", a: `โทร ${CONTACT.phone} · อีเมล ${CONTACT.email} · ${CONTACT.address}`, href: "/contact", link: "ไปที่หน้าติดต่อ" },
-];
