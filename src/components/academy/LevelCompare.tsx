@@ -94,7 +94,7 @@ export function LevelCompare({ current }: { current?: AcademyLevel | null }) {
         </summary>
         <p className="border-t border-slate-100 px-5 pt-3 text-xs text-slate-400 sm:hidden">เลื่อนตารางไปทางขวาเพื่อดู Silver และ Gold →</p>
         <div className="overflow-x-auto border-slate-100 sm:border-t">
-          <table className="w-full min-w-[44rem] table-fixed text-sm">
+          <table className="w-full min-w-176 table-fixed text-sm">
             {cols}
             {head}
             {ACADEMY_CRITERIA.map((cat) => (

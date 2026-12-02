@@ -40,7 +40,7 @@ export function CoachCard({
     <div className="flex flex-col items-center gap-6">
       <div
         ref={cardRef}
-        className="w-[380px] overflow-hidden rounded-2xl bg-white shadow-lg"
+        className="w-95 overflow-hidden rounded-2xl bg-white shadow-lg"
         style={{ fontFamily: "var(--font-thai)" }}
       >
         <div className="flex items-center gap-2 bg-indigo-600 px-5 py-3 text-white">

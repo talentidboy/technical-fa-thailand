@@ -54,8 +54,8 @@ function EventIcons({
           A{assists > 1 && `×${assists}`}
         </span>
       )}
-      {yellow > 0 && <span className="h-3.5 w-2.5 rounded-[2px] bg-amber-400 shadow-sm" title="ใบเหลือง" />}
-      {(red > 0 || yellow > 1) && <span className="h-3.5 w-2.5 rounded-[2px] bg-red-500 shadow-sm" title="ใบแดง" />}
+      {yellow > 0 && <span className="h-3.5 w-2.5 rounded-xs bg-amber-400 shadow-sm" title="ใบเหลือง" />}
+      {(red > 0 || yellow > 1) && <span className="h-3.5 w-2.5 rounded-xs bg-red-500 shadow-sm" title="ใบแดง" />}
       {subIn !== undefined && (
         <span className="inline-flex items-center text-[11px] font-bold text-emerald-600" title="เปลี่ยนตัวเข้า">
           <ArrowUp className="h-3 w-3" />
@@ -212,10 +212,10 @@ export function MatchLineups({
         <span className="font-bold text-sky-600">A</span>
         <span className="-ml-3">แอสซิสต์</span>
         <span className="flex items-center gap-1">
-          <span className="h-3 w-2 rounded-[2px] bg-amber-400" /> ใบเหลือง
+          <span className="h-3 w-2 rounded-xs bg-amber-400" /> ใบเหลือง
         </span>
         <span className="flex items-center gap-1">
-          <span className="h-3 w-2 rounded-[2px] bg-red-500" /> ใบแดง
+          <span className="h-3 w-2 rounded-xs bg-red-500" /> ใบแดง
         </span>
         <span className="flex items-center gap-0.5 text-emerald-600">
           <ArrowUp className="h-3 w-3" /> <span className="text-slate-400">เปลี่ยนเข้า</span>

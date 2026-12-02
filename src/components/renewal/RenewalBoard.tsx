@@ -252,7 +252,7 @@ export function RenewalBoard({ rows, mode, nowIso }: { rows: RenewalRow[]; mode:
                 value={date}
                 max={today}
                 onChange={(e) => setDate(e.target.value)}
-                className="mt-1 block rounded-lg border-0 bg-white/10 px-3 py-2 text-sm text-white [color-scheme:dark] focus:ring-2 focus:ring-amber-300"
+                className="mt-1 block rounded-lg border-0 bg-white/10 px-3 py-2 text-sm text-white scheme-dark focus:ring-2 focus:ring-amber-300"
               />
             </label>
             <label className="text-xs text-indigo-200">

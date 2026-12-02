@@ -39,9 +39,9 @@ export function LicenceFan({ fixed = false }: { fixed?: boolean }) {
               <AfcMark tone="white" className="h-4" />
             </span>
             {/* ชิปบัตร */}
-            <span aria-hidden className="mt-5 grid h-8 w-11 grid-cols-3 gap-px overflow-hidden rounded-md bg-[#e3bb63] p-[3px] opacity-95">
+            <span aria-hidden className="mt-5 grid h-8 w-11 grid-cols-3 gap-px overflow-hidden rounded-md bg-[#e3bb63] p-0.75 opacity-95">
               {Array.from({ length: 6 }).map((_, j) => (
-                <span key={j} className="rounded-[2px] bg-[#c99b3b]" />
+                <span key={j} className="rounded-xs bg-[#c99b3b]" />
               ))}
             </span>
             <span className={`${display.className} mt-auto text-7xl font-semibold leading-none`}>{s.level}</span>

@@ -46,7 +46,7 @@ export function PlayerOfMatchCard({
       {player.jerseyNumber != null && (
         <span
           aria-hidden
-          className={`${display.className} pointer-events-none absolute -bottom-6 right-28 -z-10 select-none text-[11rem] leading-none text-white/[0.06] sm:right-52 sm:text-[14rem]`}
+          className={`${display.className} pointer-events-none absolute -bottom-6 right-28 -z-10 select-none text-[11rem] leading-none text-white/6 sm:right-52 sm:text-[14rem]`}
         >
           {player.jerseyNumber}
         </span>

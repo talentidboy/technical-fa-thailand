@@ -156,7 +156,7 @@ export function CriteriaExplorer({ initialLevel = "BRONZE", lockLevel = false }:
         </div>
       ) : (
         <div className="mt-6 overflow-x-auto rounded-2xl border border-slate-200 bg-white">
-          <table className="w-full min-w-[52rem] text-left text-sm">
+          <table className="w-full min-w-208 text-left text-sm">
             <thead>
               <tr className="bg-[#0b1220] text-white">
                 <th className="w-40 px-4 py-3 text-xs font-semibold">หัวข้อ</th>

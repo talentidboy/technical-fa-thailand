@@ -82,7 +82,7 @@ function Entry({ log, academies }: { log: HistoryLog; academies?: Map<number, st
   const academyName = typeof academyId === "number" ? academies?.get(academyId) : undefined;
   return (
     <li className="relative">
-      <span className={`absolute -left-[3.2rem] top-3 flex h-9 w-9 items-center justify-center rounded-full ring-4 ring-[#f4f8fc] ${removed ? "bg-red-50 text-red-600" : t.cls}`}>
+      <span className={`absolute left-[-3.2rem] top-3 flex h-9 w-9 items-center justify-center rounded-full ring-4 ring-[#f4f8fc] ${removed ? "bg-red-50 text-red-600" : t.cls}`}>
         <Icon className="h-4 w-4" />
       </span>
       <div className="rounded-2xl bg-white p-4 ring-1 ring-slate-200 sm:px-5">

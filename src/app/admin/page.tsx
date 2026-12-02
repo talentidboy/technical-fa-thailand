@@ -214,7 +214,7 @@ function SystemCard({ a, d, pending }: { a: AdminArea; d: Department; pending: n
 // เส้นสนามฟุตบอลจางๆ มุมขวาของแถบหัว (วงกลมกลางสนาม + เส้นแบ่งครึ่ง)
 function PitchLines() {
   return (
-    <svg aria-hidden viewBox="0 0 400 300" className="pointer-events-none absolute -right-24 top-1/2 h-[26rem] -translate-y-1/2 text-white/[0.06] sm:-right-10" fill="none" stroke="currentColor" strokeWidth="2">
+    <svg aria-hidden viewBox="0 0 400 300" className="pointer-events-none absolute -right-24 top-1/2 h-104 -translate-y-1/2 text-white/6 sm:-right-10" fill="none" stroke="currentColor" strokeWidth="2">
       <rect x="1" y="1" width="398" height="298" />
       <line x1="200" y1="1" x2="200" y2="299" />
       <circle cx="200" cy="150" r="58" />

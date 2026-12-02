@@ -78,7 +78,7 @@ export default async function G15MatchReportPage({ params }: { params: Promise<{
     ) : k === "assist" ? (
       <b className="text-sky-700">A</b>
     ) : k === "yellow" || k === "red" ? (
-      <span className={`inline-block h-2.5 w-[7px] rounded-[1px] align-[-1px] ${k === "red" ? "bg-red-600" : "bg-amber-400"}`} />
+      <span className={`inline-block h-2.5 w-1.75 rounded-[1px] align-[-1px] ${k === "red" ? "bg-red-600" : "bg-amber-400"}`} />
     ) : k === "out" ? (
       <b className="text-red-600">▼</b>
     ) : (
@@ -108,7 +108,7 @@ export default async function G15MatchReportPage({ params }: { params: Promise<{
 
   const th = "border border-slate-300 bg-slate-100 px-2 py-1 text-left font-semibold";
   const td = "border border-slate-300 px-2 py-1 align-top";
-  const tdc = "border border-slate-300 px-1.5 py-[2px] align-top leading-snug";
+  const tdc = "border border-slate-300 px-1.5 py-0.5 align-top leading-snug";
   const sectionTitle = "mb-1.5 mt-5 border-b-2 border-g15-700 pb-0.5 text-[12px] font-bold text-g15-800";
 
   const lineupTable = (teamId: number, teamLabel: string) => {

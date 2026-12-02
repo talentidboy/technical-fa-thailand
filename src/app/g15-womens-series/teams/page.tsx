@@ -153,7 +153,7 @@ export default async function G15TeamsPage({
                               <span className="rounded-full bg-white p-1.5 shadow-lg ring-4 ring-white transition-transform duration-300 group-hover:scale-105">
                                 <TeamBadge team={t} size="lg" />
                               </span>
-                              <h3 className="mt-3 line-clamp-2 min-h-[2.5rem] text-[13px] font-extrabold leading-snug text-g15-950 sm:min-h-[2.75rem] sm:text-[15px]">{t.name}</h3>
+                              <h3 className="mt-3 line-clamp-2 min-h-10 text-[13px] font-extrabold leading-snug text-g15-950 sm:min-h-11 sm:text-[15px]">{t.name}</h3>
                               {region && (
                                 <p className="mt-1 flex flex-wrap items-center justify-center gap-x-1 text-[11px] font-medium text-slate-500">
                                   <MapPin className="h-3 w-3 flex-none" />

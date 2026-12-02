@@ -37,11 +37,11 @@ export function NewsSection({ items }: { items: NewsItem[] }) {
           </div>
         ) : (
           <div className={`mt-8 grid gap-4 sm:mt-12 sm:gap-5 ${rest.length ? "lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]" : ""}`}>
-            <NewsCard item={lead} lead className="min-h-[24rem] sm:min-h-[32rem]" sizes="(min-width: 1024px) 60vw, 100vw" />
+            <NewsCard item={lead} lead className="min-h-96 sm:min-h-128" sizes="(min-width: 1024px) 60vw, 100vw" />
             {rest.length > 0 && (
               <div className="flex flex-col gap-4 sm:grid sm:grid-cols-2 sm:gap-5 lg:flex lg:flex-col">
                 {rest.map((item) => (
-                  <NewsCard key={item.id} item={item} className="min-h-[14rem] flex-1 lg:min-h-[9.5rem]" sizes="(min-width: 1024px) 35vw, (min-width: 640px) 50vw, 100vw" />
+                  <NewsCard key={item.id} item={item} className="min-h-56 flex-1 lg:min-h-38" sizes="(min-width: 1024px) 35vw, (min-width: 640px) 50vw, 100vw" />
                 ))}
               </div>
             )}

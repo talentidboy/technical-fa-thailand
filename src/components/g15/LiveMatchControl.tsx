@@ -415,11 +415,11 @@ export function LiveMatchControl({
         {/* ใบเหลือง / ใบแดง / เปลี่ยนตัว ของทีมนี้ */}
         <div className="flex flex-wrap justify-center gap-1.5">
           <button type="button" disabled={phase === "PRE"} onClick={() => open({ kind: "card", side, cardType: "YELLOW" })} className={`${actionBtn} bg-amber-400 text-amber-950 hover:bg-amber-300`}>
-            <span className="h-3.5 w-2.5 rounded-[2px] bg-amber-950/20 ring-1 ring-amber-950/30" />
+            <span className="h-3.5 w-2.5 rounded-xs bg-amber-950/20 ring-1 ring-amber-950/30" />
             ใบเหลือง
           </button>
           <button type="button" disabled={phase === "PRE"} onClick={() => open({ kind: "card", side, cardType: "RED" })} className={`${actionBtn} bg-red-600 text-white hover:bg-red-500`}>
-            <span className="h-3.5 w-2.5 rounded-[2px] bg-white/30 ring-1 ring-white/40" />
+            <span className="h-3.5 w-2.5 rounded-xs bg-white/30 ring-1 ring-white/40" />
             ใบแดง
           </button>
           <button type="button" disabled={phase === "PRE"} onClick={() => open({ kind: "sub", side })} className={`${actionBtn} bg-sky-500 text-white hover:bg-sky-400`}>
@@ -1118,7 +1118,7 @@ export function LiveMatchControl({
           }}
           className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/60 p-0 sm:items-center sm:p-4"
         >
-          <div className="flex max-h-[92vh] w-full max-w-[640px] flex-col rounded-t-2xl bg-white text-slate-900 shadow-2xl sm:rounded-xl">
+          <div className="flex max-h-[92vh] w-full max-w-160 flex-col rounded-t-2xl bg-white text-slate-900 shadow-2xl sm:rounded-xl">
             <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-5 py-3.5">
               <h3 className="flex items-center gap-2 text-base font-bold">{d.title}</h3>
               <button type="button" onClick={close} aria-label="ปิด" className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100">
@@ -1182,8 +1182,8 @@ export function LiveMatchControl({
           title: "ใบเหลือง / ใบแดง",
           icon: (
             <span className="flex gap-0.5">
-              <span className="h-4 w-3 rounded-[2px] bg-amber-400" />
-              <span className="h-4 w-3 rounded-[2px] bg-red-600" />
+              <span className="h-4 w-3 rounded-xs bg-amber-400" />
+              <span className="h-4 w-3 rounded-xs bg-red-600" />
             </span>
           ),
           tone: "bg-amber-50",

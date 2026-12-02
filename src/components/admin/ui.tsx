@@ -137,7 +137,7 @@ export function Stat({
 // แท็บแบบลิงก์ใต้หัวหน้า: เส้นใต้แท็บที่เปิดอยู่ (แบบเดียวกันทุกหมวด)
 export function Tabs({ tabs, active }: { tabs: { key: string; href: string; label: React.ReactNode; count?: number; alert?: boolean }[]; active: string }) {
   return (
-    <nav aria-label="แท็บ" className="-mb-px flex gap-5 overflow-x-auto border-b border-slate-200 [scrollbar-width:none]">
+    <nav aria-label="แท็บ" className="-mb-px flex gap-5 overflow-x-auto border-b border-slate-200 scrollbar-none">
       {tabs.map((t) => {
         const on = active === t.key;
         return (

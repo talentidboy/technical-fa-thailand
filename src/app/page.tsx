@@ -110,13 +110,13 @@ export default async function HomePage() {
       <HomeHeader user={headerUser} events={headerEvents} />
 
       {/* ===== ฮีโร่: ภาพอาคารสมาคมเต็มจอ (ภาพเดียว เปิดหน้าได้เร็ว) · ชื่อเว็บใหญ่ชิดล่างซ้าย · ขอบล่างโค้งวางบนพื้นหน้า ===== */}
-      <section className="relative isolate flex min-h-[88svh] overflow-hidden rounded-b-[2rem] bg-[#04223a] text-white sm:rounded-b-[3rem] lg:min-h-[100svh]">
+      <section className="relative isolate flex min-h-[88svh] overflow-hidden rounded-b-4xl bg-[#04223a] text-white sm:rounded-b-[3rem] lg:min-h-svh">
         <Image src={COVER_URL} alt="สำนักงานสมาคมกีฬาฟุตบอลแห่งประเทศไทย" fill priority sizes="100vw" className={`-z-30 object-cover object-[62%_40%] ${styles.kenburns}`} />
         {/* ซ้ายเข้มให้อ่านข้อความ · ขวาโปร่งให้เห็นป้ายอาคาร · บนเข้มเล็กน้อยให้เมนูอ่านง่าย · ล่างเข้มรองชื่อเว็บ */}
         <div className="absolute inset-0 -z-20 bg-linear-to-r from-[#04223a] via-[#04223a]/65 to-[#04223a]/5" />
         <div className="absolute inset-0 -z-20 bg-linear-to-t from-[#04223a] via-[#04223a]/25 via-45% to-[#04223a]/55" />
         {/* แสงทองจางๆ มุมล่างซ้าย ใต้ชื่อเว็บ */}
-        <div className="absolute -bottom-48 -left-32 -z-10 h-[30rem] w-[30rem] rounded-full bg-amber-400/15 blur-3xl sm:h-[40rem] sm:w-[40rem]" />
+        <div className="absolute -bottom-48 -left-32 -z-10 h-120 w-120 rounded-full bg-amber-400/15 blur-3xl sm:h-160 sm:w-160" />
 
         <div className="mx-auto flex w-full max-w-7xl flex-col justify-end px-4 pb-10 pt-32 sm:px-6 sm:pb-14 lg:pb-16">
           <p className={`${styles.rise} flex items-center gap-3 text-[13px] font-medium leading-relaxed text-white/75 sm:text-sm`} style={{ animationDelay: "40ms" }}>
@@ -173,9 +173,9 @@ export default async function HomePage() {
               {DEPARTMENTS.length} หมวดงานของฝ่ายเทคนิค เลือกหมวดที่ต้องการได้เลย — หมวดที่มีรูปกุญแจสำหรับเจ้าหน้าที่ ต้องเข้าสู่ระบบก่อนใช้งาน
             </p>
           </Reveal>
-          <div className="mt-8 grid grid-cols-2 gap-3 sm:mt-12 sm:gap-5 lg:auto-rows-[19rem] lg:grid-cols-4">
+          <div className="mt-8 grid grid-cols-2 gap-3 sm:mt-12 sm:gap-5 lg:auto-rows-76 lg:grid-cols-4">
             {DEPARTMENTS.map((d, i) => (
-              <Reveal key={d.key} delay={i * 70} className={`h-full lg:min-h-0 ${d.key === "coach" ? "min-h-[21rem] sm:min-h-[26rem]" : "min-h-[12.5rem] sm:min-h-[19rem]"} ${SPAN[d.key] ?? ""}`}>
+              <Reveal key={d.key} delay={i * 70} className={`h-full lg:min-h-0 ${d.key === "coach" ? "min-h-84 sm:min-h-104" : "min-h-50 sm:min-h-76"} ${SPAN[d.key] ?? ""}`}>
                 <DepartmentTile d={d} href={dept[d.key].href} locked={dept[d.key].locked} big={d.key === "coach"} extra={tileExtra[d.key]} />
               </Reveal>
             ))}
@@ -305,7 +305,7 @@ function DepartmentTile({ d, href, locked, big, extra }: { d: Department; href: 
             sizes={big ? "(min-width: 1024px) 50vw, 100vw" : "(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"}
             placeholder={typeof d.image === "string" ? "empty" : "blur"}
             style={d.imagePosition ? { objectPosition: d.imagePosition } : undefined}
-            className="object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-110"
+            className="object-cover transition-transform duration-1200 ease-out group-hover:scale-110"
           />
         ) : (
           <Icon className="absolute -right-6 -top-6 h-36 w-36 text-white/10" />

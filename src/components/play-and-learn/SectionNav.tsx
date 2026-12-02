@@ -29,7 +29,7 @@ export function SectionNav({ sections }: { sections: { id: string; label: string
 
   return (
     <nav aria-label="หัวข้อในหน้านี้" className="border-t border-pink-100/80">
-      <div ref={bar} className="mx-auto flex max-w-6xl gap-1.5 overflow-x-auto px-4 py-2 [scrollbar-width:none] sm:px-6">
+      <div ref={bar} className="mx-auto flex max-w-6xl gap-1.5 overflow-x-auto px-4 py-2 scrollbar-none sm:px-6">
         {sections.map(({ id, label }) => (
           <a
             key={id}

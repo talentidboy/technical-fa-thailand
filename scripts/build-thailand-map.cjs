@@ -56,7 +56,10 @@ function simplify(points, tol) {
     let max = 0, idx = -1;
     for (let i = a + 1; i < b; i++) {
       const d = Math.abs((bx - ax) * (ay - points[i][1]) - (ax - points[i][0]) * (by - ay)) / len;
-      if (d > max) (max = d), (idx = i);
+      if (d > max) {
+        max = d;
+        idx = i;
+      }
     }
     if (max > tol && idx > 0) {
       keep[idx] = 1;

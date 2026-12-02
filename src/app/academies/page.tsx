@@ -188,7 +188,7 @@ export default async function AcademiesPage({
 
             {/* เวทีแท่น: รัศมีแสงหมุนช้าด้านหลัง (ขยับสวนเมาส์) + แท่น (ขยับตามเมาส์) */}
             <div className="relative">
-              <div aria-hidden className="absolute left-1/2 top-1/2 -z-10 h-[52rem] w-[52rem] -translate-x-1/2 -translate-y-1/2">
+              <div aria-hidden className="absolute left-1/2 top-1/2 -z-10 h-208 w-208 -translate-x-1/2 -translate-y-1/2">
                 <div className={`${theme.far} h-full w-full`}>
                   <div className={`${theme.rays} h-full w-full rounded-full`} />
                 </div>
@@ -244,7 +244,7 @@ export default async function AcademiesPage({
                 <ul key={k} aria-hidden={k === 1} className="flex flex-none items-center gap-3 pr-3">
                   {ribbon.map((a) => (
                     <li key={a.id}>
-                      <Link href={`/academies/${a.id}`} tabIndex={k === 1 ? -1 : undefined} className="flex items-center gap-3 rounded-2xl bg-white/[0.06] py-2 pl-2 pr-5 transition-colors hover:bg-white/15">
+                      <Link href={`/academies/${a.id}`} tabIndex={k === 1 ? -1 : undefined} className="flex items-center gap-3 rounded-2xl bg-white/6 py-2 pl-2 pr-5 transition-colors hover:bg-white/15">
                         <AcademyCrest name={a.nameEn} logoUrl={a.logoUrl} level={a.level} size="sm" />
                         <span className="flex flex-col">
                           <span className="whitespace-nowrap text-sm font-semibold text-white">{a.nameEn}</span>

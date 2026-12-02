@@ -591,7 +591,7 @@ export default async function GrassrootsFootballPage({ searchParams }: { searchP
           </div>
 
           <div className="relative mx-auto w-full max-w-xl lg:mx-0">
-            <div className="-rotate-2 rounded-[1.75rem] border-[10px] border-white bg-white shadow-xl">
+            <div className="-rotate-2 rounded-[1.75rem] border-10 border-white bg-white shadow-xl">
               <div className="relative aspect-4/3 overflow-hidden rounded-[1.1rem]">
                 <Image src={grassrootsBg} alt={t.photoAlt} fill priority placeholder="blur" sizes="(min-width: 1024px) 36rem, 100vw" className="object-cover object-[45%_40%]" />
               </div>
@@ -624,7 +624,7 @@ export default async function GrassrootsFootballPage({ searchParams }: { searchP
             {t.pillars.map(([title, description], i) => (
               <li key={title}>
                 <Reveal delay={i * 90} className="h-full">
-                  <div className="flex h-full min-h-64 flex-col rounded-[1.5rem] p-7 transition-transform duration-300 hover:-rotate-1 hover:-translate-y-1" style={{ background: PILLAR_STYLE[i].bg, color: PILLAR_STYLE[i].fg }}>
+                  <div className="flex h-full min-h-64 flex-col rounded-3xl p-7 transition-transform duration-300 hover:-rotate-1 hover:-translate-y-1" style={{ background: PILLAR_STYLE[i].bg, color: PILLAR_STYLE[i].fg }}>
                     <span className={`${g} text-6xl font-semibold leading-none opacity-90`}>{String(i + 1).padStart(2, "0")}</span>
                     <h3 className={`${g} mt-auto pt-10 text-2xl font-semibold`}>{title}</h3>
                     <p className="mt-2 text-sm leading-relaxed opacity-90">{description}</p>
@@ -668,7 +668,7 @@ export default async function GrassrootsFootballPage({ searchParams }: { searchP
           </div>
 
           {/* ป้ายสกอร์ */}
-          <Reveal className="mt-10 overflow-hidden rounded-[1.5rem] bg-[#06331d] ring-1 ring-white/10">
+          <Reveal className="mt-10 overflow-hidden rounded-3xl bg-[#06331d] ring-1 ring-white/10">
             <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-5 py-8 text-center sm:px-10">
               {[
                 { label: t.players, total: players.total, m: players.male, f: players.female },

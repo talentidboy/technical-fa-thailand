@@ -169,7 +169,7 @@ export default async function CoachHomePage({
     <div className="space-y-8">
       {/* ===== ส่วนหัว: ทักทาย + บัตรใบอนุญาตดิจิทัล + ปุ่มลัด ===== */}
       <Reveal>
-        <section className="relative isolate overflow-hidden rounded-[2rem] bg-[#070b1f] p-6 text-white shadow-xl shadow-indigo-950/30 sm:p-8">
+        <section className="relative isolate overflow-hidden rounded-4xl bg-[#070b1f] p-6 text-white shadow-xl shadow-indigo-950/30 sm:p-8">
           <div className="absolute inset-x-0 top-0 h-1 animate-shimmer-slide bg-linear-to-r from-amber-600 via-amber-200 via-50% to-amber-600 bg-size-[200%_100%]" />
           <div aria-hidden className="absolute -left-24 -top-32 -z-10 h-96 w-96 rounded-full bg-indigo-600/40 blur-[100px]" />
           <div aria-hidden className="absolute -bottom-32 -right-16 -z-10 h-80 w-80 rounded-full bg-amber-400/20 blur-[100px]" />

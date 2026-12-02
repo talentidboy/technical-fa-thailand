@@ -51,8 +51,8 @@ function PathwayPyramid() {
         ))}
       </div>
       <div className="flex flex-col gap-1 text-[11px] font-semibold leading-tight">
-        <span className="flex h-[7.25rem] items-center rounded-lg border-l-4 border-[#0b1220] bg-slate-50 px-2 text-slate-600">มาตรฐาน AFC (ระดับเอเชีย)</span>
-        <span className="flex h-[7.25rem] items-center rounded-lg border-l-4 border-[#1e96dc] bg-[#e6f3fc] px-2 text-[#0b6cb0]">มาตรฐานสมาคมฯ (FAT) — เริ่มที่นี่</span>
+        <span className="flex h-29 items-center rounded-lg border-l-4 border-[#0b1220] bg-slate-50 px-2 text-slate-600">มาตรฐาน AFC (ระดับเอเชีย)</span>
+        <span className="flex h-29 items-center rounded-lg border-l-4 border-[#1e96dc] bg-[#e6f3fc] px-2 text-[#0b6cb0]">มาตรฐานสมาคมฯ (FAT) — เริ่มที่นี่</span>
       </div>
     </div>
   );
@@ -256,7 +256,7 @@ export function AcademyWelcome({ status }: { status: Status }) {
       body: (() => {
         return (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[40rem] text-sm">
+            <table className="w-full min-w-160 text-sm">
               <thead>
                 <tr>
                   <th className="w-[34%] pb-3 text-left text-xs font-semibold text-slate-500">ข้อกำหนดหลัก</th>
@@ -418,7 +418,7 @@ export function AcademyWelcome({ status }: { status: Status }) {
   const s = slides[step];
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#0b1220]/70 p-3 sm:p-6" onClick={manual ? () => setOpen(false) : undefined}>
+    <div className="fixed inset-0 z-100 flex items-center justify-center bg-[#0b1220]/70 p-3 sm:p-6" onClick={manual ? () => setOpen(false) : undefined}>
       <div
         role="dialog"
         aria-modal="true"
@@ -446,7 +446,7 @@ export function AcademyWelcome({ status }: { status: Status }) {
             )}
           </span>
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto px-6 py-6 sm:min-h-[26rem] sm:px-8">{s.body}</div>
+        <div className="min-h-0 flex-1 overflow-y-auto px-6 py-6 sm:min-h-104 sm:px-8">{s.body}</div>
         <div className="flex flex-none items-center justify-between gap-3 border-t border-slate-100 px-6 py-4 sm:px-8">
           <button
             type="button"

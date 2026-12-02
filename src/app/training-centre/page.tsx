@@ -83,7 +83,7 @@ export default async function TrainingCentrePage({
       {/* ===== ไวท์บอร์ดแทคติก ===== */}
       <section className="px-4 pb-16 pt-8 sm:px-6 lg:pt-12">
         <div className="mx-auto max-w-7xl">
-          <div className="relative rounded-2xl border-[10px] border-[#cfd6de] bg-[#fdfdfb] shadow-[0_40px_70px_-40px_rgb(15_23_42/0.45)] sm:border-[14px]">
+          <div className="relative rounded-2xl border-10 border-[#cfd6de] bg-[#fdfdfb] shadow-[0_40px_70px_-40px_rgb(15_23_42/0.45)] sm:border-14">
             <div className="grid grid-cols-1 gap-10 p-6 sm:p-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-12">
               <div className="flex flex-col">
                 <div className="flex items-center gap-4">
@@ -132,7 +132,7 @@ export default async function TrainingCentrePage({
               </div>
             </div>
             {/* รางวางปากกาใต้กระดาน */}
-            <div aria-hidden className="absolute -bottom-[22px] left-1/2 flex h-3 w-2/3 -translate-x-1/2 items-end justify-center gap-3 rounded-full bg-[#b8c1cb] sm:-bottom-[26px]">
+            <div aria-hidden className="absolute -bottom-5.5 left-1/2 flex h-3 w-2/3 -translate-x-1/2 items-end justify-center gap-3 rounded-full bg-[#b8c1cb] sm:-bottom-6.5">
               {["#1d4ed8", "#dc2626", "#111827"].map((c, i) => (
                 <span key={c} className="-mb-0.5 flex h-3 w-16 items-center rounded-full bg-white shadow" style={{ transform: `translateX(${(i - 1) * 6}px)` }}>
                   <span className="h-full w-4 rounded-l-full" style={{ background: c }} />
@@ -214,7 +214,7 @@ export default async function TrainingCentrePage({
           </div>
 
           {articles.length === 0 ? (
-            <div className="relative grid gap-6 rounded-2xl border-[8px] border-[#cfd6de] bg-[#fdfdfb] p-8 sm:p-10 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
+            <div className="relative grid gap-6 rounded-2xl border-8 border-[#cfd6de] bg-[#fdfdfb] p-8 sm:p-10 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
               <div>
                 <p className={`${m} -rotate-1 text-3xl text-[#1d4ed8]`}>ยังไม่มีบทความในหมวดนี้</p>
                 <p className="mt-3 max-w-lg text-sm leading-relaxed text-slate-500">อยู่ระหว่างการพัฒนา เร็วๆ นี้จะมีบทความวิเคราะห์เทคนิคเพิ่มเติม</p>
@@ -275,7 +275,7 @@ export default async function TrainingCentrePage({
                       className={`${styles.card} group flex flex-col overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-slate-200 transition-shadow hover:shadow-md`}
                     >
                       <span className="h-1.5" style={{ background: areaColor(article.area) }} />
-                      <div className="relative aspect-16/9 bg-[#111827]">
+                      <div className="relative aspect-video bg-[#111827]">
                         {article.coverImageUrl ? (
                           <Image
                             src={article.coverImageUrl}

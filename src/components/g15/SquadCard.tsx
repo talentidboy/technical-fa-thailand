@@ -23,15 +23,15 @@ export function SquadCard({
   const body = (
     <div className="group h-full overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-g15-900/15">
       <div
-        className={`relative aspect-[3/4] overflow-hidden ${
+        className={`relative aspect-3/4 overflow-hidden ${
           tone === "player"
             ? "bg-linear-to-b from-g15-400 via-g15-600 to-g15-900"
             : "bg-linear-to-b from-slate-400 via-g15-700 to-g15-950"
         }`}
       >
         {/* ลายเส้นทแยงจางๆ ให้พื้นไม่เรียบเกินไป */}
-        <div aria-hidden className="absolute -left-10 top-6 h-3 w-48 -rotate-[35deg] rounded-full bg-linear-to-r from-transparent via-pink-400/50 to-transparent" />
-        <div aria-hidden className="absolute -right-12 top-1/3 h-2 w-44 -rotate-[35deg] rounded-full bg-linear-to-r from-transparent via-cyan-300/40 to-transparent" />
+        <div aria-hidden className="absolute -left-10 top-6 h-3 w-48 rotate-[-35deg] rounded-full bg-linear-to-r from-transparent via-pink-400/50 to-transparent" />
+        <div aria-hidden className="absolute -right-12 top-1/3 h-2 w-44 rotate-[-35deg] rounded-full bg-linear-to-r from-transparent via-cyan-300/40 to-transparent" />
         {number != null && (
           <span className="absolute right-2 top-0 text-6xl font-black italic leading-none tracking-tighter text-white/85 drop-shadow-[0_2px_6px_rgba(0,0,0,0.25)] sm:text-7xl">
             {number}

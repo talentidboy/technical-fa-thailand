@@ -174,7 +174,7 @@ export function CoreProgramExplorer({ steps }: { steps: CoreStep[] }) {
       <div className="overflow-hidden rounded-xl bg-white ring-1 ring-slate-200">
         <p className="border-b border-slate-100 px-5 py-3 text-sm font-semibold text-slate-900">เปรียบเทียบทุกระดับ</p>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[34rem] text-sm">
+          <table className="w-full min-w-136 text-sm">
             <thead>
               <tr className="text-left text-xs text-slate-500">
                 <th className="px-5 py-2 font-medium">ระดับ</th>

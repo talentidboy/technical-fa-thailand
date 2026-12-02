@@ -238,7 +238,7 @@ export default async function G15MatchDetailPage({
       <section className="relative isolate overflow-hidden bg-linear-to-br from-g15-950 via-g15-900 to-g15-700 pb-8 pt-6 sm:pb-10 sm:pt-8">
         <div className="absolute inset-x-0 top-0 h-1.5 animate-shimmer-slide bg-linear-to-r from-amber-600 via-amber-200 via-50% to-amber-600 bg-size-[200%_100%]" />
         <HeroArt />
-        <div aria-hidden className="absolute left-1/2 top-1/3 -z-10 h-72 w-[42rem] -translate-x-1/2 rounded-full bg-g15-400/25 blur-3xl" />
+        <div aria-hidden className="absolute left-1/2 top-1/3 -z-10 h-72 w-2xl -translate-x-1/2 rounded-full bg-g15-400/25 blur-3xl" />
         <div className="mx-auto max-w-5xl px-5 sm:px-6">
           <h1 className="sr-only">
             {match.homeTeam.name} พบ {match.awayTeam.name} — G15 Women&apos;s Football Series

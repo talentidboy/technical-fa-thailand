@@ -39,7 +39,7 @@ export default async function NewsDetailPage({ params }: { params: Promise<{ id:
 
       {/* หัวข่าว */}
       <section className="relative isolate overflow-hidden bg-[#04223a] text-white">
-        <div className="absolute -right-40 -top-40 -z-10 h-[30rem] w-[30rem] rounded-full bg-amber-400/10 blur-3xl" />
+        <div className="absolute -right-40 -top-40 -z-10 h-120 w-120 rounded-full bg-amber-400/10 blur-3xl" />
         <div className={`mx-auto max-w-4xl px-4 pt-8 sm:px-6 sm:pt-12 ${hasImage ? "pb-36 sm:pb-52" : "pb-12 sm:pb-16"}`}>
           <Link href="/news" className="inline-flex min-h-10 items-center gap-1.5 text-sm font-medium text-white/60 transition-colors hover:text-white">
             <ArrowLeft className="h-4 w-4" />
@@ -61,7 +61,7 @@ export default async function NewsDetailPage({ params }: { params: Promise<{ id:
       {/* ภาพปก — วางคร่อมแถบหัวข่าว */}
       {hasImage && (
         <div className="mx-auto -mt-28 w-full max-w-5xl px-4 sm:-mt-40 sm:px-6">
-          <div className="relative aspect-16/9 overflow-hidden rounded-3xl bg-slate-200 shadow-[0_40px_80px_-40px_rgb(4_34_58/0.7)] ring-1 ring-black/5">
+          <div className="relative aspect-video overflow-hidden rounded-3xl bg-slate-200 shadow-[0_40px_80px_-40px_rgb(4_34_58/0.7)] ring-1 ring-black/5">
             <Image src={announcement.imageUrl!} alt={announcement.title} fill priority sizes="(min-width: 1024px) 64rem, 100vw" className="object-cover" />
           </div>
         </div>
@@ -96,7 +96,7 @@ export default async function NewsDetailPage({ params }: { params: Promise<{ id:
         {hashtags.length > 0 && (
           <ul className="mt-10 flex flex-wrap gap-2">
             {hashtags.map((t) => (
-              <li key={t} className="rounded-full bg-[#073c5e]/[0.06] px-3 py-1 text-xs font-semibold text-[#073c5e]">
+              <li key={t} className="rounded-full bg-[#073c5e]/6 px-3 py-1 text-xs font-semibold text-[#073c5e]">
                 {t}
               </li>
             ))}

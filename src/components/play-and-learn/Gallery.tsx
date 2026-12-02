@@ -60,7 +60,7 @@ export function Gallery({ photos }: { photos: GalleryPhoto[] }) {
         </div>
       )}
 
-      <div className="grid auto-rows-[130px] grid-cols-2 gap-3 sm:auto-rows-[170px] sm:grid-cols-4">
+      <div className="grid auto-rows-32.5 grid-cols-2 gap-3 sm:auto-rows-42.5 sm:grid-cols-4">
         {shown.map((p, i) => (
           <button
             key={`${album ?? "all"}-${p.id}`}

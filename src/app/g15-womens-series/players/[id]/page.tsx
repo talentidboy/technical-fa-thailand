@@ -107,7 +107,7 @@ export default async function G15PlayerPage({ params }: { params: Promise<{ id: 
           ชื่ออังกฤษเป็นหัวข้อหลัก (ใหญ่) ชื่อไทยรองลงมา; รูปนักกีฬายืนชิดขอบล่างฝั่งสนาม */}
       <section className="relative isolate overflow-hidden bg-[#efe9fb]">
         {/* w-full จำเป็น — aspect-ratio + min-h ทำให้กล่องขยายกว้างเกินจอบน iPad (ความกว้างถูกคำนวณจากความสูงขั้นต่ำ) */}
-        <div className="relative h-[20rem] w-full sm:h-auto sm:aspect-[3840/1120] sm:max-h-[36rem] sm:min-h-[22rem]">
+        <div className="relative h-80 w-full sm:h-auto sm:aspect-3840/1120 sm:max-h-144 sm:min-h-88">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/g15/player-profile-banner-v2.webp"
@@ -141,7 +141,7 @@ export default async function G15PlayerPage({ params }: { params: Promise<{ id: 
             </div>
 
             {/* รูปนักกีฬาฝั่งสนาม — ยืนชิดขอบล่าง เบอร์เสื้อยักษ์แบบเส้นขอบด้านหลัง */}
-            <div className="relative h-[11.5rem] w-[8.6rem] flex-none sm:mr-[5vw] sm:h-[88%] sm:w-[min(24vw,26rem)]">
+            <div className="relative h-46 w-[8.6rem] flex-none sm:mr-[5vw] sm:h-[88%] sm:w-[min(24vw,26rem)]">
               {player.jerseyNumber != null && (
                 <span
                   aria-hidden

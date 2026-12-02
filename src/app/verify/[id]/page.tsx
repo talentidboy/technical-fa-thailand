@@ -114,9 +114,9 @@ export default async function VerifyPage({ params }: { params: Promise<{ id: str
             <div className="flex items-center gap-4 px-5 py-5">
               {coach.photoUrl && !legacy ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={coach.photoUrl} alt={`รูปของ ${coachName(coach)}`} className="h-28 w-[5.5rem] flex-none rounded-lg object-cover ring-1 ring-slate-200" />
+                <img src={coach.photoUrl} alt={`รูปของ ${coachName(coach)}`} className="h-28 w-22 flex-none rounded-lg object-cover ring-1 ring-slate-200" />
               ) : (
-                <div className="flex h-28 w-[5.5rem] flex-none items-center justify-center rounded-lg bg-slate-100 text-3xl font-bold text-slate-400 ring-1 ring-slate-200">{coachInitial(coach)}</div>
+                <div className="flex h-28 w-22 flex-none items-center justify-center rounded-lg bg-slate-100 text-3xl font-bold text-slate-400 ring-1 ring-slate-200">{coachInitial(coach)}</div>
               )}
               <div className="min-w-0">
                 <p className="text-[11px] font-semibold text-slate-400">ผู้ถือใบอนุญาต</p>

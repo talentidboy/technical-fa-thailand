@@ -127,7 +127,7 @@ export function PlayerOfMatchPicker({
                           : `bg-white ring-slate-200 hover:ring-g15-400 ${p.starter ? "" : "opacity-80"}`
                       }`}
                     >
-                      <div className={`relative aspect-[3/4] w-full ${active ? "bg-g15-700" : "bg-g15-50"}`}>
+                      <div className={`relative aspect-3/4 w-full ${active ? "bg-g15-700" : "bg-g15-50"}`}>
                         {p.photoUrl ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img src={p.photoUrl} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover object-top" />

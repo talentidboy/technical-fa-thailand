@@ -88,7 +88,7 @@ function TieCard({ tie, variant }: { tie: BracketTie; variant: Variant }) {
   const title = variant === "final" ? "ชิงชนะเลิศ / Final" : variant === "third" ? "ชิงอันดับที่ 3 / 3rd Place" : "รอบรองชนะเลิศ / Semi-final";
   const body = (
     // กรอบไล่สี 2px รอบการ์ด (frame) + ตัวการ์ดด้านใน — ให้ขอบดูเป็นโลหะ ทอง/ม่วง/บรอนซ์ ตามรอบ
-    <div className={`rounded-2xl p-[2px] ${v.frame} ${v.shadow} transition-transform ${tie.matchId ? "hover:-translate-y-0.5" : ""}`}>
+    <div className={`rounded-2xl p-0.5 ${v.frame} ${v.shadow} transition-transform ${tie.matchId ? "hover:-translate-y-0.5" : ""}`}>
       <div className={`overflow-hidden rounded-[14px] ${v.inner}`}>
         <div className={`flex items-center justify-between gap-2 px-4 py-2.5 ${v.header}`}>
           <span className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider">

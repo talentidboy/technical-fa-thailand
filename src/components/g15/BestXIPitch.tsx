@@ -50,7 +50,7 @@ function PlayerCard({ pos, player }: { pos: string; player: BestXIPick["player"]
   }
   return (
     <Link href={`/g15-womens-series/players/${player.id}`} className={`${CARD_W} group block`}>
-      <div className="rounded-[1.6cqw] bg-linear-to-b from-white/70 via-white/25 to-white/10 p-[0.2cqw] shadow-[0_1.5cqw_3.5cqw_rgba(0,0,0,0.6)] transition-all duration-300 group-hover:-translate-y-[0.8cqw] group-hover:from-amber-200 group-hover:via-amber-400/60 group-hover:shadow-[0_2.5cqw_5cqw_rgba(0,0,0,0.6),0_0_3cqw_rgba(252,211,77,0.45)]">
+      <div className="rounded-[1.6cqw] bg-linear-to-b from-white/70 via-white/25 to-white/10 p-[0.2cqw] shadow-[0_1.5cqw_3.5cqw_rgba(0,0,0,0.6)] transition-all duration-300 group-hover:translate-y-[-0.8cqw] group-hover:from-amber-200 group-hover:via-amber-400/60 group-hover:shadow-[0_2.5cqw_5cqw_rgba(0,0,0,0.6),0_0_3cqw_rgba(252,211,77,0.45)]">
         <div className="relative overflow-hidden rounded-[1.45cqw] bg-linear-to-b from-[#3a1c78] via-[#1b0e40] to-[#0e0822]">
           {/* แสงหลังรูป + แสงวิ่งผ่านตอนชี้ */}
           <div aria-hidden className="pointer-events-none absolute left-1/2 top-[55%] h-[90%] w-[130%] -translate-x-1/2 -translate-y-1/2 bg-[radial-gradient(closest-side,rgba(251,191,36,0.35),transparent)]" />
@@ -102,10 +102,10 @@ export function BestXIPitch({ picks }: { picks: BestXIPick[] }) {
   const line = "border-white/20";
 
   return (
-    <div className="relative overflow-hidden rounded-[2rem] bg-[#04140f] shadow-2xl shadow-black/60 ring-1 ring-white/10">
+    <div className="relative overflow-hidden rounded-4xl bg-[#04140f] shadow-2xl shadow-black/60 ring-1 ring-white/10">
       <div className="@container relative aspect-[3/5.4] sm:aspect-[5/6.2]">
         {/* พื้นสนาม (เอียงเป็นมุมมองสามมิติ) */}
-        <div className="absolute inset-x-[-6%] -bottom-[2%] -top-[12%] origin-bottom [transform:perspective(1600px)_rotateX(10deg)]">
+        <div className="absolute inset-x-[-6%] bottom-[-2%] top-[-12%] origin-bottom transform-[perspective(1600px)_rotateX(10deg)]">
           <div className="absolute inset-0 bg-[repeating-linear-gradient(180deg,#0e5a43_0px,#0e5a43_9%,#0c4f3b_9%,#0c4f3b_18%)]" />
           <div className={`absolute inset-[5%] rounded-sm border-2 ${line}`} />
           <div className={`absolute inset-x-[5%] top-1/2 border-t-2 ${line}`} />
@@ -113,12 +113,12 @@ export function BestXIPitch({ picks }: { picks: BestXIPick[] }) {
           <div className="absolute left-1/2 top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/50" />
           <div className={`absolute left-1/2 top-[5%] h-[15%] w-[44%] -translate-x-1/2 border-2 border-t-0 ${line}`} />
           <div className={`absolute left-1/2 top-[5%] h-[6%] w-[20%] -translate-x-1/2 border-2 border-t-0 ${line}`} />
-          <div className="absolute left-1/2 top-[20%] aspect-[2/1] w-[16%] -translate-x-1/2 overflow-hidden">
+          <div className="absolute left-1/2 top-[20%] aspect-2/1 w-[16%] -translate-x-1/2 overflow-hidden">
             <div className={`absolute bottom-0 left-0 aspect-square w-full translate-y-1/2 rounded-full border-2 ${line}`} />
           </div>
           <div className={`absolute bottom-[5%] left-1/2 h-[15%] w-[44%] -translate-x-1/2 border-2 border-b-0 ${line}`} />
           <div className={`absolute bottom-[5%] left-1/2 h-[6%] w-[20%] -translate-x-1/2 border-2 border-b-0 ${line}`} />
-          <div className="absolute bottom-[20%] left-1/2 aspect-[2/1] w-[16%] -translate-x-1/2 overflow-hidden">
+          <div className="absolute bottom-[20%] left-1/2 aspect-2/1 w-[16%] -translate-x-1/2 overflow-hidden">
             <div className={`absolute left-0 top-0 aspect-square w-full -translate-y-1/2 rounded-full border-2 ${line}`} />
           </div>
         </div>

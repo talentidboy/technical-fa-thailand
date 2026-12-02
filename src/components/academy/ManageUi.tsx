@@ -132,7 +132,7 @@ export function Card({
 // แท็บแบบลิงก์ (เปลี่ยนหน้า): ปุ่มเม็ดยา · แท็บที่เปิดอยู่เป็นสีกรมท่า · ตัวเลขงานรอเป็นสีเหลือง
 export function TabLinks({ tabs, active }: { tabs: { key: string; href: string; label: string; count?: number; alert?: boolean }[]; active: string }) {
   return (
-    <nav aria-label="แท็บ" className="flex gap-1.5 overflow-x-auto [scrollbar-width:none]">
+    <nav aria-label="แท็บ" className="flex gap-1.5 overflow-x-auto scrollbar-none">
       {tabs.map((t) => {
         const on = active === t.key;
         return (

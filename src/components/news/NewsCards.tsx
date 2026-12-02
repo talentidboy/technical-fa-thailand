@@ -22,7 +22,7 @@ export function NewsCard({ item, lead = false, sizes, className = "", priority =
       className={`group relative isolate flex overflow-hidden rounded-3xl bg-[#073c5e] text-white shadow-[0_24px_48px_-30px_rgb(4_34_58/0.65)] ring-1 ring-black/5 ${className}`}
     >
       {item.imageUrl ? (
-        <Image src={item.imageUrl} alt="" fill sizes={sizes} priority={priority} className="-z-20 object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-105" />
+        <Image src={item.imageUrl} alt="" fill sizes={sizes} priority={priority} className="-z-20 object-cover transition-transform duration-1200 ease-out group-hover:scale-105" />
       ) : (
         <Megaphone className="absolute right-6 top-6 -z-20 h-24 w-24 text-white/10" />
       )}

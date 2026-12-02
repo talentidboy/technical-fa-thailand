@@ -38,7 +38,7 @@ export default async function PortalTeamPage({ params }: { params: Promise<{ id:
       </Link>
       <section className="relative isolate flex flex-wrap items-center gap-4 overflow-hidden rounded-3xl bg-[#1e96dc] p-6 text-[#0b1220]">
         <span aria-hidden className="absolute -right-12 -top-16 -z-10 h-48 w-48 rounded-full bg-white/15" />
-        <div className="min-w-[12rem] flex-1">
+        <div className="min-w-48 flex-1">
           <h1 className={`${academyPoster.className} text-3xl font-extrabold`}>{team.name}</h1>
           <p className="text-sm font-medium text-[#0b1220]/75">
             U{team.ageGroup} · {GENDERS[team.gender] ?? team.gender}

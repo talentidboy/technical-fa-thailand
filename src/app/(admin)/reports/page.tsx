@@ -40,7 +40,7 @@ function LevelTable({
   const grand = REPORT_LEVELS.reduce((s, l) => s + totals[l], 0);
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[640px] text-sm">
+      <table className="w-full min-w-160 text-sm">
         <thead className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-500">
           <tr>
             <th className="px-4 py-2.5 text-left">{head}</th>
@@ -249,7 +249,7 @@ export default async function TrainingReportPage({ searchParams }: { searchParam
           <p className="px-5 py-8 text-center text-sm text-slate-400">ยังไม่มีรุ่นอบรมในช่วงปีนี้</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[720px] text-sm">
+            <table className="w-full min-w-180 text-sm">
               <thead className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-500">
                 <tr>
                   <th className="px-4 py-2.5 text-left">รุ่น</th>

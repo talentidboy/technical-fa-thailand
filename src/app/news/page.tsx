@@ -22,7 +22,7 @@ export default async function NewsIndexPage() {
       <NewsHeader />
 
       <section className="relative isolate overflow-hidden bg-[#04223a] text-white">
-        <div className="absolute -left-40 -top-40 -z-10 h-[30rem] w-[30rem] rounded-full bg-amber-400/10 blur-3xl" />
+        <div className="absolute -left-40 -top-40 -z-10 h-120 w-120 rounded-full bg-amber-400/10 blur-3xl" />
         <div className={`mx-auto max-w-7xl px-4 pt-12 sm:px-6 sm:pt-16 ${lead ? "pb-40 sm:pb-48" : "pb-14 sm:pb-16"}`}>
           <p className="flex items-center gap-3 text-sm font-medium text-white/70">
             <span className="h-px w-10 flex-none bg-amber-300" />
@@ -45,7 +45,7 @@ export default async function NewsIndexPage() {
           ) : (
             <>
               {/* ข่าวล่าสุด — วางคร่อมแถบหัวหน้า */}
-              <NewsCard item={lead} lead priority className="-mt-28 min-h-[24rem] sm:-mt-36 sm:min-h-[30rem] lg:min-h-[34rem]" sizes="(min-width: 1280px) 80rem, 100vw" />
+              <NewsCard item={lead} lead priority className="-mt-28 min-h-96 sm:-mt-36 sm:min-h-120 lg:min-h-136" sizes="(min-width: 1280px) 80rem, 100vw" />
               {rest.length > 0 && (
                 <div className="mt-14 grid grid-cols-1 gap-x-6 gap-y-12 sm:mt-16 sm:grid-cols-2 lg:grid-cols-3">
                   {rest.map((item) => (

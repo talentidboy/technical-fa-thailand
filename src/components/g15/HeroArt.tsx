@@ -3,7 +3,7 @@
 const STREAKS = [
   { className: "-left-24 top-6 w-96", color: "via-pink-500" },
   { className: "left-1/3 -top-6 w-72", color: "via-cyan-400" },
-  { className: "-right-16 top-10 w-[28rem]", color: "via-fuchsia-500" },
+  { className: "-right-16 top-10 w-md", color: "via-fuchsia-500" },
   { className: "right-1/4 bottom-4 w-80", color: "via-cyan-400" },
   { className: "-left-10 bottom-0 w-64", color: "via-fuchsia-400" },
 ];
@@ -32,7 +32,7 @@ export function HeroArt() {
       {STREAKS.map((s, i) => (
         <div
           key={i}
-          className={`absolute h-3 -rotate-[35deg] rounded-full bg-linear-to-r from-transparent ${s.color} to-transparent opacity-50 blur-[1px] ${s.className}`}
+          className={`absolute h-3 rotate-[-35deg] rounded-full bg-linear-to-r from-transparent ${s.color} to-transparent opacity-50 blur-[1px] ${s.className}`}
         />
       ))}
       <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-fuchsia-500/20 blur-3xl" />

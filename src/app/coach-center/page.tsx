@@ -117,7 +117,7 @@ export default async function CoachCenterPage() {
       {/* ===== ฮีโร่: พื้นกรมท่า + ภาพการอบรมจางๆ + บัตรใบอนุญาต 5 ระดับ (กดบัตรแล้วเลื่อนไปที่ระดับนั้น) ===== */}
       <section className="relative isolate overflow-hidden bg-[#031a2c] text-white">
         <Image src={coachCentreBg} alt="" fill priority placeholder="blur" sizes="100vw" className="-z-20 object-cover object-[60%_30%] opacity-20 grayscale" />
-        <div className="absolute -left-40 -top-40 -z-10 h-[34rem] w-[34rem] rounded-full bg-[#e3bb63]/10 blur-3xl" />
+        <div className="absolute -left-40 -top-40 -z-10 h-136 w-136 rounded-full bg-[#e3bb63]/10 blur-3xl" />
         <div className="mx-auto grid max-w-7xl grid-cols-1 items-end gap-12 px-4 pb-14 pt-14 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,34rem)] lg:pb-20 lg:pt-24">
           <div>
             <p className="flex items-center gap-3 text-sm font-medium text-white/70">
@@ -293,7 +293,7 @@ export default async function CoachCenterPage() {
 
       {/* ===== ขั้นตอนการสมัคร + ปุ่มเริ่มต้น ===== */}
       <section id="how" className="relative isolate scroll-mt-16 overflow-hidden bg-[#031a2c] px-4 py-20 text-white sm:px-6 sm:py-24">
-        <div className="absolute -bottom-48 -right-40 -z-10 h-[34rem] w-[34rem] rounded-full bg-[#e3bb63]/10 blur-3xl" />
+        <div className="absolute -bottom-48 -right-40 -z-10 h-136 w-136 rounded-full bg-[#e3bb63]/10 blur-3xl" />
         <div className="mx-auto max-w-7xl">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <h2 className={`${h} text-4xl font-semibold sm:text-5xl`}>

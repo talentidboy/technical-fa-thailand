@@ -130,7 +130,7 @@ export function MatchTimeline({
     if (e.kind === "card")
       return (
         <span className="flex items-center gap-2">
-          <span className={`h-4 w-3 flex-none rounded-[2px] shadow-sm ${e.red ? "bg-red-500" : "bg-amber-400"}`} />
+          <span className={`h-4 w-3 flex-none rounded-xs shadow-sm ${e.red ? "bg-red-500" : "bg-amber-400"}`} />
           <span className="min-w-0">
             <span className="block truncate text-sm font-semibold text-slate-800">
               <No n={e.no} />

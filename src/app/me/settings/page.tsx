@@ -167,7 +167,7 @@ export default async function CoachSettingsPage({ searchParams }: { searchParams
                 { label: "หนังสือเดินทาง", value: maskId(coach.passportNumber) },
                 { label: "วันเกิด", value: formatDate(coach.dob) },
               ].map((r) => (
-                <div key={r.label} className="px-5 py-3.5 sm:px-6 sm:[&:nth-child(n+3)]:border-t sm:[&:nth-child(n+3)]:border-slate-100">
+                <div key={r.label} className="px-5 py-3.5 sm:px-6 sm:nth-[n+3]:border-t sm:nth-[n+3]:border-slate-100">
                   <dt className="text-xs text-slate-400">{r.label}</dt>
                   <dd className="mt-0.5 break-all font-semibold text-slate-800">{r.value}</dd>
                 </div>

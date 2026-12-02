@@ -12,7 +12,7 @@ export function GamesField({ name, id, initial }: { name: string; id: string; in
   const set = (i: number, patch: Partial<GameRow>) => setRows((r) => r.map((x, j) => (j === i ? { ...x, ...patch } : x)));
   const totals = new Map<string, number>();
   for (const r of rows) if (r.team && r.matches > 0) totals.set(`${r.team} ${r.gender}`, (totals.get(`${r.team} ${r.gender}`) ?? 0) + r.matches);
-  const cell = `${fieldClass} !px-2.5 !py-2`;
+  const cell = `${fieldClass} px-2.5! py-2!`;
 
   return (
     <div id={id} className="space-y-2">

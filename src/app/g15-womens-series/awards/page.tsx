@@ -207,7 +207,7 @@ function PlayerAwardCard({ def, rows, delay }: { def: AwardDef; rows: AwardRow[]
           <CardHeader def={def} ac={ac} />
         </div>
 
-        <div className={`relative mt-3 aspect-[5/4] overflow-hidden ${FADE_MASK}`}>
+        <div className={`relative mt-3 aspect-5/4 overflow-hidden ${FADE_MASK}`}>
           <div aria-hidden className={`absolute left-1/2 top-[60%] h-[125%] w-[125%] -translate-x-1/2 -translate-y-1/2 ${ac.glow} opacity-70 transition-opacity duration-500 group-hover:opacity-100`} />
           {w ? (
             <>
@@ -343,10 +343,10 @@ function MvpFeature({ mvps }: { mvps: Winner[] }) {
   const ac = ACCENT.MVP;
   const single = mvps.length === 1 ? mvps[0] : null;
   return (
-    <div className={`group relative overflow-hidden rounded-[2rem] ${CARD_BG} ring-1 ${mvps.length ? "ring-amber-300/25" : "ring-white/10"}`}>
+    <div className={`group relative overflow-hidden rounded-4xl ${CARD_BG} ring-1 ${mvps.length ? "ring-amber-300/25" : "ring-white/10"}`}>
       <div aria-hidden className={`h-1 bg-linear-to-r ${ac.bar}`} />
-      <div aria-hidden className="pointer-events-none absolute -left-40 top-0 h-[38rem] w-[38rem] bg-[radial-gradient(closest-side,rgba(251,191,36,0.3),transparent)]" />
-      <div aria-hidden className="pointer-events-none absolute -bottom-48 -right-40 h-[34rem] w-[34rem] bg-[radial-gradient(closest-side,rgba(147,51,234,0.35),transparent)]" />
+      <div aria-hidden className="pointer-events-none absolute -left-40 top-0 h-152 w-152 bg-[radial-gradient(closest-side,rgba(251,191,36,0.3),transparent)]" />
+      <div aria-hidden className="pointer-events-none absolute -bottom-48 -right-40 h-136 w-136 bg-[radial-gradient(closest-side,rgba(147,51,234,0.35),transparent)]" />
 
       {mvps.length === 0 ? (
         <div className="relative flex flex-col items-center px-6 py-20 text-center">
@@ -361,7 +361,7 @@ function MvpFeature({ mvps }: { mvps: Winner[] }) {
       ) : (
         <div className={`relative grid ${single ? "md:grid-cols-[1fr_1.05fr] md:items-center" : ""}`}>
           {/* เวทีรูป */}
-          <div className="relative h-[22rem] sm:h-[28rem]">
+          <div className="relative h-88 sm:h-112">
             <span
               aria-hidden
               className={`${heavy.className} absolute inset-x-0 top-2 select-none text-center text-[9rem] font-black leading-none tracking-tighter text-white/6 sm:text-[13rem]`}
@@ -369,7 +369,7 @@ function MvpFeature({ mvps }: { mvps: Winner[] }) {
               MVP
             </span>
             <div aria-hidden className={`absolute bottom-[-30%] left-1/2 h-[110%] w-[110%] -translate-x-1/2 ${ac.glow}`} />
-            <div className={`absolute inset-0 flex justify-center ${FADE_MASK} ${single ? "md:[mask-image:none]" : ""}`}>
+            <div className={`absolute inset-0 flex justify-center ${FADE_MASK} ${single ? "md:mask-none" : ""}`}>
               {mvps.map((x) => (
                 <div key={x.href ?? x.name} className={`relative h-full ${single ? "w-full" : "w-1/2 max-w-sm"}`}>
                   <Bust w={x} h={single ? "h-[104%]" : "h-[96%]"} />
@@ -535,9 +535,9 @@ export default async function G15AwardsPage() {
 
       {/* ===== HERO — โทนมืดทันสมัย: แสงฟุ้งสีแบรนด์ + ตารางจาง ๆ, หัวข้อชิดซ้าย, การ์ดกระจกด้านขวา ===== */}
       <section className="relative isolate overflow-hidden">
-        <div aria-hidden className="absolute -left-40 -top-48 -z-10 h-[34rem] w-[34rem] rounded-full bg-fuchsia-600/30 blur-[120px]" />
-        <div aria-hidden className="absolute -right-40 top-0 -z-10 h-[32rem] w-[32rem] rounded-full bg-indigo-600/35 blur-[120px]" />
-        <div aria-hidden className="absolute -bottom-56 left-1/3 -z-10 h-[28rem] w-[28rem] rounded-full bg-amber-400/15 blur-[120px]" />
+        <div aria-hidden className="absolute -left-40 -top-48 -z-10 h-136 w-136 rounded-full bg-fuchsia-600/30 blur-[120px]" />
+        <div aria-hidden className="absolute -right-40 top-0 -z-10 h-128 w-lg rounded-full bg-indigo-600/35 blur-[120px]" />
+        <div aria-hidden className="absolute -bottom-56 left-1/3 -z-10 h-112 w-md rounded-full bg-amber-400/15 blur-[120px]" />
         <div
           aria-hidden
           className="absolute inset-0 -z-10 bg-[linear-gradient(rgba(255,255,255,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.05)_1px,transparent_1px)] bg-size-[56px_56px] mask-[radial-gradient(ellipse_at_center,black_25%,transparent_75%)]"
@@ -583,7 +583,7 @@ export default async function G15AwardsPage() {
 
           {/* การ์ดกระจก: ก่อนประกาศ = นัดชิง + นับถอยหลัง, ประกาศแล้ว = ทีมแชมป์ + ผลนัดชิง */}
           <div className="relative">
-            <div aria-hidden className="absolute -inset-4 -z-10 rounded-[2rem] bg-linear-to-br from-fuchsia-500/20 via-transparent to-amber-400/20 blur-2xl" />
+            <div aria-hidden className="absolute -inset-4 -z-10 rounded-4xl bg-linear-to-br from-fuchsia-500/20 via-transparent to-amber-400/20 blur-2xl" />
             <div className="rounded-3xl bg-linear-to-br from-white/25 via-white/5 to-white/10 p-px">
               <div className="rounded-[calc(1.5rem-1px)] bg-[#120a28]/85 p-6 backdrop-blur-xl sm:p-8">
                 {champion ? (
