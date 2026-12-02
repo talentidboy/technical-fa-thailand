@@ -23,9 +23,23 @@
   }
 }
 
+/* ปุ่มเลื่อนลงในฮีโร่: เส้นทองไหลลงในราง วนช้าๆ */
+.scrollCue {
+  animation: scrollCue 2.4s cubic-bezier(0.6, 0, 0.2, 1) infinite;
+}
+@keyframes scrollCue {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(250%);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .kenburns,
-  .rise {
+  .rise,
+  .scrollCue {
     animation: none;
   }
 }

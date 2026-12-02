@@ -57,10 +57,15 @@ export function HomeHeader({ user, events }: { user: HeaderUser | null; events: 
       className={`fixed inset-x-0 top-0 z-40 transition-[background-color,box-shadow] duration-300 ${light ? "bg-white/90 shadow-[0_1px_0_rgb(15_23_42/0.06),0_12px_32px_-20px_rgb(4_34_58/0.45)] backdrop-blur-lg" : "bg-transparent"}`}
     >
       <div className="h-0.5 bg-linear-to-r from-amber-500 via-amber-300 to-amber-500" />
-      {/* โลโก้อย่างเดียว (ชื่อเว็บตัวใหญ่อยู่ในฮีโร่แล้ว) · แถบสูงบนภาพฮีโร่ แล้วหดลงเมื่อเลื่อน */}
+      {/* โลโก้ + ชื่อฝ่าย · แถบสูงบนภาพฮีโร่ แล้วหดลงเมื่อเลื่อน */}
       <div className={`mx-auto flex max-w-7xl items-center px-4 transition-[height] duration-300 sm:px-6 ${light ? "h-16" : "h-20"}`}>
-        <Link href="/" aria-label="FA Thailand Technical — หน้าแรก" className="flex flex-none items-center" onClick={() => setOpen(null)}>
+        <Link href="/" aria-label="FA Thailand Technical — หน้าแรก" className="flex flex-none items-center gap-3" onClick={() => setOpen(null)}>
           <BrandLogo tone={light ? "navy" : "white"} className={`transition-[height] duration-300 ${light ? "h-9" : "h-11"}`} priority />
+          <span className={`hidden h-8 w-px transition-colors duration-300 sm:block ${light ? "bg-slate-200" : "bg-white/25"}`} />
+          <span className={`hidden leading-tight transition-colors duration-300 sm:block ${light ? "text-[#073c5e]" : "text-white"}`}>
+            <span className={`${display.className} block text-base font-semibold`}>Technical</span>
+            <span className={`block text-[11px] ${light ? "text-slate-500" : "text-white/70"}`}>ฝ่ายเทคนิค สมาคมฯ</span>
+          </span>
         </Link>
 
         <div className="flex-1" />

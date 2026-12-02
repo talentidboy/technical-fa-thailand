@@ -7,7 +7,6 @@ import { getCurrentUser } from "@/lib/auth";
 import { showPublicly } from "@/lib/academy";
 import { ThailandMap } from "@/components/academy/ThailandMap";
 import academyTheme from "@/components/academy/public.module.css";
-import { ROUND_FINAL, matchWinnerId } from "@/lib/g15-stage";
 import { loadAcademies } from "@/lib/academy-data";
 import { COVER_URL } from "@/lib/brand";
 import { getGrassroots } from "@/lib/grassroots";
@@ -16,14 +15,11 @@ import { NewsSection } from "@/components/NewsSection";
 import { ProvinceMap, provinceName } from "@/components/ProvinceMap";
 import { HomeHeader } from "@/components/home/HomeHeader";
 import { DEPARTMENTS, departmentHref, type Department } from "@/components/home/departments";
-import type { G15Board } from "@/components/home/types";
-import { HeroUpdates } from "@/components/home/HeroUpdates";
 import tile from "@/components/home/showcase.module.css";
-import { CountUp } from "@/components/play-and-learn/CountUp";
 import { Reveal } from "@/components/g15/Reveal";
 import { display } from "@/components/fonts";
 import styles from "./home.module.css";
-import { ArrowDown, ArrowRight, ArrowUpRight, Lock, Mail, MapPin } from "lucide-react";
+import { ArrowDown, ArrowRight, Lock, Mail, MapPin } from "lucide-react";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({ description: "ฝ่ายเทคนิค สมาคมกีฬาฟุตบอลแห่งประเทศไทย ในพระบรมราชูปถัมภ์ — พัฒนาผู้ฝึกสอน อคาเดมี และนักฟุตบอลเยาวชนไทย", path: "/" });
@@ -54,11 +50,6 @@ const SPAN: Record<string, string> = {
   data: "col-span-2",
 };
 
-// นัด G15 ที่นาฬิกาเกมกำลังเดิน
-const LIVE_PHASES = ["FIRST_HALF", "HALF_TIME", "SECOND_HALF", "PENALTIES"];
-const TEAM = { select: { name: true, logoUrl: true, groupName: true } };
-const TEAMS = { homeTeam: TEAM, awayTeam: TEAM };
-
 export default async function HomePage() {
   const user = await getCurrentUser();
   if (user?.role === "COACH") redirect("/me");
@@ -66,26 +57,16 @@ export default async function HomePage() {
   // ปัดเป็นนาที: เงื่อนไขที่มีเวลาจะเหมือนกันทั้งนาที → ตัวเก็บผลซ้ำ (publicDb) ใช้ผลเดิมได้
   const now = minuteNow();
 
-  const [announcements, events, coachTotal, licensedCoaches, academies, g15Teams, g15Played, byProvince, articleAreas, sessions, g15Live, g15Last, g15Next] = await Promise.all([
+  const [announcements, events, coachTotal, academies, g15Teams, g15Played, byProvince, articleAreas] = await Promise.all([
     prisma.announcement.findMany({ orderBy: { createdAt: "desc" }, take: 6 }),
     isStaff ? prisma.event.findMany({ where: { endDate: { gte: now } }, orderBy: { startDate: "asc" }, take: 6 }) : Promise.resolve([]),
     // นิยามเดียวทุกหน้า (หน้าแรก · ศูนย์อบรม · แดชบอร์ด) = ผู้ฝึกสอนที่มีใบอนุญาตอย่างน้อย 1 ใบ — เดิมแต่ละหน้านับต่างกัน (8,121 / 8,118 / 8,115)
     prisma.coach.count({ where: { licenseRecords: { some: {} } } }),
-    prisma.coach.count({ where: { licenseRecords: { some: { OR: [{ expireDate: null }, { expireDate: { gte: now } }] } } } }),
     loadAcademies(now, prisma),
     prisma.g15Team.count(),
     prisma.g15Match.count({ where: { status: "FINISHED" } }),
     prisma.coach.groupBy({ by: ["provinceCode"], where: { provinceCode: { not: null }, licenseRecords: { some: {} } }, _count: { _all: true } }),
     prisma.trainingArticle.groupBy({ by: ["area"], _count: { _all: true } }),
-    prisma.courseSession.findMany({
-      where: { status: "OPEN", OR: [{ applicationDeadline: null }, { applicationDeadline: { gte: now } }] },
-      include: { course: { select: { title: true } } },
-      orderBy: [{ startDate: { sort: "asc", nulls: "last" } }, { id: "asc" }],
-      take: 4,
-    }),
-    prisma.g15Match.findFirst({ where: { clockPhase: { in: LIVE_PHASES } }, include: TEAMS, orderBy: { matchDate: "desc" } }),
-    prisma.g15Match.findFirst({ where: { status: "FINISHED" }, include: TEAMS, orderBy: [{ matchDate: { sort: "desc", nulls: "last" } }, { id: "desc" }] }),
-    prisma.g15Match.findFirst({ where: { status: "SCHEDULED", matchDate: { gte: now } }, include: TEAMS, orderBy: { matchDate: "asc" } }),
   ]);
   // สถิติฟุตบอลรากหญ้าปีล่าสุด
   const grassroots = getGrassroots().report;
@@ -94,34 +75,6 @@ export default async function HomePage() {
   const loggedIn = !!user;
   const dept = Object.fromEntries(DEPARTMENTS.map((d) => [d.key, { href: departmentHref(d, loggedIn), locked: !d.public && !loggedIn }]));
   const articleTotal = articleAreas.reduce((n, a) => n + a._count._all, 0);
-  const heroSessions = sessions.map((x) => ({
-    id: x.id,
-    course: x.course.title,
-    name: x.name,
-    venue: x.venue,
-    start: x.startDate,
-    daysLeft: x.applicationDeadline ? Math.ceil((x.applicationDeadline.getTime() - now.getTime()) / 86_400_000) : null,
-  }));
-
-  // กระดานสกอร์ G15: กำลังแข่ง → แชมป์ (จบนัดชิงแล้ว) → นัดถัดไป → ผลล่าสุด
-  const featured = g15Live ?? (g15Last?.round === ROUND_FINAL ? g15Last : (g15Next ?? g15Last));
-  const winner = featured ? matchWinnerId(featured) : null;
-  const g15Board: G15Board = featured
-    ? {
-        mode: featured === g15Live ? "live" : featured.status === "FINISHED" ? (featured.round === ROUND_FINAL ? "champion" : "result") : "next",
-        id: featured.id,
-        round: featured.round,
-        date: featured.matchDate,
-        home: featured.homeTeam,
-        away: featured.awayTeam,
-        homeScore: featured.homeScore,
-        awayScore: featured.awayScore,
-        homePenalty: featured.homePenalty,
-        awayPenalty: featured.awayPenalty,
-        champion: winner === featured.homeTeamId ? featured.homeTeam : winner === featured.awayTeamId ? featured.awayTeam : null,
-      }
-    : { mode: "none" };
-
   // ตัวเลขเด่นบนการ์ดหมวดงาน
   const tileExtra: Record<string, string> = {
     coach: `${coachTotal.toLocaleString("en-US")} ผู้ฝึกสอนที่มีใบอนุญาต`,
@@ -157,77 +110,56 @@ export default async function HomePage() {
     imageUrl: a.imageUrl,
     date: a.createdAt.toLocaleDateString("th-TH", { ...TZ, year: "numeric", month: "long", day: "numeric" }),
   }));
-  const stats = [
-    { n: coachTotal, label: "ผู้ฝึกสอนที่มีใบอนุญาต", href: "/coach-center" },
-    { n: licensedCoaches, label: "ผู้ฝึกสอนที่ใบอนุญาตยังมีผล", href: "/coach-center" },
-    { n: academyCount, label: "อคาเดมีที่ได้รับการรับรอง", href: "/academies" },
-    { n: g15Teams, label: "ทีมใน G15 Women's Series", href: "/g15-womens-series" },
-  ];
 
   return (
     <div className="min-h-screen bg-[#f5f4f0] text-slate-900">
       <HomeHeader user={headerUser} events={headerEvents} />
 
-      {/* ===== ฮีโร่: ภาพอาคารสมาคมภาพเดียว (โหลดภาพเดียว เปิดหน้าได้เร็ว) + หัวข้อใหญ่ + การ์ดอัปเดตล่าสุด ===== */}
-      <section className="relative isolate flex min-h-[92svh] items-center overflow-hidden bg-[#04223a] pb-40 pt-28 text-white lg:min-h-[100svh]">
-        <Image src={COVER_URL} alt="สำนักงานสมาคมกีฬาฟุตบอลแห่งประเทศไทย" fill priority sizes="100vw" className={`-z-30 object-cover object-[60%_40%] ${styles.kenburns}`} />
-        {/* ซ้ายเข้มให้อ่านข้อความได้ · ขวาโปร่งให้เห็นอาคาร · บนเข้มเล็กน้อยให้เมนูอ่านง่าย · ล่างกลืนเข้าการ์ดตัวเลข */}
-        <div className="absolute inset-0 -z-10 bg-linear-to-r from-[#04223a] via-[#04223a]/75 to-[#04223a]/10" />
-        <div className="absolute inset-0 -z-10 bg-linear-to-b from-[#04223a]/70 via-transparent via-30% to-[#04223a]" />
+      {/* ===== ฮีโร่: ภาพอาคารสมาคมเต็มจอ (ภาพเดียว เปิดหน้าได้เร็ว) · ชื่อเว็บใหญ่ชิดล่างซ้าย · ขอบล่างโค้งวางบนพื้นหน้า ===== */}
+      <section className="relative isolate flex min-h-[88svh] overflow-hidden rounded-b-[2rem] bg-[#04223a] text-white sm:rounded-b-[3rem] lg:min-h-[100svh]">
+        <Image src={COVER_URL} alt="สำนักงานสมาคมกีฬาฟุตบอลแห่งประเทศไทย" fill priority sizes="100vw" className={`-z-30 object-cover object-[62%_40%] ${styles.kenburns}`} />
+        {/* ซ้ายเข้มให้อ่านข้อความ · ขวาโปร่งให้เห็นป้ายอาคาร · บนเข้มเล็กน้อยให้เมนูอ่านง่าย · ล่างเข้มรองชื่อเว็บ */}
+        <div className="absolute inset-0 -z-20 bg-linear-to-r from-[#04223a] via-[#04223a]/65 to-[#04223a]/5" />
+        <div className="absolute inset-0 -z-20 bg-linear-to-t from-[#04223a] via-[#04223a]/25 via-45% to-[#04223a]/55" />
+        {/* แสงทองจางๆ มุมล่างซ้าย ใต้ชื่อเว็บ */}
+        <div className="absolute -bottom-48 -left-32 -z-10 h-[30rem] w-[30rem] rounded-full bg-amber-400/15 blur-3xl sm:h-[40rem] sm:w-[40rem]" />
 
-        {/* ซ้าย: ชื่อ + คำอธิบาย + ปุ่ม · ขวา (มือถืออยู่ใต้ปุ่ม): การ์ดอัปเดตล่าสุด */}
-        <div className="mx-auto grid w-full max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_24rem] xl:gap-16">
-          <div>
-            <h1 className={`${h} text-[3.25rem] font-semibold leading-[0.95] tracking-tight sm:text-7xl xl:text-8xl`}>
-              <span className={`${styles.rise} block`} style={{ animationDelay: "60ms" }}>
-                FA Thailand
-              </span>
-              <span className={`${styles.rise} block text-amber-300`} style={{ animationDelay: "120ms" }}>
-                Technical
-              </span>
-            </h1>
-            <p className={`${styles.rise} mt-6 max-w-xl text-[15px] leading-relaxed text-white/80 sm:mt-8 sm:text-lg`} style={{ animationDelay: "180ms" }}>
-              ฝ่ายเทคนิค สมาคมกีฬาฟุตบอลแห่งประเทศไทย ในพระบรมราชูปถัมภ์
-              <span className="mt-1 block font-semibold text-white">พัฒนาผู้ฝึกสอน อคาเดมี และนักฟุตบอลเยาวชนไทย</span>
-            </p>
-            <div className={`${styles.rise} mt-7 flex gap-2.5 sm:mt-9 sm:gap-3`} style={{ animationDelay: "240ms" }}>
-              <a href="#departments" className="inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-lg bg-amber-400 px-4 text-[13px] font-semibold text-[#073c5e] transition-colors hover:bg-amber-300 sm:min-h-12 sm:px-7 sm:text-sm">
-                สำรวจหมวดงาน
-                <ArrowDown className="h-4 w-4" />
-              </a>
-              <Link href="/courses" className="inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-lg bg-white/10 px-4 text-[13px] font-semibold text-white ring-1 ring-white/30 transition-colors hover:bg-white/20 sm:min-h-12 sm:px-7 sm:text-sm">
-                หลักสูตรอบรมผู้ฝึกสอน
-                <ArrowRight className="h-4 w-4" />
-              </Link>
+        <div className="mx-auto flex w-full max-w-7xl flex-col justify-end px-4 pb-10 pt-32 sm:px-6 sm:pb-14 lg:pb-16">
+          <p className={`${styles.rise} flex items-center gap-3 text-[13px] font-medium leading-relaxed text-white/75 sm:text-sm`} style={{ animationDelay: "40ms" }}>
+            <span className="h-px w-8 flex-none bg-amber-300 sm:w-12" />
+            ฝ่ายเทคนิค สมาคมกีฬาฟุตบอลแห่งประเทศไทย ในพระบรมราชูปถัมภ์
+          </p>
+          <h1 className={`${h} mt-4 text-[3.4rem] font-semibold leading-[0.92] tracking-tight sm:mt-6 sm:text-8xl xl:text-[8.5rem]`}>
+            <span className={`${styles.rise} block`} style={{ animationDelay: "100ms" }}>
+              FA Thailand
+            </span>
+            <span className={`${styles.rise} block text-amber-300`} style={{ animationDelay: "160ms" }}>
+              Technical
+            </span>
+          </h1>
+
+          {/* แถวล่าง: คำอธิบาย + ปุ่ม · ขวาสุด (จอใหญ่) เส้นชวนเลื่อนลง */}
+          <div className="mt-8 flex items-end justify-between gap-8 border-t border-white/15 pt-6 sm:mt-12 sm:pt-8">
+            <div className={`${styles.rise} flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-10`} style={{ animationDelay: "220ms" }}>
+              <p className="max-w-sm text-lg font-semibold leading-snug sm:text-xl">พัฒนาผู้ฝึกสอน อคาเดมี และนักฟุตบอลเยาวชนไทย</p>
+              <div className="flex gap-2.5 sm:gap-3">
+                <a href="#departments" className="inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full bg-amber-400 px-5 text-[13px] font-semibold text-[#073c5e] shadow-[0_12px_30px_-12px_rgb(251_191_36/0.7)] transition-colors hover:bg-amber-300 sm:min-h-12 sm:px-7 sm:text-sm">
+                  สำรวจหมวดงาน
+                  <ArrowDown className="h-4 w-4" />
+                </a>
+                <Link href="/courses" className="inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full bg-white/10 px-5 text-[13px] font-semibold text-white ring-1 ring-white/30 backdrop-blur-md transition-colors hover:bg-white/20 sm:min-h-12 sm:px-7 sm:text-sm">
+                  หลักสูตรอบรมผู้ฝึกสอน
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
             </div>
+            <a href="#departments" aria-label="เลื่อนลงไปที่หมวดงาน" className={`${styles.rise} hidden flex-none items-center gap-4 text-sm font-medium text-white/60 transition-colors hover:text-white lg:flex`} style={{ animationDelay: "300ms" }}>
+              เลื่อนลงเพื่อสำรวจ
+              <span className="relative h-14 w-px overflow-hidden bg-white/20">
+                <span className={`${styles.scrollCue} absolute inset-x-0 top-0 h-1/3 bg-amber-300`} />
+              </span>
+            </a>
           </div>
-
-          <div className={styles.rise} style={{ animationDelay: "300ms" }}>
-            <HeroUpdates
-              board={g15Board}
-              session={heroSessions[0] ?? null}
-              news={announcements[0] ? { id: announcements[0].id, title: announcements[0].title, imageUrl: announcements[0].imageUrl, date: announcements[0].createdAt } : null}
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* ===== ตัวเลขจริงจากระบบ ===== */}
-      <section aria-label="ตัวเลขสำคัญ" className="relative z-10 -mt-20 px-4 sm:px-6">
-        {/* มือถือ 2×2 (เดิม 4 ช่องในจอ 390px คำไทยถูกหักเป็น 3 บรรทัด) · จอใหญ่ 4 ช่อง */}
-        <div className="mx-auto grid max-w-7xl grid-cols-2 overflow-hidden rounded-2xl bg-white shadow-[0_30px_60px_-30px_rgb(4_34_58/0.45)] ring-1 ring-black/5 sm:grid-cols-4">
-          {stats.map((s, i) => (
-            <Link key={s.label} href={s.href} className={`group relative border-slate-100 px-4 pb-4 pt-5 transition-colors hover:bg-[#f5f4f0] sm:p-8 ${i % 2 ? "border-l" : i ? "sm:border-l" : ""} ${i >= 2 ? "border-t sm:border-t-0" : ""}`}>
-              <span className="absolute left-4 top-0 h-1 w-6 rounded-b-full bg-amber-400 transition-[width] duration-300 group-hover:w-20 sm:left-8 sm:w-10" />
-              <p className={`${h} text-2xl font-semibold text-[#073c5e] sm:text-5xl`}>
-                <CountUp value={s.n.toLocaleString("en-US")} />
-              </p>
-              <p className="mt-1 flex items-center gap-1 text-xs leading-snug text-slate-500 sm:mt-1.5 sm:text-sm">
-                {s.label}
-                <ArrowUpRight className="h-3.5 w-3.5 opacity-0 transition-opacity group-hover:opacity-100" />
-              </p>
-            </Link>
-          ))}
         </div>
       </section>
 
