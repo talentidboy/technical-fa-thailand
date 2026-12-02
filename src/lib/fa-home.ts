@@ -124,13 +124,18 @@ export const SUPPORTERS = [
   { name: "บริษัท เมืองไทยประกันภัย จำกัด (มหาชน)", role: "ผู้สนับสนุนด้านการคุ้มครองและสวัสดิการ", tag: "Partner" },
   { name: "บริษัท มอลเทน (ไทยแลนด์) จำกัด", role: "ผู้สนับสนุนอุปกรณ์และลูกฟุตบอล", tag: "Equipment" },
 ];
+// โลโก้ผู้สนับสนุนจากสมาคมฯ (ภาพ 800×350 ใน public/sponsor-logos — ไม่ใช้ public/sponsors เพราะ /sponsors เป็นหมวดใน proxy ผู้ชมจะถูกเด้งไปหน้าเข้าสู่ระบบแทนภาพ) — เพิ่ม/ลบได้ที่นี่ ลำดับตามที่แสดง
 export const SPONSORS = [
-  { name: "Chang", role: "Main Partner" },
-  { name: "Warrix", role: "Official Kit" },
-  { name: "BG Sports", role: "Broadcast" },
-  { name: "Toyota", role: "Partner" },
-  { name: "Muang Thai", role: "Partner" },
-  { name: "Molten", role: "Official Ball" },
+  { name: "Chang", logo: "/sponsor-logos/chang.webp" },
+  { name: "Warrix", logo: "/sponsor-logos/warrix.webp" },
+  { name: "BG Sports", logo: "/sponsor-logos/bg-sports.webp" },
+  { name: "Muang Thai Insurance", logo: "/sponsor-logos/muang-thai.webp" },
+  { name: "Molten", logo: "/sponsor-logos/molten.webp" },
+  { name: "AirAsia", logo: "/sponsor-logos/airasia.webp" },
+  { name: "BYD", logo: "/sponsor-logos/byd.webp" },
+  { name: "Daikin", logo: "/sponsor-logos/daikin.webp" },
+  { name: "Samitivej", logo: "/sponsor-logos/samitivej.webp" },
+  { name: "TrueVisions NOW", logo: "/sponsor-logos/true.webp" },
 ];
 
 export const ABOUT = {

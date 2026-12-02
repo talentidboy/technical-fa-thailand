@@ -2,11 +2,11 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, ArrowUpRight, FileText } from "lucide-react";
 import { display } from "@/components/typefaces/federation";
-import { ContactForm, NewsHub } from "@/components/fa-home/Sections";
+import { NewsHub } from "@/components/fa-home/Sections";
 import { COVER_URL } from "@/lib/brand";
 import { publicDb } from "@/lib/cached-db";
 import { toNewsItem } from "@/lib/news";
-import { ABOUT, COMMITTEE, CONTACT, DEPARTMENTS, DIRECTORY, DOCUMENTS, FIFA_TEXT, HERO, SPONSORS, SUPPORTERS, THAI_LEAGUE_URL, faMeta, section, type SectionId } from "@/lib/fa-home";
+import { ABOUT, COMMITTEE, DEPARTMENTS, DIRECTORY, DOCUMENTS, FIFA_TEXT, HERO, SPONSORS, SUPPORTERS, THAI_LEAGUE_URL, faMeta, section, type SectionId } from "@/lib/fa-home";
 
 export const metadata = faMeta({
   description: "สมาคมกีฬาฟุตบอลแห่งประเทศไทย ในพระบรมราชูปถัมภ์ — ข่าวสาร การแข่งขัน ทีมชาติไทย ชุดแข่งขัน เกี่ยวกับสมาคม เอกสาร และการติดต่อ",
@@ -19,7 +19,7 @@ export const revalidate = 300;
 const h = display.className;
 
 // หน้าแรก FA Thailand (สมาคมฯ หลัก)
-// เนื้อหา: ตามไฟล์ร่างของผู้ใช้ทุกส่วน (ข้อความอยู่ที่ src/lib/fa-home.ts) — ข่าวจากระบบจริง · ส่วนที่ไฟล์ร่างใช้ข้อมูลสมมติ (นัดแข่ง/รายชื่อนักเตะ) ขึ้น "รอประกาศ"
+// เนื้อหา: ตามไฟล์ร่างของผู้ใช้ (ยกเว้นส่วนติดต่อ — ข้อมูลติดต่ออยู่ท้ายเว็บแล้ว · แบบฟอร์มอยู่หน้า /contact) (ข้อความอยู่ที่ src/lib/fa-home.ts) — ข่าวจากระบบจริง · ส่วนที่ไฟล์ร่างใช้ข้อมูลสมมติ (นัดแข่ง/รายชื่อนักเตะ) ขึ้น "รอประกาศ"
 // ไม่แสดงหมวดย่อยของฝ่ายเทคนิค — มีแค่ทางเข้า /technical
 // ดีไซน์: อิงเว็บสมาคมฟุตบอลฝรั่งเศส (fff.fr) ในแบบของเรา — หัวเว็บน้ำเงินเข้ม · ข่าวเด่นภาพใหญ่คู่รายการข่าว · หัวข้อมีแถบแดงนำ + "ดูทั้งหมด" ชิดขวา · บล็อกหมวดเรียงคอลัมน์
 export default async function FaThailandHome() {
@@ -264,35 +264,15 @@ export default async function FaThailandHome() {
       {/* ===== 08 ผู้สนับสนุนอย่างเป็นทางการ ===== */}
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16">
         <SectionHead id="sponsors" />
-        <ul className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-lg bg-[#E3E6EB] ring-1 ring-[#E3E6EB] sm:grid-cols-3 lg:grid-cols-6">
+        <ul className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-5">
           {SPONSORS.map((s) => (
-            <li key={s.name} className="flex min-h-32 flex-col items-center justify-center bg-white p-5 text-center">
-              <span className={`${h} text-2xl font-bold uppercase italic text-[#073C5E]`}>{s.name}</span>
-              <span className={`${h} mt-1 text-[11px] font-semibold uppercase text-slate-400`}>{s.role}</span>
+            <li key={s.name} className="relative aspect-16/7 overflow-hidden rounded-md ring-1 ring-[#E3E6EB]">
+              <Image src={s.logo} alt={s.name} fill sizes="(min-width: 768px) 15rem, 50vw" className="object-cover" />
             </li>
           ))}
         </ul>
       </section>
 
-      {/* ===== 09 ติดต่อ ===== */}
-      <section className="bg-[#F2F4F7]">
-        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16">
-          <SectionHead id="contact" />
-          <div className="mt-8 grid gap-8 lg:grid-cols-12">
-            <div className="lg:col-span-5">
-              <p className="leading-relaxed text-slate-700">ติดต่อสอบถามข้อมูลด้านการแข่งขัน การอบรมผู้ฝึกสอนและผู้ตัดสิน ใบอนุญาตสโมสร แคมเปญชุดแข่งขัน หรือส่งข้อความถึงเจ้าหน้าที่ได้โดยตรง</p>
-              <dl className="mt-6 space-y-4">
-                <ContactRow k="Address" v={CONTACT.address} />
-                <ContactRow k="Phone" v={CONTACT.phone} href={CONTACT.phoneHref} />
-                <ContactRow k="Email" v={CONTACT.email} href={`mailto:${CONTACT.email}`} />
-              </dl>
-            </div>
-            <div className="lg:col-span-7">
-              <ContactForm />
-            </div>
-          </div>
-        </div>
-      </section>
     </>
   );
 }
@@ -326,23 +306,6 @@ function HubCell({ k, v, note }: { k: string; v: string; note: string }) {
         <span className="font-semibold">{v}</span>
       </span>
       <span className="flex-none rounded-sm bg-white/10 px-2 py-0.5 text-xs font-semibold text-white/65">{note}</span>
-    </div>
-  );
-}
-
-function ContactRow({ k, v, href }: { k: string; v: string; href?: string }) {
-  return (
-    <div>
-      <dt className={`${h} text-[11px] font-semibold uppercase text-slate-500`}>{k}</dt>
-      <dd className="mt-0.5 font-semibold text-[#073C5E]">
-        {href ? (
-          <a href={href} className="hover:text-[#D6001C] hover:underline">
-            {v}
-          </a>
-        ) : (
-          v
-        )}
-      </dd>
     </div>
   );
 }
