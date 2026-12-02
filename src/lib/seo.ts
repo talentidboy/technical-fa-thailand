@@ -11,9 +11,12 @@ const sectionImage = (path: string) => {
   return `/og/${SECTION_IMAGES.includes(section) ? section : "site"}.jpg`;
 };
 
-export const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ??
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000");
+// ที่อยู่เว็บจริง — เปลี่ยนโดเมนให้แก้ที่นี่ที่เดียว (ลิงก์ในอีเมล / sitemap / ลิงก์แชร์ / ท้ายรายงานใช้ค่านี้)
+// โดเมนเดิม technical-fa-thailand.vercel.app ตั้งให้พาต่อมาที่นี่ใน Vercel → QR บนบัตร/ใบอนุญาตที่พิมพ์ไปแล้วยังใช้ได้
+export const PRODUCTION_URL = "https://fathailand.vercel.app";
+
+// บน Vercel ใช้โดเมนจริงเสมอ (โปรเจกต์มีหลายโดเมน .vercel.app — ไม่ให้ระบบสุ่มเลือกเอง) · เครื่องตัวเอง/ชุดทดสอบ = localhost
+export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? (process.env.VERCEL ? PRODUCTION_URL : "http://localhost:3000");
 
 export function pageMeta({
   title,

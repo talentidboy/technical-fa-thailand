@@ -1,4 +1,5 @@
 import { prisma } from "./prisma";
+import { PRODUCTION_URL } from "@/lib/seo";
 import { isEmailConfigured, sendEmail } from "./email";
 
 // บันทึกข้อผิดพลาดลงตาราง error_logs — ห้ามโยน error ต่อ (การบันทึกล้มเหลวต้องไม่ทำให้หน้าพังซ้ำ)
@@ -58,7 +59,7 @@ async function notify(message: string, path: string | null, source: string) {
   // ส่งได้ไม่เกิน 1 ฉบับต่อ 10 นาที (ถ้าระบบมีปัญหาหนัก จะไม่ส่งอีเมลรัว)
   const recent = await prisma.errorLog.count({ where: { firstSeenAt: { gte: new Date(Date.now() - 600_000) } } });
   if (recent > 1) return;
-  const site = process.env.NEXT_PUBLIC_SITE_URL || "https://technical-fa-thailand.vercel.app";
+  const site = process.env.NEXT_PUBLIC_SITE_URL || PRODUCTION_URL;
   const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
   await sendEmail({
     to,

@@ -12,6 +12,7 @@ import { G15_IMAGE_URL } from "@/lib/brand";
 import { PrintButton } from "@/components/g15/PrintButton";
 import { BallIcon } from "@/components/g15/BallIcon";
 import { ArrowLeft } from "lucide-react";
+import { PRODUCTION_URL } from "@/lib/seo";
 
 export const metadata = { title: "Match Report — G15" };
 
@@ -452,7 +453,7 @@ export default async function G15MatchReportPage({ params }: { params: Promise<{
         </section>
 
         <footer className="mt-3 border-t border-slate-200 pt-1 text-[9px] text-slate-400">
-          ออกรายงานเมื่อ {printedAt} · FA Thailand Technical · technical-fa-thailand.vercel.app/g15-womens-series/matches/{match.id}
+          ออกรายงานเมื่อ {printedAt} · FA Thailand Technical · {new URL(PRODUCTION_URL).host}/g15-womens-series/matches/{match.id}
         </footer>
       </article>
     </div>

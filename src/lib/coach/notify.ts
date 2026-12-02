@@ -1,5 +1,6 @@
 import { after } from "next/server";
 import { prisma } from "../prisma";
+import { PRODUCTION_URL } from "@/lib/seo";
 import { isEmailConfigured, sendEmail } from "../email";
 
 // แจ้งเตือนผู้ฝึกสอน: บันทึกลงกล่องแจ้งเตือนในระบบทันที แล้วส่งอีเมล (ถ้ามีอีเมล) หลังตอบผู้ใช้เสร็จ
@@ -14,7 +15,7 @@ export type NotificationInput = {
   key?: string | null;
 };
 
-const SITE = () => process.env.NEXT_PUBLIC_SITE_URL || "https://technical-fa-thailand.vercel.app";
+const SITE = () => process.env.NEXT_PUBLIC_SITE_URL || PRODUCTION_URL;
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
 // สร้างหลายรายการ (ข้ามรายการที่ key ซ้ำ) — คืน id ที่สร้างใหม่

@@ -1,6 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { PRODUCTION_URL } from "@/lib/seo";
 import { currentLicenseRecords, daysUntil, formatThaiDate } from "@/lib/license/renewal";
 import { createNotifications, sendNotificationEmails, type NotificationInput } from "@/lib/coach/notify";
 import { isEmailConfigured, sendEmail } from "@/lib/email";
@@ -100,7 +101,7 @@ export async function GET(request: NextRequest) {
     ]);
     const admins = await prisma.systemUser.findMany({ where: { role: "ADMIN", isActive: true }, select: { email: true } });
     const to = [...new Set([process.env.ADMIN_DIGEST_EMAIL, ...admins.map((a) => a.email)].filter((e): e is string => !!e && e.includes("@")))];
-    const site = process.env.NEXT_PUBLIC_SITE_URL || "https://technical-fa-thailand.vercel.app";
+    const site = process.env.NEXT_PUBLIC_SITE_URL || PRODUCTION_URL;
     const row = (label: string, n: number, path: string) => `<tr><td style="padding:4px 12px 4px 0">${label}</td><td style="padding:4px 12px 4px 0"><b>${n}</b></td><td><a href="${site}${path}">เปิด</a></td></tr>`;
     for (const email of to) {
       await sendEmail({

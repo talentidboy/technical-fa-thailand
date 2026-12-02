@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { prisma } from "../prisma";
+import { PRODUCTION_URL } from "@/lib/seo";
 import { getAcademyUser } from "../auth";
 import { isEmailConfigured, sendEmail } from "../email";
 
@@ -34,7 +35,7 @@ export const MEMBER_STATUS: Record<string, { label: string; tone: string }> = {
 export const OPEN_STATUSES =["DRAFT", "SUBMITTED", "NEEDS_FIX"];
 export const EDITABLE_STATUSES = ["DRAFT", "NEEDS_FIX"];
 
-const SITE = () => process.env.NEXT_PUBLIC_SITE_URL || "https://technical-fa-thailand.vercel.app";
+const SITE = () => process.env.NEXT_PUBLIC_SITE_URL || PRODUCTION_URL;
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
 // แจ้งเตือนในพอร์ทัล + อีเมลถึงผู้ดูแลอคาเดมี (อีเมลส่งหลังตอบกลับแล้ว ไม่ทำให้หน้าช้า)
