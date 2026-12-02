@@ -7,7 +7,7 @@ import { BrandLogo } from "@/components/brand/BrandLogo";
 import { display } from "@/components/typefaces/display";
 import { logout } from "@/app/login/actions";
 import { DEPARTMENTS, departmentHref } from "./departments";
-import { ArrowRight, CalendarDays, ChevronDown, ListChecks, Lock, LogOut, Megaphone, Menu, Settings, UserCog, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, CalendarDays, ChevronDown, ListChecks, Lock, LogOut, Megaphone, Menu, Settings, UserCog, X } from "lucide-react";
 
 export type HeaderUser = { email: string; roleLabel: string; isAdmin: boolean; isStaff: boolean };
 export type HeaderEvent = { id: number; title: string; color: string; when: string };
@@ -90,7 +90,16 @@ export function HomeHeader({ user, events }: { user: HeaderUser | null; events: 
           ))}
         </nav>
 
-        <div className={`flex flex-none items-center gap-2 ${user ? "lg:ml-3" : ""}`}>
+        <div className="flex flex-none items-center gap-2 lg:ml-3">
+          {/* กลับหน้าหลัก FA Thailand (/) — หน้านี้คือหน้าแรกฝ่ายเทคนิค (/technical) */}
+          <Link
+            href="/"
+            onClick={() => setOpen(null)}
+            className={`inline-flex h-10 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium transition-colors ${light ? "text-slate-600 ring-1 ring-slate-200 hover:bg-slate-100 hover:text-[#073c5e]" : "bg-white/10 text-white/85 ring-1 ring-white/15 backdrop-blur-md hover:bg-white/20 hover:text-white"}`}
+          >
+            <ArrowLeft className="h-4 w-4" />
+            FA Thailand
+          </Link>
           {/* ยังไม่ล็อกอิน: ไม่มีปุ่มเข้าสู่ระบบ — บัญชีโค้ช/อคาเดมีแยกทางเข้ากัน (เข้าจากหน้าศูนย์อบรมผู้ฝึกสอน / ทำเนียบอคาเดมี) */}
           {user && (
             <button

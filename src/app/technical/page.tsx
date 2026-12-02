@@ -275,6 +275,7 @@ export default async function HomePage() {
               { href: "/academies", label: "ทำเนียบอคาเดมี" },
               { href: "/g15-womens-series", label: "G15 Women's Series" },
               { href: "/technical#news", label: "ข่าวประกาศ" },
+              { href: "/", label: "หน้าหลัก FA Thailand" },
             ]}
           />
         </div>
