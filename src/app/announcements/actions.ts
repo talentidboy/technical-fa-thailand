@@ -44,6 +44,7 @@ export async function createAnnouncement(formData: FormData) {
 
   revalidatePath("/announcements");
   revalidatePath("/technical");
+  revalidatePath("/");
   revalidatePath("/news");
 }
 
@@ -79,6 +80,7 @@ export async function updateAnnouncement(formData: FormData) {
 
   revalidatePath("/announcements");
   revalidatePath("/technical");
+  revalidatePath("/");
   revalidatePath("/news");
   revalidatePath(`/news/${id}`);
 }
@@ -91,5 +93,6 @@ export async function deleteAnnouncement(formData: FormData) {
 
   revalidatePath("/announcements");
   revalidatePath("/technical");
+  revalidatePath("/");
   revalidatePath("/news");
 }
