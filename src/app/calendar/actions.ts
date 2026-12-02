@@ -50,7 +50,7 @@ export async function createEvent(formData: FormData) {
   });
 
   revalidatePath("/calendar");
-  revalidatePath("/");
+  revalidatePath("/technical");
 }
 
 export async function updateEvent(formData: FormData) {
@@ -88,7 +88,7 @@ export async function updateEvent(formData: FormData) {
   });
 
   revalidatePath("/calendar");
-  revalidatePath("/");
+  revalidatePath("/technical");
 }
 
 export async function deleteEvent(formData: FormData) {
@@ -98,7 +98,7 @@ export async function deleteEvent(formData: FormData) {
   await prisma.event.delete({ where: { id } });
 
   revalidatePath("/calendar");
-  revalidatePath("/");
+  revalidatePath("/technical");
 }
 
 // เปลี่ยนชื่อหมวดหมู่/กลุ่มทีม — อัปเดตกิจกรรมทุกรายการที่ใช้ค่าเดิมให้เป็นค่าใหม่
@@ -111,7 +111,7 @@ export async function renameEventCategory(oldValue: string, newValue: string) {
   await prisma.event.updateMany({ where: { category: from }, data: { category: to } });
 
   revalidatePath("/calendar");
-  revalidatePath("/");
+  revalidatePath("/technical");
 }
 
 export async function renameEventTeamScope(oldValue: string, newValue: string) {
@@ -123,7 +123,7 @@ export async function renameEventTeamScope(oldValue: string, newValue: string) {
   await prisma.event.updateMany({ where: { teamScope: from }, data: { teamScope: to } });
 
   revalidatePath("/calendar");
-  revalidatePath("/");
+  revalidatePath("/technical");
 }
 
 // เปลี่ยนสีของทุกกิจกรรมที่อยู่ในหมวดหมู่นี้ (ให้สีตรงกันทั้งหมวดหมู่)
@@ -136,5 +136,5 @@ export async function updateCategoryColor(category: string, color: string) {
   await prisma.event.updateMany({ where: { category: cat }, data: { color: col } });
 
   revalidatePath("/calendar");
-  revalidatePath("/");
+  revalidatePath("/technical");
 }

@@ -50,6 +50,7 @@ module.exports = {
         token: null,
         pages: [
           "/",
+          "/technical",
           "/coach-center",
           "/courses",
           "/coach-center/login",

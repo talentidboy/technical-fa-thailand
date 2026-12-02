@@ -37,7 +37,7 @@ export default async function StaffLoginPage({
       <div className="w-full max-w-sm overflow-hidden rounded-2xl bg-white shadow-2xl">
         <div className="h-1.5 bg-linear-to-r from-amber-500 via-amber-300 to-amber-500" />
         <div className="p-8">
-          <Link href="/" className="inline-flex min-h-10 items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-slate-700">
+          <Link href="/technical" className="inline-flex min-h-10 items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-slate-700">
             <ArrowLeft className="h-3.5 w-3.5" />
             กลับหน้าแรก
           </Link>

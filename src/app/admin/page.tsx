@@ -56,7 +56,7 @@ export default async function AdminHubPage() {
               </span>
             </Link>
             <nav aria-label="บัญชี" className="ml-auto flex flex-none items-center gap-1 text-sm">
-              <Link href="/" title="หน้าแรกของเว็บ" className={ghost}>
+              <Link href="/technical" title="หน้าแรกของเว็บ" className={ghost}>
                 <House className="h-4 w-4" />
                 <span className="hidden sm:inline">หน้าเว็บ</span>
               </Link>

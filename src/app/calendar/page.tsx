@@ -23,7 +23,7 @@ export default async function CalendarPage({
     !currentUser ||
     (currentUser.role !== "ADMIN" && currentUser.role !== "STAFF")
   ) {
-    redirect("/");
+    redirect("/technical");
   }
 
   const { q, scope, category } = await searchParams;

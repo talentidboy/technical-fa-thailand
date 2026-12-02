@@ -6,7 +6,7 @@ import { AdminFrame, GENERAL_ITEMS } from "@/components/admin/AdminFrame";
 export default async function Layout({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
-  if (user.role !== "ADMIN" && user.role !== "STAFF") redirect("/");
+  if (user.role !== "ADMIN" && user.role !== "STAFF") redirect("/technical");
   return (
     <AdminFrame area="calendar" title="ปฏิทินงาน" user={user} items={GENERAL_ITEMS(user.role === "ADMIN")}>
       {children}

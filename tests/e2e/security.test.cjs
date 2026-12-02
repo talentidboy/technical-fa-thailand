@@ -115,7 +115,13 @@ module.exports = {
     check("โค้ชเข้าจากลิงก์ลับไม่ได้", coachSecret === `${STAFF_LOGIN}?error=1`, coachSecret);
     const wrongKey = await fetchAs("/staff-access/not-the-key-0000000000", null);
     check("ลิงก์ลับผิด → 404 (เหมือนหน้าที่ไม่มีอยู่จริง)", wrongKey.status === 404, String(wrongKey.status));
-    const homeLinks = await (await fetchAs("/", null)).text();
+    // "/" = หน้า FA Thailand (ทางเข้ารวม) มีปุ่มไปหน้าแรกฝ่ายเทคนิค · หน้าแรกฝ่ายเทคนิคอยู่ที่ /technical
+    const faHome = await fetchAs("/", null);
+    const faHomeHtml = await faHome.text();
+    check("หน้า FA Thailand เปิดได้ + มีปุ่มไปฝ่ายเทคนิค", faHome.status === 200 && faHomeHtml.includes('href="/technical"') && !faHomeHtml.includes("/staff-access"));
+    const upper = await fetchAs("/Technical", null);
+    check("/Technical (ตัวใหญ่) → /technical", [307, 308].includes(upper.status) && new URL(upper.headers.get("location") ?? "", BASE).pathname === "/technical", `${upper.status} ${upper.headers.get("location")}`);
+    const homeLinks = await (await fetchAs("/technical", null)).text();
     check("หน้าแรกไม่มีลิงก์ลับ", !homeLinks.includes("/staff-access"));
     const homeHeader = homeLinks.slice(homeLinks.indexOf("<header"), homeLinks.indexOf("</header>"));
     check("หัวหน้าแรกไม่มีปุ่มเข้าสู่ระบบ (แยกทางเข้าตามประเภทบัญชี)", homeHeader.length > 0 && !homeHeader.includes('href="/login"'));

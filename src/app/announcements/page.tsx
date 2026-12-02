@@ -103,7 +103,7 @@ export default async function AnnouncementsPage() {
     !currentUser ||
     (currentUser.role !== "ADMIN" && currentUser.role !== "STAFF")
   ) {
-    redirect("/");
+    redirect("/technical");
   }
 
   const announcements = await prisma.announcement.findMany({

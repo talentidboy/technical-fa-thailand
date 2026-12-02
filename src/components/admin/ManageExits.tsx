@@ -11,7 +11,7 @@ export function ManageExits({ site, email, roleLabel }: { site?: string; email: 
     <div className="flex-none border-t border-white/10">
       <nav aria-label="ไปส่วนอื่นของเว็บ" className="space-y-0.5 px-3 py-2.5">
         {site && <Exit href={site} icon={ArrowUpRight} label="ดูหน้าเว็บของหมวดนี้" />}
-        <Exit href="/" icon={House} label="หน้าแรก" />
+        <Exit href="/technical" icon={House} label="หน้าแรก" />
       </nav>
       <div className="border-t border-white/10 px-3 py-3">
         <Link href="/settings" title="ตั้งค่าบัญชี / เปลี่ยนรหัสผ่าน" className="flex items-center gap-3 rounded-md px-2 py-1.5 hover:bg-white/10">

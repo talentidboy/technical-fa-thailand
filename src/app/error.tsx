@@ -39,7 +39,7 @@ export default function ErrorPage({ error, unstable_retry }: { error: Error & { 
               {stale ? "โหลดหน้าใหม่" : "ลองใหม่"}
             </button>
             <Link
-              href="/"
+              href="/technical"
               className="inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50"
             >
               <Home className="h-4 w-4" />

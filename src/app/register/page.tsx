@@ -25,7 +25,7 @@ export default async function RegisterPage({
 }) {
   const currentUser = await getCurrentUser();
   if (currentUser) {
-    redirect(currentUser.role === "COACH" ? "/me" : "/");
+    redirect(currentUser.role === "COACH" ? "/me" : "/technical");
   }
 
   const { error } = await searchParams;

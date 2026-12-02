@@ -27,8 +27,8 @@ export default function GlobalError({ error, unstable_retry }: { error: Error & 
               >
                 ลองใหม่
               </button>
-              {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- layout หลักพัง ใช้ลิงก์ธรรมดาเพื่อโหลดหน้าใหม่ทั้งหน้า */}
-              <a href="/" style={{ color: "#475569", borderRadius: 12, padding: "10px 20px", fontWeight: 600, textDecoration: "none", border: "1px solid #e2e8f0" }}>
+              {/* layout หลักพัง — ใช้ลิงก์ธรรมดา (ไม่ใช่ <Link>) เพื่อโหลดหน้าใหม่ทั้งหน้า */}
+              <a href="/technical" style={{ color: "#475569", borderRadius: 12, padding: "10px 20px", fontWeight: 600, textDecoration: "none", border: "1px solid #e2e8f0" }}>
                 กลับหน้าแรก
               </a>
             </div>

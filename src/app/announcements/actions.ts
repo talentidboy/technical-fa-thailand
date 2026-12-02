@@ -43,7 +43,7 @@ export async function createAnnouncement(formData: FormData) {
   });
 
   revalidatePath("/announcements");
-  revalidatePath("/");
+  revalidatePath("/technical");
   revalidatePath("/news");
 }
 
@@ -78,7 +78,7 @@ export async function updateAnnouncement(formData: FormData) {
   });
 
   revalidatePath("/announcements");
-  revalidatePath("/");
+  revalidatePath("/technical");
   revalidatePath("/news");
   revalidatePath(`/news/${id}`);
 }
@@ -90,6 +90,6 @@ export async function deleteAnnouncement(formData: FormData) {
   await prisma.announcement.delete({ where: { id } });
 
   revalidatePath("/announcements");
-  revalidatePath("/");
+  revalidatePath("/technical");
   revalidatePath("/news");
 }

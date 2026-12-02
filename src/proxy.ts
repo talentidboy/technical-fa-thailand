@@ -3,6 +3,8 @@ import type { NextRequest } from "next/server";
 
 const PUBLIC_PATHS = [
   "/",
+  // หน้าแรกฝ่ายเทคนิค — "/" คือหน้า FA Thailand (ทางเข้ารวมของสมาคมฯ) ที่มีปุ่มมาที่นี่
+  "/technical",
   "/login",
   "/register",
   "/setup",
@@ -48,6 +50,7 @@ export const KNOWN_SECTIONS = [
   "setup",
   "staff-access",
   "talent-id",
+  "technical",
   "training-centre",
   "users",
   "verify",
@@ -55,6 +58,11 @@ export const KNOWN_SECTIONS = [
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  // พิมพ์ตัวใหญ่ (/Technical, /TECHNICAL) → ที่อยู่จริงตัวเล็ก แทนที่จะขึ้น "ไม่พบหน้านี้"
+  if (pathname.toLowerCase() === "/technical" && pathname !== "/technical") {
+    return NextResponse.redirect(new URL("/technical", request.url), 308);
+  }
 
   // หน้าย่อยสาธารณะของ G15 (ไม่รวม /g15-womens-series/manage ซึ่งต้องล็อกอิน)
   const G15_PUBLIC_PATHS = [

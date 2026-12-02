@@ -13,7 +13,7 @@ export default async function UsersPage({
   searchParams: Promise<{ error?: string }>;
 }) {
   const currentUser = await getCurrentUser();
-  if (currentUser?.role !== "ADMIN") redirect("/");
+  if (currentUser?.role !== "ADMIN") redirect("/technical");
 
   const { error } = await searchParams;
   const errorMessage =

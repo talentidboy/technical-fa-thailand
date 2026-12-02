@@ -804,7 +804,7 @@ export default async function PlayAndLearnPage() {
           <p className="text-sm text-purple-700">กิจกรรมดำเนินภายใต้โครงการ</p>
           <p className="mt-1 text-base font-bold text-purple-900">AFC-UEFA Women&apos;s Football Programme (Girls Participation Programme)</p>
           <Link
-            href="/"
+            href="/technical"
             className="mt-6 inline-flex items-center gap-1.5 rounded-full border border-purple-200 bg-white/70 px-4 py-2 text-xs font-medium text-purple-700 backdrop-blur-sm transition-colors hover:bg-white"
           >
             <ArrowLeft className="h-3.5 w-3.5" />

@@ -90,7 +90,7 @@ export async function requireUser() {
 // แอดมินหรือเจ้าหน้าที่เท่านั้น (โค้ชที่ล็อกอินแล้วเข้าไม่ได้) — ข้อมูลภายใน เช่น Talent ID ไฟล์ส่งออก ใบประกาศของผู้อื่น
 export async function requireStaff() {
   const user = await requireUser();
-  if (user.role !== "ADMIN" && user.role !== "STAFF") redirect(user.role === "COACH" ? "/me" : "/");
+  if (user.role !== "ADMIN" && user.role !== "STAFF") redirect(user.role === "COACH" ? "/me" : "/technical");
   return user;
 }
 

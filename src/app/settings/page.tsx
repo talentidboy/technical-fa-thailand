@@ -23,7 +23,7 @@ export default async function StaffSettingsPage() {
     <div className="min-h-screen bg-[#f5f4f0]">
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex h-16 max-w-3xl items-center justify-between gap-3 px-4 sm:px-6">
-          <Link href="/" aria-label="FA Thailand Technical หน้าแรก">
+          <Link href="/technical" aria-label="FA Thailand Technical หน้าแรก">
             <BrandLogo tone="navy" className="h-9" />
           </Link>
           <HomeButton />

@@ -57,7 +57,7 @@ module.exports = {
     await mobile.screenshot({ path: path.join(ctx.artifactsDir, "grassroots-mobile.png"), fullPage: true });
     check("มือถือ: ไม่ล้นแนวนอน", (await mobile.evaluate(() => document.documentElement.scrollWidth)) <= 390);
 
-    await pub.goto(`${BASE}/`, { waitUntil: "networkidle" });
+    await pub.goto(`${BASE}/technical`, { waitUntil: "networkidle" });
     check("หน้าแรก: การ์ดฟุตบอลรากหญ้าใช้ปีล่าสุด", (await pub.locator("body").innerText()).includes("1,118 นักฟุตบอล ปี 2026"));
   },
 };

@@ -16,7 +16,7 @@ export default function NotFound() {
         <p className="mt-2 text-sm text-slate-500">ลิงก์อาจไม่ถูกต้อง หรือข้อมูลนี้ถูกลบไปแล้ว</p>
         <div className="mt-7 grid grid-cols-1 gap-2 sm:grid-cols-3">
           {[
-            { href: "/", label: "หน้าแรก", icon: Home },
+            { href: "/technical", label: "หน้าแรก", icon: Home },
             { href: "/coach-center", label: "ศูนย์อบรมผู้ฝึกสอน", icon: GraduationCap },
             { href: "/g15-womens-series", label: "G15 Series", icon: Trophy },
           ].map(({ href, label, icon: Icon }) => (

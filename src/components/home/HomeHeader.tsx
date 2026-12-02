@@ -16,7 +16,7 @@ const LINKS = [
   { href: "/coach-center", label: "อบรมผู้ฝึกสอน" },
   { href: "/academies", label: "อคาเดมี" },
   { href: "/g15-womens-series", label: "G15" },
-  { href: "/#news", label: "ข่าวประกาศ" },
+  { href: "/technical#news", label: "ข่าวประกาศ" },
 ];
 
 // หัวเว็บหน้าแรก: โปร่งใสบนภาพฮีโร่ → เลื่อนลงแล้วเป็นแถบขาว · เมนูหมวดงาน · เมนูผู้ใช้ · เมนูมือถือ
@@ -59,7 +59,7 @@ export function HomeHeader({ user, events }: { user: HeaderUser | null; events: 
       <div className="h-0.5 bg-linear-to-r from-amber-500 via-amber-300 to-amber-500" />
       {/* โลโก้ + ชื่อฝ่าย · แถบสูงบนภาพฮีโร่ แล้วหดลงเมื่อเลื่อน */}
       <div className={`mx-auto flex max-w-7xl items-center px-4 transition-[height] duration-300 sm:px-6 ${light ? "h-16" : "h-20"}`}>
-        <Link href="/" aria-label="FA Thailand Technical — หน้าแรก" className="flex flex-none items-center gap-3" onClick={() => setOpen(null)}>
+        <Link href="/technical" aria-label="FA Thailand Technical — หน้าแรก" className="flex flex-none items-center gap-3" onClick={() => setOpen(null)}>
           <BrandLogo tone={light ? "navy" : "white"} className={`transition-[height] duration-300 ${light ? "h-9" : "h-11"}`} priority />
           <span className={`hidden h-8 w-px transition-colors duration-300 sm:block ${light ? "bg-slate-200" : "bg-white/25"}`} />
           <span className={`hidden leading-tight transition-colors duration-300 sm:block ${light ? "text-[#073c5e]" : "text-white"}`}>
@@ -132,7 +132,7 @@ export function HomeHeader({ user, events }: { user: HeaderUser | null; events: 
                 </span>
               </Link>
             ))}
-            <Link href="/#departments" onClick={() => setOpen(null)} className="flex flex-col justify-end rounded-lg bg-[#073c5e] p-5 text-white hover:bg-[#0a4a73]">
+            <Link href="/technical#departments" onClick={() => setOpen(null)} className="flex flex-col justify-end rounded-lg bg-[#073c5e] p-5 text-white hover:bg-[#0a4a73]">
               <span className={`${display.className} text-xl font-semibold leading-tight`}>ทุกหมวดงาน
                 <br />
                 ของฝ่ายเทคนิค</span>

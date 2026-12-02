@@ -8,7 +8,8 @@ import { currentLicence, licenceState, showPublicly } from "@/lib/academy";
 export const revalidate = 3600;
 
 const STATIC: { path: string; priority: number; changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"] }[] = [
-  { path: "/", priority: 1, changeFrequency: "weekly" },
+  { path: "/", priority: 0.8, changeFrequency: "monthly" },
+  { path: "/technical", priority: 1, changeFrequency: "weekly" },
   { path: "/coach-center", priority: 0.9, changeFrequency: "weekly" },
   { path: "/verify", priority: 0.6, changeFrequency: "monthly" },
   { path: "/news", priority: 0.7, changeFrequency: "weekly" },

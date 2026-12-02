@@ -100,7 +100,7 @@ export function PublicFooter() {
               </Link>
             </li>
             <li>
-              <Link href="/" className="inline-flex min-h-8 items-center hover:text-white">
+              <Link href="/technical" className="inline-flex min-h-8 items-center hover:text-white">
                 เว็บไซต์ฝ่ายเทคนิค
               </Link>
             </li>

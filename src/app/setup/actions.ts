@@ -25,5 +25,5 @@ export async function createFirstAdmin(formData: FormData) {
   });
 
   await createSession(user.id);
-  redirect("/");
+  redirect("/technical");
 }
