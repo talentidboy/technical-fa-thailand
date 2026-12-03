@@ -292,7 +292,7 @@ export function FaHero({ slides, brand, interval = 7000 }: { slides: FaSlide[]; 
     <section
       aria-roledescription="carousel"
       aria-label="ข่าวเด่น"
-      className="relative isolate flex h-[calc(100svh-4.5rem)] min-h-[38rem] flex-col overflow-hidden bg-[#041627] text-white"
+      className="relative isolate flex h-svh min-h-[40rem] flex-col overflow-hidden bg-[#041627] text-white"
       onMouseEnter={() => setHold(true)}
       onMouseLeave={() => setHold(false)}
       onTouchStart={(e) => {
@@ -314,7 +314,7 @@ export function FaHero({ slides, brand, interval = 7000 }: { slides: FaSlide[]; 
       <div className="absolute inset-0 z-[-5] bg-linear-to-t from-[#041627] via-[#041627]/45 to-[#041627]/25" />
       <div className="absolute inset-0 z-[-5] bg-linear-to-r from-[#041627]/85 via-[#041627]/30 to-transparent" />
 
-      <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col px-4 pt-8 sm:px-6 sm:pt-10">
+      <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col px-4 pt-28 sm:px-6 sm:pt-32">
         <div className="flex items-start justify-between gap-6">
           <h1 className={`${fx.riseIn} flex max-w-md items-center gap-3 text-sm font-medium text-white/85`}>
             <span aria-hidden className="h-0.5 w-8 flex-none rounded-full bg-[#E3C46B]" />
@@ -400,7 +400,7 @@ export function HScroll({ children, label }: { children: React.ReactNode; label:
     const t = track.current;
     if (!o || !t) return;
     const mq = window.matchMedia("(min-width: 1024px)");
-    const HEAD = 72; // ความสูงหัวเว็บ (sticky)
+    const HEAD = 66; // ความสูงหัวเว็บตอนเลื่อนลง (แถบขาว h-16 + เส้นทอง)
     let dist = 0;
     let raf = 0;
     let pinned = false;
@@ -443,7 +443,7 @@ export function HScroll({ children, label }: { children: React.ReactNode; label:
   }, [reduced]);
   return (
     <div ref={outer} className="relative">
-      <div className="flex flex-col justify-center lg:sticky lg:top-[4.5rem] lg:h-[calc(100svh-4.5rem)] lg:overflow-hidden">
+      <div className="flex flex-col justify-center lg:sticky lg:top-[66px] lg:h-[calc(100svh-66px)] lg:overflow-hidden">
         <div ref={track} role="list" aria-label={label} className="flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-6 will-change-transform sm:px-6 lg:snap-none lg:overflow-visible lg:pb-0 lg:pl-[max(1.5rem,calc((100vw-80rem)/2+1.5rem))] lg:pr-[10vw]">
           {children}
         </div>

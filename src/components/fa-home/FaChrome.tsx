@@ -38,12 +38,17 @@ export function PrivacyButton({ className = "" }: { className?: string }) {
 export function FaChrome({ search }: { search: SearchItem[] }) {
   const path = usePathname();
   const [showTop, setShowTop] = useState(false);
+  const [solid, setSolid] = useState(false); // เลื่อนลงแล้ว = แถบขาว (บนภาพส่วนบน = โปร่งใส)
   const [open, setOpen] = useState<"menu" | "search" | "privacy" | null>(null);
   const [q, setQ] = useState("");
   const input = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    const onScroll = () => setShowTop(window.scrollY > 700);
+    const onScroll = () => {
+      setShowTop(window.scrollY > 700);
+      setSolid(window.scrollY > 24);
+    };
+    onScroll();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpen(null);
       if ((e.key === "k" && (e.metaKey || e.ctrlKey)) || (e.key === "/" && !(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement))) {
@@ -80,20 +85,28 @@ export function FaChrome({ search }: { search: SearchItem[] }) {
 
   return (
     <>
-      {/* แถบหลัก */}
-      <header className="sticky top-0 z-40 bg-[#082941]/95 text-white shadow-[0_10px_30px_-18px_rgb(0_0_0/0.6)] backdrop-blur-md">
-        <div className="mx-auto flex h-[4.5rem] max-w-7xl items-center gap-6 px-4 sm:px-6">
+      {/* แถบหลัก (แบบเดียวกับหัวเว็บฝ่ายเทคนิค): โปร่งใสบนภาพส่วนบน → เลื่อนลงเป็นแถบขาวกระจก · เส้นทองบนสุด · โลโก้ + ชื่อ · เมนูเป็นแคปซูลเดียวชิดขวา */}
+      <header
+        className={`fixed inset-x-0 top-0 z-40 transition-[background-color,box-shadow] duration-300 ${solid ? "bg-white/90 shadow-[0_1px_0_rgb(15_23_42/0.06),0_12px_32px_-20px_rgb(4_34_58/0.45)] backdrop-blur-lg" : "bg-transparent"}`}
+      >
+        <div className="h-0.5 bg-linear-to-r from-[#9B8740] via-[#E3C46B] to-[#9B8740]" />
+        <div className={`mx-auto flex max-w-7xl items-center px-4 transition-[height] duration-300 sm:px-6 ${solid ? "h-16" : "h-20"}`}>
           <Link href="/" className="flex flex-none items-center gap-3" aria-label="FA Thailand — หน้าแรก">
-            <BrandLogo tone="white" className="h-11" priority />
-            <span className={`${h} hidden text-[15px] font-semibold leading-[1.1] text-white sm:block`}>
-              FA Thailand
-              <span className="block text-[11px] font-normal text-white/65">สมาคมกีฬาฟุตบอลแห่งประเทศไทย</span>
+            <BrandLogo tone={solid ? "navy" : "white"} className={`transition-[height] duration-300 ${solid ? "h-9" : "h-11"}`} priority />
+            <span className={`hidden h-8 w-px transition-colors duration-300 sm:block ${solid ? "bg-slate-200" : "bg-white/25"}`} />
+            <span className={`hidden leading-tight transition-colors duration-300 sm:block ${solid ? "text-[#0C3A5D]" : "text-white"}`}>
+              <span className={`${h} block text-base font-semibold`}>FA Thailand</span>
+              <span className={`block text-[11px] ${solid ? "text-slate-500" : "text-white/70"}`}>สมาคมกีฬาฟุตบอลแห่งประเทศไทย</span>
             </span>
           </Link>
-          <nav aria-label="เมนูหลัก" className="ml-auto hidden items-center gap-1 lg:flex">
+          <div className="flex-1" />
+          <nav
+            aria-label="เมนูหลัก"
+            className={`hidden items-center gap-0.5 rounded-full p-1 text-sm font-medium transition-colors duration-300 lg:flex ${solid ? "bg-slate-100/90 ring-1 ring-slate-200/80" : "bg-white/10 ring-1 ring-white/15 backdrop-blur-md"}`}
+          >
             {NAV.map((n) => {
               const on = !n.external && isActive(path, n.href);
-              const cls = `${h} inline-flex min-h-10 items-center gap-1 rounded-full px-4 text-[15px] font-medium transition-colors ${on ? "bg-white text-[#082941]" : "text-white/80 hover:bg-white/10 hover:text-white"}`;
+              const cls = `inline-flex items-center gap-1 rounded-full px-4 py-2 transition-colors ${on ? "bg-white text-[#0C3A5D] shadow-sm" : solid ? "text-slate-600 hover:bg-white hover:text-[#0C3A5D] hover:shadow-sm" : "text-white/85 hover:bg-white/15 hover:text-white"}`;
               return n.external ? (
                 <a key={n.href} href={n.href} target="_blank" rel="noopener noreferrer" className={cls}>
                   {n.label} <ArrowUpRight className="h-3.5 w-3.5 opacity-70" />
@@ -105,11 +118,21 @@ export function FaChrome({ search }: { search: SearchItem[] }) {
               );
             })}
           </nav>
-          <div className="ml-auto flex flex-none items-center gap-1 lg:ml-2">
-            <button type="button" onClick={() => setOpen("search")} aria-label="ค้นหา" className="flex h-11 w-11 items-center justify-center rounded-full text-white ring-1 ring-white/20 hover:bg-white/10">
-              <Search className="h-5 w-5" />
+          <div className="flex flex-none items-center gap-2 lg:ml-3">
+            <button
+              type="button"
+              onClick={() => setOpen("search")}
+              aria-label="ค้นหา"
+              className={`flex h-10 w-10 items-center justify-center rounded-full transition-colors ${solid ? "text-slate-600 ring-1 ring-slate-200 hover:bg-slate-100 hover:text-[#0C3A5D]" : "bg-white/10 text-white ring-1 ring-white/15 backdrop-blur-md hover:bg-white/20"}`}
+            >
+              <Search className="h-[18px] w-[18px]" />
             </button>
-            <button type="button" onClick={() => setOpen("menu")} aria-label="เมนูทั้งหมด" className="flex h-11 w-11 items-center justify-center rounded-full bg-[#9B8740] text-[#051A2B] hover:bg-[#B19C55]">
+            <button
+              type="button"
+              onClick={() => setOpen("menu")}
+              aria-label="เมนูทั้งหมด"
+              className={`flex h-10 w-10 items-center justify-center rounded-full transition-colors ${solid ? "text-slate-700 ring-1 ring-slate-200 hover:bg-slate-100" : "bg-white/10 text-white ring-1 ring-white/20 backdrop-blur-md hover:bg-white/20"}`}
+            >
               <Menu className="h-5 w-5" />
             </button>
           </div>

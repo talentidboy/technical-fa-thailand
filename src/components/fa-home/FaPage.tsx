@@ -36,7 +36,7 @@ export function PageHead({ id, intro, title, image, children }: { id: SectionId;
       )}
       <div className="absolute inset-0 -z-10 bg-linear-to-t from-[#041627] via-[#041627]/70 to-[#041627]/30" />
       <div className="absolute inset-0 -z-10 bg-linear-to-r from-[#041627]/90 via-[#041627]/45 to-transparent" />
-      <div className={`${WRAP} flex min-h-[28rem] flex-col pb-14 pt-8 sm:min-h-[34rem] sm:pb-20 lg:min-h-[62svh]`}>
+      <div className={`${WRAP} flex min-h-[32rem] flex-col pb-14 pt-28 sm:min-h-[38rem] sm:pb-20 sm:pt-32 lg:min-h-[70svh]`}>
         <nav aria-label="เส้นทาง" className={`${fx.riseIn} flex items-center gap-2 text-xs text-white/65`}>
           <Link href="/" className="rounded-full bg-white/10 px-3 py-1 backdrop-blur hover:bg-white/20 hover:text-white">
             หน้าแรก

@@ -26,8 +26,7 @@ export function FaArticleView({ a }: { a: FaArticle }) {
     <div className="flex flex-col text-slate-900">
       {/* หัวข่าว */}
       <section className="relative isolate overflow-hidden rounded-b-[2.5rem] bg-[#0C3A5D] text-white sm:rounded-b-[3.5rem]">
-        <span aria-hidden className="absolute -right-24 -top-32 -z-10 h-96 w-96 rounded-full bg-[#9B8740]/25 blur-3xl" />
-        <div className={`mx-auto max-w-4xl px-4 pt-8 sm:px-6 sm:pt-12 ${a.cover ? "pb-36 sm:pb-52" : "pb-12 sm:pb-16"}`}>
+        <div className={`mx-auto max-w-4xl px-4 pt-28 sm:px-6 sm:pt-32 ${a.cover ? "pb-36 sm:pb-52" : "pb-12 sm:pb-16"}`}>
           <Link href="/news" className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-white/10 px-4 text-sm font-medium text-white/80 transition-colors hover:bg-white/20 hover:text-white">
             <ArrowLeft className="h-4 w-4" />
             ข่าวสารทั้งหมด
