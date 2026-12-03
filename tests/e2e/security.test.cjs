@@ -102,8 +102,13 @@ module.exports = {
     check("รหัสบัญชีโค้ชใช้เข้าหน้าอคาเดมีไม่ได้ (คนละบัญชี)", coachAtAcademy === "/academies/login?error=1", coachAtAcademy);
     const coachAgain = await loginAt("/coach-center/login", "anypage-coach@test.invalid", "Coach-Pass-1");
     check("มีบัญชีอคาเดมีอีเมลเดียวกันแล้ว โค้ชยังเข้าได้ตามปกติ", coachAgain === "/me", coachAgain);
-    const chooser = await (await fetchAs("/login", null)).text();
-    check("หน้า /login ให้เลือกทางเข้า (โค้ช / อคาเดมี) ไม่มีฟอร์มรวม", chooser.includes('href="/coach-center/login"') && chooser.includes('href="/academies/login"') && !chooser.includes('name="password"'));
+    // /login ไม่มีหน้าของตัวเองแล้ว: เครื่องทั่วไปกลับหน้าแรก (ไม่เผยลิงก์ลับ) · เครื่องที่เจ้าหน้าที่เคยเข้าระบบ (คุกกี้ staff_device) ไปหน้าเข้าสู่ระบบแอดมิน
+    const loginGuest = await fetchAs("/login", null);
+    const guestTo = new URL(loginGuest.headers.get("location") ?? "", BASE).pathname;
+    check("/login (เครื่องทั่วไป) → หน้าแรก ไม่เผยลิงก์ลับ", loginGuest.status >= 300 && loginGuest.status < 400 && guestTo === "/", `${loginGuest.status} ${guestTo}`);
+    const loginStaffDevice = await fetchAs("/login", null, { headers: { cookie: `staff_device=${STAFF_LOGIN_KEY}` } });
+    const staffTo = new URL(loginStaffDevice.headers.get("location") ?? "", BASE).pathname;
+    check("/login (เครื่องเจ้าหน้าที่) → หน้าเข้าสู่ระบบแอดมิน", staffTo === STAFF_LOGIN, `${loginStaffDevice.status} ${staffTo}`);
     for (const pub of ["/coach-center/login", "/academies/login"]) {
       const staffPub = await loginAt(pub, "anypage-staff@test.invalid", "Staff-Pass-1");
       check(`เจ้าหน้าที่ (รหัสถูก) เข้าจาก ${pub} ไม่ได้ → ตอบเหมือนรหัสผิด`, staffPub === `${pub}?error=1`, staffPub);

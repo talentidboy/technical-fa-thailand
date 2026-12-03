@@ -69,7 +69,6 @@ module.exports = {
           "/coach-center",
           "/courses",
           "/coach-center/login",
-          "/login",
           "/register",
           "/play-and-learn",
           "/academies",
