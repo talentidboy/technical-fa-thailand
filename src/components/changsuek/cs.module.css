@@ -1,0 +1,175 @@
+/* ช้างศึก — โมชันของหน้าทีมชาติ (โทนมืดแบบเว็บสโมสร)
+   หลัก: ขยับแค่ transform / opacity · เส้นโค้ง ease-out แบบ expo · ทุกอย่างหยุดเมื่อผู้ใช้ตั้งค่าลดการเคลื่อนไหว */
+
+.ease {
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ภาพพื้นหลังสไลด์ส่วนบน: ซูมออกช้าๆ ระหว่างที่สไลด์แสดง */
+.kenburns {
+  animation: kenburns 9s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes kenburns {
+  from {
+    transform: scale(1.12);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+/* ข้อความสไลด์: เลื่อนขึ้นทีละบรรทัด (ใช้ animation-delay ต่อบรรทัด) */
+.rise {
+  animation: rise 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+
+/* ตัวอักษรใหญ่โปร่ง (เลขเสื้อ / ชื่อทีม) เลื่อนเข้าจากด้านข้าง */
+.slideInRight {
+  animation: slideInRight 1100ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(8%);
+  }
+}
+
+/* แถบเวลาของสไลด์ (scaleX 0→1 ตามเวลาที่สไลด์แสดง) */
+.progress {
+  transform-origin: left;
+  animation: progress linear both;
+}
+@keyframes progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* ตราช้างศึกลอยขึ้นลงเบาๆ */
+.float {
+  animation: float 6s ease-in-out infinite;
+}
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(4deg);
+  }
+  50% {
+    transform: translateY(-14px) rotate(2deg);
+  }
+}
+
+/* แสงวาบบนการ์ดที่ชี้ (ไล่จากซ้ายไปขวาครั้งเดียว) */
+.shine {
+  position: relative;
+  overflow: hidden;
+}
+.shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.14) 50%, transparent 65%);
+  transform: translateX(-120%);
+  pointer-events: none;
+}
+.shine:hover::after {
+  transition: transform 900ms cubic-bezier(0.16, 1, 0.3, 1);
+  transform: translateX(120%);
+}
+
+/* โลโก้ผู้สนับสนุนวิ่งวน */
+.marquee {
+  animation: marquee 40s linear infinite;
+}
+.marqueeWrap:hover .marquee {
+  animation-play-state: paused;
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* จุด "สด/ล่าสุด" — ใช้จุดเดียวในหน้า */
+.ping {
+  animation: ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+@keyframes ping {
+  75%,
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+/* เนื้อหาแท็บ / รายการที่กรองแล้วเข้ามาใหม่ */
+.panelIn {
+  animation: panelIn 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes panelIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+/* การ์ดนักเตะที่กรองแล้ว: ขึ้นมาพร้อมย่อ-ขยายเล็กน้อย (หน่วงตามลำดับ ไม่เกิน ~40ms ต่อใบ) */
+.cardIn {
+  animation: cardIn 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes cardIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.97);
+  }
+}
+
+/* รายละเอียดใน <details> ตอนเปิด */
+.detailsBody {
+  animation: panelIn 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* ตัวอักษรใหญ่ด้านหลังเลื่อนช้ากว่าหน้าเว็บ (parallax ด้วย scroll-driven animation — เบราว์เซอร์ที่ไม่รองรับจะอยู่นิ่ง) */
+@supports (animation-timeline: view()) {
+  .parallax {
+    animation: parallax linear both;
+    animation-timeline: view();
+    animation-range: cover 0% cover 100%;
+  }
+  @keyframes parallax {
+    from {
+      transform: translateY(12%);
+    }
+    to {
+      transform: translateY(-12%);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kenburns,
+  .rise,
+  .slideInRight,
+  .progress,
+  .float,
+  .marquee,
+  .ping,
+  .panelIn,
+  .cardIn,
+  .detailsBody,
+  .parallax {
+    animation: none !important;
+  }
+  .shine::after {
+    display: none;
+  }
+}

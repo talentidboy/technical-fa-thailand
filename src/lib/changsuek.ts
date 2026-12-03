@@ -1683,17 +1683,12 @@ export const CS_TEAMS: CsTeam[] = [
             name: "สุวิชชา นอรดี",
             photo: null,
           },
-        ],
-      },
-      {
-        role: "หมอนวด",
-        people: [
           {
             name: "ทรงวุฒิ ขำฟุ้ง",
             photo: null,
           },
           {
-            name: "อำนวย สักเล็บประดู",
+            name: "อำนวย สักเล็บประดู่",
             photo: null,
           },
         ],
@@ -2290,7 +2285,7 @@ export const CS_TEAMS: CsTeam[] = [
         ],
       },
       {
-        role: "เจ้าหน้าที่นวด",
+        role: "นักกายภาพ",
         people: [
           {
             name: "ชนกพร เฉียงเหนือ",
@@ -2300,11 +2295,6 @@ export const CS_TEAMS: CsTeam[] = [
             name: "อภิชญา กรรักษ์นุกุล",
             photo: null,
           },
-        ],
-      },
-      {
-        role: "นักกายภาพ",
-        people: [
           {
             name: "มัลลิกา ภิรมย์บุญ",
             photo: null,
@@ -4477,6 +4467,14 @@ export const CS_TEAMS: CsTeam[] = [
             name: "สุวิชชา นอรดี",
             photo: null,
           },
+          {
+            name: "อำนวย สักเล็บประดู่",
+            photo: null,
+          },
+          {
+            name: "ทรงวุฒิ ขำฟุ้ง",
+            photo: null,
+          },
         ],
       },
       {
@@ -4484,19 +4482,6 @@ export const CS_TEAMS: CsTeam[] = [
         people: [
           {
             name: "ภูรินทร์ จิวศรี",
-            photo: null,
-          },
-        ],
-      },
-      {
-        role: "หมอนวด",
-        people: [
-          {
-            name: "อำนวย สักเล็บประดู่",
-            photo: null,
-          },
-          {
-            name: "ทรงวุฒิ ขำฟุ้ง",
             photo: null,
           },
         ],
@@ -5885,17 +5870,12 @@ export const CS_TEAMS: CsTeam[] = [
             name: "สุวิชชา นอรดี",
             photo: null,
           },
-        ],
-      },
-      {
-        role: "หมอนวด",
-        people: [
           {
             name: "ทรงวุฒิ ขำฟุ้ง",
             photo: null,
           },
           {
-            name: "อำนวย สักเล็บประดู",
+            name: "อำนวย สักเล็บประดู่",
             photo: null,
           },
         ],
@@ -10146,11 +10126,6 @@ export const CS_TEAMS: CsTeam[] = [
             name: "จิรเจษฎ์ จิระนันท์",
             photo: null,
           },
-        ],
-      },
-      {
-        role: "หมอนวด",
-        people: [
           {
             name: "อำนวย สักเล็บประดู่",
             photo: null,
