@@ -1,7 +1,7 @@
 // ทีมชาติไทย "ช้างศึก" ทุกชุด — รายชื่อนักเตะชุดล่าสุด สตาฟ ตารางและผลการแข่งขัน ทำเนียบโค้ช (สร้างจากสคริปต์ · ข้อมูล ณ 3 ธ.ค. 2569)
 // แหล่งข้อมูล: Wikipedia ภาษาอังกฤษ/ไทย (CC BY-SA) + ข่าวทางการของสมาคมฯ · ภาพบุคคลเฉพาะภาพสัญญาอนุญาตเสรีจาก Wikimedia Commons (เครดิตอยู่ใน CS_CREDITS)
-// คนที่ยังไม่มีภาพ: วางไฟล์ภาพทางการของสมาคมฯ ที่ public/changsuek/people/ แล้วใส่ photo ให้คนนั้น
-export type CsPhoto = { src: string; credit: CsCredit };
+// ภาพโค้ชที่สมาคมฯ ส่งมาเองอยู่ที่ public/changsuek/coaches/ (credit: null) · คนที่ยังไม่มีภาพ: วางไฟล์ภาพทางการที่ public/changsuek/people/ แล้วใส่ photo ให้คนนั้น
+export type CsPhoto = { src: string; credit: CsCredit | null };
 export type CsCredit = {
   file: string;
   artist: string | null;
@@ -1579,13 +1579,8 @@ export const CS_TEAMS: CsTeam[] = [
           {
             name: "แอนโทนี ฮัดสัน",
             photo: {
-              src: "/changsuek/people/anthony-hudson-soccer.webp",
-              credit: {
-                file: "Russia-New Zeland (2) (cropped) (cropped).jpg",
-                artist: "Кирилл Венедиктов",
-                license: "CC BY-SA 3.0",
-                page: "https://commons.wikimedia.org/wiki/File:Russia-New_Zeland_(2)_(cropped)_(cropped).jpg",
-              },
+              src: "/changsuek/coaches/anthony-hudson.webp",
+              credit: null,
             },
           },
         ],
@@ -2473,13 +2468,8 @@ export const CS_TEAMS: CsTeam[] = [
         period: "พ.ศ. 2544–2545, 2547",
         honours: [],
         photo: {
-          src: "/changsuek/people/charnwit-polcheewin.webp",
-          credit: {
-            file: "Charnwit Polcheewin 6.jpg",
-            artist: "B20180",
-            license: "CC BY-SA 4.0",
-            page: "https://commons.wikimedia.org/wiki/File:Charnwit_Polcheewin_6.jpg",
-          },
+          src: "/changsuek/coaches/charnwit-polcheewin.webp",
+          credit: null,
         },
       },
       {
@@ -12066,13 +12056,8 @@ export const CS_COACHES: CsCoach[] = [
       "เอเชียนเกมส์ 1990 - อันดับ 4",
     ],
     photo: {
-      src: "/changsuek/people/carlos-roberto.webp",
-      credit: {
-        file: "Carlos Roberto-01.jpg",
-        artist: "Wstoledo",
-        license: "CC BY-SA 4.0",
-        page: "https://commons.wikimedia.org/wiki/File:Carlos_Roberto-01.jpg",
-      },
+      src: "/changsuek/coaches/carlos-roberto.webp",
+      credit: null,
     },
   },
   {
@@ -12112,7 +12097,10 @@ export const CS_COACHES: CsCoach[] = [
     l: null,
     pct: null,
     honours: ["ซีเกมส์ 1995 - ชนะเลิศ"],
-    photo: null,
+    photo: {
+      src: "/changsuek/coaches/chatchai-paholpat.webp",
+      credit: null,
+    },
   },
   {
     name: "ธวัชชัย สัจจกุล",
@@ -12125,7 +12113,10 @@ export const CS_COACHES: CsCoach[] = [
     l: null,
     pct: null,
     honours: ["ฟุตบอลชิงแชมป์แห่งชาติอาเซียน 1996 - ชนะเลิศ"],
-    photo: null,
+    photo: {
+      src: "/changsuek/coaches/thawatchai-sartjakul.webp",
+      credit: null,
+    },
   },
   {
     name: "อาจหาญ ทรงงามทรัพย์",
@@ -12181,13 +12172,8 @@ export const CS_COACHES: CsCoach[] = [
     pct: 41.7,
     honours: ["ซีเกมส์ 1997 - ชนะเลิศ", "ฟุตบอลชิงแชมป์แห่งชาติอาเซียน 1998 - อันดับ 4"],
     photo: {
-      src: "/changsuek/people/witthaya-laohakul.webp",
-      credit: {
-        file: "Witthaya Laohakul 20180318.jpg",
-        artist: "El_Loko für www.thai-fussball.com",
-        license: "CC BY 4.0",
-        page: "https://commons.wikimedia.org/wiki/File:Witthaya_Laohakul_20180318.jpg",
-      },
+      src: "/changsuek/coaches/witthaya-laohakul.webp",
+      credit: null,
     },
   },
   {
@@ -12210,13 +12196,8 @@ export const CS_COACHES: CsCoach[] = [
       "เอเชียนเกมส์ 2002 - อันดับ 4",
     ],
     photo: {
-      src: "/changsuek/people/peter-withe.webp",
-      credit: {
-        file: "Peter Withe (1982).jpg",
-        artist: "Marcel Antonisse / Anefo",
-        license: "CC0",
-        page: "https://commons.wikimedia.org/wiki/File:Peter_Withe_(1982).jpg",
-      },
+      src: "/changsuek/coaches/peter-withe.webp",
+      credit: null,
     },
   },
   {
@@ -12231,13 +12212,8 @@ export const CS_COACHES: CsCoach[] = [
     pct: 46.1,
     honours: [],
     photo: {
-      src: "/changsuek/people/carlos-roberto.webp",
-      credit: {
-        file: "Carlos Roberto-01.jpg",
-        artist: "Wstoledo",
-        license: "CC BY-SA 4.0",
-        page: "https://commons.wikimedia.org/wiki/File:Carlos_Roberto-01.jpg",
-      },
+      src: "/changsuek/coaches/carlos-roberto.webp",
+      credit: null,
     },
   },
   {
@@ -12251,7 +12227,10 @@ export const CS_COACHES: CsCoach[] = [
     l: 5,
     pct: 25,
     honours: ["เอเชียนคัพ 2004 - รอบแบ่งกลุ่ม"],
-    photo: null,
+    photo: {
+      src: "/changsuek/coaches/chatchai-paholpat.webp",
+      credit: null,
+    },
   },
   {
     name: "ซีคฟรีท เฮ็ลท์",
@@ -12292,13 +12271,8 @@ export const CS_COACHES: CsCoach[] = [
       "ฟุตบอลชิงแชมป์แห่งชาติอาเซียน 2007- รองชนะเลิศ",
     ],
     photo: {
-      src: "/changsuek/people/charnwit-polcheewin.webp",
-      credit: {
-        file: "Charnwit Polcheewin 6.jpg",
-        artist: "B20180",
-        license: "CC BY-SA 4.0",
-        page: "https://commons.wikimedia.org/wiki/File:Charnwit_Polcheewin_6.jpg",
-      },
+      src: "/changsuek/coaches/charnwit-polcheewin.webp",
+      credit: null,
     },
   },
   {
@@ -12365,13 +12339,8 @@ export const CS_COACHES: CsCoach[] = [
       "ฟุตบอลชิงถ้วยพระราชทานคิงส์คัพ ครั้งที่ 42 – อันดับ 3",
     ],
     photo: {
-      src: "/changsuek/people/winfried-scha-fer.webp",
-      credit: {
-        file: "Winfried Schäfer, Tractor-Esteghlal 20190215-02.jpg",
-        artist: "Vahid Abdi",
-        license: "CC BY 4.0",
-        page: "https://commons.wikimedia.org/wiki/File:Winfried_Sch%C3%A4fer,_Tractor-Esteghlal_20190215-02.jpg",
-      },
+      src: "/changsuek/coaches/winfried-schaefer.webp",
+      credit: null,
     },
   },
   {
@@ -12392,13 +12361,8 @@ export const CS_COACHES: CsCoach[] = [
       "ฟุตบอลโลก 2018 รอบคัดเลือก โซนเอเชีย – รอบ 12 ทีม",
     ],
     photo: {
-      src: "/changsuek/people/kiatisuk-senamuang.webp",
-      credit: {
-        file: "Kiatisuk Senamuang 2017 (cropped).jpg",
-        artist: "www.thai-fussball.com",
-        license: "CC BY 3.0",
-        page: "https://commons.wikimedia.org/wiki/File:Kiatisuk_Senamuang_2017_(cropped).jpg",
-      },
+      src: "/changsuek/coaches/kiatisuk-senamuang.webp",
+      credit: null,
     },
   },
   {
@@ -12413,13 +12377,8 @@ export const CS_COACHES: CsCoach[] = [
     pct: 0,
     honours: [],
     photo: {
-      src: "/changsuek/people/surachai-jaturapattarapong.webp",
-      credit: {
-        file: "Surachai Jaturapattarapong.jpg",
-        artist: "Slakiver290",
-        license: "CC BY-SA 3.0",
-        page: "https://commons.wikimedia.org/wiki/File:Surachai_Jaturapattarapong.jpg",
-      },
+      src: "/changsuek/coaches/surachai-jaturapattarapong.webp",
+      credit: null,
     },
   },
   {
@@ -12439,13 +12398,8 @@ export const CS_COACHES: CsCoach[] = [
       "เอเชียนคัพ 2019 (นัดที่ 1)",
     ],
     photo: {
-      src: "/changsuek/people/milovan-rajevac.webp",
-      credit: {
-        file: "Milovan Rajevac 2017 (cropped).jpg",
-        artist: "www.thai-fussball.com",
-        license: "CC BY 3.0",
-        page: "https://commons.wikimedia.org/wiki/File:Milovan_Rajevac_2017_(cropped).jpg",
-      },
+      src: "/changsuek/coaches/milovan-rajevac.webp",
+      credit: null,
     },
   },
   {
@@ -12464,13 +12418,8 @@ export const CS_COACHES: CsCoach[] = [
       "ฟุตบอลชิงถ้วยพระราชทานคิงส์คัพ ครั้งที่ 47 – อันดับ 4",
     ],
     photo: {
-      src: "/changsuek/people/sirisak-yodyardthai.webp",
-      credit: {
-        file: "Sirisak Yodyardthai.jpg",
-        artist: "Mehdi Zare",
-        license: "CC BY 4.0",
-        page: "https://commons.wikimedia.org/wiki/File:Sirisak_Yodyardthai.jpg",
-      },
+      src: "/changsuek/coaches/sirisak-yodyardthai.webp",
+      credit: null,
     },
   },
   {
@@ -12485,13 +12434,8 @@ export const CS_COACHES: CsCoach[] = [
     pct: 18.2,
     honours: ["ฟุตบอลโลก 2022 รอบคัดเลือก โซนเอเชีย – รอบที่ 2"],
     photo: {
-      src: "/changsuek/people/akira-nishino-footballer.webp",
-      credit: {
-        file: "Akira Nishino 2018 (cropped).jpg",
-        artist: "Светлана Бекетова",
-        license: "CC BY-SA 3.0",
-        page: "https://commons.wikimedia.org/wiki/File:Akira_Nishino_2018_(cropped).jpg",
-      },
+      src: "/changsuek/coaches/akira-nishino.webp",
+      credit: null,
     },
   },
   {
@@ -12511,13 +12455,8 @@ export const CS_COACHES: CsCoach[] = [
       "ฟุตบอลชิงถ้วยพระราชทานคิงส์คัพ ครั้งที่ 49 – รองชนะเลิศ",
     ],
     photo: {
-      src: "/changsuek/people/alexandre-po-lking.webp",
-      credit: {
-        file: "Mano Pölking 20180316.jpg",
-        artist: "El_Loko für www.thai-fussball.com",
-        license: "CC BY 4.0",
-        page: "https://commons.wikimedia.org/wiki/File:Mano_P%C3%B6lking_20180316.jpg",
-      },
+      src: "/changsuek/coaches/alexandre-polking.webp",
+      credit: null,
     },
   },
   {
@@ -12537,7 +12476,10 @@ export const CS_COACHES: CsCoach[] = [
       "ฟุตบอลชิงแชมป์แห่งชาติอาเซียน 2024 – รองชนะเลิศ",
       "ฟุตบอลชิงถ้วยพระราชทานคิงส์คัพ ครั้งที่ 51 – รองชนะเลิศ",
     ],
-    photo: null,
+    photo: {
+      src: "/changsuek/coaches/masatada-ishii.webp",
+      credit: null,
+    },
   },
   {
     name: "แอนโทนี ฮัดสัน",
@@ -12556,13 +12498,8 @@ export const CS_COACHES: CsCoach[] = [
       "ฟุตบอลชิงถ้วยพระราชทานคิงส์คัพ ครั้งที่ 52 - ชนะเลิศ",
     ],
     photo: {
-      src: "/changsuek/people/anthony-hudson-soccer.webp",
-      credit: {
-        file: "Russia-New Zeland (2) (cropped) (cropped).jpg",
-        artist: "Кирилл Венедиктов",
-        license: "CC BY-SA 3.0",
-        page: "https://commons.wikimedia.org/wiki/File:Russia-New_Zeland_(2)_(cropped)_(cropped).jpg",
-      },
+      src: "/changsuek/coaches/anthony-hudson.webp",
+      credit: null,
     },
   },
 ];
@@ -12646,13 +12583,6 @@ export const CS_CREDITS: (CsCredit & { src: string })[] = [
     page: "https://commons.wikimedia.org/wiki/File:Suphanat_2025.png",
   },
   {
-    src: "/changsuek/people/anthony-hudson-soccer.webp",
-    file: "Russia-New Zeland (2) (cropped) (cropped).jpg",
-    artist: "Кирилл Венедиктов",
-    license: "CC BY-SA 3.0",
-    page: "https://commons.wikimedia.org/wiki/File:Russia-New_Zeland_(2)_(cropped)_(cropped).jpg",
-  },
-  {
     src: "/changsuek/people/kawin-thamsatchanan.webp",
     file: "Kawin Thamsatchanan.JPG",
     artist: "KungDekZa",
@@ -12672,13 +12602,6 @@ export const CS_CREDITS: (CsCredit & { src: string })[] = [
     artist: "FootballLeagueFans3",
     license: "CC BY 4.0",
     page: "https://commons.wikimedia.org/wiki/File:Natipong_Sritong-In.jpg",
-  },
-  {
-    src: "/changsuek/people/charnwit-polcheewin.webp",
-    file: "Charnwit Polcheewin 6.jpg",
-    artist: "B20180",
-    license: "CC BY-SA 4.0",
-    page: "https://commons.wikimedia.org/wiki/File:Charnwit_Polcheewin_6.jpg",
   },
   {
     src: "/changsuek/people/jatuporn-pramualban.webp",
@@ -12737,13 +12660,6 @@ export const CS_CREDITS: (CsCredit & { src: string })[] = [
     page: "https://commons.wikimedia.org/wiki/File:Victor_Hermans.jpg",
   },
   {
-    src: "/changsuek/people/carlos-roberto.webp",
-    file: "Carlos Roberto-01.jpg",
-    artist: "Wstoledo",
-    license: "CC BY-SA 4.0",
-    page: "https://commons.wikimedia.org/wiki/File:Carlos_Roberto-01.jpg",
-  },
-  {
     src: "/changsuek/people/arjhan-srong-ngamsub.webp",
     file: "Arjhan Srong-ngamsub.jpg",
     artist: "www.thai-fussball.com",
@@ -12756,20 +12672,6 @@ export const CS_CREDITS: (CsCredit & { src: string })[] = [
     artist: "Eric Koch for Anefo",
     license: "CC0",
     page: "https://commons.wikimedia.org/wiki/File:Dettmar_Cramer_(cropped).jpg",
-  },
-  {
-    src: "/changsuek/people/witthaya-laohakul.webp",
-    file: "Witthaya Laohakul 20180318.jpg",
-    artist: "El_Loko für www.thai-fussball.com",
-    license: "CC BY 4.0",
-    page: "https://commons.wikimedia.org/wiki/File:Witthaya_Laohakul_20180318.jpg",
-  },
-  {
-    src: "/changsuek/people/peter-withe.webp",
-    file: "Peter Withe (1982).jpg",
-    artist: "Marcel Antonisse / Anefo",
-    license: "CC0",
-    page: "https://commons.wikimedia.org/wiki/File:Peter_Withe_(1982).jpg",
   },
   {
     src: "/changsuek/people/sigfried-held.webp",
@@ -12791,55 +12693,6 @@ export const CS_CREDITS: (CsCredit & { src: string })[] = [
     artist: "Government of Thailand",
     license: "CC BY 2.0",
     page: "https://commons.wikimedia.org/wiki/File:Bryan_Robson_Thailand_2009-11-01_(2).jpg",
-  },
-  {
-    src: "/changsuek/people/winfried-scha-fer.webp",
-    file: "Winfried Schäfer, Tractor-Esteghlal 20190215-02.jpg",
-    artist: "Vahid Abdi",
-    license: "CC BY 4.0",
-    page: "https://commons.wikimedia.org/wiki/File:Winfried_Sch%C3%A4fer,_Tractor-Esteghlal_20190215-02.jpg",
-  },
-  {
-    src: "/changsuek/people/kiatisuk-senamuang.webp",
-    file: "Kiatisuk Senamuang 2017 (cropped).jpg",
-    artist: "www.thai-fussball.com",
-    license: "CC BY 3.0",
-    page: "https://commons.wikimedia.org/wiki/File:Kiatisuk_Senamuang_2017_(cropped).jpg",
-  },
-  {
-    src: "/changsuek/people/surachai-jaturapattarapong.webp",
-    file: "Surachai Jaturapattarapong.jpg",
-    artist: "Slakiver290",
-    license: "CC BY-SA 3.0",
-    page: "https://commons.wikimedia.org/wiki/File:Surachai_Jaturapattarapong.jpg",
-  },
-  {
-    src: "/changsuek/people/milovan-rajevac.webp",
-    file: "Milovan Rajevac 2017 (cropped).jpg",
-    artist: "www.thai-fussball.com",
-    license: "CC BY 3.0",
-    page: "https://commons.wikimedia.org/wiki/File:Milovan_Rajevac_2017_(cropped).jpg",
-  },
-  {
-    src: "/changsuek/people/sirisak-yodyardthai.webp",
-    file: "Sirisak Yodyardthai.jpg",
-    artist: "Mehdi Zare",
-    license: "CC BY 4.0",
-    page: "https://commons.wikimedia.org/wiki/File:Sirisak_Yodyardthai.jpg",
-  },
-  {
-    src: "/changsuek/people/akira-nishino-footballer.webp",
-    file: "Akira Nishino 2018 (cropped).jpg",
-    artist: "Светлана Бекетова",
-    license: "CC BY-SA 3.0",
-    page: "https://commons.wikimedia.org/wiki/File:Akira_Nishino_2018_(cropped).jpg",
-  },
-  {
-    src: "/changsuek/people/alexandre-po-lking.webp",
-    file: "Mano Pölking 20180316.jpg",
-    artist: "El_Loko für www.thai-fussball.com",
-    license: "CC BY 4.0",
-    page: "https://commons.wikimedia.org/wiki/File:Mano_P%C3%B6lking_20180316.jpg",
   },
 ];
 
