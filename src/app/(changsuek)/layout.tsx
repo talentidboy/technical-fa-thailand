@@ -1,4 +1,4 @@
-import { CsChrome, type CsSearchItem, type CsTick } from "@/components/changsuek/CsChrome";
+import { CsChrome, type CsSearchItem } from "@/components/changsuek/CsChrome";
 import { CsFooter } from "@/components/changsuek/CsFooter";
 import { headCoach } from "@/components/changsuek/CsUi";
 import { CS_COACHES, CS_TEAMS } from "@/lib/changsuek";
@@ -9,12 +9,6 @@ import { faNewsDate } from "@/lib/fa-home";
 // แยกจากเว็บสมาคมฯ (กลุ่ม (fa)) — มีปุ่ม "FA Thailand" กลับเว็บสมาคมฯ ทั้งหัวเว็บและท้ายเว็บ
 export default function ChangsuekLayout({ children }: { children: React.ReactNode }) {
   const teams = CS_TEAMS.map((t) => ({ slug: t.slug, short: t.short, name: t.name, group: t.group, coach: headCoach(t)?.name ?? null, players: t.players.length }));
-
-  // แถบผลล่าสุด: ทุกทีม เรียงจากล่าสุด
-  const ticker: CsTick[] = CS_TEAMS.flatMap((t) => t.fixtures.filter((f) => f.score).map((f) => ({ f, team: t.short })))
-    .sort((a, b) => (b.f.date ?? "").localeCompare(a.f.date ?? ""))
-    .slice(0, 14)
-    .map(({ f, team }) => ({ team, home: f.home, away: f.away, score: f.score!.split(" (")[0], result: f.result }));
 
   // ค้นหา: หน้า · ทีม · นักเตะ (ชุดล่าสุด + เคยติดทีมปี 2025–26) · โค้ช · ข่าวทีมชาติ
   const seen = new Set<string>();
@@ -52,7 +46,7 @@ export default function ChangsuekLayout({ children }: { children: React.ReactNod
 
   return (
     <div id="top" className="flex min-h-svh flex-col bg-[#050E1A] text-white">
-      <CsChrome teams={teams} ticker={ticker} search={search} />
+      <CsChrome teams={teams} search={search} />
       <main className="flex-1">{children}</main>
       <CsFooter />
     </div>

@@ -22,9 +22,57 @@
   }
 }
 
+/* ลิงก์ข้อความ: เส้นใต้ลากจากซ้ายไปขวาเมื่อชี้ (ใช้กับ .uline บนตัวลิงก์ หรือ .ulineIn บนข้อความภายในการ์ดที่มี group) */
+.uline,
+.ulineIn {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0% 1px;
+  transition: background-size 320ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.uline:hover,
+.uline:focus-visible,
+:global(.group):hover .ulineIn,
+:global(.group):focus-visible .ulineIn {
+  background-size: 100% 1px;
+}
+
+/* ตัวเลขปีก่อตั้งตัวใหญ่ในส่วนประวัติ: ตัวเลขเลื่อนขึ้นทีละหลักครั้งเดียวเมื่อเลื่อนมาถึง */
+.digits > span {
+  display: inline-block;
+}
+@supports (animation-timeline: view()) {
+  .digits > span {
+    animation: digit linear both;
+    animation-timeline: view();
+    animation-range: entry 10% cover 35%;
+  }
+  .digits > span:nth-child(2) {
+    animation-range: entry 16% cover 38%;
+  }
+  .digits > span:nth-child(3) {
+    animation-range: entry 22% cover 41%;
+  }
+  .digits > span:nth-child(4) {
+    animation-range: entry 28% cover 44%;
+  }
+}
+@keyframes digit {
+  from {
+    opacity: 0;
+    transform: translateY(40%);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .kenburns,
-  .rise {
+  .rise,
+  .digits > span {
     animation: none;
+  }
+  .uline,
+  .ulineIn {
+    transition: none;
   }
 }

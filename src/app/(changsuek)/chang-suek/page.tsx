@@ -3,6 +3,7 @@ import Image from "next/image";
 import { ArrowRight, ArrowUpRight, Trophy } from "lucide-react";
 import { Reveal } from "@/components/g15/Reveal";
 import { Carousel, CountUp, FormGuide, HeroSlider, StatBar, Tabs, type HeroSlide } from "@/components/changsuek/CsMotion";
+import { TeamPicker } from "@/components/changsuek/CsBrowse";
 import { CREST, CsShell, CsTitle, FixtureRow, MatchCard, PlayerCard, TeamTabs, csNewsHref, formOf, h, headCoach, nextOf, resultsOf } from "@/components/changsuek/CsUi";
 import fx from "@/components/changsuek/cs.module.css";
 import { CS_CLUB_STATS, CS_COACHES, CS_LEVELS, CS_PLAYER_STATS, CS_SUMMARY, CS_TEAMS, CS_UPDATED } from "@/lib/changsuek";
@@ -47,7 +48,6 @@ export default function ChangsuekPage() {
   const [lead, ...rest] = news;
   // ภาพการ์ด "ชุดใหญ่": ข่าวแชมป์คิงส์คัพล่าสุด (ภาพทีมในสนาม)
   const menCover = FA_ARTICLES.find((a) => a.id === "2EqgF")?.cover?.src ?? slides[0]?.image;
-  const others = CS_TEAMS.filter((t) => t.key !== "men");
 
   return (
     <CsShell>
@@ -155,44 +155,17 @@ export default function ChangsuekPage() {
           </Reveal>
         </section>
 
-        {/* ===== ทีมชาติทุกชุด (bento) ===== */}
+        {/* ===== ทีมชาติทุกชุด: เลือกชาย/หญิงก่อน แล้วค่อยเลือกชุด ===== */}
         <section>
           <Reveal>
             <CsTitle eyebrow="All Teams" title="ทีมชาติไทยทุกชุด" ghost="Teams" />
           </Reveal>
-          <div className="mt-10 grid auto-rows-[11rem] grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-            <Reveal className="col-span-2 row-span-2">
-              <Link href="/chang-suek/men" className={`${fx.shine} group relative isolate flex h-full flex-col justify-end overflow-hidden rounded-[1.75rem] p-6 sm:p-8`}>
-                {menCover && <Image src={menCover} alt="" fill sizes="(min-width: 1024px) 40rem, 100vw" className={`-z-20 object-cover transition-transform duration-700 ${fx.ease} group-hover:scale-105`} />}
-                <div className="absolute inset-0 -z-10 bg-linear-to-t from-[#050E1A] via-[#050E1A]/60 to-[#050E1A]/10" />
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#CDBB7E]">ฟุตบอลชาย</p>
-                <p className={`${h} mt-1 text-4xl font-extrabold uppercase italic leading-none sm:text-6xl`}>ชุดใหญ่</p>
-                <p className="mt-2 text-sm text-white/75">หัวหน้าผู้ฝึกสอน {headCoach(men)?.name} · {men.players.length} นักเตะ</p>
-                <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold">
-                  เข้าสู่หน้าทีม <ArrowRight className={`h-4 w-4 transition-transform duration-300 ${fx.ease} group-hover:translate-x-1.5`} />
-                </span>
-              </Link>
-            </Reveal>
-            {others.map((t, i) => {
-              const c = headCoach(t);
-              const accent = /หญิง/.test(t.group) ? "from-[#3A1730] to-[#0A1829]" : /ฟุตซอล|ชายหาด/.test(t.group) ? "from-[#13324A] to-[#0A1829]" : "from-[#12294A] to-[#0A1829]";
-              return (
-                <Reveal key={t.slug} delay={(i % 4) * 50} className="h-full">
-                  <Link href={`/chang-suek/${t.slug}`} className={`group relative flex h-full flex-col justify-between overflow-hidden rounded-[1.5rem] bg-linear-to-br ${accent} p-5 ring-1 ring-white/10 transition-[box-shadow] duration-300 hover:ring-[#D21F3C]/60`}>
-                    <span aria-hidden className={`${h} pointer-events-none absolute -bottom-4 -right-2 select-none text-7xl font-extrabold uppercase italic leading-none text-white/[0.06] transition-transform duration-500 ${fx.ease} group-hover:-translate-x-2`}>
-                      {t.short.replace("ฟุตบอล", "")}
-                    </span>
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#CDBB7E]">{t.group}</p>
-                    <div>
-                      <p className={`${h} text-2xl font-bold uppercase italic leading-tight`}>{t.short}</p>
-                      <p className="mt-1 line-clamp-1 text-xs text-white/55">{c ? c.name : `${t.players.length} นักเตะ`}</p>
-                    </div>
-                    <ArrowUpRight className={`absolute right-4 top-4 h-5 w-5 text-white/40 transition-[transform,color] duration-300 ${fx.ease} group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-white`} />
-                  </Link>
-                </Reveal>
-              );
-            })}
-          </div>
+          <Reveal className="mt-10">
+            <TeamPicker
+              teams={CS_TEAMS.map((t) => ({ slug: t.slug, short: t.short, group: t.group, coach: headCoach(t)?.name ?? null, players: t.players.length }))}
+              images={{ men: menCover ?? null, women: FA_ARTICLES.find((a) => a.id === "Sw-ZQ")?.cover?.src ?? null }}
+            />
+          </Reveal>
         </section>
 
         {/* ===== ข่าวช้างศึก: ข่าวหลักภาพใหญ่ + รายการด้านข้าง ===== */}

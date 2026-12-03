@@ -6,12 +6,11 @@ import { usePathname } from "next/navigation";
 import { ArrowRight, ArrowUp, ArrowUpRight, Menu, Search, X } from "lucide-react";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { display } from "@/components/typefaces/federation";
-import { POPUP, PRIVACY, SECTIONS, THAI_LEAGUE_URL } from "@/lib/fa-home";
+import { PRIVACY, SECTIONS, THAI_LEAGUE_URL } from "@/lib/fa-home";
 
 export type SearchItem = { title: string; sub: string; href: string; kind: string };
 
 const h = display.className;
-const POPUP_KEY = "fa-home-popup-v1";
 
 // เมนูหลัก 5 อันตามที่ผู้ใช้กำหนด (หมวดอื่นอยู่ในเมนูทั้งหมด = ปุ่มสามแถบ)
 // ช้างศึก → ศูนย์รวมทีมชาติไทยทุกชุด (/chang-suek) · ลีก-การแข่งขัน → เว็บไทยลีก (เปิดแท็บใหม่)
@@ -39,7 +38,7 @@ export function PrivacyButton({ className = "" }: { className?: string }) {
 export function FaChrome({ search }: { search: SearchItem[] }) {
   const path = usePathname();
   const [showTop, setShowTop] = useState(false);
-  const [open, setOpen] = useState<"menu" | "search" | "popup" | "privacy" | null>(null);
+  const [open, setOpen] = useState<"menu" | "search" | "privacy" | null>(null);
   const [q, setQ] = useState("");
   const input = useRef<HTMLInputElement>(null);
 
@@ -53,14 +52,10 @@ export function FaChrome({ search }: { search: SearchItem[] }) {
       }
     };
     const onPrivacy = () => setOpen("privacy");
-    const t = window.setTimeout(() => {
-      if (!localStorage.getItem(POPUP_KEY)) setOpen((v) => v ?? "popup");
-    }, 900);
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("keydown", onKey);
     window.addEventListener("fa:privacy", onPrivacy);
     return () => {
-      window.clearTimeout(t);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("fa:privacy", onPrivacy);
@@ -75,10 +70,7 @@ export function FaChrome({ search }: { search: SearchItem[] }) {
     };
   }, [open]);
 
-  const close = () => {
-    if (open === "popup") localStorage.setItem(POPUP_KEY, "1");
-    setOpen(null);
-  };
+  const close = () => setOpen(null);
 
   const results = useMemo(() => {
     const term = q.trim().toLowerCase();
@@ -200,30 +192,6 @@ export function FaChrome({ search }: { search: SearchItem[] }) {
                 ))}
               </ul>
             )}
-          </div>
-        </div>
-      )}
-
-      {/* ป๊อปอัปประกาศ — แสดงครั้งแรกครั้งเดียวต่อเครื่อง */}
-      {open === "popup" && (
-        <div role="dialog" aria-modal="true" aria-label="ประกาศ" className="fixed left-1/2 top-1/2 z-50 w-[min(30rem,calc(100%-2rem))] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-[2rem] bg-white shadow-2xl">
-          <div className="flex items-center justify-between bg-[#0C3A5D] px-6 py-4 text-white">
-            <p className={`${h} text-base font-medium`}>ประกาศ</p>
-            <button type="button" onClick={close} aria-label="ปิด" className="flex h-9 w-9 items-center justify-center rounded-full hover:bg-white/10">
-              <X className="h-5 w-5" />
-            </button>
-          </div>
-          <div className="p-6 sm:p-8">
-            <p className={`${h} text-2xl font-semibold leading-snug text-[#0C3A5D]`}>{POPUP.title}</p>
-            <p className="mt-3 text-sm leading-relaxed text-slate-600">{POPUP.text}</p>
-            <div className="mt-6 flex flex-wrap gap-2">
-              <Link href="/news" onClick={close} className="inline-flex h-11 items-center gap-2 rounded-full bg-[#9B8740] px-5 text-sm font-semibold text-[#051A2B] hover:bg-[#B19C55]">
-                ไปที่ข่าวสาร <ArrowRight className="h-4 w-4" />
-              </Link>
-              <button type="button" onClick={close} className="h-11 rounded-full px-5 text-sm font-semibold text-[#0C3A5D] ring-1 ring-[#0C3A5D]/25 hover:bg-[#F6F4EE]">
-                ปิด
-              </button>
-            </div>
           </div>
         </div>
       )}

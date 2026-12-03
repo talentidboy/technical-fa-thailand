@@ -12,8 +12,6 @@ export function PageHead({ id, intro }: { id: SectionId; intro?: string }) {
   const s = section(id);
   return (
     <section className="relative isolate overflow-hidden rounded-b-[2.5rem] bg-[#0C3A5D] text-white sm:rounded-b-[3.5rem]">
-      <span aria-hidden className="absolute -right-24 -top-32 -z-10 h-96 w-96 rounded-full bg-[#9B8740]/25 blur-3xl" />
-      <span aria-hidden className="absolute -bottom-40 left-1/4 -z-10 h-80 w-80 rounded-full bg-white/5 blur-3xl" />
       <div className="mx-auto max-w-7xl px-4 pb-12 pt-6 sm:px-6 sm:pb-16 sm:pt-8">
         <nav aria-label="เส้นทาง" className="flex items-center gap-2 text-xs text-white/60">
           <Link href="/" className="rounded-full bg-white/10 px-3 py-1 hover:bg-white/20 hover:text-white">
@@ -69,7 +67,6 @@ export function FaFooter() {
   return (
     <footer className="mt-16">
       <div className="relative isolate overflow-hidden rounded-t-[2.5rem] bg-[#082941] text-white/65 sm:rounded-t-[3.5rem]">
-        <span aria-hidden className="absolute -right-32 -top-40 -z-10 h-96 w-96 rounded-full bg-[#9B8740]/15 blur-3xl" />
         <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 text-sm sm:px-6 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <Link href="/" className="flex items-center gap-3">

@@ -9,12 +9,11 @@ import { display } from "@/components/typefaces/federation";
 import fx from "./cs.module.css";
 
 // หัวเว็บของ "ช้างศึก" (ทุกหน้าใต้ /chang-suek) — แยกจากหัวเว็บสมาคมฯ:
-// แถบผลการแข่งขันวิ่ง · เมนูลอยแบบกระจก (ย่อเมื่อเลื่อน + แถบความคืบหน้าการอ่าน) · เมกะเมนูทีมชาติ · ค้นหานักเตะ/ทีม/ข่าว (Ctrl+K) · เมนูเต็มจอบนมือถือ
+// เมนูลอยแบบกระจก (ย่อเมื่อเลื่อน + แถบความคืบหน้าการอ่าน) · เมกะเมนูทีมชาติ · ค้นหานักเตะ/ทีม/ข่าว (Ctrl+K) · เมนูเต็มจอบนมือถือ
 const h = display.className;
 const CREST = "/changsuek/crest.webp";
 
 export type CsNavTeam = { slug: string; short: string; name: string; group: string; coach: string | null; players: number };
-export type CsTick = { team: string; home: string; away: string; score: string; result: "W" | "D" | "L" | null };
 export type CsSearchItem = { title: string; sub: string; href: string; kind: string };
 
 const NAV = [
@@ -26,9 +25,8 @@ const NAV = [
   { href: "/chang-suek/coaches", label: "ทำเนียบโค้ช" },
 ];
 const GROUPS = ["ฟุตบอลชาย", "ฟุตบอลหญิง", "ฟุตซอล", "ฟุตบอลชายหาด"];
-const DOT = { W: "bg-emerald-400", D: "bg-slate-400", L: "bg-[#FF4D63]" } as const;
 
-export function CsChrome({ teams, ticker, search }: { teams: CsNavTeam[]; ticker: CsTick[]; search: CsSearchItem[] }) {
+export function CsChrome({ teams, search }: { teams: CsNavTeam[]; search: CsSearchItem[] }) {
   const path = usePathname();
   const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
@@ -105,31 +103,6 @@ export function CsChrome({ teams, ticker, search }: { teams: CsNavTeam[]; ticker
     <>
       {/* แถบความคืบหน้าการเลื่อนหน้า (scroll-driven — เบราว์เซอร์ที่ไม่รองรับจะไม่แสดง) */}
       <div aria-hidden className={`${fx.scrollProgress} fixed inset-x-0 top-0 z-[70] h-[3px] origin-left bg-linear-to-r from-[#D21F3C] via-[#FF4D63] to-[#CDBB7E]`} />
-
-      {/* แถบผลการแข่งขันวิ่ง */}
-      <div className={`${fx.marqueeWrap} relative z-40 flex h-9 items-center overflow-hidden border-b border-white/[0.06] bg-[#030912] text-xs`}>
-        <span className={`${h} relative z-10 flex h-full flex-none items-center gap-2 bg-[#D21F3C] px-4 font-bold uppercase italic tracking-wide`}>
-          <span className="relative flex h-2 w-2">
-            <span className={`absolute inline-flex h-full w-full rounded-full bg-white ${fx.ping}`} />
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-white" />
-          </span>
-          ผลล่าสุด
-        </span>
-        <div className="relative flex-1 overflow-hidden">
-          <ul className={`${fx.marquee} flex w-max items-center`} style={{ animationDuration: `${Math.max(30, ticker.length * 5)}s` }}>
-            {[...ticker, ...ticker].map((t, i) => (
-              <li key={i} aria-hidden={i >= ticker.length} className="flex items-center gap-2 whitespace-nowrap px-5 text-white/75">
-                <span className={`h-1.5 w-1.5 rounded-full ${t.result ? DOT[t.result] : "bg-white/40"}`} />
-                <span className="font-semibold text-[#CDBB7E]">{t.team}</span>
-                <span>{t.home}</span>
-                <span className={`${h} rounded bg-white/10 px-1.5 font-bold text-white`}>{t.score}</span>
-                <span>{t.away}</span>
-                <span aria-hidden className="pl-3 text-white/20">/</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
 
       {/* เมนูหลักแบบลอย */}
       <header className="sticky top-0 z-50 -mb-[4.75rem] px-3 pt-3 sm:px-5">
