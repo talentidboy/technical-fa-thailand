@@ -6,7 +6,8 @@ import { PageHead, PageNav } from "@/components/fa-home/FaPage";
 import { CARD, CARD_HOVER, Eyebrow, NewsCard, h, type NewsCardItem } from "@/components/fa-home/ui";
 import { publicDb } from "@/lib/cached-db";
 import { newsDate } from "@/lib/news";
-import { FA_FEATURED, FA_NEWS, faMeta, faNewsDate, section } from "@/lib/fa-home";
+import { FA_FEATURED, faMeta, faNewsDate, section } from "@/lib/fa-home";
+import { FA_ARTICLES, faArticleHref } from "@/lib/fa-articles";
 
 export const metadata = faMeta({ title: section("highlights").th, description: section("highlights").desc, path: "/highlights" });
 export const revalidate = 300;
@@ -16,7 +17,7 @@ export default async function HighlightsPage() {
   const own = await publicDb.announcement.findMany({ orderBy: { createdAt: "desc" }, take: 6, select: { id: true, title: true, tag: true, imageUrl: true, createdAt: true } });
   const latest: NewsCardItem[] = [
     ...own.map((a) => ({ key: `n${a.id}`, ts: a.createdAt.getTime(), title: a.title, date: newsDate(a.createdAt), image: a.imageUrl, href: `/news/${a.id}`, external: false, tag: a.tag })),
-    ...FA_NEWS.map((n) => ({ key: n.id, ts: new Date(`${n.date}T12:00:00+07:00`).getTime(), title: n.title, date: faNewsDate(n.date), image: n.image, href: n.href, external: false })),
+    ...FA_ARTICLES.map((n) => ({ key: n.id, ts: new Date(`${n.date}T12:00:00+07:00`).getTime(), title: n.title, date: faNewsDate(n.date), image: n.thumb, href: faArticleHref(n.id), external: false })),
   ]
     .sort((a, b) => b.ts - a.ts)
     .slice(0, 6);

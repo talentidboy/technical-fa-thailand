@@ -14,10 +14,10 @@ const h = display.className;
 const POPUP_KEY = "fa-home-popup-v1";
 
 // เมนูหลัก 5 อันตามที่ผู้ใช้กำหนด (หมวดอื่นอยู่ในเมนูทั้งหมด = ปุ่มสามแถบ)
-// ช้างศึก → หน้าชุดแข่งขันทีมชาติไทย (ยังไม่มีหน้าทีมชาติ — มีแล้วเปลี่ยนที่อยู่ตรงนี้) · ลีก-การแข่งขัน → เว็บไทยลีก (เปิดแท็บใหม่)
+// ช้างศึก → ศูนย์รวมทีมชาติไทยทุกชุด (/chang-suek) · ลีก-การแข่งขัน → เว็บไทยลีก (เปิดแท็บใหม่)
 const NAV: { href: string; label: string; external?: boolean }[] = [
   { href: "/", label: "หน้าแรก" },
-  { href: "/jersey", label: "ช้างศึก" },
+  { href: "/chang-suek", label: "ช้างศึก" },
   { href: THAI_LEAGUE_URL, label: "ลีก-การแข่งขัน", external: true },
   { href: "/technical", label: "ฝ่ายเทคนิค" },
   { href: "/contact", label: "ติดต่อ" },

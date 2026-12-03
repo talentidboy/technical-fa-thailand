@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/prisma";
 import { SITE_URL } from "@/lib/seo";
 import { FA_ARTICLES, faArticleHref } from "@/lib/fa-articles";
+import { CS_TEAMS } from "@/lib/changsuek";
 import { currentLicence, licenceState, showPublicly } from "@/lib/academy";
 
 // sitemap.xml — หน้าสาธารณะทั้งหมด + อคาเดมีที่แสดงบนทำเนียบ + ข่าว + บทความ + ทีม / นัดแข่ง G15
@@ -15,6 +16,8 @@ const STATIC: { path: string; priority: number; changeFrequency: MetadataRoute.S
   { path: "/verify", priority: 0.6, changeFrequency: "monthly" },
   { path: "/news", priority: 0.7, changeFrequency: "weekly" },
   { path: "/highlights", priority: 0.6, changeFrequency: "monthly" },
+  { path: "/chang-suek", priority: 0.8, changeFrequency: "weekly" },
+  { path: "/chang-suek/coaches", priority: 0.6, changeFrequency: "monthly" },
   { path: "/jersey", priority: 0.6, changeFrequency: "monthly" },
   { path: "/fifa-congress", priority: 0.6, changeFrequency: "monthly" },
   { path: "/about", priority: 0.6, changeFrequency: "monthly" },
@@ -54,6 +57,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .filter((a) => showPublicly(a.active, licenceState(currentLicence(a.licences), now)))
       .map((a) => ({ url: url(`/academies/${a.id}`), lastModified: a.updatedAt, changeFrequency: "monthly" as const, priority: 0.6 })),
     ...news.map((n) => ({ url: url(`/news/${n.id}`), lastModified: n.createdAt, priority: 0.6 })),
+    ...CS_TEAMS.map((t) => ({ url: url(`/chang-suek/${t.slug}`), priority: 0.7 })),
     ...FA_ARTICLES.map((a) => ({ url: url(faArticleHref(a.id)), lastModified: new Date(`${a.date}T12:00:00+07:00`), priority: 0.6 })),
     ...articles.map((a) => ({ url: url(`/training-centre/${a.id}`), lastModified: a.createdAt, priority: 0.6 })),
     ...teams.map((t) => ({ url: url(`/g15-womens-series/teams/${t.id}`), changeFrequency: "weekly" as const, priority: 0.5 })),

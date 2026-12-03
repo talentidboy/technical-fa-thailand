@@ -112,7 +112,7 @@ export function FaArticleView({ a }: { a: FaArticle }) {
           </div>
           <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
             {others.map((o) => (
-              <NewsCard key={o.id} n={{ key: o.id, title: o.title, date: faNewsDate(o.date), image: `/fa-content/news/${o.id}.webp`, href: faArticleHref(o.id), external: false }} />
+              <NewsCard key={o.id} n={{ key: o.id, title: o.title, date: faNewsDate(o.date), image: o.thumb, href: faArticleHref(o.id), external: false }} />
             ))}
           </div>
         </div>

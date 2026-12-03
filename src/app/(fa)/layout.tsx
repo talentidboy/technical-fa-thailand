@@ -3,6 +3,7 @@ import { FaFooter } from "@/components/fa-home/FaPage";
 import { publicDb } from "@/lib/cached-db";
 import { newsDate } from "@/lib/news";
 import { FA_ARTICLES, faArticleHref } from "@/lib/fa-articles";
+import { CS_TEAMS } from "@/lib/changsuek";
 import { DOCUMENTS, SECTIONS, THAI_LEAGUE_URL, faNewsDate } from "@/lib/fa-home";
 
 // เว็บสมาคมฯ (FA Thailand) — หน้าแรก / และทุกหมวด (ไฮไลต์ ข่าวสาร ชุดแข่งขัน ... ติดต่อ) ใช้หัวเว็บ + ท้ายเว็บชุดเดียวกัน · โทนมนแบบฝ่ายเทคนิค: พื้นครีมอุ่น การ์ดขาวมุมโค้ง กรมท่า + ทอง หัวข้อ Kanit ตัวตรง
@@ -14,6 +15,8 @@ export default async function FaLayout({ children }: { children: React.ReactNode
   const search: SearchItem[] = [
     ...SECTIONS.map((s) => ({ title: s.th, sub: s.en, href: s.href, kind: "Page" })),
     ...news.map((n) => ({ title: n.title, sub: newsDate(n.createdAt), href: `/news/${n.id}`, kind: "News" })),
+    ...CS_TEAMS.map((t) => ({ title: t.name, sub: `ช้างศึก · ${t.group}`, href: `/chang-suek/${t.slug}`, kind: "ทีมชาติ" })),
+    { title: "ทำเนียบหัวหน้าผู้ฝึกสอนทีมชาติไทย", sub: "ช้างศึก · ตั้งแต่ พ.ศ. 2499", href: "/chang-suek/coaches", kind: "ทีมชาติ" },
     ...FA_ARTICLES.map((a) => ({ title: a.title, sub: faNewsDate(a.date), href: faArticleHref(a.id), kind: "News" })),
     ...DOCUMENTS.map((d) => ({ title: d.title, sub: d.type, href: d.href ?? "/documents", kind: "Document" })),
     { title: "ฝ่ายเทคนิค", sub: "Technical — หมวดงานพัฒนาฟุตบอลไทย", href: "/technical", kind: "Gateway" },

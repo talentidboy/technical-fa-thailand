@@ -13,7 +13,7 @@ export default async function NewsIndexPage() {
   const own = await prisma.announcement.findMany({ orderBy: { createdAt: "desc" }, take: 60, select: { id: true, title: true, tag: true, imageUrl: true, createdAt: true } });
   const items: NewsCardItem[] = [
     ...own.map((a) => ({ key: `n${a.id}`, ts: a.createdAt.getTime(), title: a.title, date: newsDate(a.createdAt), image: a.imageUrl, href: `/news/${a.id}`, external: false, tag: a.tag })),
-    ...FA_ARTICLES.map((n) => ({ key: n.id, ts: new Date(`${n.date}T12:00:00+07:00`).getTime(), title: n.title, date: faNewsDate(n.date), image: `/fa-content/news/${n.id}.webp`, href: faArticleHref(n.id), external: false })),
+    ...FA_ARTICLES.map((n) => ({ key: n.id, ts: new Date(`${n.date}T12:00:00+07:00`).getTime(), title: n.title, date: faNewsDate(n.date), image: n.thumb, href: faArticleHref(n.id), external: false, tag: n.tag ?? null })),
   ]
     .sort((a, b) => b.ts - a.ts);
   return (

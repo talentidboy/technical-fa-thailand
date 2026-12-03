@@ -16,6 +16,7 @@ const PUBLIC_PATHS = [
   "/news",
   // หมวดของเว็บสมาคมฯ (src/app/(fa)) — เปิดได้โดยไม่ต้องล็อกอิน
   "/highlights",
+  "/chang-suek",
   "/jersey",
   "/fifa-congress",
   "/about",
@@ -38,6 +39,7 @@ export const KNOWN_SECTIONS = [
   "apply",
   "audit",
   "calendar",
+  "chang-suek",
   "coach-center",
   "coaches",
   "contact",
@@ -99,6 +101,8 @@ export function proxy(request: NextRequest) {
     // หน้าสมัครอบรมของแต่ละรุ่น — คนที่ยังไม่มีบัญชีสมัคร + สร้างบัญชีได้ในฟอร์มเดียว
     pathname.startsWith("/apply/") ||
     pathname.startsWith("/news/") ||
+    // ช้างศึก (ทีมชาติไทยทุกชุด) — หน้าทีม /chang-suek/<ทีม> ทำเนียบโค้ช เครดิต
+    pathname.startsWith("/chang-suek/") ||
     // หน้าเข้าสู่ระบบเจ้าหน้าที่ (ลิงก์ลับ) — key ผิดหน้าเพจตอบ 404 เอง (lib/auth/staff-login.ts)
     pathname.startsWith("/staff-access/") ||
     G15_PUBLIC_PATHS.includes(pathname) ||

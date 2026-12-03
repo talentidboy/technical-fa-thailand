@@ -7,6 +7,9 @@ import fx from "@/components/fa-home/fa.module.css";
 import { COVER_URL } from "@/lib/brand";
 import { publicDb } from "@/lib/cached-db";
 import { newsDate } from "@/lib/news";
+import { FA_ARTICLES, faArticleHref } from "@/lib/fa-articles";
+import { CS_TEAMS } from "@/lib/changsuek";
+import { CREST, FixtureRow } from "@/components/changsuek/CsUi";
 import {
   ABOUT,
   BOARD,
@@ -14,7 +17,6 @@ import {
   CENTURY_ONE,
   DOCUMENTS,
   FA_FEATURED,
-  FA_NEWS,
   FIFA_FOCUS,
   FIFA_TEXT,
   HERO,
@@ -52,12 +54,17 @@ export default async function FaThailandHome() {
   // ข่าวในระบบ + ข่าวจาก fathailand.org เรียงตามวันที่ล่าสุด
   const news: NewsCardItem[] = [
     ...own.map((a) => ({ key: `n${a.id}`, ts: a.createdAt.getTime(), title: a.title, date: newsDate(a.createdAt), image: a.imageUrl, href: `/news/${a.id}`, external: false, tag: a.tag })),
-    ...FA_NEWS.map((n) => ({ key: n.id, ts: new Date(`${n.date}T12:00:00+07:00`).getTime(), title: n.title, date: faNewsDate(n.date), image: n.image, href: n.href, external: false })),
+    ...FA_ARTICLES.map((n) => ({ key: n.id, ts: new Date(`${n.date}T12:00:00+07:00`).getTime(), title: n.title, date: faNewsDate(n.date), image: n.thumb, href: faArticleHref(n.id), external: false })),
   ]
     .sort((a, b) => b.ts - a.ts)
     .slice(0, 6);
   const [lead, ...side] = FA_FEATURED;
   const president = BOARD[0].members[0];
+  // ช้างศึก: ผลล่าสุด / นัดถัดไปของทีมชาติชุดใหญ่ (ชาย)
+  const men = CS_TEAMS.find((t) => t.key === "men")!;
+  const today = new Date().toISOString().slice(0, 10);
+  const lastResult = men.fixtures.filter((f) => f.score).sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""))[0];
+  const nextMatch = men.fixtures.filter((f) => !f.score && (!f.date || f.date >= today)).sort((a, b) => (a.date ?? "9999").localeCompare(b.date ?? "9999"))[0];
   const vicePresidents = BOARD[1].members.filter((m) => m.role === "อุปนายก");
 
   return (
@@ -157,6 +164,50 @@ export default async function FaThailandHome() {
               {q.external ? <ArrowUpRight className="h-3.5 w-3.5" /> : <ArrowRight className="h-3.5 w-3.5" />}
             </a>
           ))}
+        </Reveal>
+      </section>
+
+      {/* ===== ช้างศึก: ทีมชาติไทยทุกชุด ===== */}
+      <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-6 sm:pt-24">
+        <Reveal>
+          <div className="relative isolate grid gap-8 overflow-hidden rounded-[2rem] bg-[#082941] p-7 text-white sm:rounded-[2.5rem] sm:p-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-center">
+            <span aria-hidden className="absolute -left-24 -top-24 -z-10 h-80 w-80 rounded-full bg-[#D21F3C]/25 blur-3xl" />
+            <Image src={CREST} alt="" aria-hidden width={487} height={640} className="absolute -bottom-10 right-6 -z-10 w-40 rotate-6 opacity-15 lg:hidden" />
+            <div>
+              <Eyebrow dark>Changsuek · Thailand National Teams</Eyebrow>
+              <h2 className={`${h} mt-3 text-4xl font-semibold leading-tight sm:text-6xl`}>ช้างศึก</h2>
+              <p className="mt-3 max-w-xl leading-relaxed text-white/75">ทีมชาติไทยทุกชุด — รายชื่อนักเตะ ทีมงาน ตารางและผลการแข่งขัน ข่าว และทำเนียบหัวหน้าผู้ฝึกสอนตั้งแต่ พ.ศ. 2499</p>
+              <div className="mt-6 flex flex-wrap gap-2">
+                {CS_TEAMS.slice(0, 8).map((t) => (
+                  <Link key={t.slug} href={`/chang-suek/${t.slug}`} className="inline-flex min-h-10 items-center rounded-full bg-white/10 px-4 text-sm font-medium ring-1 ring-white/15 transition-colors hover:bg-white hover:text-[#0C3A5D]">
+                    {t.short}
+                  </Link>
+                ))}
+              </div>
+              <Link href="/chang-suek" className={`${BTN_GOLD} mt-7`}>
+                เข้าสู่หน้าช้างศึก <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+            <div className="space-y-3 text-[#0A2033]">
+              <Image src={CREST} alt="ตราทีมชาติไทย ช้างศึก" width={487} height={640} className="mx-auto hidden w-36 drop-shadow-2xl lg:block" />
+              {nextMatch && (
+                <div>
+                  <p className="mb-2 text-xs font-medium text-[#CDBB7E]">นัดถัดไป · ชุดใหญ่</p>
+                  <ul>
+                    <FixtureRow f={nextMatch} />
+                  </ul>
+                </div>
+              )}
+              {lastResult && (
+                <div>
+                  <p className="mb-2 text-xs font-medium text-[#CDBB7E]">ผลล่าสุด · ชุดใหญ่</p>
+                  <ul>
+                    <FixtureRow f={lastResult} />
+                  </ul>
+                </div>
+              )}
+            </div>
+          </div>
         </Reveal>
       </section>
 

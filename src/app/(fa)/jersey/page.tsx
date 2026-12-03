@@ -4,7 +4,7 @@ import { faMeta, section } from "@/lib/fa-home";
 
 export const metadata = faMeta({ title: section("jersey").th, description: section("jersey").desc, path: "/jersey" });
 
-// แคมเปญชุดแข่งขันทีมชาติไทย (ช้างศึก ในเมนูหลักมาที่หน้านี้): แบนเนอร์เต็มความกว้าง (รอภาพจริง)
+// แคมเปญชุดแข่งขันทีมชาติไทย: แบนเนอร์เต็มความกว้าง (รอภาพจริง)
 export default function JerseyPage() {
   return (
     <>
