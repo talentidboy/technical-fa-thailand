@@ -1,6 +1,8 @@
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { BrandLogo } from "@/components/brand/BrandLogo";
+import { Tilt } from "@/components/fa-home/FaMotion";
 import { display } from "@/components/typefaces/federation";
 import { section, type BoardMember, type SectionId } from "@/lib/fa-home";
 
@@ -47,47 +49,65 @@ export function SectionHead({ id, dark = false, title, more = true }: { id: Sect
   );
 }
 
-// การ์ดข่าว — ปกติเปิดในเว็บนี้ (ข่าวในระบบ + ข่าวที่ดึงมาจาก fathailand.org) · external = ลิงก์ภายนอก (เปิดแท็บใหม่) ถ้ามีในอนาคต
+// การ์ดข่าว (แบบเดียวกับหน้าแรกใหม่): เอียงตามเมาส์ + แสงสะท้อน · ภาพซูมเมื่อชี้ · ป้ายหมวดบนภาพ · external = ลิงก์ภายนอก (เปิดแท็บใหม่)
 export type NewsCardItem = { key: string; title: string; date: string; image: string | null; href: string; external: boolean; tag?: string | null };
+const TAG_TH: Record<string, string> = { "National Team Men": "ทีมชาติชาย", "National Team Women": "ทีมชาติหญิง" };
 export function NewsCard({ n, priority = false }: { n: NewsCardItem; priority?: boolean }) {
   const body = (
     <>
-      <div className="relative aspect-16/10 overflow-hidden rounded-t-3xl bg-[#0C3A5D]">
+      <span className="relative block aspect-16/10 overflow-hidden bg-[#0C3A5D]">
         {n.image ? (
-          <Image src={n.image} alt="" fill priority={priority} sizes="(min-width: 1024px) 26rem, (min-width: 640px) 50vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
+          <Image src={n.image} alt="" fill priority={priority} sizes="(min-width: 1024px) 26rem, (min-width: 640px) 50vw, 100vw" className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.06]" />
         ) : (
-          <span className={`${h} absolute bottom-3 left-5 text-4xl font-semibold text-white/15`}>FA Thailand</span>
+          <span className="absolute inset-0 flex items-center justify-center bg-linear-to-br from-[#0C3A5D] to-[#041627]">
+            <BrandLogo tone="white" className="h-1/3 opacity-50" />
+          </span>
         )}
-      </div>
-      <div className="flex flex-1 flex-col p-5 sm:p-6">
-        <p className="flex flex-wrap items-center gap-2 text-xs font-medium text-slate-500">
-          {n.tag && <span className="rounded-full bg-[#9B8740]/15 px-2.5 py-0.5 font-semibold text-[#7D6B2C]">{n.tag}</span>}
-          {n.date}
-        </p>
-        <h3 className={`${h} mt-2 line-clamp-3 text-lg font-medium leading-snug text-[#0A2033] group-hover:text-[#0C3A5D]`}>{n.title}</h3>
-        <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-semibold text-[#7D6B2C]">
-          {n.external ? (
-            <>
-              อ่านต่อ <ArrowUpRight className="h-4 w-4" />
-            </>
-          ) : (
-            <>
-              อ่านข่าว <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-            </>
-          )}
+        {n.tag && <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-0.5 text-[11px] font-bold text-[#0C3A5D] backdrop-blur">{TAG_TH[n.tag] ?? n.tag}</span>}
+      </span>
+      <span className="flex flex-1 flex-col p-5 sm:p-6">
+        <span className="text-xs text-slate-500">{n.date}</span>
+        <span className={`${h} mt-1.5 line-clamp-3 text-lg font-semibold leading-snug text-[#041627]`}>{n.title}</span>
+        <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-bold text-[#9B7F2E]">
+          {n.external ? "อ่านต่อ" : "อ่านข่าว"}
+          {n.external ? <ArrowUpRight className="h-4 w-4" /> : <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1.5" />}
         </span>
-      </div>
+      </span>
     </>
   );
-  const cls = `group flex h-full flex-col ${CARD} ${CARD_HOVER}`;
-  return n.external ? (
-    <a href={n.href} target="_blank" rel="noopener noreferrer" className={cls}>
-      {body}
-    </a>
-  ) : (
-    <Link href={n.href} className={cls}>
-      {body}
-    </Link>
+  const cls = "flex h-full flex-col overflow-hidden rounded-[1.75rem] bg-white ring-1 ring-[#041627]/5";
+  return (
+    <Tilt className="h-full rounded-[1.75rem]">
+      {n.external ? (
+        <a href={n.href} target="_blank" rel="noopener noreferrer" className={cls}>
+          {body}
+        </a>
+      ) : (
+        <Link href={n.href} className={cls}>
+          {body}
+        </Link>
+      )}
+    </Tilt>
+  );
+}
+
+// ข่าวนำภาพใหญ่ (หัวข่าวบนภาพ) — ใช้ในหน้าข่าวสาร/ไฮไลต์
+export function NewsLead({ n, label = "ข่าวล่าสุด" }: { n: NewsCardItem; label?: string }) {
+  return (
+    <Tilt className="h-full rounded-[2rem]" max={4}>
+      <Link href={n.href} className="relative isolate flex h-full min-h-[26rem] flex-col justify-end overflow-hidden rounded-[2rem] bg-[#041627] p-6 text-white sm:min-h-[34rem] sm:p-10">
+        {n.image && <Image src={n.image} alt="" fill priority sizes="(min-width: 1024px) 56rem, 100vw" className="-z-20 object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.05]" />}
+        <span className="absolute inset-0 -z-10 bg-linear-to-t from-[#041627] via-[#041627]/50 to-transparent" />
+        <span className="flex flex-wrap items-center gap-3 text-xs">
+          <span className="rounded-full bg-[#E3C46B] px-3 py-1 font-bold text-[#041627]">{n.tag ? (TAG_TH[n.tag] ?? n.tag) : label}</span>
+          <span className="text-white/75">{n.date}</span>
+        </span>
+        <span className={`${h} mt-4 block max-w-3xl text-[1.75rem] font-bold leading-snug sm:text-[2.6rem]`}>{n.title}</span>
+        <span className="mt-6 inline-flex items-center gap-2 text-sm font-bold text-[#E3C46B]">
+          อ่านข่าว <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1.5" />
+        </span>
+      </Link>
+    </Tilt>
   );
 }
 

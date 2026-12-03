@@ -320,20 +320,6 @@ export function FaHero({ slides, brand, interval = 7000 }: { slides: FaSlide[]; 
             <span aria-hidden className="h-0.5 w-8 flex-none rounded-full bg-[#E3C46B]" />
             {brand}
           </h1>
-          {/* ป้ายหมุน: FA THAILAND · SINCE 1916 */}
-          <div aria-hidden className={`${fx.riseIn} relative hidden h-28 w-28 flex-none sm:block`} style={{ animationDelay: "200ms" }}>
-            <svg viewBox="0 0 100 100" className={`${fx.spin} h-full w-full`}>
-              <defs>
-                <path id="fa-ring" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0" />
-              </defs>
-              <text className="fill-white/80 text-[9px] font-semibold uppercase">
-                <textPath href="#fa-ring" textLength="236" lengthAdjust="spacing">
-                  FA Thailand • Since 1916 •
-                </textPath>
-              </text>
-            </svg>
-            <span className={`${h} absolute inset-0 flex items-center justify-center text-2xl font-bold text-[#E3C46B]`}>110</span>
-          </div>
         </div>
 
         <div key={i} className="mt-auto pb-8 sm:pb-10">

@@ -1,63 +1,122 @@
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { display } from "@/components/typefaces/federation";
 import { PrivacyButton } from "@/components/fa-home/FaChrome";
+import { Kicker, Magnetic, Parallax, ScrollProgress, Split } from "@/components/fa-home/FaMotion";
+import fx from "@/components/fa-home/fa.module.css";
 import { CONTACT, SECTIONS, THAI_LEAGUE_URL, section, type SectionId } from "@/lib/fa-home";
+import { FA_ARTICLES } from "@/lib/fa-articles";
 
 const h = display.className;
+export const WRAP = "mx-auto max-w-7xl px-4 sm:px-6";
+// ภาพปกของข่าวทางการ (ใช้เป็นภาพหัวหน้าย่อย/แกลเลอรี)
+export const faCover = (id: string) => FA_ARTICLES.find((a) => a.id === id)?.cover?.src ?? null;
 
-// หัวของแต่ละหน้าในเว็บสมาคมฯ: พื้นกรมท่า ขอบล่างโค้ง (แบบฝ่ายเทคนิค) · เส้นทาง · ชื่อหน้า · คำอธิบาย
-export function PageHead({ id, intro }: { id: SectionId; intro?: string }) {
+// โครงของหน้าย่อยเว็บสมาคมฯ: พื้นสว่าง · แถบความคืบหน้าการอ่าน · ท้ายเว็บโค้งทับขอบล่าง (ส่วนสุดท้ายของหน้าคือแถบ "หน้าถัดไป")
+export function PageShell({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="-mb-16 overflow-x-clip bg-[#F2F5F9]">
+      <ScrollProgress />
+      {children}
+    </div>
+  );
+}
+
+// หัวของแต่ละหน้า: ภาพจริงเต็มกว้าง (เลื่อนช้ากว่าหน้า + ซูมช้า) · เส้นทาง · ป้ายภาษาอังกฤษ · ชื่อหน้าตัวใหญ่ (คำเลื่อนขึ้น) · คำอธิบาย · เนื้อหาเสริม (children)
+export function PageHead({ id, intro, title, image, children }: { id: SectionId; intro?: string; title?: string; image?: string | null; children?: React.ReactNode }) {
   const s = section(id);
   return (
-    <section className="relative isolate overflow-hidden rounded-b-[2.5rem] bg-[#0C3A5D] text-white sm:rounded-b-[3.5rem]">
-      <div className="mx-auto max-w-7xl px-4 pb-12 pt-6 sm:px-6 sm:pb-16 sm:pt-8">
-        <nav aria-label="เส้นทาง" className="flex items-center gap-2 text-xs text-white/60">
-          <Link href="/" className="rounded-full bg-white/10 px-3 py-1 hover:bg-white/20 hover:text-white">
+    <section className="relative isolate overflow-hidden bg-[#041627] text-white">
+      {image && (
+        <Parallax speed={0.16} className="absolute inset-x-0 -inset-y-24 -z-20">
+          <Image src={image} alt="" fill priority sizes="100vw" className={`object-cover ${fx.heroZoom}`} />
+        </Parallax>
+      )}
+      <div className="absolute inset-0 -z-10 bg-linear-to-t from-[#041627] via-[#041627]/70 to-[#041627]/30" />
+      <div className="absolute inset-0 -z-10 bg-linear-to-r from-[#041627]/90 via-[#041627]/45 to-transparent" />
+      <div className={`${WRAP} flex min-h-[28rem] flex-col pb-14 pt-8 sm:min-h-[34rem] sm:pb-20 lg:min-h-[62svh]`}>
+        <nav aria-label="เส้นทาง" className={`${fx.riseIn} flex items-center gap-2 text-xs text-white/65`}>
+          <Link href="/" className="rounded-full bg-white/10 px-3 py-1 backdrop-blur hover:bg-white/20 hover:text-white">
             หน้าแรก
           </Link>
           <span aria-hidden>/</span>
-          <span className="font-medium text-white">{s.th}</span>
+          <span className="font-medium text-white">{title ?? s.th}</span>
         </nav>
-        <p className="mt-10 flex items-center gap-3 text-sm font-medium text-[#CDBB7E]">
-          <span aria-hidden className="h-px w-8 bg-[#9B8740]" />
-          {s.en}
-        </p>
-        <h1 className={`${h} mt-3 text-4xl font-semibold leading-tight sm:text-6xl`}>{s.th}</h1>
-        <p className="mt-4 max-w-2xl leading-relaxed text-white/75 sm:text-lg">{intro ?? s.desc}</p>
+        <div className="mt-auto pt-16">
+          <Kicker light>{s.en}</Kicker>
+          <Split as="h1" text={title ?? s.th} className={`${h} mt-4 max-w-5xl text-[2.8rem] font-bold leading-[1.02] tracking-tight sm:text-7xl lg:text-8xl`} />
+          <p className={`${fx.riseIn} mt-6 max-w-2xl text-base leading-relaxed text-white/80 sm:text-lg`} style={{ animationDelay: "350ms" }}>
+            {intro ?? s.desc}
+          </p>
+          {children && (
+            <div className={`${fx.riseIn} mt-8`} style={{ animationDelay: "480ms" }}>
+              {children}
+            </div>
+          )}
+        </div>
       </div>
     </section>
   );
 }
 
-// ท้ายแต่ละหน้า: ไปหมวดก่อนหน้า / ถัดไป
+// หัวข้อแต่ละส่วน: ป้ายเล็ก + หัวข้อใหญ่ (คำเลื่อนขึ้น) + ปุ่มแม่เหล็ก (ถ้ามีลิงก์)
+export function SectionTitle({ kicker, title, href, more, light = false, className = "" }: { kicker: string; title: string; href?: string; more?: string; light?: boolean; className?: string }) {
+  return (
+    <div className={`flex flex-wrap items-end justify-between gap-x-8 gap-y-6 ${className}`}>
+      <div>
+        <Kicker light={light}>{kicker}</Kicker>
+        <Split text={title} className={`${h} mt-4 text-[2.4rem] font-bold leading-[1.04] tracking-tight sm:text-6xl lg:text-7xl ${light ? "text-white" : "text-[#041627]"}`} />
+      </div>
+      {href && more && (
+        <Magnetic>
+          <Link
+            href={href}
+            className={`group inline-flex min-h-13 items-center gap-3 rounded-full py-2 pl-6 pr-2 text-sm font-bold transition-colors active:scale-[0.97] ${light ? "bg-white text-[#041627] hover:bg-[#E3C46B]" : "bg-[#041627] text-white hover:bg-[#0C3A5D]"}`}
+          >
+            {more}
+            <span className={`flex h-9 w-9 items-center justify-center rounded-full transition-transform duration-300 group-hover:rotate-[-45deg] ${light ? "bg-[#041627] text-white" : "bg-[#E3C46B] text-[#041627]"}`}>
+              <ArrowRight className="h-4 w-4" />
+            </span>
+          </Link>
+        </Magnetic>
+      )}
+    </div>
+  );
+}
+
+// ท้ายแต่ละหน้า: แถบ "หน้าถัดไป" ตัวใหญ่ (พื้นทองกวาดขึ้นเมื่อชี้) + ลิงก์หน้าก่อนหน้า
 export function PageNav({ id }: { id: SectionId }) {
   const i = SECTIONS.findIndex((s) => s.id === id);
   const prev = SECTIONS[i - 1];
   const next = SECTIONS[i + 1];
+  const to = next ? { href: next.href, th: next.th, label: "หน้าถัดไป" } : { href: "/", th: "หน้าแรก", label: "กลับไปที่" };
   return (
-    <nav aria-label="หมวดก่อนหน้าและถัดไป" className="mx-auto mt-16 grid max-w-7xl gap-3 px-4 sm:grid-cols-2 sm:gap-4 sm:px-6">
-      <Link href={prev ? prev.href : "/"} className="group flex items-center gap-4 rounded-3xl bg-white p-5 text-[#0C3A5D] ring-1 ring-black/5 transition-colors hover:bg-[#0C3A5D] hover:text-white sm:p-6">
-        <span className="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-[#F6F4EE] text-[#0C3A5D] transition-transform group-hover:-translate-x-1">
-          <ArrowLeft className="h-5 w-5" />
-        </span>
-        <span>
-          <span className="block text-xs opacity-60">{prev ? "หน้าก่อนหน้า" : "กลับ"}</span>
-          <span className={`${h} text-xl font-medium`}>{prev ? prev.th : "หน้าแรก"}</span>
-        </span>
-      </Link>
-      {next && (
-        <Link href={next.href} className="group flex items-center justify-end gap-4 rounded-3xl bg-white p-5 text-right text-[#0C3A5D] ring-1 ring-black/5 transition-colors hover:bg-[#0C3A5D] hover:text-white sm:p-6">
+    <nav aria-label="หมวดก่อนหน้าและถัดไป" className="mt-24 bg-[#041627] pb-36 pt-16 text-white sm:mt-32 sm:pt-20">
+      <div className={WRAP}>
+        <Link href={to.href} className={`${fx.row} group flex items-end justify-between gap-6 border-y border-white/15 px-2 py-10 transition-colors duration-300 hover:text-[#041627] sm:px-4 sm:py-14`}>
           <span>
-            <span className="block text-xs opacity-60">หน้าถัดไป</span>
-            <span className={`${h} text-xl font-medium`}>{next.th}</span>
+            <span className="block text-sm text-white/55 group-hover:text-[#041627]/70">{to.label}</span>
+            <span className={`${h} mt-2 block text-5xl font-bold leading-none transition-transform duration-500 group-hover:translate-x-3 sm:text-7xl lg:text-8xl`}>{to.th}</span>
           </span>
-          <span className="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-[#9B8740] text-[#051A2B] transition-transform group-hover:translate-x-1">
-            <ArrowRight className="h-5 w-5" />
+          <span className="flex h-16 w-16 flex-none items-center justify-center rounded-full ring-1 ring-white/25 transition-[transform,background-color] duration-500 group-hover:rotate-[-45deg] group-hover:bg-[#041627] group-hover:text-[#E3C46B] group-hover:ring-0 sm:h-20 sm:w-20">
+            <ArrowRight className="h-7 w-7" />
           </span>
         </Link>
-      )}
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 text-sm">
+          {prev ? (
+            <Link href={prev.href} className={`${fx.uline} inline-flex min-h-11 items-center gap-2 font-semibold text-white/75 hover:text-white`}>
+              <ArrowLeft className="h-4 w-4" /> {prev.th}
+            </Link>
+          ) : (
+            <span />
+          )}
+          <Link href="/" className={`${fx.uline} inline-flex min-h-11 items-center font-semibold text-white/75 hover:text-white`}>
+            หน้าแรก FA Thailand
+          </Link>
+        </div>
+      </div>
     </nav>
   );
 }

@@ -1,56 +1,73 @@
-import { Mail, MapPin, Phone } from "lucide-react";
-import { PageHead, PageNav } from "@/components/fa-home/FaPage";
+import Image from "next/image";
+import { ArrowUpRight, Mail, MapPin, Phone } from "lucide-react";
+import { PageHead, PageNav, PageShell, SectionTitle, WRAP } from "@/components/fa-home/FaPage";
+import { Parallax, Rv, Tilt } from "@/components/fa-home/FaMotion";
 import { ContactForm } from "@/components/fa-home/Sections";
 import { h } from "@/components/fa-home/ui";
+import { COVER_URL } from "@/lib/brand";
 import { CONTACT, faMeta, section } from "@/lib/fa-home";
 
 export const metadata = faMeta({ title: section("contact").th, description: `${CONTACT.address} · โทร ${CONTACT.phone} · ${CONTACT.email}`, path: "/contact" });
 
-// ติดต่อสมาคมฯ: ที่อยู่ เบอร์โทร อีเมล (การ์ดมน) + แบบฟอร์ม (เปิดโปรแกรมอีเมลของผู้ส่ง)
+const MAP_URL = "https://www.google.com/maps/search/?api=1&query=House+of+Thai+Football";
+
+// ติดต่อสมาคมฯ: การ์ดใหญ่ ที่อยู่ (เปิดแผนที่) · โทร · อีเมล (เอียงตามเมาส์) + ภาพอาคาร (parallax) + แบบฟอร์ม (เปิดโปรแกรมอีเมลของผู้ส่ง)
 export default function ContactPage() {
-  const rows = [
-    { icon: MapPin, k: "ที่อยู่", v: <span className="leading-relaxed">{CONTACT.address}</span> },
-    {
-      icon: Phone,
-      k: "โทรศัพท์",
-      v: (
-        <a href={CONTACT.phoneHref} className={`${h} text-2xl font-semibold text-[#0C3A5D] hover:text-[#7D6B2C]`}>
-          {CONTACT.phone}
-        </a>
-      ),
-    },
-    {
-      icon: Mail,
-      k: "อีเมล",
-      v: (
-        <a href={`mailto:${CONTACT.email}`} className="font-semibold text-[#0C3A5D] hover:text-[#7D6B2C] hover:underline">
-          {CONTACT.email}
-        </a>
-      ),
-    },
+  const cards = [
+    { icon: MapPin, k: "ที่อยู่", v: CONTACT.address, href: MAP_URL, cta: "เปิดแผนที่", external: true, big: false },
+    { icon: Phone, k: "โทรศัพท์", v: CONTACT.phone, href: CONTACT.phoneHref, cta: "โทรหาสมาคมฯ", external: false, big: true },
+    { icon: Mail, k: "อีเมล", v: CONTACT.email, href: `mailto:${CONTACT.email}`, cta: "ส่งอีเมล", external: false, big: true },
   ];
   return (
-    <>
-      <PageHead id="contact" intro="ติดต่อสอบถามข้อมูลด้านการอบรมผู้ฝึกสอนและผู้ตัดสิน ใบอนุญาตสโมสร แคมเปญชุดแข่งขัน หรือส่งข้อความถึงเจ้าหน้าที่ได้โดยตรง" />
-      <div className="mx-auto grid max-w-7xl gap-4 px-4 pt-12 sm:gap-5 sm:px-6 sm:pt-16 lg:grid-cols-12">
-        <dl className="grid content-start gap-3 lg:col-span-5">
-          {rows.map((r) => (
-            <div key={r.k} className="flex gap-4 rounded-3xl bg-white p-5 ring-1 ring-black/5 sm:p-6">
-              <span className="flex h-12 w-12 flex-none items-center justify-center rounded-2xl bg-[#0C3A5D] text-[#CDBB7E]">
-                <r.icon className="h-5 w-5" />
-              </span>
-              <span className="min-w-0">
-                <dt className="text-xs text-slate-500">{r.k}</dt>
-                <dd className="mt-1">{r.v}</dd>
-              </span>
-            </div>
+    <PageShell>
+      <PageHead id="contact" title="ติดต่อสมาคมฯ" intro="ติดต่อสอบถามข้อมูลด้านการอบรมผู้ฝึกสอนและผู้ตัดสิน ใบอนุญาตสโมสร แคมเปญชุดแข่งขัน หรือส่งข้อความถึงเจ้าหน้าที่ได้โดยตรง" image={COVER_URL} />
+      <section className={`${WRAP} pt-16 sm:pt-24`}>
+        <SectionTitle kicker="Get In Touch" title="ช่องทางติดต่อ" className="mb-12" />
+        <ul className="grid gap-5 md:grid-cols-3">
+          {cards.map((c, i) => (
+            <li key={c.k}>
+              <Rv v="up" delay={i * 110} className="h-full">
+                <Tilt className="h-full rounded-[1.75rem]">
+                  <a
+                    href={c.href}
+                    {...(c.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                    className={`flex h-full min-h-64 flex-col justify-between gap-8 rounded-[1.75rem] p-7 sm:p-8 ${i === 0 ? "bg-[#041627] text-white" : "bg-white text-[#041627] ring-1 ring-[#041627]/5"}`}
+                  >
+                    <span className="flex items-start justify-between gap-4">
+                      <span className={`flex h-14 w-14 items-center justify-center rounded-2xl ${i === 0 ? "bg-[#E3C46B] text-[#041627]" : "bg-[#041627] text-[#E3C46B]"}`}>
+                        <c.icon className="h-6 w-6" />
+                      </span>
+                      <span className={`flex h-10 w-10 items-center justify-center rounded-full transition-[transform,background-color] duration-300 group-hover:rotate-[-45deg] ${i === 0 ? "bg-white/10 group-hover:bg-[#E3C46B] group-hover:text-[#041627]" : "bg-[#F2F5F9] group-hover:bg-[#041627] group-hover:text-[#E3C46B]"}`}>
+                        <ArrowUpRight className="h-4 w-4" />
+                      </span>
+                    </span>
+                    <span>
+                      <span className={`block text-sm ${i === 0 ? "text-white/60" : "text-slate-500"}`}>{c.k}</span>
+                      <span className={`${h} mt-1 block font-bold leading-snug ${c.big ? "break-all text-3xl sm:text-[2rem]" : "text-lg"}`}>{c.v}</span>
+                      <span className={`mt-4 inline-flex text-sm font-bold ${i === 0 ? "text-[#E3C46B]" : "text-[#9B7F2E]"}`}>{c.cta}</span>
+                    </span>
+                  </a>
+                </Tilt>
+              </Rv>
+            </li>
           ))}
-        </dl>
-        <div className="lg:col-span-7">
+        </ul>
+      </section>
+      <section className={`${WRAP} grid gap-5 pt-16 sm:pt-24 lg:grid-cols-12`}>
+        <Rv v="clip" className="lg:col-span-5">
+          <div className="relative h-full min-h-80 overflow-hidden rounded-[2rem] bg-[#0C3A5D]">
+            <Parallax speed={-0.1} className="absolute inset-x-0 -inset-y-16">
+              <Image src={COVER_URL} alt="อาคาร House of Thai Football ที่ทำการสมาคมฯ" fill sizes="(min-width: 1024px) 34rem, 100vw" className="object-cover object-[68%_40%]" />
+            </Parallax>
+            <span className="absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-[#041627]/90 to-transparent" />
+            <p className={`${h} absolute inset-x-6 bottom-6 text-2xl font-bold leading-tight text-white sm:text-3xl`}>House of Thai Football</p>
+          </div>
+        </Rv>
+        <Rv delay={120} className="lg:col-span-7">
           <ContactForm />
-        </div>
-      </div>
+        </Rv>
+      </section>
       <PageNav id="contact" />
-    </>
+    </PageShell>
   );
 }
