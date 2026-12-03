@@ -119,7 +119,7 @@ export function CsChrome({ teams, search }: { teams: CsNavTeam[]; search: CsSear
             </span>
           </Link>
 
-          <nav aria-label="เมนูช้างศึก" className="ml-auto hidden items-center gap-0.5 lg:flex">
+          <nav aria-label="เมนูช้างศึก" className="ml-auto hidden items-center gap-0.5 whitespace-nowrap xl:flex">
             {NAV.map((n) =>
               n.mega ? (
                 <button
@@ -148,7 +148,7 @@ export function CsChrome({ teams, search }: { teams: CsNavTeam[]; search: CsSear
             )}
           </nav>
 
-          <div className="ml-auto flex flex-none items-center gap-1.5 lg:ml-2">
+          <div className="ml-auto flex flex-none items-center gap-1.5 xl:ml-2">
             <button
               type="button"
               onClick={() => {
@@ -166,14 +166,14 @@ export function CsChrome({ teams, search }: { teams: CsNavTeam[]; search: CsSear
             <Link href="/" className="hidden h-11 items-center gap-1.5 rounded-full bg-white px-4 text-sm font-semibold text-[#050E1A] transition-colors hover:bg-[#CDBB7E] sm:flex">
               <ArrowLeft className="h-4 w-4" /> FA Thailand
             </Link>
-            <button type="button" onClick={() => setOpen("menu")} aria-label="เมนูทั้งหมด" className="flex h-11 w-11 items-center justify-center rounded-full bg-[#D21F3C] transition-colors hover:bg-[#B5172F] lg:hidden">
+            <button type="button" onClick={() => setOpen("menu")} aria-label="เมนูทั้งหมด" className="flex h-11 w-11 items-center justify-center rounded-full bg-[#D21F3C] transition-colors hover:bg-[#B5172F] xl:hidden">
               <Menu className="h-5 w-5" />
             </button>
           </div>
         </div>
 
         {/* เมกะเมนู: ทีมชาติทุกชุด */}
-        <div onMouseEnter={openMega} onMouseLeave={closeMegaSoon} className={`absolute inset-x-3 top-full hidden pt-3 sm:inset-x-5 lg:block ${open === "mega" ? "pointer-events-auto" : "pointer-events-none"}`}>
+        <div onMouseEnter={openMega} onMouseLeave={closeMegaSoon} className={`absolute inset-x-3 top-full hidden pt-3 sm:inset-x-5 xl:block ${open === "mega" ? "pointer-events-auto" : "pointer-events-none"}`}>
           <div className={`mx-auto max-w-7xl origin-top overflow-hidden rounded-[2rem] bg-[#06111F]/95 p-6 shadow-[0_40px_80px_-30px_rgb(0_0_0/0.9)] ring-1 ring-white/10 backdrop-blur-xl transition-[opacity,transform] duration-300 ${fx.ease} ${open === "mega" ? "translate-y-0 scale-100 opacity-100" : "-translate-y-2 scale-[0.98] opacity-0"}`}>
             <div className="grid grid-cols-4 gap-6">
               {GROUPS.map((g, gi) => (
@@ -205,7 +205,7 @@ export function CsChrome({ teams, search }: { teams: CsNavTeam[]; search: CsSear
       </header>
 
       {/* เมนูเต็มจอ (มือถือ) */}
-      <div className={`fixed inset-0 z-[60] overflow-y-auto bg-[#050E1A] transition-[opacity,visibility] duration-300 lg:hidden ${open === "menu" ? "visible opacity-100" : "invisible opacity-0"}`} role="dialog" aria-modal="true" aria-label="เมนูช้างศึก">
+      <div className={`fixed inset-0 z-[60] overflow-y-auto bg-[#050E1A] transition-[opacity,visibility] duration-300 xl:hidden ${open === "menu" ? "visible opacity-100" : "invisible opacity-0"}`} role="dialog" aria-modal="true" aria-label="เมนูช้างศึก">
         <span aria-hidden className="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full bg-[#D21F3C]/30 blur-3xl" />
         <div className="relative flex items-center justify-between px-5 pt-5">
           <span className="flex items-center gap-2.5">

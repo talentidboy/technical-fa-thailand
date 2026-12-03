@@ -6,8 +6,9 @@ import { h } from "@/components/fa-home/ui";
 import fx from "@/components/fa-home/fa.module.css";
 import { Count, FaHero, HScroll, HistoryScroller, Kicker, Magnetic, Marquee, Parallax, Rv, ScrollProgress, Split, StackCards, Tilt, type FaSlide } from "@/components/fa-home/FaMotion";
 import { WRAP } from "@/components/fa-home/FaPage";
-import { CREST, PlayerCard, TeamBadge, formOf, nextOf, resultsOf, thDate } from "@/components/changsuek/CsUi";
+import { PlayerCard, TeamBadge, formOf, nextOf, resultsOf, thDate } from "@/components/changsuek/CsUi";
 import { FormGuide } from "@/components/changsuek/CsMotion";
+import { ChangsuekKeyArt } from "@/components/changsuek/KeyArt";
 import { publicDb } from "@/lib/cached-db";
 import { newsDate } from "@/lib/news";
 import { FA_ARTICLES, faArticleHref, type FaArticle } from "@/lib/fa-articles";
@@ -33,7 +34,6 @@ const ZOOM = "object-cover transition-transform duration-700 ease-[cubic-bezier(
 const HERO_IDS = ["2EqgF", "UKC-W", "8Mx8u", "G-9bm", "Sw-ZQ"];
 
 const tagTh = (a: FaArticle) => (a.tag === "National Team Women" ? "ทีมชาติหญิง" : a.tag === "National Team Men" ? "ทีมชาติชาย" : "สมาคมฯ");
-const cover = (id: string) => FA_ARTICLES.find((a) => a.id === id)?.cover?.src ?? null;
 
 const QUICK_LINKS = [
   { n: "01", label: "ลีก-การแข่งขัน", sub: "โปรแกรม ผล และตารางคะแนนไทยลีก", href: THAI_LEAGUE_URL, external: true },
@@ -126,7 +126,6 @@ export default async function FaThailandHome() {
   const record = { W: 0, D: 0, L: 0 };
   for (const f of men.fixtures) if (f.result && (f.date ?? "").startsWith(today.slice(0, 4))) record[f.result]++;
   const squad = men.players.filter((p) => p.photo).sort((a, b) => (+(a.no ?? 99) || 99) - (+(b.no ?? 99) || 99));
-  const teamPhoto = cover("dimKH");
   const isWomen = (t: (typeof CS_TEAMS)[number]) => /หญิง/.test(t.group + t.short);
   const teamGroups = [
     { label: "ทีมชาติชาย", teams: CS_TEAMS.filter((t) => !isWomen(t)) },
@@ -221,90 +220,74 @@ export default async function FaThailandHome() {
 
       {/* ===== 5. ช้างศึก: ภาพทีมเต็มกว้าง + ศูนย์ข้อมูลการแข่งขัน · ขุนพลช้างศึก (เลื่อนแนวนอนตามการเลื่อนหน้า) · ทุกชุด ===== */}
       <section className="bg-[#050E1A] text-white">
-        <div className="relative isolate overflow-hidden">
-          {teamPhoto && (
-            <Parallax speed={0.15} className="absolute inset-x-0 -inset-y-32 -z-20">
-              <Image src={teamPhoto} alt="" fill sizes="100vw" className="object-cover opacity-60" />
-            </Parallax>
-          )}
-          <div className="absolute inset-0 -z-10 bg-linear-to-t from-[#050E1A] via-[#050E1A]/60 to-[#050E1A]/30" />
-          <div className="absolute inset-0 -z-10 bg-linear-to-r from-[#050E1A] via-[#050E1A]/70 to-[#D21F3C]/20" />
-          <Parallax speed={-0.12} className="pointer-events-none absolute inset-x-0 bottom-10 -z-10 select-none overflow-hidden whitespace-nowrap">
-            <span aria-hidden className={`${h} block text-[19vw] font-bold uppercase italic leading-none text-transparent [-webkit-text-stroke:2px_rgb(255_255_255/0.09)]`}>Changsuek</span>
-          </Parallax>
-          <div className={`${WRAP} grid gap-12 py-24 sm:py-32 lg:grid-cols-12 lg:items-center lg:gap-14`}>
-            <div className="lg:col-span-6">
-              <Image src={CREST} alt="ตราทีมชาติไทย ช้างศึก" width={487} height={640} className={`${fx.float} w-20 drop-shadow-[0_20px_30px_rgb(0_0_0/0.5)] sm:w-24`} />
-              <div className="mt-8">
-                <Kicker light>Changsuek · Thailand National Teams</Kicker>
-              </div>
-              <Split text="ทีมชาติไทย ช้างศึก" className={`${h} mt-4 text-[3rem] font-bold italic leading-[0.98] tracking-tight sm:text-7xl xl:text-8xl`} />
-              <p className="mt-6 max-w-lg text-lg leading-relaxed text-white/75">
-                ทีมชาติไทย {CS_TEAMS.length} ชุด ทั้งฟุตบอลชาย ฟุตบอลหญิง ฟุตซอล และฟุตบอลชายหาด พร้อมรายชื่อนักเตะ ทีมงาน และโปรแกรมการแข่งขัน
-              </p>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <Magnetic>
-                  <Link href="/chang-suek" className="group inline-flex min-h-13 items-center gap-3 rounded-full bg-[#D21F3C] py-2 pl-6 pr-2 text-sm font-bold transition-colors hover:bg-[#B5172F] active:scale-[0.97]">
-                    เข้าสู่หน้าช้างศึก
-                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#D21F3C] transition-transform duration-300 group-hover:rotate-[-45deg]">
-                      <ArrowRight className="h-4 w-4" />
-                    </span>
-                  </Link>
-                </Magnetic>
-                <Link href="/chang-suek/matches" className="inline-flex min-h-13 items-center rounded-full px-6 text-sm font-semibold ring-1 ring-white/35 backdrop-blur-sm transition-colors hover:bg-white hover:text-[#050E1A]">
-                  โปรแกรม-ผลการแข่งขัน
-                </Link>
-              </div>
-            </div>
-            {/* ศูนย์ข้อมูลการแข่งขัน ชุดใหญ่ชาย */}
-            <Rv v="right" className="lg:col-span-6">
-              <div className="rounded-[2rem] bg-[#050E1A]/60 p-6 ring-1 ring-white/15 backdrop-blur-xl sm:p-8">
-                <div className="flex items-center justify-between gap-3">
-                  <p className={`${h} text-sm font-bold uppercase italic tracking-wide text-[#E3C46B]`}>Match Centre · ชุดใหญ่ชาย</p>
-                  {form.length > 0 && <FormGuide results={form} />}
-                </div>
-                {lastResult && (
-                  <Link href="/chang-suek/matches" className="group mt-6 block rounded-[1.5rem] bg-white/[0.06] p-5 ring-1 ring-white/10 transition-colors hover:bg-white/[0.1] sm:p-6">
-                    <p className="text-xs text-white/60">
-                      ผลล่าสุด · {thDate(lastResult.date)} · {lastResult.comp}
-                    </p>
-                    <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3">
-                      <span className="flex min-w-0 flex-col items-center gap-2 text-center">
-                        <TeamBadge name={lastResult.home} size={52} />
-                        <span className={`${h} truncate text-sm font-bold sm:text-base`}>{lastResult.home}</span>
-                      </span>
-                      <span className="text-center">
-                        <span className={`${h} block text-5xl font-bold italic tabular-nums sm:text-6xl`}>{lastResult.score?.split(" ")[0]}</span>
-                        {lastResult.result && (
-                          <span className={`mt-1 inline-block rounded-full px-3 py-0.5 text-xs font-bold ${lastResult.result === "W" ? "bg-emerald-500 text-white" : lastResult.result === "L" ? "bg-[#D21F3C] text-white" : "bg-slate-500 text-white"}`}>
-                            {lastResult.result === "W" ? "ชนะ" : lastResult.result === "L" ? "แพ้" : "เสมอ"}
+        <ChangsuekKeyArt>
+          <div className="flex flex-wrap justify-center gap-3 lg:justify-start">
+            <Magnetic>
+              <Link href="/chang-suek" className="group inline-flex min-h-13 items-center gap-3 rounded-full bg-[#D21F3C] py-2 pl-6 pr-2 text-sm font-bold shadow-[0_15px_40px_-12px_rgb(210_31_60/0.8)] transition-colors hover:bg-[#B5172F] active:scale-[0.97]">
+                เข้าสู่หน้าช้างศึก
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#D21F3C] transition-transform duration-300 group-hover:rotate-[-45deg]">
+                  <ArrowRight className="h-4 w-4" />
+                </span>
+              </Link>
+            </Magnetic>
+            <Link href="/chang-suek/matches" className="inline-flex min-h-13 items-center rounded-full px-6 text-sm font-semibold ring-1 ring-[#ffc98f]/40 backdrop-blur-sm transition-colors hover:bg-[#ffc98f] hover:text-[#1c0a03]">
+              โปรแกรม-ผลการแข่งขัน
+            </Link>
+          </div>
+        </ChangsuekKeyArt>
+
+        {/* ศูนย์ข้อมูลการแข่งขัน: ต่อจากฉากแบนเนอร์ */}
+        <div className={`${WRAP} pb-10 pt-16 sm:pt-20`}>
+          <div className="mx-auto max-w-3xl">
+                {/* ศูนย์ข้อมูลการแข่งขัน ชุดใหญ่ชาย */}
+                <Rv v="up">
+                  <div className="rounded-[2rem] bg-[#050E1A]/60 p-6 ring-1 ring-white/15 backdrop-blur-xl sm:p-8">
+                    <div className="flex items-center justify-between gap-3">
+                      <p className={`${h} text-sm font-bold uppercase italic tracking-wide text-[#E3C46B]`}>Match Centre · ชุดใหญ่ชาย</p>
+                      {form.length > 0 && <FormGuide results={form} />}
+                    </div>
+                    {lastResult && (
+                      <Link href="/chang-suek/matches" className="group mt-6 block rounded-[1.5rem] bg-white/[0.06] p-5 ring-1 ring-white/10 transition-colors hover:bg-white/[0.1] sm:p-6">
+                        <p className="text-xs text-white/60">
+                          ผลล่าสุด · {thDate(lastResult.date)} · {lastResult.comp}
+                        </p>
+                        <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3">
+                          <span className="flex min-w-0 flex-col items-center gap-2 text-center">
+                            <TeamBadge name={lastResult.home} size={52} />
+                            <span className={`${h} truncate text-sm font-bold sm:text-base`}>{lastResult.home}</span>
                           </span>
-                        )}
-                      </span>
-                      <span className="flex min-w-0 flex-col items-center gap-2 text-center">
-                        <TeamBadge name={lastResult.away} size={52} />
-                        <span className={`${h} truncate text-sm font-bold sm:text-base`}>{lastResult.away}</span>
-                      </span>
-                    </div>
-                  </Link>
-                )}
-                {nextMatch && <div className="mt-3"><MatchMini label="นัดถัดไป" f={nextMatch} live /></div>}
-                <dl className="mt-6 grid grid-cols-3 gap-px overflow-hidden rounded-2xl bg-white/10 text-center">
-                  {[
-                    { k: "ชนะ", v: record.W, c: "text-emerald-400" },
-                    { k: "เสมอ", v: record.D, c: "text-white" },
-                    { k: "แพ้", v: record.L, c: "text-[#FF5A6E]" },
-                  ].map((x) => (
-                    <div key={x.k} className="flex flex-col-reverse bg-[#050E1A]/70 p-4">
-                      <dt className="mt-1 text-xs text-white/55">{x.k} · ปีนี้</dt>
-                      <dd>
-                        <Count to={x.v} className={`${h} text-4xl font-bold italic ${x.c}`} />
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              </div>
-            </Rv>
+                          <span className="text-center">
+                            <span className={`${h} block text-5xl font-bold italic tabular-nums sm:text-6xl`}>{lastResult.score?.split(" ")[0]}</span>
+                            {lastResult.result && (
+                              <span className={`mt-1 inline-block rounded-full px-3 py-0.5 text-xs font-bold ${lastResult.result === "W" ? "bg-emerald-500 text-white" : lastResult.result === "L" ? "bg-[#D21F3C] text-white" : "bg-slate-500 text-white"}`}>
+                                {lastResult.result === "W" ? "ชนะ" : lastResult.result === "L" ? "แพ้" : "เสมอ"}
+                              </span>
+                            )}
+                          </span>
+                          <span className="flex min-w-0 flex-col items-center gap-2 text-center">
+                            <TeamBadge name={lastResult.away} size={52} />
+                            <span className={`${h} truncate text-sm font-bold sm:text-base`}>{lastResult.away}</span>
+                          </span>
+                        </div>
+                      </Link>
+                    )}
+                    {nextMatch && <div className="mt-3"><MatchMini label="นัดถัดไป" f={nextMatch} live /></div>}
+                    <dl className="mt-6 grid grid-cols-3 gap-px overflow-hidden rounded-2xl bg-white/10 text-center">
+                      {[
+                        { k: "ชนะ", v: record.W, c: "text-emerald-400" },
+                        { k: "เสมอ", v: record.D, c: "text-white" },
+                        { k: "แพ้", v: record.L, c: "text-[#FF5A6E]" },
+                      ].map((x) => (
+                        <div key={x.k} className="flex flex-col-reverse bg-[#050E1A]/70 p-4">
+                          <dt className="mt-1 text-xs text-white/55">{x.k} · ปีนี้</dt>
+                          <dd>
+                            <Count to={x.v} className={`${h} text-4xl font-bold italic ${x.c}`} />
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </div>
+                </Rv>
           </div>
         </div>
 

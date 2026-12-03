@@ -1,14 +1,18 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowLeft, ArrowRight, CalendarDays } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { CopyLinkButton } from "@/components/course/CopyLinkButton";
+import { ArticleHero, PageShell, SectionTitle, WRAP, readMinutes } from "@/components/fa-home/FaPage";
+import { Rv } from "@/components/fa-home/FaMotion";
 import { NewsCard, h } from "@/components/fa-home/ui";
+import fx from "@/components/fa-home/fa.module.css";
 import { FA_ARTICLES, faArticleHref, type FaArticle, type FaBlock, type FaImage } from "@/lib/fa-articles";
 import { faNewsDate } from "@/lib/fa-home";
 
-// หน้าอ่านข่าวฉบับเต็มที่ดึงมาจาก fathailand.org (/news/fa-<id>) — หน้าตาเดียวกับหน้าอ่านข่าวในระบบ อ่านจบในเว็บเรา ไม่ส่งออกไปเว็บอื่น
-// ภาพหลายภาพติดกัน (เช่น ภาพบรรยากาศ) จัดเป็นตาราง 2 คอลัมน์
+// หน้าอ่านข่าวทางการของสมาคมฯ (/news/fa-<id>) — แบบหน้าอ่านข่าวช้างศึก: ภาพปกเต็มกว้าง (ซูมช้า + parallax) หัวข่าวตัวใหญ่
+// เนื้อข่าวคอลัมน์อ่านง่ายบนพื้นสว่าง · ย่อหน้าแรกมีเส้นทอง · ภาพหลายภาพติดกันจัดเป็นตาราง (เปิดม่านขึ้น) · ข่าวหมวดเดียวกัน
 type Part = { kind: "text"; b: Exclude<FaBlock, { img: FaImage }> } | { kind: "gallery"; imgs: FaImage[] };
+const TAG_TH = (t?: string | null) => (t === "National Team Women" ? "ทีมชาติหญิง" : t === "National Team Men" ? "ทีมชาติชาย" : "ข่าวสมาคมฯ");
 
 export function FaArticleView({ a }: { a: FaArticle }) {
   const parts: Part[] = [];
@@ -19,48 +23,26 @@ export function FaArticleView({ a }: { a: FaArticle }) {
       else parts.push({ kind: "gallery", imgs: [b.img] });
     } else parts.push({ kind: "text", b });
   }
-  const others = FA_ARTICLES.filter((x) => x.id !== a.id).slice(0, 3);
+  const tag = TAG_TH(a.tag);
+  const same = FA_ARTICLES.filter((x) => x.id !== a.id && (x.tag ?? null) === (a.tag ?? null));
+  const others = (same.length >= 3 ? same : FA_ARTICLES.filter((x) => x.id !== a.id)).slice(0, 3);
+  const text = a.blocks.map((b) => ("p" in b ? b.p : "h" in b ? b.h : "")).join("");
   let firstP = true;
 
   return (
-    <div className="flex flex-col text-slate-900">
-      {/* หัวข่าว */}
-      <section className="relative isolate overflow-hidden rounded-b-[2.5rem] bg-[#0C3A5D] text-white sm:rounded-b-[3.5rem]">
-        <div className={`mx-auto max-w-4xl px-4 pt-28 sm:px-6 sm:pt-32 ${a.cover ? "pb-36 sm:pb-52" : "pb-12 sm:pb-16"}`}>
-          <Link href="/news" className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-white/10 px-4 text-sm font-medium text-white/80 transition-colors hover:bg-white/20 hover:text-white">
-            <ArrowLeft className="h-4 w-4" />
-            ข่าวสารทั้งหมด
-          </Link>
-          <p className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-white/70">
-            <span className="inline-flex items-center gap-1.5">
-              <CalendarDays className="h-4 w-4 text-[#CDBB7E]" />
-              {faNewsDate(a.date)}
-            </span>
-            <span className="text-white/40">·</span>
-            <span>สมาคมกีฬาฟุตบอลแห่งประเทศไทยฯ</span>
-          </p>
-          <h1 className={`${h} mt-4 text-3xl font-semibold leading-tight sm:text-5xl sm:leading-tight`}>{a.title}</h1>
-        </div>
-      </section>
+    <PageShell>
+      <ArticleHero title={a.title} date={faNewsDate(a.date)} tag={tag} image={a.cover?.src} minutes={readMinutes(text)} />
 
-      {/* ภาพปก — วางคร่อมแถบหัวข่าว (สัดส่วนตามภาพจริง) */}
-      {a.cover && (
-        <div className="mx-auto -mt-28 w-full max-w-5xl px-4 sm:-mt-40 sm:px-6">
-          <div className="overflow-hidden rounded-3xl bg-slate-200 shadow-[0_40px_80px_-40px_rgb(4_34_58/0.7)] ring-1 ring-black/5 sm:rounded-[2rem]">
-            <Image src={a.cover.src} alt={a.title} width={a.cover.w} height={a.cover.h} priority sizes="(min-width: 1024px) 64rem, 100vw" className="max-h-[75vh] w-full object-cover" />
-          </div>
-        </div>
-      )}
-
-      {/* เนื้อข่าว */}
-      <article className="mx-auto w-full max-w-2xl flex-1 px-4 py-12 sm:px-6 sm:py-16">
-        <div className="space-y-6 text-[1.0625rem] leading-[1.9] text-slate-700">
+      <article className="mx-auto w-full max-w-3xl px-4 py-14 sm:px-6 sm:py-20">
+        <div className="space-y-7 text-[1.0625rem] leading-[1.95] text-slate-700">
           {parts.map((part, i) => {
             if (part.kind === "gallery")
               return (
                 <div key={i} className={`grid gap-3 ${part.imgs.length > 1 ? "sm:grid-cols-2" : ""}`}>
-                  {part.imgs.map((img) => (
-                    <Image key={img.src} src={img.src} alt="" width={img.w} height={img.h} sizes="(min-width: 640px) 42rem, 100vw" className="h-auto w-full rounded-3xl ring-1 ring-black/5" />
+                  {part.imgs.map((img, k) => (
+                    <Rv key={img.src} v="clip" delay={(k % 2) * 100}>
+                      <Image src={img.src} alt="" width={img.w} height={img.h} sizes="(min-width: 640px) 46rem, 100vw" className="h-auto w-full rounded-[1.5rem] ring-1 ring-black/5" />
+                    </Rv>
                   ))}
                 </div>
               );
@@ -69,18 +51,18 @@ export function FaArticleView({ a }: { a: FaArticle }) {
               return (
                 <ul key={i} className="flex flex-wrap gap-2">
                   {b.tags.map((t) => (
-                    <li key={t} className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#0C3A5D] ring-1 ring-black/5">
+                    <li key={t} className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#9B7F2E] ring-1 ring-[#041627]/10">
                       {t}
                     </li>
                   ))}
                 </ul>
               );
-            const text = "h" in b ? b.h : b.p;
+            const body = "h" in b ? b.h : b.p;
             const lead = "p" in b && firstP;
             if ("p" in b) firstP = false;
             return (
-              <p key={i} className={"h" in b ? `${h} text-lg font-medium leading-snug text-[#0C3A5D]` : lead ? "text-lg font-medium leading-[1.85] text-slate-900 sm:text-xl" : undefined}>
-                {text.split("\n").map((line, j) => (
+              <p key={i} className={"h" in b ? `${h} pt-2 text-2xl font-bold leading-snug text-[#041627]` : lead ? "border-l-4 border-[#E3C46B] pl-5 text-lg font-medium leading-[1.85] text-[#041627] sm:text-xl" : undefined}>
+                {body.split("\n").map((line, j) => (
                   <span key={j}>
                     {j > 0 && <br />}
                     {line}
@@ -91,31 +73,31 @@ export function FaArticleView({ a }: { a: FaArticle }) {
           })}
         </div>
 
-        <div className="mt-10 flex justify-end border-t border-slate-200 pt-8">
+        <div className="mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-[#041627]/10 pt-8">
+          <Link href="/news" className={`${fx.uline} inline-flex min-h-11 items-center gap-2 text-sm font-bold text-[#041627]`}>
+            <ArrowLeft className="h-4 w-4" /> ข่าวสารทั้งหมด
+          </Link>
           <CopyLinkButton
             path={faArticleHref(a.id)}
             label="คัดลอกลิงก์ข่าว"
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-slate-700 ring-1 ring-black/10 transition-colors hover:bg-slate-50"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#041627] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#0C3A5D]"
           />
         </div>
       </article>
 
-      {/* ข่าวอื่นๆ */}
-      <section className="px-4 pt-4 sm:px-6">
-        <div className="mx-auto max-w-7xl">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <h2 className={`${h} text-3xl font-semibold text-[#0C3A5D] sm:text-4xl`}>ข่าวอื่นๆ</h2>
-            <Link href="/news" className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-white px-5 text-sm font-semibold text-[#0C3A5D] ring-1 ring-[#0C3A5D]/15 transition-colors hover:bg-[#0C3A5D] hover:text-white">
-              ดูข่าวทั้งหมด <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
-          <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
-            {others.map((o) => (
-              <NewsCard key={o.id} n={{ key: o.id, title: o.title, date: faNewsDate(o.date), image: o.thumb, href: faArticleHref(o.id), external: false }} />
-            ))}
-          </div>
-        </div>
+      {/* ข่าวอื่นๆ (หมวดเดียวกันก่อน) */}
+      <section className={`${WRAP} pb-36 pt-8`}>
+        <SectionTitle kicker="More News" title={a.tag ? `ข่าว${tag}อื่นๆ` : "ข่าวอื่นๆ"} href="/news" more="ข่าวทั้งหมด" className="mb-10" />
+        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {others.map((o, i) => (
+            <li key={o.id}>
+              <Rv v="clip" delay={i * 100} className="h-full">
+                <NewsCard n={{ key: o.id, title: o.title, date: faNewsDate(o.date), image: o.thumb, href: faArticleHref(o.id), external: false, tag: o.tag ?? null }} />
+              </Rv>
+            </li>
+          ))}
+        </ul>
       </section>
-    </div>
+    </PageShell>
   );
 }

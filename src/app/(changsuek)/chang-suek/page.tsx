@@ -2,9 +2,10 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, ArrowUpRight, Trophy } from "lucide-react";
 import { Reveal } from "@/components/g15/Reveal";
-import { Carousel, CountUp, FormGuide, HeroSlider, StatBar, Tabs, type HeroSlide } from "@/components/changsuek/CsMotion";
+import { Carousel, CountUp, FormGuide, StatBar, Tabs, type HeroSlide } from "@/components/changsuek/CsMotion";
+import { ChangsuekKeyArt } from "@/components/changsuek/KeyArt";
 import { TeamPicker } from "@/components/changsuek/CsBrowse";
-import { CREST, CsShell, CsTitle, FixtureRow, MatchCard, PlayerCard, TeamTabs, csNewsHref, formOf, h, headCoach, nextOf, resultsOf } from "@/components/changsuek/CsUi";
+import { CsShell, CsTitle, FixtureRow, MatchCard, PlayerCard, TeamTabs, csNewsHref, formOf, h, headCoach, nextOf, resultsOf } from "@/components/changsuek/CsUi";
 import fx from "@/components/changsuek/cs.module.css";
 import { CS_CLUB_STATS, CS_COACHES, CS_LEVELS, CS_PLAYER_STATS, CS_SUMMARY, CS_TEAMS, CS_UPDATED } from "@/lib/changsuek";
 import { FA_ARTICLES } from "@/lib/fa-articles";
@@ -51,14 +52,20 @@ export default function ChangsuekPage() {
 
   return (
     <CsShell>
-      {/* ===== ส่วนบน: สไลด์ข่าวเด่นช้างศึก + ตราลอย + ชื่อโปร่งตัวโต ===== */}
-      <section className="relative">
-        <span aria-hidden className={`${h} ${fx.slideInRight} pointer-events-none absolute -right-6 top-24 z-10 hidden select-none text-[11rem] font-extrabold uppercase italic leading-none text-transparent [-webkit-text-stroke:2px_rgb(255_255_255/0.12)] xl:block`}>
-          Changsuek
-        </span>
-        <Image src={CREST} alt="" aria-hidden width={487} height={640} priority className={`${fx.float} pointer-events-none absolute right-10 top-36 z-10 hidden w-56 drop-shadow-[0_30px_60px_rgb(0_0_0/0.6)] lg:block xl:right-24 xl:w-64`} />
-        <HeroSlider slides={slides} />
-      </section>
+      {/* ===== ส่วนบน: ฉากแบนเนอร์ CHANGSUEK (นักเตะไดคัท + ไฟ + สะเก็ดไฟ ขยับตามเมาส์) ===== */}
+      <ChangsuekKeyArt as="h1">
+        <div className="flex flex-wrap justify-center gap-3 lg:justify-start">
+          <Link href="/chang-suek/matches" className="group inline-flex min-h-13 items-center gap-3 rounded-full bg-[#D21F3C] py-2 pl-6 pr-2 text-sm font-bold shadow-[0_15px_40px_-12px_rgb(210_31_60/0.8)] transition-colors hover:bg-[#B5172F] active:scale-[0.97]">
+            โปรแกรม-ผลการแข่งขัน
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#D21F3C] transition-transform duration-300 group-hover:rotate-[-45deg]">
+              <ArrowRight className="h-4 w-4" />
+            </span>
+          </Link>
+          <Link href="/chang-suek/news" className="inline-flex min-h-13 items-center rounded-full px-6 text-sm font-semibold ring-1 ring-[#ffc98f]/40 backdrop-blur-sm transition-colors hover:bg-[#ffc98f] hover:text-[#1c0a03]">
+            ข่าวช้างศึก
+          </Link>
+        </div>
+      </ChangsuekKeyArt>
 
       {/* ===== นัดถัดไป / ผลล่าสุด (ชุดใหญ่) — ทับขอบล่างของส่วนบน ===== */}
       <section className="relative z-20 mx-auto -mt-10 grid max-w-7xl gap-4 px-4 sm:px-6 lg:grid-cols-2">

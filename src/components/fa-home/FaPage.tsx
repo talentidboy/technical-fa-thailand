@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, CalendarDays, Clock3 } from "lucide-react";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { display } from "@/components/typefaces/federation";
 import { PrivacyButton } from "@/components/fa-home/FaChrome";
@@ -60,6 +60,52 @@ export function PageHead({ id, intro, title, image, children }: { id: SectionId;
     </section>
   );
 }
+
+// หัวหน้าอ่านข่าว (แบบหน้าอ่านข่าวช้างศึก): ภาพปกเต็มกว้าง ซูมช้า + เลื่อนช้ากว่าหน้า · เส้นทาง · ป้ายหมวด + วันที่ + เวลาอ่าน · หัวข่าวตัวใหญ่เลื่อนขึ้น
+export function ArticleHero({ title, date, tag, image, minutes }: { title: string; date: string; tag: string; image?: string | null; minutes?: number }) {
+  return (
+    <section className={`relative isolate flex flex-col justify-end overflow-hidden bg-[#041627] text-white ${image ? "min-h-[82svh]" : "min-h-[52svh]"}`}>
+      {image && (
+        <Parallax speed={0.15} className="absolute inset-x-0 -inset-y-24 -z-20">
+          <Image src={image} alt="" fill priority sizes="100vw" className={`object-cover object-[50%_30%] ${fx.heroZoom}`} />
+        </Parallax>
+      )}
+      <div className="absolute inset-0 -z-10 bg-linear-to-t from-[#041627] via-[#041627]/65 to-[#041627]/20" />
+      <div className="absolute inset-0 -z-10 bg-linear-to-r from-[#041627]/70 via-transparent to-transparent" />
+      <div className="mx-auto w-full max-w-5xl px-4 pb-14 pt-32 sm:px-6 sm:pb-20">
+        <nav aria-label="เส้นทาง" className={`${fx.riseIn} flex flex-wrap items-center gap-2 text-xs text-white/65`}>
+          <Link href="/" className="rounded-full bg-white/10 px-3 py-1 backdrop-blur hover:bg-white/20 hover:text-white">
+            หน้าแรก
+          </Link>
+          <span aria-hidden>/</span>
+          <Link href="/news" className="rounded-full bg-white/10 px-3 py-1 backdrop-blur hover:bg-white/20 hover:text-white">
+            ข่าวสาร
+          </Link>
+          <span aria-hidden>/</span>
+          <span className="font-medium text-white">{tag}</span>
+        </nav>
+        <p className={`${fx.riseIn} mt-8 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-white/80`} style={{ animationDelay: "80ms" }}>
+          <span className="rounded-full bg-[#E3C46B] px-3 py-1 text-xs font-bold text-[#041627]">{tag}</span>
+          <span className="inline-flex items-center gap-1.5">
+            <CalendarDays className="h-4 w-4 text-[#E3C46B]" />
+            {date}
+          </span>
+          {minutes != null && (
+            <span className="inline-flex items-center gap-1.5">
+              <Clock3 className="h-4 w-4 text-[#E3C46B]" />
+              อ่าน {minutes} นาที
+            </span>
+          )}
+        </p>
+        <h1 className={`${h} ${fx.titleIn} mt-5 max-w-4xl text-[2rem] font-bold leading-[1.18] sm:text-5xl lg:text-[3.6rem]`} style={{ "--d": "140ms" } as React.CSSProperties}>
+          {title}
+        </h1>
+      </div>
+    </section>
+  );
+}
+// เวลาอ่านโดยประมาณ (ภาษาไทยราว 600 ตัวอักษรต่อนาที)
+export const readMinutes = (text: string) => Math.max(1, Math.round(text.length / 600));
 
 // หัวข้อแต่ละส่วน: ป้ายเล็ก + หัวข้อใหญ่ (คำเลื่อนขึ้น) + ปุ่มแม่เหล็ก (ถ้ามีลิงก์)
 export function SectionTitle({ kicker, title, href, more, light = false, className = "" }: { kicker: string; title: string; href?: string; more?: string; light?: boolean; className?: string }) {
