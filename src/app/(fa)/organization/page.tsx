@@ -8,13 +8,13 @@ import { BOARD, BOARD_TERM, DEPARTMENTS, ORG_CHAIN, ORG_SIDE, faMeta, section, t
 
 export const metadata = faMeta({ title: `สภากรรมการ และผู้บริหาร วาระ ${BOARD_TERM}`, description: section("organization").desc, path: "/organization" });
 
-// การ์ดบุคคล: ภาพขาวดำ → สีเมื่อชี้ · ภาพซูม · เอียงตามเมาส์
+// การ์ดบุคคล: ภาพสี · ภาพซูมเมื่อชี้ · เอียงตามเมาส์
 function Person({ m }: { m: BoardMember }) {
   return (
     <Tilt className="h-full rounded-[1.5rem]" max={6}>
       <figure className="h-full overflow-hidden rounded-[1.5rem] bg-white ring-1 ring-[#041627]/5">
         <span className="relative block aspect-4/5 overflow-hidden bg-[#0C3A5D]">
-          <Image src={m.photo} alt={m.name} fill sizes="(min-width: 1024px) 17rem, (min-width: 768px) 30vw, 50vw" className="object-cover grayscale transition-[filter,transform] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.05] group-hover:grayscale-0" />
+          <Image src={m.photo} alt={m.name} fill sizes="(min-width: 1024px) 17rem, (min-width: 768px) 30vw, 50vw" className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.05]" />
         </span>
         <figcaption className="p-4 sm:p-5">
           <span className={`${h} block font-semibold leading-snug text-[#041627] sm:text-lg`}>{m.name}</span>
@@ -25,7 +25,7 @@ function Person({ m }: { m: BoardMember }) {
   );
 }
 
-// สภากรรมการ และผู้บริหาร วาระ 2567–2571 — นายกสมาคมฯ ภาพใหญ่ (parallax) · ตัวเลขนับขึ้น · แต่ละกลุ่มเปิดม่านขึ้นทีละใบ · โครงสร้างองค์กรบนพื้นเข้ม
+// สภากรรมการ และผู้บริหาร วาระ 2567–2571 — นายกสมาคมฯ ภาพใหญ่ (parallax) · ตัวเลขนับขึ้น · แต่ละกลุ่มเปิดม่านขึ้นทีละใบ (ภาพสี) · โครงสร้างองค์กรบนพื้นเข้ม
 export default function OrganizationPage() {
   const [president, council, secretariat, others] = BOARD;
   const pres = president.members[0];

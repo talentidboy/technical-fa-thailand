@@ -438,7 +438,7 @@ export default async function FaThailandHome() {
                 <Rv key={m.name} v="up" delay={k * 90}>
                   <figure className="group h-full overflow-hidden rounded-[1.5rem] bg-[#F2F5F9]">
                     <span className="relative block aspect-4/5 overflow-hidden">
-                      <Image src={m.photo} alt={m.name} fill sizes="(min-width: 1024px) 15rem, (min-width: 640px) 33vw, 50vw" className={`grayscale transition-[filter] duration-500 group-hover:grayscale-0 ${ZOOM}`} />
+                      <Image src={m.photo} alt={m.name} fill sizes="(min-width: 1024px) 15rem, (min-width: 640px) 33vw, 50vw" className={ZOOM} />
                     </span>
                     <figcaption className="p-4">
                       <span className={`${h} block font-semibold leading-snug text-[#041627]`}>{m.name}</span>
