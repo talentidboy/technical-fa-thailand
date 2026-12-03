@@ -1,388 +1,356 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, ArrowUpRight, BadgeCheck, FileText, GraduationCap, Trophy, Users, type LucideIcon } from "lucide-react";
-import { display } from "@/components/typefaces/federation";
-import { NewsHub } from "@/components/fa-home/Sections";
+import { ArrowDown, ArrowRight, ArrowUpRight, FileText } from "lucide-react";
+import { Reveal } from "@/components/g15/Reveal";
+import { BTN_GLASS, BTN_GOLD, CARD, CARD_HOVER, Eyebrow, MemberCard, NewsCard, SectionHead, h, type NewsCardItem } from "@/components/fa-home/ui";
+import fx from "@/components/fa-home/fa.module.css";
 import { COVER_URL } from "@/lib/brand";
 import { publicDb } from "@/lib/cached-db";
-import { toNewsItem } from "@/lib/news";
-import { ABOUT, COMMITTEE, DEPARTMENTS, DIRECTORY, DOCUMENTS, FIFA_FOCUS, FIFA_TEXT, HERO, SPONSORS, SUPPORTERS, THAI_LEAGUE_URL, faMeta, section, type SectionId } from "@/lib/fa-home";
+import { newsDate } from "@/lib/news";
+import {
+  ABOUT,
+  BOARD,
+  BOARD_TERM,
+  CENTURY_ONE,
+  DOCUMENTS,
+  FA_FEATURED,
+  FA_NEWS,
+  FIFA_FOCUS,
+  FIFA_TEXT,
+  HERO,
+  HOUSE_OF_THAI_FOOTBALL,
+  MILESTONES,
+  SPONSORS,
+  THAI_LEAGUE_URL,
+  faMeta,
+  faNewsDate,
+} from "@/lib/fa-home";
 
 export const metadata = faMeta({
-  description: "สมาคมกีฬาฟุตบอลแห่งประเทศไทย ในพระบรมราชูปถัมภ์ — ข่าวสาร การแข่งขัน ทีมชาติไทย ชุดแข่งขัน เกี่ยวกับสมาคม เอกสาร และการติดต่อ",
+  description: "สมาคมกีฬาฟุตบอลแห่งประเทศไทย ในพระบรมราชูปถัมภ์ — ข่าวสาร ชุดแข่งขันทีมชาติไทย ฟีฟ่าคองเกรส ประวัติสมาคมฯ สภากรรมการ เอกสาร และการติดต่อ",
   path: "/",
 });
 
 // ข่าวอัปเดตทุก 5 นาที (หน้านี้ไม่อ่านคุกกี้ จึงเป็นหน้าแคชได้)
 export const revalidate = 300;
 
-const h = display.className;
-
-// ลิงก์ด่วนข้างข่าวไฮไลต์ — ฝ่ายเทคนิคมีแค่ทางเข้าหลัก ไม่ลิงก์หมวดย่อย
+// ลิงก์ด่วนใต้ไฮไลต์ — ฝ่ายเทคนิคมีแค่ทางเข้าหลัก ไม่ลิงก์หมวดย่อย
 const QUICK_LINKS = [
-  { label: "โปรแกรมไทยลีก", href: THAI_LEAGUE_URL, external: true },
+  { label: "ลีก-การแข่งขัน", href: THAI_LEAGUE_URL, external: true },
   { label: "ฝ่ายเทคนิค", href: "/technical" },
+  { label: "สภากรรมการ", href: "/organization" },
   { label: "เอกสารดาวน์โหลด", href: "/documents" },
   { label: "ติดต่อสมาคมฯ", href: "/contact" },
 ];
 
-const DIRECTORY_ICONS: Record<string, LucideIcon> = { competitions: Trophy, teams: Users, coaching: GraduationCap, licensing: BadgeCheck };
-
 // หน้าแรก FA Thailand (สมาคมฯ หลัก)
-// เนื้อหา: ตามไฟล์ร่างของผู้ใช้ (ยกเว้นส่วนติดต่อ — ข้อมูลติดต่ออยู่ท้ายเว็บแล้ว · แบบฟอร์มอยู่หน้า /contact) (ข้อความอยู่ที่ src/lib/fa-home.ts) — ข่าวจากระบบจริง · ส่วนที่ไฟล์ร่างใช้ข้อมูลสมมติ (นัดแข่ง/รายชื่อนักเตะ) ขึ้น "รอประกาศ"
-// ไม่แสดงหมวดย่อยของฝ่ายเทคนิค — มีแค่ทางเข้า /technical
-// ดีไซน์: อิงเว็บสมาคมฟุตบอลฝรั่งเศส (fff.fr) ในแบบของเรา — สีกรมท่า #0C3A5D · ขาว · ทอง #9B8740
+// เนื้อหา: ไฟล์ร่างของผู้ใช้ + เว็บไซต์ทางการ fathailand.org (ข่าวเด่น · ประวัติ · สภากรรมการ — ข้อความอยู่ที่ src/lib/fa-home.ts) + ข่าวในระบบจริง
+// ไม่แสดงหมวดย่อยของฝ่ายเทคนิค — มีแค่ทางเข้า /technical · ไม่มีหมวดการแข่งขัน (ลีกไปเว็บไทยลีก)
+// ดีไซน์: โทนมนแบบหน้าแรกฝ่ายเทคนิค — การ์ดมุมโค้งใหญ่ ปุ่มแคปซูล หัวข้อตัวตรง · สีกรมท่า #0C3A5D · ขาว · ทอง #9B8740
 export default async function FaThailandHome() {
-  const news = (await publicDb.announcement.findMany({ orderBy: { createdAt: "desc" }, take: 9 })).map(toNewsItem);
-  const [lead, ...rest] = news;
+  const own = await publicDb.announcement.findMany({ orderBy: { createdAt: "desc" }, take: 6, select: { id: true, title: true, tag: true, imageUrl: true, createdAt: true } });
+  // ข่าวในระบบ + ข่าวจาก fathailand.org เรียงตามวันที่ล่าสุด
+  const news: NewsCardItem[] = [
+    ...own.map((a) => ({ key: `n${a.id}`, ts: a.createdAt.getTime(), title: a.title, date: newsDate(a.createdAt), image: a.imageUrl, href: `/news/${a.id}`, external: false, tag: a.tag })),
+    ...FA_NEWS.map((n) => ({ key: n.id, ts: new Date(`${n.date}T12:00:00+07:00`).getTime(), title: n.title, date: faNewsDate(n.date), image: n.image, href: n.href, external: true })),
+  ]
+    .sort((a, b) => b.ts - a.ts)
+    .slice(0, 6);
+  const [lead, ...side] = FA_FEATURED;
+  const president = BOARD[0].members[0];
+  const vicePresidents = BOARD[1].members.filter((m) => m.role === "อุปนายก");
 
   return (
-    <>
-      {/* ===== ส่วนบน: ภาพอาคารเต็มพื้นที่ + ชั้นสีกรมท่า ===== */}
-      <section className="relative isolate overflow-hidden bg-[#082941] text-white">
-        <Image src={COVER_URL} alt="อาคาร House of Thai Football สำนักงานสมาคมกีฬาฟุตบอลแห่งประเทศไทย" fill priority sizes="100vw" className="-z-20 object-cover object-[72%_center]" />
-        <div className="absolute inset-0 -z-10 bg-linear-to-r from-[#082941] via-[#082941]/90 to-[#082941]/55 lg:via-[#082941]/80 lg:to-[#082941]/10" />
-        <div className="absolute inset-x-0 bottom-0 -z-10 h-32 bg-linear-to-t from-[#082941] to-transparent" />
-        <div className="mx-auto max-w-7xl px-4 pb-14 pt-14 sm:px-6 sm:pt-20 lg:pb-20 lg:pt-24">
-          <div className="max-w-2xl">
-            <p className={`${h} flex items-center gap-3 text-xs font-semibold uppercase text-[#CDBB7E]`}>
-              <span aria-hidden className="h-px w-10 flex-none bg-[#9B8740]" />
-              {HERO.eyebrow}
-            </p>
-            <h1 className={`${h} mt-5 text-4xl font-bold italic leading-[1.1] sm:text-6xl`}>สมาคมกีฬาฟุตบอลแห่งประเทศไทย</h1>
-            <p className={`${h} mt-2 text-xl font-medium text-white/75 sm:text-2xl`}>ในพระบรมราชูปถัมภ์</p>
-            <p className="mt-5 max-w-xl leading-relaxed text-white/80">{HERO.lead}</p>
-            <div className="mt-8 flex flex-wrap gap-2">
-              <Link href="/highlights" className={`${h} inline-flex h-12 items-center gap-2 rounded-md bg-[#9B8740] px-6 text-sm font-semibold uppercase text-[#051A2B] transition-colors hover:bg-[#B19C55]`}>
-                ข่าวสารและประกาศล่าสุด <ArrowUpRight className="h-4 w-4" />
-              </Link>
-              <Link href="/competitions" className={`${h} inline-flex h-12 items-center gap-2 rounded-md px-6 text-sm font-semibold uppercase text-white ring-1 ring-white/50 transition-colors hover:bg-white hover:text-[#082941]`}>
-                โปรแกรมการแข่งขันและทีมชาติ <ArrowRight className="h-4 w-4" />
-              </Link>
+    <div className="pb-6">
+      {/* ===== ส่วนบน: ภาพอาคารเต็มจอ · ขอบล่างโค้ง (แบบหน้าแรกฝ่ายเทคนิค) ===== */}
+      <section className="relative isolate flex min-h-[86svh] overflow-hidden rounded-b-[2.5rem] bg-[#082941] text-white sm:rounded-b-[3.5rem] lg:min-h-[92svh]">
+        <Image src={COVER_URL} alt="อาคาร House of Thai Football สำนักงานสมาคมกีฬาฟุตบอลแห่งประเทศไทย" fill priority sizes="100vw" className={`-z-30 object-cover object-[68%_40%] ${fx.kenburns}`} />
+        <div className="absolute inset-0 -z-20 bg-linear-to-r from-[#082941] via-[#082941]/70 to-[#082941]/10" />
+        <div className="absolute inset-0 -z-20 bg-linear-to-t from-[#082941] via-[#082941]/20 via-45% to-[#082941]/40" />
+        <div className="absolute -bottom-48 -left-32 -z-10 h-120 w-120 rounded-full bg-[#9B8740]/25 blur-3xl sm:h-160 sm:w-160" />
+
+        <div className="mx-auto flex w-full max-w-7xl flex-col justify-end px-4 pb-10 pt-24 sm:px-6 sm:pb-14 lg:pb-16">
+          <p className={`${fx.rise} flex items-center gap-3 text-[13px] font-medium text-white/75 sm:text-sm`} style={{ animationDelay: "40ms" }}>
+            <span className="h-px w-8 flex-none bg-[#CDBB7E] sm:w-12" />
+            {HERO.eyebrow}
+          </p>
+          <h1 className={`${h} mt-5 text-[2.6rem] font-semibold leading-[1.02] tracking-tight sm:text-7xl xl:text-[6.5rem]`}>
+            <span className={`${fx.rise} block`} style={{ animationDelay: "100ms" }}>
+              สมาคมกีฬาฟุตบอล
+            </span>
+            <span className={`${fx.rise} block text-[#CDBB7E]`} style={{ animationDelay: "160ms" }}>
+              แห่งประเทศไทย
+            </span>
+          </h1>
+          <p className={`${h} ${fx.rise} mt-3 text-lg font-medium text-white/80 sm:text-2xl`} style={{ animationDelay: "200ms" }}>
+            ในพระบรมราชูปถัมภ์
+          </p>
+
+          <div className={`${fx.rise} mt-8 grid gap-8 border-t border-white/15 pt-6 sm:mt-10 sm:pt-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end`} style={{ animationDelay: "240ms" }}>
+            <div>
+              <p className="max-w-xl leading-relaxed text-white/80">{HERO.lead}</p>
+              <div className="mt-6 flex flex-wrap gap-2.5 sm:gap-3">
+                <a href="#news" className={BTN_GOLD}>
+                  ข่าวสารล่าสุด <ArrowDown className="h-4 w-4" />
+                </a>
+                <a href={THAI_LEAGUE_URL} target="_blank" rel="noopener noreferrer" className={BTN_GLASS}>
+                  ลีก-การแข่งขัน <ArrowUpRight className="h-4 w-4" />
+                </a>
+              </div>
             </div>
-            <dl className="mt-12 grid grid-cols-3 border-t border-white/15 pt-6">
-              {HERO.facts.map((f, i) => (
-                <div key={f.l} className={`flex flex-col-reverse justify-end ${i ? "border-l border-white/15 pl-3 sm:pl-6" : "pr-3 sm:pr-4"}`}>
-                  <dt className="mt-1 text-xs text-white/60 sm:text-sm">{f.l}</dt>
-                  <dd className={`${h} whitespace-nowrap text-xl font-bold italic text-[#CDBB7E] sm:text-4xl`}>{f.v}</dd>
+            <dl className="grid grid-cols-3 gap-2 sm:gap-3">
+              {HERO.facts.map((f) => (
+                <div key={f.l} className="flex flex-col-reverse justify-end rounded-2xl bg-white/10 p-3 ring-1 ring-white/15 backdrop-blur-md sm:p-4 lg:w-44">
+                  <dt className="mt-1 text-[11px] leading-snug text-white/70 sm:text-xs">{f.l}</dt>
+                  <dd className={`${h} whitespace-nowrap text-lg font-semibold text-[#CDBB7E] sm:text-2xl`}>{f.v}</dd>
                 </div>
               ))}
             </dl>
           </div>
         </div>
-        {/* Match Hub — ยังไม่มีข้อมูลนัดแข่ง/รายชื่อ: ขึ้นรอประกาศ แต่กดไปหน้าการแข่งขันได้ */}
-        <div className="border-t border-white/10 bg-[#051A2B]/85 backdrop-blur-sm">
-          <div className="mx-auto grid max-w-7xl divide-y divide-white/10 px-4 sm:px-6 md:grid-cols-3 md:divide-x md:divide-y-0">
-            <HubLink href="/competitions?tab=competitions" k="Match Hub • Next Fixture" v="โปรแกรมทีมชาติไทย" note="รอประกาศ" />
-            <HubLink href="/competitions?tab=teams" k="National Squad Spotlight" v="รายชื่อนักฟุตบอลทีมชาติไทย" note="รอประกาศ" />
-            <HubLink href={THAI_LEAGUE_URL} external k="Thai League" v="โปรแกรม ผลการแข่งขัน ตารางคะแนน" note="thaileague.co.th" />
-          </div>
-        </div>
-        <p className={`${h} bg-[#051A2B] py-2 text-center text-[10px] font-semibold uppercase text-white/35`}>{HERO.footnote}</p>
       </section>
 
-      {/* ===== 01 ไฮไลต์: ข่าวเด่น + ประเด็นสำคัญ + ลิงก์ด่วน ===== */}
-      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20">
-        <SectionHead id="highlights" />
-        {!lead ? (
-          <p className="mt-8 text-slate-500">ยังไม่มีข่าวประกาศ</p>
-        ) : (
-          <div className="mt-8 grid gap-6 lg:grid-cols-12">
-            <Link href={`/news/${lead.id}`} className="group relative isolate flex min-h-80 flex-col justify-end overflow-hidden rounded-lg bg-[#0C3A5D] p-6 text-white sm:min-h-[28rem] sm:p-8 lg:col-span-8">
-              {lead.imageUrl && <Image src={lead.imageUrl} alt="" fill sizes="(min-width: 1024px) 55vw, 100vw" className="-z-20 object-cover transition-transform duration-500 group-hover:scale-105" />}
+      {/* ===== ไฮไลต์: ข่าวเด่นจากเว็บไซต์ทางการ + ลิงก์ด่วน ===== */}
+      <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-6 sm:pt-24">
+        <Reveal>
+          <SectionHead id="highlights" />
+        </Reveal>
+        <div className="mt-8 grid gap-4 sm:mt-10 sm:gap-5 lg:grid-cols-3 lg:grid-rows-2">
+          <Reveal className="lg:col-span-2 lg:row-span-2">
+            <a href={lead.href} target="_blank" rel="noopener noreferrer" className="group relative isolate flex h-full min-h-96 flex-col justify-end overflow-hidden rounded-3xl bg-[#0C3A5D] p-6 text-white shadow-[0_30px_60px_-36px_rgb(8_41_65/0.8)] sm:min-h-[32rem] sm:p-9">
+              <Image src={lead.image} alt="" fill sizes="(min-width: 1024px) 52rem, 100vw" className="-z-20 object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
               <div className="absolute inset-0 -z-10 bg-linear-to-t from-[#082941] via-[#082941]/55 to-transparent" />
-              <p className={`${h} text-[11px] font-semibold uppercase text-white/80`}>
-                <span className="mr-2 rounded-sm bg-[#9B8740] px-1.5 py-0.5 text-[#051A2B]">News Update</span>
-                {lead.date}
+              <p className="flex flex-wrap items-center gap-2 text-xs font-medium text-white/80">
+                <span className="rounded-full bg-[#9B8740] px-3 py-1 font-semibold text-[#051A2B]">ข่าวเด่น</span>
+                {faNewsDate(lead.date)}
               </p>
-              <h3 className={`${h} mt-3 max-w-2xl text-2xl font-bold italic leading-snug sm:text-[2rem]`}>{lead.title}</h3>
-              <span className={`${h} mt-5 inline-flex items-center gap-1.5 text-sm font-semibold uppercase text-[#CDBB7E]`}>
-                อ่านข่าว <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+              <h3 className={`${h} mt-3 max-w-2xl text-2xl font-semibold leading-snug sm:text-[2.1rem]`}>{lead.title}</h3>
+              <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-[#CDBB7E]">
+                อ่านที่ fathailand.org <ArrowUpRight className="h-4 w-4" />
               </span>
-            </Link>
-            <div className="flex flex-col gap-6 lg:col-span-4">
-              <div>
-                <p className={`${h} border-b-2 border-[#0C3A5D] pb-2 text-sm font-bold uppercase italic text-[#0C3A5D]`}>News Highlight · ประเด็นสำคัญประจำสัปดาห์</p>
-                <ul className="divide-y divide-[#E6E1D3]">
-                  {rest.slice(0, 3).map((n) => (
-                    <li key={n.id}>
-                      <Link href={`/news/${n.id}`} className="group flex gap-3 py-4">
-                        <span className="relative h-16 w-24 flex-none overflow-hidden rounded-md bg-[#0C3A5D]">
-                          {n.imageUrl && <Image src={n.imageUrl} alt="" fill sizes="96px" className="object-cover" />}
-                        </span>
-                        <span className="min-w-0">
-                          <span className="block text-xs text-slate-500">{n.date}</span>
-                          <span className="mt-0.5 line-clamp-2 block font-semibold leading-snug text-[#0C3A5D] group-hover:underline">{n.title}</span>
-                        </span>
-                      </Link>
-                    </li>
-                  ))}
-                  {rest.length === 0 && <li className="py-4 text-sm text-slate-500">ประเด็นสำคัญถัดไปจะแสดงที่นี่</li>}
-                </ul>
-              </div>
-              <div className="mt-auto rounded-lg bg-[#0C3A5D] p-5 text-white">
-                <p className={`${h} flex items-center gap-2 text-xs font-semibold uppercase text-[#CDBB7E]`}>
-                  <span aria-hidden className="h-px w-6 bg-[#9B8740]" />
-                  Quick links · ลิงก์ด่วน
-                </p>
-                <ul className="mt-2 divide-y divide-white/10">
-                  {QUICK_LINKS.map((q) => (
-                    <li key={q.label}>
-                      <a href={q.href} {...(q.external ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="group flex items-center justify-between gap-3 py-3 font-semibold transition-colors hover:text-[#CDBB7E]">
-                        {q.label}
-                        {q.external ? <ArrowUpRight className="h-4 w-4 flex-none text-[#CDBB7E]" /> : <ArrowRight className="h-4 w-4 flex-none text-[#CDBB7E] transition-transform group-hover:translate-x-1" />}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+            </a>
+          </Reveal>
+          {side.map((n, i) => (
+            <Reveal key={n.id} delay={(i + 1) * 80}>
+              <a href={n.href} target="_blank" rel="noopener noreferrer" className={`group flex h-full flex-col overflow-hidden ${CARD} ${CARD_HOVER}`}>
+                <div className="relative aspect-video overflow-hidden bg-[#0C3A5D] lg:aspect-auto lg:flex-1">
+                  <Image src={n.image} alt="" fill sizes="(min-width: 1024px) 26rem, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
+                </div>
+                <div className="p-5">
+                  <p className="text-xs font-medium text-slate-500">{faNewsDate(n.date)}</p>
+                  <p className={`${h} mt-1 line-clamp-2 font-medium leading-snug text-[#0A2033] group-hover:text-[#0C3A5D]`}>{n.title}</p>
+                </div>
+              </a>
+            </Reveal>
+          ))}
+        </div>
+        <Reveal className="mt-5 flex flex-wrap items-center gap-2 rounded-3xl bg-[#0C3A5D] p-3 sm:p-4">
+          <span className="px-3 text-sm font-medium text-[#CDBB7E]">ลิงก์ด่วน</span>
+          {QUICK_LINKS.map((q) => (
+            <a
+              key={q.label}
+              href={q.href}
+              {...(q.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-white/10 px-4 text-sm font-medium text-white transition-colors hover:bg-white hover:text-[#0C3A5D]"
+            >
+              {q.label}
+              {q.external ? <ArrowUpRight className="h-3.5 w-3.5" /> : <ArrowRight className="h-3.5 w-3.5" />}
+            </a>
+          ))}
+        </Reveal>
+      </section>
+
+      {/* ===== ข่าวสาร: ข่าวในระบบ + ข่าวจาก fathailand.org ===== */}
+      <section id="news" className="mx-auto max-w-7xl scroll-mt-24 px-4 pt-16 sm:px-6 sm:pt-24">
+        <Reveal>
+          <SectionHead id="news" title="ข่าวสารล่าสุด" />
+        </Reveal>
+        <div className="mt-8 grid gap-4 sm:mt-10 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+          {news.map((n, i) => (
+            <Reveal key={n.key} delay={(i % 3) * 80} className="h-full">
+              <NewsCard n={n} />
+            </Reveal>
+          ))}
+        </div>
+      </section>
+
+      {/* ===== House of Thai Football (Special Event จากหน้าแรก fathailand.org) ===== */}
+      <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-6 sm:pt-24">
+        <Reveal>
+          <div className="grid overflow-hidden rounded-[2rem] bg-[#082941] text-white shadow-[0_30px_60px_-36px_rgb(8_41_65/0.8)] sm:rounded-[2.5rem] lg:grid-cols-2">
+            <div className="relative min-h-64 sm:min-h-80">
+              <Image src={HOUSE_OF_THAI_FOOTBALL.image} alt="อาคาร House of Thai Football" fill sizes="(min-width: 1024px) 40rem, 100vw" className="object-cover" />
+            </div>
+            <div className="flex flex-col justify-center p-7 sm:p-12">
+              <Eyebrow dark>Special Event</Eyebrow>
+              <p className={`${h} mt-3 text-3xl font-semibold leading-tight sm:text-4xl`}>{HOUSE_OF_THAI_FOOTBALL.title}</p>
+              <p className="mt-1 text-white/70">{HOUSE_OF_THAI_FOOTBALL.sub}</p>
+              <p className="mt-5 leading-relaxed text-white/80">{HOUSE_OF_THAI_FOOTBALL.text}</p>
+              <a href={HOUSE_OF_THAI_FOOTBALL.href} target="_blank" rel="noopener noreferrer" className={`${BTN_GOLD} mt-7 self-start`}>
+                อ่านต่อ <ArrowUpRight className="h-4 w-4" />
+              </a>
             </div>
           </div>
-        )}
+        </Reveal>
       </section>
 
-      {/* ===== 02 ข่าวสาร ===== */}
-      <section className="bg-[#F6F4EE]">
-        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20">
-          <SectionHead id="news" />
-          <div className="mt-6">
-            <NewsHub items={news.slice(0, 6)} />
-          </div>
-        </div>
-      </section>
-
-      {/* ===== 03 การแข่งขัน · ทีมชาติ · การอบรม · ใบอนุญาต: การ์ด 4 ใบ ===== */}
-      <section className="bg-[#0C3A5D] text-white">
-        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20">
-          <SectionHead id="competitions" dark />
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {DIRECTORY.map((t, i) => {
-              const Icon = DIRECTORY_ICONS[t.key] ?? Trophy;
-              return (
-                <div key={t.key} className="flex flex-col rounded-lg bg-white/5 p-6 ring-1 ring-white/10 transition-shadow hover:ring-[#9B8740]">
-                  <div className="flex items-start justify-between">
-                    <span className={`${h} text-4xl font-bold italic leading-none text-[#CDBB7E]`}>{String(i + 1).padStart(2, "0")}</span>
-                    <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-[#CDBB7E]">
-                      <Icon className="h-5 w-5" />
-                    </span>
-                  </div>
-                  <p className={`${h} mt-6 text-[11px] font-semibold uppercase text-white/50`}>{t.eyebrow}</p>
-                  <h3 className={`${h} mt-1 text-2xl font-bold italic leading-snug`}>{t.label}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-white/65">{t.desc}</p>
-                  <ul className="mt-5 flex-1 space-y-3 border-t border-white/10 pt-4 text-sm">
-                    {t.rows.map((r) => (
-                      <li key={r.title}>
-                        {r.href ? (
-                          <a href={r.href} {...(r.external ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="group flex items-start gap-2.5 font-semibold hover:text-[#CDBB7E]">
-                            <span aria-hidden className="mt-2 h-1.5 w-1.5 flex-none rounded-full bg-[#9B8740]" />
-                            <span className="flex-1">{r.title}</span>
-                            {r.external ? <ArrowUpRight className="mt-0.5 h-4 w-4 flex-none" /> : <ArrowRight className="mt-0.5 h-4 w-4 flex-none" />}
-                          </a>
-                        ) : (
-                          <span className="flex items-start gap-2.5 font-semibold text-white/85">
-                            <span aria-hidden className="mt-2 h-1.5 w-1.5 flex-none rounded-full bg-[#9B8740]" />
-                            <span className="flex-1">{r.title}</span>
-                            {r.badge === "รอประกาศ" && <span className="flex-none text-[11px] font-medium text-white/45">รอประกาศ</span>}
-                          </span>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                  <Link href={`/competitions?tab=${t.key}`} className={`${h} mt-6 inline-flex items-center gap-1.5 self-start text-sm font-semibold uppercase text-[#CDBB7E] hover:underline`}>
-                    ดูรายละเอียด <ArrowRight className="h-4 w-4" />
-                  </Link>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* ===== 04 ชุดแข่งขัน + ผู้สนับสนุนแคมเปญ ===== */}
-      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20">
-        <SectionHead id="jersey" />
-        <div className="mt-8 grid gap-6 lg:grid-cols-12">
-          <Link href="/jersey" className="group relative isolate flex min-h-80 flex-col justify-end overflow-hidden rounded-lg bg-[#0C3A5D] p-7 text-white sm:p-9 lg:col-span-5">
-            {/* ลายเส้นทแยงสีทอง (ยังไม่มีภาพแบนเนอร์จริง) */}
-            <span aria-hidden className="absolute inset-0 -z-10" style={{ backgroundImage: "repeating-linear-gradient(135deg, rgba(155,135,64,0.18) 0 2px, transparent 2px 26px)" }} />
-            <span aria-hidden className="absolute inset-0 -z-10 bg-linear-to-t from-[#0C3A5D] via-[#0C3A5D]/70 to-transparent" />
-            <span aria-hidden className={`${h} absolute -right-2 top-5 -z-10 text-7xl font-extrabold uppercase italic leading-none text-white/10 sm:text-8xl`}>Thailand</span>
-            <span aria-hidden className="absolute inset-x-0 top-0 h-1 bg-[#9B8740]" />
-            <p className={`${h} text-xs font-semibold uppercase text-[#CDBB7E]`}>Jersey Campaign</p>
-            <p className={`${h} mt-2 text-3xl font-bold italic leading-tight sm:text-4xl`}>แคมเปญชุดแข่งขันทีมชาติไทยและผู้สนับสนุน</p>
+      {/* ===== ชุดแข่งขัน: แบนเนอร์แคมเปญ ===== */}
+      <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-6 sm:pt-24">
+        <Reveal>
+          <SectionHead id="jersey" />
+        </Reveal>
+        <Reveal className="mt-8 sm:mt-10">
+          <Link href="/jersey" className="group relative isolate flex min-h-72 flex-col justify-end overflow-hidden rounded-3xl bg-[#0C3A5D] p-7 text-white shadow-[0_30px_60px_-36px_rgb(8_41_65/0.8)] sm:min-h-80 sm:p-10">
+            <span aria-hidden className="absolute -right-24 -top-24 -z-10 h-80 w-80 rounded-full bg-[#9B8740]/30 blur-3xl" />
+            <span aria-hidden className="absolute -bottom-32 left-1/3 -z-10 h-72 w-72 rounded-full bg-white/10 blur-3xl" />
+            <span aria-hidden className={`${h} absolute -right-3 top-4 -z-10 text-7xl font-semibold leading-none text-white/10 sm:text-9xl lg:text-[10rem]`}>Thailand</span>
+            <Eyebrow dark>ทีมชาติไทย · ช้างศึก</Eyebrow>
+            <p className={`${h} mt-3 max-w-2xl text-3xl font-semibold leading-tight sm:text-5xl`}>แคมเปญชุดแข่งขันทีมชาติไทย</p>
             <p className="mt-3 text-sm text-white/65">ภาพแบนเนอร์แคมเปญ — เร็วๆ นี้</p>
-            <span className={`${h} mt-6 inline-flex items-center gap-1.5 text-sm font-semibold uppercase text-[#CDBB7E]`}>
+            <span className={`${BTN_GLASS} mt-6 self-start`}>
               ดูแคมเปญ <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
             </span>
           </Link>
-          <div className="lg:col-span-7">
-            <p className={`${h} border-b-2 border-[#0C3A5D] pb-2 text-sm font-bold uppercase italic text-[#0C3A5D]`}>List of supporters · รายชื่อผู้สนับสนุนแคมเปญ</p>
-            <ul className="divide-y divide-[#E6E1D3]">
-              {SUPPORTERS.map((s, i) => (
-                <li key={s.name} className="flex items-center gap-4 py-4">
-                  <span className={`${h} w-8 flex-none text-xl font-bold italic text-[#9B8740]`}>{String(i + 1).padStart(2, "0")}</span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-semibold text-[#0C3A5D]">{s.name}</span>
-                    <span className="block text-sm text-slate-500">{s.role}</span>
-                  </span>
-                  <span className={`${h} flex-none rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase text-[#7D6B2C] ring-1 ring-[#9B8740]/45`}>{s.tag}</span>
+        </Reveal>
+      </section>
+
+      {/* ===== FIFA Congress ===== */}
+      <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-6 sm:pt-24">
+        <Reveal>
+          <div className="relative isolate grid gap-10 overflow-hidden rounded-[2rem] bg-[#082941] p-7 text-white sm:rounded-[2.5rem] sm:p-12 lg:grid-cols-2 lg:items-center lg:p-14">
+            <span aria-hidden className="absolute -left-24 -top-24 -z-10 h-80 w-80 rounded-full bg-[#9B8740]/20 blur-3xl" />
+            <div>
+              <Eyebrow dark>FIFA Congress • International Relations</Eyebrow>
+              <h2 className={`${h} mt-3 text-3xl font-semibold leading-tight sm:text-4xl`}>ฟีฟ่าคองเกรส (FIFA Congress) และความร่วมมือระดับนานาชาติ</h2>
+              <p className="mt-4 max-w-xl leading-relaxed text-white/75">{FIFA_TEXT}</p>
+              <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
+                <Link href="/fifa-congress" className={BTN_GOLD}>
+                  รายละเอียด <ArrowRight className="h-4 w-4" />
+                </Link>
+                <span className="text-sm text-white/50">รายงานฉบับเต็ม — เร็วๆ นี้</span>
+              </div>
+            </div>
+            <ul className="grid grid-cols-2 gap-3">
+              {FIFA_FOCUS.map((f, i) => (
+                <li key={f.en} className="rounded-2xl bg-white/5 p-5 ring-1 ring-white/10 sm:p-6">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#9B8740]/20 text-sm font-semibold text-[#CDBB7E]">{i + 1}</span>
+                  <p className="mt-4 font-semibold leading-snug">{f.th}</p>
+                  <p className="mt-0.5 text-xs text-white/50">{f.en}</p>
                 </li>
               ))}
             </ul>
           </div>
-        </div>
+        </Reveal>
       </section>
 
-      {/* ===== 05 FIFA Congress ===== */}
-      <section className="bg-[#082941] text-white">
-        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-12 lg:items-center">
-          <div className="lg:col-span-6">
-            <p className={`${h} flex items-center gap-3 text-xs font-semibold uppercase text-[#CDBB7E]`}>
-              <span aria-hidden className="h-px w-10 flex-none bg-[#9B8740]" />
-              {section("fifa").no} · FIFA Congress • International Relations
-            </p>
-            <h2 className={`${h} mt-3 text-3xl font-bold italic leading-tight sm:text-4xl`}>ฟีฟ่าคองเกรส (FIFA Congress) และความร่วมมือระดับนานาชาติ</h2>
-            <p className="mt-4 max-w-xl leading-relaxed text-white/75">{FIFA_TEXT}</p>
-            <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
-              <Link href="/fifa-congress" className={`${h} inline-flex h-12 items-center gap-2 rounded-md bg-[#9B8740] px-6 text-sm font-semibold uppercase text-[#051A2B] transition-colors hover:bg-[#B19C55]`}>
-                รายละเอียด <ArrowRight className="h-4 w-4" />
-              </Link>
-              <span className="text-sm text-white/50">รายงานฉบับเต็ม — เร็วๆ นี้</span>
-            </div>
-          </div>
-          <ul className="grid grid-cols-2 gap-3 lg:col-span-6">
-            {FIFA_FOCUS.map((f, i) => (
-              <li key={f.en} className="rounded-lg bg-white/5 p-5 ring-1 ring-white/10 sm:p-6">
-                <span className={`${h} text-2xl font-bold italic text-[#CDBB7E]`}>{String(i + 1).padStart(2, "0")}</span>
-                <p className="mt-4 font-semibold leading-snug">{f.th}</p>
-                <p className={`${h} mt-0.5 text-[11px] font-semibold uppercase text-white/45`}>{f.en}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      {/* ===== 06 เกี่ยวกับสมาคม + สภากรรมการ ===== */}
-      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20">
-        <SectionHead id="about" />
-        <div className="mt-8 grid gap-10 lg:grid-cols-12">
-          <div className="lg:col-span-5">
+      {/* ===== เกี่ยวกับสมาคม: ข้อมูลจาก fathailand.org + หมุดหมายสำคัญ ===== */}
+      <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-6 sm:pt-24">
+        <Reveal>
+          <SectionHead id="about" />
+        </Reveal>
+        <div className="mt-8 grid gap-4 sm:mt-10 sm:gap-5 lg:grid-cols-12">
+          <Reveal className={`${CARD} p-6 sm:p-8 lg:col-span-7`}>
             <p className="text-lg leading-relaxed text-slate-700">{ABOUT.lead}</p>
-            <dl className="mt-6 divide-y divide-[#E6E1D3] border-y border-[#E6E1D3]">
-              {ABOUT.facts.map((f) => (
-                <div key={f.k} className="flex justify-between gap-4 py-3 text-sm">
-                  <dt className="text-slate-500">{f.k}</dt>
-                  <dd className="text-right font-semibold text-[#0C3A5D]">{f.v}</dd>
+            <dl className="mt-6 grid gap-2 sm:grid-cols-2">
+              {ABOUT.facts.slice(0, 4).map((f) => (
+                <div key={f.k} className="rounded-2xl bg-[#F6F4EE] px-4 py-3">
+                  <dt className="text-xs text-slate-500">{f.k}</dt>
+                  <dd className="mt-0.5 text-sm font-semibold text-[#0C3A5D]">{f.v}</dd>
                 </div>
               ))}
             </dl>
-          </div>
-          <div className="lg:col-span-7">
-            <p className={`${h} border-b-2 border-[#0C3A5D] pb-2 text-sm font-bold uppercase italic text-[#0C3A5D]`}>Board · สภากรรมการ</p>
-            <ul className="mt-5 grid gap-5 sm:grid-cols-2">
-              {COMMITTEE.map((p) => (
-                <li key={p.name} className="border-l-2 border-[#9B8740] pl-4">
-                  <p className={`${h} text-lg font-bold italic leading-snug text-[#0C3A5D]`}>{p.name}</p>
-                  <p className="mt-0.5 text-sm font-semibold text-[#7D6B2C]">{p.role}</p>
-                </li>
-              ))}
-            </ul>
-            <p className={`${h} mt-8 border-b-2 border-[#0C3A5D] pb-2 text-sm font-bold uppercase italic text-[#0C3A5D]`}>Department · ฝ่ายงาน</p>
-            <ul className="grid gap-x-6 sm:grid-cols-2">
-              {DEPARTMENTS.map((d) => (
-                <li key={d.name} className="border-b border-[#E6E1D3] py-3 text-sm">
-                  <span className="font-semibold text-[#0C3A5D]">{d.name}</span>
-                  <span className="block text-slate-500">{d.desc}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
+          </Reveal>
+          <Reveal delay={80} className="lg:col-span-5">
+            <Link href="/about#century" className={`group flex h-full flex-col overflow-hidden ${CARD} ${CARD_HOVER}`}>
+              <div className="relative aspect-video overflow-hidden bg-[#0C3A5D]">
+                <Image src={CENTURY_ONE.image} alt="ทีมชาติสยามชุดแรก พ.ศ. 2458" fill sizes="(min-width: 1024px) 30rem, 100vw" className="object-cover grayscale transition-transform duration-700 group-hover:scale-[1.04]" />
+              </div>
+              <div className="flex flex-1 flex-col p-6">
+                <p className="text-xs font-medium text-[#7D6B2C]">พ.ศ. 2458 · ทีมชาติสยามชุดแรก</p>
+                <p className={`${h} mt-1 text-xl font-medium leading-snug text-[#0C3A5D]`}>ย้อนรอยกว่า 110 ปี จากคณะฟุตบอลสยามสู่สมาคมฯ ในวันนี้</p>
+                <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-semibold text-[#7D6B2C]">
+                  อ่านประวัติสมาคมฯ <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                </span>
+              </div>
+            </Link>
+          </Reveal>
         </div>
-      </section>
-
-      {/* ===== 07 เอกสาร ===== */}
-      <section className="bg-[#F6F4EE]">
-        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20">
-          <SectionHead id="documents" />
-          <ul className="mt-6 grid gap-3 md:grid-cols-2">
-            {DOCUMENTS.map((d) => (
-              <li key={d.code} className="flex items-center gap-4 rounded-lg bg-white p-4 ring-1 ring-[#E6E1D3]">
-                <span className="flex h-11 w-11 flex-none items-center justify-center rounded-md bg-[#0C3A5D] text-[#CDBB7E]">
-                  <FileText className="h-5 w-5" />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className={`${h} block text-[11px] font-semibold uppercase text-[#7D6B2C]`}>
-                    {d.code} · {d.type}
-                  </span>
-                  <span className="block text-sm font-semibold leading-snug text-[#0C3A5D]">{d.title}</span>
-                </span>
-                <span className="flex-none rounded-sm bg-[#F6F4EE] px-2 py-0.5 text-xs font-semibold text-slate-500">เร็วๆ นี้</span>
+        <Reveal className="mt-4 sm:mt-5">
+          <ol className="flex snap-x gap-3 overflow-x-auto pb-2 lg:grid lg:grid-cols-7 lg:overflow-visible lg:pb-0">
+            {MILESTONES.map((m) => (
+              <li key={m.year} className="w-56 flex-none snap-start rounded-3xl bg-white p-5 ring-1 ring-black/5 lg:w-auto lg:p-4">
+                <p className={`${h} text-2xl font-semibold text-[#0C3A5D]`}>{m.year}</p>
+                <p className="text-xs font-medium text-[#7D6B2C]">ค.ศ. {m.ce}</p>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">{m.text}</p>
               </li>
             ))}
-          </ul>
+          </ol>
+        </Reveal>
+      </section>
+
+      {/* ===== สภากรรมการ: นายกสมาคม + อุปนายก (ทั้งหมดที่ /organization) ===== */}
+      <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-6 sm:pt-24">
+        <Reveal>
+          <SectionHead id="organization" title={`สภากรรมการ วาระ ${BOARD_TERM}`} />
+        </Reveal>
+        <div className="mt-8 grid gap-4 sm:mt-10 sm:gap-5 lg:grid-cols-12">
+          <Reveal className="lg:col-span-5">
+            <MemberCard m={president} big />
+          </Reveal>
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5 lg:col-span-7">
+            {vicePresidents.map((m, i) => (
+              <Reveal key={m.name} delay={(i % 3) * 70} className="h-full">
+                <MemberCard m={m} />
+              </Reveal>
+            ))}
+            <Reveal delay={140} className="h-full">
+              <Link href="/organization" className="group flex h-full min-h-40 flex-col justify-between rounded-3xl bg-[#0C3A5D] p-5 text-white transition-colors hover:bg-[#082941]">
+                <p className="text-sm text-white/70">และกรรมการกลาง เลขาธิการ คณะกรรมการวินัย</p>
+                <span className={`${h} inline-flex items-center gap-2 text-lg font-medium`}>
+                  ดูทั้งหมด <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
+                </span>
+              </Link>
+            </Reveal>
+          </div>
         </div>
       </section>
 
-      {/* ===== 08 ผู้สนับสนุนอย่างเป็นทางการ ===== */}
-      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20">
-        <SectionHead id="sponsors" />
-        <ul className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-5">
-          {SPONSORS.map((s) => (
-            <li key={s.name} className="relative aspect-16/7 overflow-hidden rounded-md ring-1 ring-[#E6E1D3] transition-transform hover:-translate-y-0.5">
-              <Image src={s.logo} alt={s.name} fill sizes="(min-width: 768px) 15rem, 50vw" className="object-cover" />
+      {/* ===== เอกสาร ===== */}
+      <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-6 sm:pt-24">
+        <Reveal>
+          <SectionHead id="documents" />
+        </Reveal>
+        <ul className="mt-8 grid gap-3 sm:mt-10 md:grid-cols-2">
+          {DOCUMENTS.map((d) => (
+            <li key={d.code} className={`flex items-center gap-4 p-4 sm:p-5 ${CARD}`}>
+              <span className="flex h-12 w-12 flex-none items-center justify-center rounded-2xl bg-[#0C3A5D] text-[#CDBB7E]">
+                <FileText className="h-5 w-5" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-xs font-medium text-[#7D6B2C]">{d.type}</span>
+                <span className="block text-sm font-semibold leading-snug text-[#0C3A5D]">{d.title}</span>
+              </span>
+              <span className="flex-none rounded-full bg-[#F6F4EE] px-3 py-1 text-xs font-medium text-slate-500">เร็วๆ นี้</span>
             </li>
           ))}
         </ul>
       </section>
-    </>
-  );
-}
 
-// หัวข้อแต่ละส่วน: แถบทองนำ + เลขหมวด/ชื่ออังกฤษสีทอง + ชื่อตัวหนาเอียง · "ดูทั้งหมด" ชิดขวา ไปหน้าของหมวดนั้น
-function SectionHead({ id, dark = false }: { id: SectionId; dark?: boolean }) {
-  const s = section(id);
-  return (
-    <div className={`flex items-end justify-between gap-4 border-b pb-4 ${dark ? "border-white/20" : "border-[#0C3A5D]/15"}`}>
-      <div className="flex items-stretch gap-3">
-        <span className="w-1.5 flex-none rounded-sm bg-[#9B8740]" />
-        <div>
-          <p className={`${h} text-[11px] font-semibold uppercase ${dark ? "text-[#CDBB7E]" : "text-[#7D6B2C]"}`}>
-            {s.no} · {s.en}
-          </p>
-          <h2 className={`${h} text-3xl font-bold italic leading-tight sm:text-4xl ${dark ? "text-white" : "text-[#0C3A5D]"}`}>{s.th}</h2>
-        </div>
-      </div>
-      <Link href={s.href} className={`${h} group inline-flex flex-none items-center gap-1.5 text-sm font-semibold uppercase hover:underline ${dark ? "text-white" : "text-[#0C3A5D]"}`}>
-        ดูทั้งหมด <ArrowRight className={`h-4 w-4 transition-transform group-hover:translate-x-1 ${dark ? "text-[#CDBB7E]" : "text-[#9B8740]"}`} />
-      </Link>
+      {/* ===== ผู้สนับสนุนอย่างเป็นทางการ ===== */}
+      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24">
+        <Reveal>
+          <SectionHead id="sponsors" />
+        </Reveal>
+        <Reveal className="mt-8 sm:mt-10">
+          <ul className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-5">
+            {SPONSORS.map((s) => (
+              <li key={s.name} className="relative aspect-16/7 overflow-hidden rounded-2xl ring-1 ring-black/5 transition-transform duration-300 hover:-translate-y-1">
+                <Image src={s.logo} alt={s.name} fill sizes="(min-width: 768px) 15rem, 50vw" className="object-cover" />
+              </li>
+            ))}
+          </ul>
+        </Reveal>
+      </section>
     </div>
-  );
-}
-
-// ช่องใน Match Hub — กดได้ทุกช่อง
-function HubLink({ href, k, v, note, external = false }: { href: string; k: string; v: string; note: string; external?: boolean }) {
-  const inner = (
-    <>
-      <span className="min-w-0">
-        <span className={`${h} block text-[11px] font-semibold uppercase text-white/50`}>{k}</span>
-        <span className="block font-semibold transition-colors group-hover:text-[#CDBB7E]">{v}</span>
-        <span className="mt-0.5 block text-xs text-[#CDBB7E]/80">{note}</span>
-      </span>
-      {external ? (
-        <ArrowUpRight className="h-5 w-5 flex-none text-[#CDBB7E]" />
-      ) : (
-        <ArrowRight className="h-5 w-5 flex-none text-[#CDBB7E] transition-transform group-hover:translate-x-1" />
-      )}
-    </>
-  );
-  const cls = "group flex items-center justify-between gap-4 py-5 md:px-6 md:first:pl-0 md:last:pr-0";
-  return external ? (
-    <a href={href} target="_blank" rel="noopener noreferrer" className={cls}>
-      {inner}
-    </a>
-  ) : (
-    <Link href={href} className={cls}>
-      {inner}
-    </Link>
   );
 }

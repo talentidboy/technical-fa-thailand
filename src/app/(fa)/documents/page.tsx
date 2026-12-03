@@ -1,40 +1,41 @@
 import Link from "next/link";
 import { ArrowRight, FileText } from "lucide-react";
-import { display as condensed } from "@/components/typefaces/federation";
 import { PageHead, PageNav } from "@/components/fa-home/FaPage";
+import { CARD } from "@/components/fa-home/ui";
 import { DOCUMENTS, faMeta, section } from "@/lib/fa-home";
 
 export const metadata = faMeta({ title: section("documents").th, description: section("documents").desc, path: "/documents" });
-
-const c = condensed.className;
 
 // เอกสารและระเบียบการดาวน์โหลด — ยังไม่มีไฟล์จริง (ใส่ href ใน src/lib/fa-home.ts เมื่อมีไฟล์)
 export default function DocumentsPage() {
   return (
     <>
       <PageHead id="documents" />
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12">
-        <ul>
+      <div className="mx-auto max-w-7xl px-4 pt-12 sm:px-6 sm:pt-16">
+        <ul className="grid gap-3 md:grid-cols-2">
           {DOCUMENTS.map((d) => {
             const inner = (
               <>
-                <span className={`${c} hidden w-24 flex-none text-sm font-bold uppercase tracking-[0.15em] text-slate-400 sm:block`}>{d.code}</span>
-                <FileText className="h-5 w-5 flex-none text-[#0C3A5D]" />
-                <span className="min-w-0 flex-1">
-                  <span className="block text-xs font-semibold text-[#7D6B2C]">{d.type}</span>
-                  <span className="block font-semibold leading-snug">{d.title}</span>
+                <span className="flex h-12 w-12 flex-none items-center justify-center rounded-2xl bg-[#0C3A5D] text-[#CDBB7E]">
+                  <FileText className="h-5 w-5" />
                 </span>
-                {d.href ? <ArrowRight className="h-5 w-5 flex-none" /> : <span className="flex-none bg-[#F6F4EE] px-2 py-0.5 text-xs font-semibold text-slate-500">เร็วๆ นี้</span>}
+                <span className="min-w-0 flex-1">
+                  <span className="block text-xs font-medium text-[#7D6B2C]">
+                    {d.code} · {d.type}
+                  </span>
+                  <span className="block font-semibold leading-snug text-[#0C3A5D]">{d.title}</span>
+                </span>
+                {d.href ? <ArrowRight className="h-5 w-5 flex-none text-[#7D6B2C]" /> : <span className="flex-none rounded-full bg-[#F6F4EE] px-3 py-1 text-xs font-medium text-slate-500">เร็วๆ นี้</span>}
               </>
             );
             return (
-              <li key={d.code} className="border-b border-slate-300">
+              <li key={d.code}>
                 {d.href ? (
-                  <Link href={d.href} className="flex items-center gap-4 py-5 hover:text-[#7D6B2C]">
+                  <Link href={d.href} className={`flex items-center gap-4 p-5 transition-transform hover:-translate-y-0.5 ${CARD}`}>
                     {inner}
                   </Link>
                 ) : (
-                  <div className="flex items-center gap-4 py-5">{inner}</div>
+                  <div className={`flex items-center gap-4 p-5 ${CARD}`}>{inner}</div>
                 )}
               </li>
             );

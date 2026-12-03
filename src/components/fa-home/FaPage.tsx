@@ -3,26 +3,31 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { display } from "@/components/typefaces/federation";
 import { PrivacyButton } from "@/components/fa-home/FaChrome";
-import { CONTACT, SECTIONS, THAI_LEAGUE_URL, section, type SectionId } from "@/lib/fa-home";
+import { CONTACT, FA_SITE, SECTIONS, THAI_LEAGUE_URL, section, type SectionId } from "@/lib/fa-home";
 
 const h = display.className;
 
-// หัวของแต่ละหน้าในเว็บสมาคมฯ: แถบน้ำเงิน · เส้นทาง · ชื่อหน้าตัวหนาเอียง · คำอธิบาย
-export function PageHead({ id, intro }: { id: SectionId; intro?: string; dark?: boolean }) {
+// หัวของแต่ละหน้าในเว็บสมาคมฯ: พื้นกรมท่า ขอบล่างโค้ง (แบบฝ่ายเทคนิค) · เส้นทาง · ชื่อหน้า · คำอธิบาย
+export function PageHead({ id, intro }: { id: SectionId; intro?: string }) {
   const s = section(id);
   return (
-    <section className="bg-[#0C3A5D] text-white">
-      <div className="mx-auto max-w-7xl px-4 pb-10 pt-6 sm:px-6 sm:pb-14 sm:pt-8">
+    <section className="relative isolate overflow-hidden rounded-b-[2.5rem] bg-[#0C3A5D] text-white sm:rounded-b-[3.5rem]">
+      <span aria-hidden className="absolute -right-24 -top-32 -z-10 h-96 w-96 rounded-full bg-[#9B8740]/25 blur-3xl" />
+      <span aria-hidden className="absolute -bottom-40 left-1/4 -z-10 h-80 w-80 rounded-full bg-white/5 blur-3xl" />
+      <div className="mx-auto max-w-7xl px-4 pb-12 pt-6 sm:px-6 sm:pb-16 sm:pt-8">
         <nav aria-label="เส้นทาง" className="flex items-center gap-2 text-xs text-white/60">
-          <Link href="/" className="hover:text-white hover:underline">
+          <Link href="/" className="rounded-full bg-white/10 px-3 py-1 hover:bg-white/20 hover:text-white">
             หน้าแรก
           </Link>
           <span aria-hidden>/</span>
-          <span className="font-semibold text-white">{s.th}</span>
+          <span className="font-medium text-white">{s.th}</span>
         </nav>
-        <span aria-hidden className="mt-8 block h-1 w-14 bg-[#9B8740]" />
-        <h1 className={`${h} mt-4 text-4xl font-bold italic leading-tight sm:text-6xl`}>{s.th}</h1>
-        <p className="mt-3 max-w-2xl leading-relaxed text-white/75 sm:text-lg">{intro ?? s.desc}</p>
+        <p className="mt-10 flex items-center gap-3 text-sm font-medium text-[#CDBB7E]">
+          <span aria-hidden className="h-px w-8 bg-[#9B8740]" />
+          {s.en}
+        </p>
+        <h1 className={`${h} mt-3 text-4xl font-semibold leading-tight sm:text-6xl`}>{s.th}</h1>
+        <p className="mt-4 max-w-2xl leading-relaxed text-white/75 sm:text-lg">{intro ?? s.desc}</p>
       </div>
     </section>
   );
@@ -34,25 +39,27 @@ export function PageNav({ id }: { id: SectionId }) {
   const prev = SECTIONS[i - 1];
   const next = SECTIONS[i + 1];
   return (
-    <nav aria-label="หมวดก่อนหน้าและถัดไป" className="mt-16 border-t border-[#E6E1D3] bg-[#F6F4EE]">
-      <div className="mx-auto grid max-w-7xl sm:grid-cols-2">
-        <Link href={prev ? prev.href : "/"} className="group flex items-center gap-4 px-4 py-6 text-[#0C3A5D] hover:bg-white sm:px-6">
-          <ArrowLeft className="h-5 w-5 flex-none transition-transform group-hover:-translate-x-1" />
+    <nav aria-label="หมวดก่อนหน้าและถัดไป" className="mx-auto mt-16 grid max-w-7xl gap-3 px-4 sm:grid-cols-2 sm:gap-4 sm:px-6">
+      <Link href={prev ? prev.href : "/"} className="group flex items-center gap-4 rounded-3xl bg-white p-5 text-[#0C3A5D] ring-1 ring-black/5 transition-colors hover:bg-[#0C3A5D] hover:text-white sm:p-6">
+        <span className="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-[#F6F4EE] text-[#0C3A5D] transition-transform group-hover:-translate-x-1">
+          <ArrowLeft className="h-5 w-5" />
+        </span>
+        <span>
+          <span className="block text-xs opacity-60">{prev ? "หน้าก่อนหน้า" : "กลับ"}</span>
+          <span className={`${h} text-xl font-medium`}>{prev ? prev.th : "หน้าแรก"}</span>
+        </span>
+      </Link>
+      {next && (
+        <Link href={next.href} className="group flex items-center justify-end gap-4 rounded-3xl bg-white p-5 text-right text-[#0C3A5D] ring-1 ring-black/5 transition-colors hover:bg-[#0C3A5D] hover:text-white sm:p-6">
           <span>
-            <span className="block text-xs text-slate-500">{prev ? "หน้าก่อนหน้า" : "กลับ"}</span>
-            <span className={`${h} text-xl font-bold italic`}>{prev ? prev.th : "หน้าแรก"}</span>
+            <span className="block text-xs opacity-60">หน้าถัดไป</span>
+            <span className={`${h} text-xl font-medium`}>{next.th}</span>
+          </span>
+          <span className="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-[#9B8740] text-[#051A2B] transition-transform group-hover:translate-x-1">
+            <ArrowRight className="h-5 w-5" />
           </span>
         </Link>
-        {next && (
-          <Link href={next.href} className="group flex items-center justify-end gap-4 border-t border-[#E6E1D3] px-4 py-6 text-right text-[#0C3A5D] hover:bg-white sm:border-l sm:border-t-0 sm:px-6">
-            <span>
-              <span className="block text-xs text-slate-500">หน้าถัดไป</span>
-              <span className={`${h} text-xl font-bold italic`}>{next.th}</span>
-            </span>
-            <ArrowRight className="h-5 w-5 flex-none transition-transform group-hover:translate-x-1" />
-          </Link>
-        )}
-      </div>
+      )}
     </nav>
   );
 }
@@ -60,15 +67,16 @@ export function PageNav({ id }: { id: SectionId }) {
 // ท้ายเว็บ: คอลัมน์ลิงก์บนพื้นน้ำเงินเข้ม · บรรทัดลิขสิทธิ์ + นโยบายคุ้มครองข้อมูล
 export function FaFooter() {
   return (
-    <footer>
-      <div className="border-t-4 border-[#9B8740] bg-[#082941] text-white/65">
+    <footer className="mt-16">
+      <div className="relative isolate overflow-hidden rounded-t-[2.5rem] bg-[#082941] text-white/65 sm:rounded-t-[3.5rem]">
+        <span aria-hidden className="absolute -right-32 -top-40 -z-10 h-96 w-96 rounded-full bg-[#9B8740]/15 blur-3xl" />
         <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 text-sm sm:px-6 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <Link href="/" className="flex items-center gap-3">
               <BrandLogo tone="white" className="h-12" />
-              <span className={`${h} text-sm font-bold uppercase italic leading-tight text-white`}>
+              <span className={`${h} text-base font-semibold leading-tight text-white`}>
                 FA Thailand
-                <span className="block text-xs font-medium not-italic normal-case text-white/70">สมาคมกีฬาฟุตบอลแห่งประเทศไทย ในพระบรมราชูปถัมภ์</span>
+                <span className="block text-xs font-normal text-white/70">สมาคมกีฬาฟุตบอลแห่งประเทศไทย ในพระบรมราชูปถัมภ์</span>
               </span>
             </Link>
             <p className="mt-5 max-w-sm leading-relaxed">{CONTACT.address}</p>
@@ -89,7 +97,7 @@ export function FaFooter() {
               { t: "บริการ", links: SECTIONS.slice(6) },
             ].map((col) => (
               <div key={col.t}>
-                <p className={`${h} text-xs font-semibold uppercase text-white`}>{col.t}</p>
+                <p className={`${h} text-sm font-medium text-[#CDBB7E]`}>{col.t}</p>
                 <ul className="mt-3 space-y-2">
                   {col.links.map((s) => (
                     <li key={s.id}>
@@ -102,7 +110,7 @@ export function FaFooter() {
               </div>
             ))}
             <div>
-              <p className={`${h} text-xs font-semibold uppercase text-white`}>เว็บไซต์ในเครือ</p>
+              <p className={`${h} text-sm font-medium text-[#CDBB7E]`}>เว็บไซต์ในเครือ</p>
               <ul className="mt-3 space-y-2">
                 <li>
                   <Link href="/technical" className="hover:text-white hover:underline">
@@ -112,6 +120,11 @@ export function FaFooter() {
                 <li>
                   <a href={THAI_LEAGUE_URL} target="_blank" rel="noopener noreferrer" className="hover:text-white hover:underline">
                     ไทยลีก ↗
+                  </a>
+                </li>
+                <li>
+                  <a href={FA_SITE} target="_blank" rel="noopener noreferrer" className="hover:text-white hover:underline">
+                    fathailand.org ↗
                   </a>
                 </li>
               </ul>

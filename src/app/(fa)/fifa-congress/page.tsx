@@ -1,11 +1,8 @@
-import { display } from "@/components/typefaces/federation";
 import { PageHead, PageNav } from "@/components/fa-home/FaPage";
+import { h } from "@/components/fa-home/ui";
 import { faMeta, section } from "@/lib/fa-home";
 
 export const metadata = faMeta({ title: "FIFA Congress", description: section("fifa").desc, path: "/fifa-congress" });
-
-const h = display.className;
-const c = display.className;
 
 const PILLARS = [
   { k: "Governance", th: "ธรรมาภิบาล", text: "แนวทางการบริหารองค์กรตามมาตรฐาน FIFA และ AFC" },
@@ -18,21 +15,23 @@ export default function FifaCongressPage() {
   return (
     <>
       <PageHead id="fifa" intro="ขับเคลื่อนนโยบายธรรมาภิบาล โครงการพัฒนาโครงสร้างพื้นฐาน สิทธิประโยชน์สมาชิก และโครงการเยาวชนร่วมกับ FIFA และ AFC อย่างต่อเนื่อง" />
-      <section className="relative isolate overflow-hidden bg-[#0C3A5D] text-white">
-        <span aria-hidden className={`${c} absolute -bottom-10 right-0 -z-10 text-[14rem] font-extrabold uppercase leading-none text-white/5`}>FIFA</span>
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
-          <div className="grid gap-px bg-white/15 md:grid-cols-3">
-            {PILLARS.map((x) => (
-              <div key={x.k} className="bg-[#0C3A5D] p-6 sm:p-8">
-                <p className={`${c} text-xs font-bold uppercase tracking-[0.2em] text-[#CDBB7E]`}>{x.k}</p>
-                <p className={`${h} mt-2 text-2xl font-bold`}>{x.th}</p>
+      <div className="mx-auto max-w-7xl px-4 pt-12 sm:px-6 sm:pt-16">
+        <div className="relative isolate overflow-hidden rounded-[2rem] bg-[#082941] p-6 text-white sm:rounded-[2.5rem] sm:p-12">
+          <span aria-hidden className="absolute -right-24 -top-24 -z-10 h-80 w-80 rounded-full bg-[#9B8740]/25 blur-3xl" />
+          <span aria-hidden className={`${h} absolute -bottom-8 right-4 -z-10 text-[10rem] font-semibold leading-none text-white/5 sm:text-[13rem]`}>FIFA</span>
+          <div className="grid gap-3 md:grid-cols-3">
+            {PILLARS.map((x, i) => (
+              <div key={x.k} className="rounded-3xl bg-white/5 p-6 ring-1 ring-white/10 sm:p-8">
+                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#9B8740]/20 text-sm font-semibold text-[#CDBB7E]">{i + 1}</span>
+                <p className="mt-5 text-sm text-[#CDBB7E]">{x.k}</p>
+                <p className={`${h} mt-1 text-2xl font-semibold`}>{x.th}</p>
                 <p className="mt-2 text-sm leading-relaxed text-white/70">{x.text}</p>
               </div>
             ))}
           </div>
-          <span className="mt-10 inline-flex h-12 items-center gap-2 bg-white/10 px-5 text-sm font-semibold text-white/60">รายงาน FIFA Congress · เร็วๆ นี้</span>
+          <span className="mt-8 inline-flex min-h-12 items-center gap-2 rounded-full bg-white/10 px-6 text-sm font-medium text-white/70">รายงาน FIFA Congress · เร็วๆ นี้</span>
         </div>
-      </section>
+      </div>
       <PageNav id="fifa" />
     </>
   );

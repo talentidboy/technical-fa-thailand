@@ -9,10 +9,10 @@ export default function SponsorsPage() {
   return (
     <>
       <PageHead id="sponsors" />
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
-        <ul className="grid grid-cols-2 gap-4 sm:gap-5 md:grid-cols-5">
+      <div className="mx-auto max-w-7xl px-4 pt-12 sm:px-6 sm:pt-16">
+        <ul className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-5">
           {SPONSORS.map((s) => (
-            <li key={s.name} className="relative aspect-16/7 overflow-hidden rounded-lg ring-1 ring-[#E6E1D3]">
+            <li key={s.name} className="relative aspect-16/7 overflow-hidden rounded-2xl ring-1 ring-black/5 shadow-[0_20px_40px_-32px_rgb(8_41_65/0.5)] transition-transform duration-300 hover:-translate-y-1">
               <Image src={s.logo} alt={s.name} fill sizes="(min-width: 768px) 16rem, 50vw" className="object-cover" />
             </li>
           ))}

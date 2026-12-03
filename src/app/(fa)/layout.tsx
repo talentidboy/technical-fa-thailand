@@ -2,9 +2,9 @@ import { FaChrome, type SearchItem } from "@/components/fa-home/FaChrome";
 import { FaFooter } from "@/components/fa-home/FaPage";
 import { publicDb } from "@/lib/cached-db";
 import { newsDate } from "@/lib/news";
-import { DIRECTORY, DOCUMENTS, SECTIONS, THAI_LEAGUE_URL } from "@/lib/fa-home";
+import { DOCUMENTS, SECTIONS, THAI_LEAGUE_URL } from "@/lib/fa-home";
 
-// เว็บสมาคมฯ (FA Thailand) — หน้าแรก / และทุกหมวด (ไฮไลต์ ข่าวสาร การแข่งขัน ... ติดต่อ) ใช้หัวเว็บ + ท้ายเว็บชุดเดียวกัน · แบบเว็บสมาคมฟุตบอลต่างประเทศ: พื้นขาว น้ำเงินโลโก้ + แดง หัวข้อ Kanit ตัวหนาเอียง
+// เว็บสมาคมฯ (FA Thailand) — หน้าแรก / และทุกหมวด (ไฮไลต์ ข่าวสาร ชุดแข่งขัน ... ติดต่อ) ใช้หัวเว็บ + ท้ายเว็บชุดเดียวกัน · โทนมนแบบฝ่ายเทคนิค: พื้นครีมอุ่น การ์ดขาวมุมโค้ง กรมท่า + ทอง หัวข้อ Kanit ตัวตรง
 // ฝ่ายเทคนิค (/technical และหมวดย่อย) อยู่นอกกลุ่มนี้ มีหัวเว็บของตัวเอง
 export default async function FaLayout({ children }: { children: React.ReactNode }) {
   const news = await publicDb.announcement.findMany({ orderBy: { createdAt: "desc" }, take: 30, select: { id: true, title: true, createdAt: true } });
@@ -13,14 +13,13 @@ export default async function FaLayout({ children }: { children: React.ReactNode
   const search: SearchItem[] = [
     ...SECTIONS.map((s) => ({ title: s.th, sub: s.en, href: s.href, kind: "Page" })),
     ...news.map((n) => ({ title: n.title, sub: newsDate(n.createdAt), href: `/news/${n.id}`, kind: "News" })),
-    ...DIRECTORY.flatMap((t) => t.rows.map((r) => ({ title: r.title, sub: r.sub, href: r.href ?? `/competitions?tab=${t.key}`, kind: t.label.split(" · ")[0] }))),
     ...DOCUMENTS.map((d) => ({ title: d.title, sub: d.type, href: d.href ?? "/documents", kind: "Document" })),
     { title: "ฝ่ายเทคนิค", sub: "Technical — หมวดงานพัฒนาฟุตบอลไทย", href: "/technical", kind: "Gateway" },
-    { title: "ไทยลีก", sub: "thaileague.co.th", href: THAI_LEAGUE_URL, kind: "Gateway" },
+    { title: "ลีก-การแข่งขัน (ไทยลีก)", sub: "โปรแกรม ผลการแข่งขัน ตารางคะแนน — thaileague.co.th", href: THAI_LEAGUE_URL, kind: "Gateway" },
   ];
 
   return (
-    <div id="top" className="flex min-h-svh flex-col bg-white text-[#0A2033]">
+    <div id="top" className="flex min-h-svh flex-col bg-[#F6F4EE] text-[#0A2033]">
       <FaChrome search={search} />
       <main className="flex-1">{children}</main>
       <FaFooter />

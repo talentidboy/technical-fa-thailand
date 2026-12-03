@@ -1,46 +1,55 @@
-import { display as condensed } from "@/components/typefaces/federation";
+import { Mail, MapPin, Phone } from "lucide-react";
 import { PageHead, PageNav } from "@/components/fa-home/FaPage";
 import { ContactForm } from "@/components/fa-home/Sections";
+import { h } from "@/components/fa-home/ui";
 import { CONTACT, faMeta, section } from "@/lib/fa-home";
 
 export const metadata = faMeta({ title: section("contact").th, description: `${CONTACT.address} · โทร ${CONTACT.phone} · ${CONTACT.email}`, path: "/contact" });
 
-const c = condensed.className;
-
-// ติดต่อสมาคมฯ: ที่อยู่ เบอร์โทร อีเมล + แบบฟอร์ม (เปิดโปรแกรมอีเมลของผู้ส่ง)
+// ติดต่อสมาคมฯ: ที่อยู่ เบอร์โทร อีเมล (การ์ดมน) + แบบฟอร์ม (เปิดโปรแกรมอีเมลของผู้ส่ง)
 export default function ContactPage() {
+  const rows = [
+    { icon: MapPin, k: "ที่อยู่", v: <span className="leading-relaxed">{CONTACT.address}</span> },
+    {
+      icon: Phone,
+      k: "โทรศัพท์",
+      v: (
+        <a href={CONTACT.phoneHref} className={`${h} text-2xl font-semibold text-[#0C3A5D] hover:text-[#7D6B2C]`}>
+          {CONTACT.phone}
+        </a>
+      ),
+    },
+    {
+      icon: Mail,
+      k: "อีเมล",
+      v: (
+        <a href={`mailto:${CONTACT.email}`} className="font-semibold text-[#0C3A5D] hover:text-[#7D6B2C] hover:underline">
+          {CONTACT.email}
+        </a>
+      ),
+    },
+  ];
   return (
     <>
-      <PageHead id="contact" intro="ติดต่อสอบถามข้อมูลด้านการแข่งขัน การอบรมผู้ฝึกสอนและผู้ตัดสิน ใบอนุญาตสโมสร แคมเปญชุดแข่งขัน หรือส่งข้อความถึงเจ้าหน้าที่ได้โดยตรง" />
-      <section className="bg-[#F6F4EE]">
-        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-12 lg:gap-12">
-          <dl className="divide-y divide-slate-300 self-start border-y-2 border-[#0C3A5D] lg:col-span-5">
-            <div className="py-5">
-              <dt className={`${c} text-xs font-bold uppercase tracking-[0.2em] text-slate-500`}>Address</dt>
-              <dd className="mt-1 leading-relaxed">{CONTACT.address}</dd>
+      <PageHead id="contact" intro="ติดต่อสอบถามข้อมูลด้านการอบรมผู้ฝึกสอนและผู้ตัดสิน ใบอนุญาตสโมสร แคมเปญชุดแข่งขัน หรือส่งข้อความถึงเจ้าหน้าที่ได้โดยตรง" />
+      <div className="mx-auto grid max-w-7xl gap-4 px-4 pt-12 sm:gap-5 sm:px-6 sm:pt-16 lg:grid-cols-12">
+        <dl className="grid content-start gap-3 lg:col-span-5">
+          {rows.map((r) => (
+            <div key={r.k} className="flex gap-4 rounded-3xl bg-white p-5 ring-1 ring-black/5 sm:p-6">
+              <span className="flex h-12 w-12 flex-none items-center justify-center rounded-2xl bg-[#0C3A5D] text-[#CDBB7E]">
+                <r.icon className="h-5 w-5" />
+              </span>
+              <span className="min-w-0">
+                <dt className="text-xs text-slate-500">{r.k}</dt>
+                <dd className="mt-1">{r.v}</dd>
+              </span>
             </div>
-            <div className="py-5">
-              <dt className={`${c} text-xs font-bold uppercase tracking-[0.2em] text-slate-500`}>Phone</dt>
-              <dd className="mt-1">
-                <a href={CONTACT.phoneHref} className={`${c} text-3xl font-extrabold hover:text-[#7D6B2C]`}>
-                  {CONTACT.phone}
-                </a>
-              </dd>
-            </div>
-            <div className="py-5">
-              <dt className={`${c} text-xs font-bold uppercase tracking-[0.2em] text-slate-500`}>Email</dt>
-              <dd className="mt-1">
-                <a href={`mailto:${CONTACT.email}`} className="font-semibold hover:text-[#7D6B2C] hover:underline">
-                  {CONTACT.email}
-                </a>
-              </dd>
-            </div>
-          </dl>
-          <div className="lg:col-span-7">
-            <ContactForm />
-          </div>
+          ))}
+        </dl>
+        <div className="lg:col-span-7">
+          <ContactForm />
         </div>
-      </section>
+      </div>
       <PageNav id="contact" />
     </>
   );
