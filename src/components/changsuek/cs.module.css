@@ -155,7 +155,58 @@
   }
 }
 
+/* แถบความคืบหน้าการเลื่อนหน้า (บนสุด) */
+.scrollProgress {
+  transform: scaleX(0);
+  opacity: 0;
+}
+@supports (animation-timeline: scroll()) {
+  .scrollProgress {
+    opacity: 1;
+    animation: progress linear both;
+    animation-timeline: scroll(root block);
+  }
+}
+
+/* หน้าต่างค้นหาเด้งขึ้น */
+.popIn {
+  animation: popIn 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+}
+
+/* เปลี่ยนหน้าในช้างศึก: เนื้อหาเลื่อนขึ้น + ม่านแดงกวาดผ่านเร็วๆ ครั้งเดียว */
+.pageIn {
+  animation: pageIn 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes pageIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+.wipe {
+  transform-origin: right;
+  animation: wipe 650ms cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+@keyframes wipe {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .scrollProgress,
+  .popIn,
+  .pageIn,
+  .wipe,
   .kenburns,
   .rise,
   .slideInRight,
@@ -169,7 +220,8 @@
   .parallax {
     animation: none !important;
   }
-  .shine::after {
+  .shine::after,
+  .wipe {
     display: none;
   }
 }

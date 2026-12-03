@@ -4,10 +4,10 @@ import { notFound } from "next/navigation";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { Reveal } from "@/components/g15/Reveal";
 import { Carousel, CountUp, FormGuide, PositionFilter, Tabs } from "@/components/changsuek/CsMotion";
-import { CREST, Crumbs, CsShell, CsTitle, FixtureRow, MatchCard, POS_LABEL, PlayerCard, StaffCard, TeamTabs, formOf, h, headCoach, nextOf, resultsOf } from "@/components/changsuek/CsUi";
+import { CREST, Crumbs, CsShell, CsTitle, FixtureRow, MatchCard, POS_LABEL, PlayerCard, StaffCard, TeamTabs, csNewsHref, formOf, h, headCoach, nextOf, resultsOf } from "@/components/changsuek/CsUi";
 import fx from "@/components/changsuek/cs.module.css";
 import { CS_TEAMS, CS_UPDATED, csTeam } from "@/lib/changsuek";
-import { FA_ARTICLES, faArticleHref } from "@/lib/fa-articles";
+import { FA_ARTICLES } from "@/lib/fa-articles";
 import { faMeta, faNewsDate } from "@/lib/fa-home";
 
 export const revalidate = 3600;
@@ -55,7 +55,7 @@ export default async function TeamPage({ params }: { params: Promise<{ team: str
         <span aria-hidden className={`${h} ${fx.slideInRight} pointer-events-none absolute -right-4 top-16 -z-10 select-none whitespace-nowrap text-[9rem] font-extrabold uppercase italic leading-none text-transparent [-webkit-text-stroke:2px_rgb(255_255_255/0.08)] sm:text-[14rem]`}>
           {big}
         </span>
-        <div className="mx-auto max-w-7xl px-4 pb-14 pt-6 sm:px-6 sm:pb-20">
+        <div className="mx-auto max-w-7xl px-4 pb-14 pt-28 sm:px-6 sm:pb-20">
           <Crumbs items={[{ href: "/", label: "หน้าแรก" }, { href: "/chang-suek", label: "ช้างศึก" }, { label: t.short }]} />
           <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-center">
             <div>
@@ -272,7 +272,7 @@ export default async function TeamPage({ params }: { params: Promise<{ team: str
                 title={`ข่าว${women ? "ทีมชาติหญิง" : "ทีมชาติชาย"}`}
                 ghost="News"
                 action={
-                  <Link href="/chang-suek" className="inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold ring-1 ring-white/25 transition-colors hover:bg-white hover:text-[#050E1A]">
+                  <Link href="/chang-suek/news" className="inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold ring-1 ring-white/25 transition-colors hover:bg-white hover:text-[#050E1A]">
                     ข่าวช้างศึกทั้งหมด <ArrowRight className="h-4 w-4" />
                   </Link>
                 }
@@ -281,7 +281,7 @@ export default async function TeamPage({ params }: { params: Promise<{ team: str
             <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {news.map((a, i) => (
                 <Reveal key={a.id} delay={i * 70}>
-                  <Link href={faArticleHref(a.id)} className="group block overflow-hidden rounded-[1.5rem] bg-white/[0.04] ring-1 ring-white/[0.08] transition-colors hover:bg-white/[0.08]">
+                  <Link href={csNewsHref(a.id)} className="group block overflow-hidden rounded-[1.5rem] bg-white/[0.04] ring-1 ring-white/[0.08] transition-colors hover:bg-white/[0.08]">
                     <span className="relative block aspect-16/10 overflow-hidden bg-white/10">
                       {a.thumb && <Image src={a.thumb} alt="" fill sizes="(min-width: 1024px) 26rem, 50vw" className={`object-cover transition-transform duration-700 ${fx.ease} group-hover:scale-105`} />}
                     </span>

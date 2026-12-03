@@ -37,7 +37,7 @@ export default function CoachesPage() {
         <span aria-hidden className={`${h} ${fx.slideInRight} pointer-events-none absolute -right-6 top-20 -z-10 select-none whitespace-nowrap text-[8rem] font-extrabold uppercase italic leading-none text-transparent [-webkit-text-stroke:2px_rgb(255_255_255/0.08)] sm:text-[13rem]`}>
           Coaches
         </span>
-        <div className="mx-auto max-w-7xl px-4 pb-16 pt-6 sm:px-6">
+        <div className="mx-auto max-w-7xl px-4 pb-16 pt-28 sm:px-6">
           <Crumbs items={[{ href: "/", label: "หน้าแรก" }, { href: "/chang-suek", label: "ช้างศึก" }, { label: "ทำเนียบโค้ช" }]} />
           <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:items-end">
             <div className={`${fx.rise} group relative mx-auto aspect-4/5 w-64 overflow-hidden rounded-[2rem] bg-linear-to-b from-[#12294A] to-[#0A1829] ring-1 ring-white/10 sm:w-80 lg:w-full`}>

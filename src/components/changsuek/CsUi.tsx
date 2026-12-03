@@ -28,10 +28,12 @@ export const age = (dob: string | null) => {
 export const headCoach = (t: CsTeam) => t.staff.find((r) => /หัวหน้าผู้ฝึกสอน/.test(r.role))?.people[0] ?? null;
 export const isThai = (s: string) => s === "ไทย";
 
-// พื้นมืดทั้งหน้า — ยื่นลงไปใต้ท้ายเว็บ ให้มุมโค้งของท้ายเว็บวางบนพื้นมืด (ไม่เห็นพื้นครีมของเว็บหลัก)
+// เนื้อหาหน้า (พื้นมืดมาจาก layout ของช้างศึก)
 export function CsShell({ children }: { children: React.ReactNode }) {
-  return <div className="relative -mb-32 overflow-x-clip bg-[#050E1A] pb-40 text-white">{children}</div>;
+  return <div className="relative overflow-x-clip text-white">{children}</div>;
 }
+// ข่าวทีมชาติเปิดอ่านในช้างศึกเอง (หัวเว็บ/ท้ายเว็บช้างศึก)
+export const csNewsHref = (id: string) => `/chang-suek/news/${id}`;
 
 // หัวข้อส่วน: แถบแดง + ข้อความนำ + ชื่อหัวข้อตัวหนาเอียง + ตัวอักษรโปร่งขนาดใหญ่ด้านหลัง
 export function CsTitle({ eyebrow, title, ghost, action }: { eyebrow: string; title: string; ghost?: string; action?: React.ReactNode }) {

@@ -9,7 +9,7 @@ export const metadata = faMeta({ title: "เครดิตภาพและแ
 export default function CreditsPage() {
   return (
     <CsShell>
-      <div className="mx-auto max-w-5xl space-y-10 px-4 pt-6 sm:px-6">
+      <div className="mx-auto max-w-5xl space-y-10 px-4 pt-28 sm:px-6">
         <Crumbs items={[{ href: "/", label: "หน้าแรก" }, { href: "/chang-suek", label: "ช้างศึก" }, { label: "เครดิต" }]} />
         <h1 className={`${h} text-4xl font-extrabold uppercase italic sm:text-6xl`}>เครดิตภาพและแหล่งข้อมูล</h1>
         <section className="rounded-[1.5rem] bg-white/[0.04] p-6 text-sm leading-relaxed text-white/75 ring-1 ring-white/[0.08] sm:p-8">

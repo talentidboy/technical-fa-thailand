@@ -3,11 +3,11 @@ import Image from "next/image";
 import { ArrowRight, ArrowUpRight, Trophy } from "lucide-react";
 import { Reveal } from "@/components/g15/Reveal";
 import { Carousel, CountUp, FormGuide, HeroSlider, StatBar, Tabs, type HeroSlide } from "@/components/changsuek/CsMotion";
-import { CREST, CsShell, CsTitle, FixtureRow, MatchCard, PlayerCard, TeamTabs, formOf, h, headCoach, nextOf, resultsOf } from "@/components/changsuek/CsUi";
+import { CREST, CsShell, CsTitle, FixtureRow, MatchCard, PlayerCard, TeamTabs, csNewsHref, formOf, h, headCoach, nextOf, resultsOf } from "@/components/changsuek/CsUi";
 import fx from "@/components/changsuek/cs.module.css";
 import { CS_CLUB_STATS, CS_COACHES, CS_LEVELS, CS_PLAYER_STATS, CS_SUMMARY, CS_TEAMS, CS_UPDATED } from "@/lib/changsuek";
-import { FA_ARTICLES, faArticleHref } from "@/lib/fa-articles";
-import { SPONSORS, faMeta, faNewsDate } from "@/lib/fa-home";
+import { FA_ARTICLES } from "@/lib/fa-articles";
+import { faMeta, faNewsDate } from "@/lib/fa-home";
 
 export const metadata = faMeta({
   title: "ช้างศึก ทีมชาติไทยทุกชุด",
@@ -21,8 +21,8 @@ export const revalidate = 3600;
 
 // ตัวเลขเด่นจากข่าวทางการของสมาคมฯ (อัปเดตตามข่าวล่าสุด)
 const FACTS = {
-  fifaRank: { v: 90, note: "ฟีฟ่า แรงกิ้ง พ.ย. 2569", href: faArticleHref("-tiZK") },
-  kingsCup: { v: 17, note: "แชมป์คิงส์คัพ (ล่าสุด ครั้งที่ 52)", href: faArticleHref("2EqgF") },
+  fifaRank: { v: 90, note: "ฟีฟ่า แรงกิ้ง พ.ย. 2569", href: csNewsHref("-tiZK") },
+  kingsCup: { v: 17, note: "แชมป์คิงส์คัพ (ล่าสุด ครั้งที่ 52)", href: csNewsHref("2EqgF") },
 };
 
 // ช้างศึก — ศูนย์รวมทีมชาติไทยทุกชุด แบบเว็บสโมสรฟุตบอล (พื้นมืด ภาพใหญ่ ตัวหนาเอียง เลขเสื้อตัวโต) พร้อมโมชัน
@@ -40,7 +40,7 @@ export default function ChangsuekPage() {
     .filter((a) => a.cover && a.cover.w > a.cover.h)
     .sort((a, b) => Number(isMatch(b.title)) - Number(isMatch(a.title)) || b.date.localeCompare(a.date))
     .slice(0, 4)
-    .map((a) => ({ href: faArticleHref(a.id), image: a.cover!.src, eyebrow: a.tag === "National Team Women" ? "ทีมชาติหญิง" : "ทีมชาติไทย", title: a.title, date: faNewsDate(a.date) }));
+    .map((a) => ({ href: csNewsHref(a.id), image: a.cover!.src, eyebrow: a.tag === "National Team Women" ? "ทีมชาติหญิง" : "ทีมชาติไทย", title: a.title, date: faNewsDate(a.date) }));
   const squad = [...men.players].sort((a, b) => Number(!!b.photo) - Number(!!a.photo) || (+a.no! || 99) - (+b.no! || 99));
   const upcoming = CS_TEAMS.flatMap((t) => nextOf(t, today).map((f) => ({ f, team: t.short }))).sort((a, b) => (a.f.date ?? "9999").localeCompare(b.f.date ?? "9999")).slice(0, 8);
   const results = CS_TEAMS.flatMap((t) => resultsOf(t).map((f) => ({ f, team: t.short }))).sort((a, b) => (b.f.date ?? "").localeCompare(a.f.date ?? "")).slice(0, 10);
@@ -57,16 +57,6 @@ export default function ChangsuekPage() {
           Changsuek
         </span>
         <Image src={CREST} alt="" aria-hidden width={487} height={640} priority className={`${fx.float} pointer-events-none absolute right-10 top-36 z-10 hidden w-56 drop-shadow-[0_30px_60px_rgb(0_0_0/0.6)] lg:block xl:right-24 xl:w-64`} />
-        <div className="absolute inset-x-0 top-0 z-20 mx-auto max-w-7xl px-4 pt-6 sm:px-6">
-          <p className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.25em] text-white/70">
-            <span aria-hidden className="flex h-1 w-10 overflow-hidden rounded-full">
-              <span className="flex-1 bg-[#D21F3C]" />
-              <span className="flex-1 bg-white" />
-              <span className="flex-1 bg-[#2B5BA8]" />
-            </span>
-            ช้างศึก · Thailand National Teams
-          </p>
-        </div>
         <HeroSlider slides={slides} />
       </section>
 
@@ -214,7 +204,7 @@ export default function ChangsuekPage() {
                 title="ข่าวช้างศึก"
                 ghost="News"
                 action={
-                  <Link href="/news" className="inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold ring-1 ring-white/25 transition-colors hover:bg-white hover:text-[#050E1A]">
+                  <Link href="/chang-suek/news" className="inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold ring-1 ring-white/25 transition-colors hover:bg-white hover:text-[#050E1A]">
                     ข่าวทั้งหมด <ArrowRight className="h-4 w-4" />
                   </Link>
                 }
@@ -222,7 +212,7 @@ export default function ChangsuekPage() {
             </Reveal>
             <div className="mt-10 grid gap-4 lg:grid-cols-12">
               <Reveal className="lg:col-span-8">
-                <Link href={faArticleHref(lead.id)} className="group relative isolate flex min-h-96 flex-col justify-end overflow-hidden rounded-[1.75rem] p-6 sm:min-h-[30rem] sm:p-9">
+                <Link href={csNewsHref(lead.id)} className="group relative isolate flex min-h-96 flex-col justify-end overflow-hidden rounded-[1.75rem] p-6 sm:min-h-[30rem] sm:p-9">
                   {lead.cover && <Image src={lead.cover.src} alt="" fill sizes="(min-width: 1024px) 52rem, 100vw" className={`-z-20 object-cover transition-transform duration-700 ${fx.ease} group-hover:scale-105`} />}
                   <div className="absolute inset-0 -z-10 bg-linear-to-t from-[#050E1A] via-[#050E1A]/50 to-transparent" />
                   <p className="text-xs font-semibold text-[#CDBB7E]">{faNewsDate(lead.date)}</p>
@@ -236,7 +226,7 @@ export default function ChangsuekPage() {
                 {rest.slice(0, 4).map((a, i) => (
                   <li key={a.id}>
                     <Reveal delay={i * 60}>
-                      <Link href={faArticleHref(a.id)} className={`group flex gap-4 rounded-2xl p-3 transition-colors duration-200 ${i === 0 ? "bg-[#D21F3C] hover:bg-[#B5172F]" : "bg-white/[0.04] ring-1 ring-white/[0.07] hover:bg-white/[0.08]"}`}>
+                      <Link href={csNewsHref(a.id)} className={`group flex gap-4 rounded-2xl p-3 transition-colors duration-200 ${i === 0 ? "bg-[#D21F3C] hover:bg-[#B5172F]" : "bg-white/[0.04] ring-1 ring-white/[0.07] hover:bg-white/[0.08]"}`}>
                         <span className="relative h-20 w-24 flex-none overflow-hidden rounded-xl bg-white/10">
                           {a.thumb && <Image src={a.thumb} alt="" fill sizes="96px" className={`object-cover transition-transform duration-500 ${fx.ease} group-hover:scale-110`} />}
                         </span>
@@ -389,18 +379,7 @@ export default function ChangsuekPage() {
         </section>
       </div>
 
-      {/* ===== ผู้สนับสนุน (แถบวิ่ง) ===== */}
-      <section className={`${fx.marqueeWrap} mt-24 overflow-hidden bg-white py-8 sm:mt-32`} aria-label="ผู้สนับสนุนอย่างเป็นทางการ">
-        <ul className={`${fx.marquee} flex w-max gap-4`}>
-          {[...SPONSORS, ...SPONSORS].map((s, i) => (
-            <li key={s.name + i} aria-hidden={i >= SPONSORS.length} className="relative aspect-16/7 w-48 flex-none overflow-hidden rounded-xl">
-              <Image src={s.logo} alt={i < SPONSORS.length ? s.name : ""} fill sizes="12rem" className="object-cover" />
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <p className="mx-auto max-w-7xl px-4 pt-10 text-xs leading-relaxed text-white/45 sm:px-6">
+      <p className="mx-auto mt-24 max-w-7xl px-4 text-xs leading-relaxed text-white/45 sm:px-6">
         ข้อมูล ณ {CS_UPDATED} · รายชื่อทีมชาติชายจากไฟล์รายชื่อนักกีฬาทีมชาติไทยของสมาคมฯ · ข้อมูลทีมอื่นและทำเนียบโค้ชอ้างอิง Wikipedia · ภาพบุคคลบางส่วนจาก Wikimedia Commons —{" "}
         <Link href="/chang-suek/credits" className="font-semibold text-white/80 hover:text-white hover:underline">
           เครดิตภาพและแหล่งข้อมูล
