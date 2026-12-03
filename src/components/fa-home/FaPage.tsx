@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { display } from "@/components/typefaces/federation";
 import { PrivacyButton } from "@/components/fa-home/FaChrome";
-import { CONTACT, FA_SITE, SECTIONS, THAI_LEAGUE_URL, section, type SectionId } from "@/lib/fa-home";
+import { CONTACT, SECTIONS, THAI_LEAGUE_URL, section, type SectionId } from "@/lib/fa-home";
 
 const h = display.className;
 
@@ -120,11 +120,6 @@ export function FaFooter() {
                 <li>
                   <a href={THAI_LEAGUE_URL} target="_blank" rel="noopener noreferrer" className="hover:text-white hover:underline">
                     ไทยลีก ↗
-                  </a>
-                </li>
-                <li>
-                  <a href={FA_SITE} target="_blank" rel="noopener noreferrer" className="hover:text-white hover:underline">
-                    fathailand.org ↗
                   </a>
                 </li>
               </ul>

@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Reveal } from "@/components/g15/Reveal";
 import { PageHead, PageNav } from "@/components/fa-home/FaPage";
-import { BTN_SOFT, CARD, Eyebrow, MemberCard, h } from "@/components/fa-home/ui";
-import { BOARD, BOARD_TERM, DEPARTMENTS, FA_SITE, ORG_CHAIN, ORG_SIDE, faMeta, section } from "@/lib/fa-home";
+import { CARD, Eyebrow, MemberCard, h } from "@/components/fa-home/ui";
+import { BOARD, BOARD_TERM, DEPARTMENTS, ORG_CHAIN, ORG_SIDE, faMeta, section } from "@/lib/fa-home";
 
 export const metadata = faMeta({ title: `สภากรรมการ และผู้บริหาร วาระ ${BOARD_TERM}`, description: section("organization").desc, path: "/organization" });
 
@@ -103,11 +103,6 @@ export default function OrganizationPage() {
                 );
               })}
             </ul>
-          </Reveal>
-          <Reveal className="mt-8">
-            <a href={`${FA_SITE}/organization/executive?language=th`} target="_blank" rel="noopener noreferrer" className={BTN_SOFT}>
-              ต้นฉบับที่ fathailand.org <ArrowUpRight className="h-4 w-4" />
-            </a>
           </Reveal>
         </section>
       </div>

@@ -1,4 +1,4 @@
-import { ArrowDown, ExternalLink } from "lucide-react";
+import { ArrowDown } from "lucide-react";
 import { CoreProgramExplorer } from "./CoreProgramExplorer";
 import { coreProgramSteps } from "@/lib/coach/program";
 import { display, levelTone, SectionHead } from "@/components/coach/CoachUi";
@@ -14,7 +14,6 @@ const simpleGroups = [
     title: "AFC Goalkeeper Coaching",
     description:
       "หลักสูตรผู้ฝึกสอนผู้รักษาประตู ของสมาพันธ์ฟุตบอลเอเชีย (เอเอฟซี) แบ่งเป็น 3 ระดับ โดยสมาคมฯ ได้วางแผนการศึกษาเพื่อประกาศนียบัตรและใบอนุญาตสำหรับผู้ฝึกสอนเฉพาะด้าน ตามความตั้งใจที่จะยกระดับมาตรฐานฟุตบอลไทยให้สูงขึ้น",
-    href: "https://fathailand.org/coaching-detail/AFC-Goalkeeper-Coaching",
     levels: [
       { level: "C", title: 'FA Thailand Goalkeeper "C" Diploma' },
       { level: "B", title: 'AFC Goalkeeper "B" Diploma' },
@@ -27,7 +26,6 @@ const simpleGroups = [
     title: "AFC Fitness Coaching",
     description:
       "หลักสูตรผู้ฝึกสอนฟิตเนส ของสมาพันธ์ฟุตบอลเอเชีย (เอเอฟซี) แบ่งเป็น 3 ระดับ โดยสมาคมฯ ได้วางแผนการศึกษาเพื่อประกาศนียบัตรและใบอนุญาตสำหรับผู้ฝึกสอนเฉพาะด้าน ตามความตั้งใจที่จะยกระดับมาตรฐานฟุตบอลไทยให้สูงขึ้น",
-    href: "https://fathailand.org/coaching-detail/AFC-Fitness-Coaching",
     levels: [
       { level: "C", title: 'FA Thailand Fitness "C" Diploma' },
       { level: "B", title: 'AFC Fitness "B" Diploma' },
@@ -37,16 +35,8 @@ const simpleGroups = [
   },
 ];
 
-function ReadMore({ href }: { href: string }) {
-  return (
-    <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-[#073c5e] hover:underline">
-      อ่านต่อที่ fathailand.org
-      <ExternalLink className="h-3.5 w-3.5" />
-    </a>
-  );
-}
-
 // หลักสูตรอบรมผู้ฝึกสอนทั้งหมด — อยู่ในหน้าศูนย์อบรม /coach-center (เดิมแยกเป็นหน้า /courses แล้วข้อมูลซ้ำกันไปมา)
+// เนื้อหาจากหน้า "การอบรม" ของ fathailand.org ดึงมาไว้ครบในหน้านี้ — ไม่มีลิงก์ออกไปอ่านต่อที่ fathailand.org
 // ภาพรวม 3 สายหลักสูตร → สายที่ 1 หลักสูตรหลัก 5 ระดับ (บันได + รายวิชา) → สายที่ 2–3 หลักสูตรเฉพาะทาง
 export function CoursesSection() {
   const totalHours = coreProgramSteps.reduce((s, c) => s + c.totalHours, 0);
@@ -79,10 +69,7 @@ export function CoursesSection() {
             <h2 className={`${h} mt-2 text-4xl font-semibold leading-tight text-[#031a2c] sm:text-5xl`}>หลักสูตรอบรมผู้ฝึกสอน</h2>
           </div>
           <p className="text-sm leading-relaxed text-slate-500">
-            สมาคมกีฬาฟุตบอลแห่งประเทศไทยฯ ให้ความสำคัญกับการพัฒนาบุคลากรด้านการฝึกสอน เพราะผู้ฝึกสอนคือผู้วางรากฐานให้กับฟุตบอลไทย ตั้งแต่ระดับพื้นฐานจนถึงระดับอาชีพ — อ้างอิงจาก{" "}
-            <a href="https://fathailand.org/coaching-education?language=th" target="_blank" rel="noopener noreferrer" className="font-semibold text-[#073c5e] underline-offset-2 hover:underline">
-              fathailand.org
-            </a>
+            สมาคมกีฬาฟุตบอลแห่งประเทศไทยฯ ให้ความสำคัญอย่างมากกับการพัฒนาบุคลากรด้านการฝึกสอน เพราะผู้ฝึกสอนคือหนึ่งในผู้วางรากฐานให้กับฟุตบอลไทยตั้งแต่ระดับพื้นฐานจนถึงระดับอาชีพ
           </p>
         </div>
 
@@ -121,8 +108,15 @@ export function CoursesSection() {
           <SectionHead
             title={"หลักสูตรหลักผู้ฝึกสอน 5 ระดับ"}
             sub="สายหลักสูตรที่ 1 — ผ่านระดับก่อนหน้าแล้วจึงสมัครระดับถัดไป · กดที่ขั้นบันไดเพื่อดูชั่วโมงเรียนและรายวิชา"
-            action={<ReadMore href="https://fathailand.org/coaching-detail/AFC-Core-Program" />}
           />
+          <div className="mb-8 grid gap-3 text-sm leading-relaxed text-slate-600 lg:grid-cols-2">
+            <p className="rounded-2xl bg-[#f6f4ef] p-5">
+              สมาคมกีฬาฟุตบอลแห่งประเทศไทยฯ มีการจัดตั้งหลักสูตรประกาศนียบัตรผู้ฝึกสอน โดยกำหนดชั่วโมง, จำนวน และรายชั่วโมง โดยจำนวนชั่วโมงได้ผ่านข้อกำหนดขั้นต่ำของหลักสูตรประกาศนียบัตรผู้ฝึกสอนจาก AFC ที่ถูกสร้างขึ้นโดยสมาชิกของ Coaching Convention
+            </p>
+            <p className="rounded-2xl bg-[#f6f4ef] p-5">
+              ทั้งนี้ ผู้ฝึกสอนทุกระดับมีหน้าที่พื้นฐานที่เหมือนกัน คือ ฝึกสอน และฝึกซ้อมนักฟุตบอลภายในทีม ถ่ายทอดความรู้ฟุตบอลแต่ละระดับ ช่วยเหลือ และชี้นำนักเตะ วิเคราะห์เกมการแข่งขัน และสร้างทีมฟุตบอลในรูปแบบของตัวเอง
+            </p>
+          </div>
           <CoreProgramExplorer steps={coreProgramSteps} />
         </div>
 
@@ -130,7 +124,7 @@ export function CoursesSection() {
         <div id="specialist" className="mt-20 scroll-mt-24 sm:mt-24">
           <SectionHead title="หลักสูตรเฉพาะทาง" sub="สายหลักสูตรที่ 2 – 3 — ผู้ฝึกสอนผู้รักษาประตู และผู้ฝึกสอนฟิตเนส" />
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-            {simpleGroups.map(({ code, title, description, href, levels, hex }) => (
+            {simpleGroups.map(({ code, title, description, levels, hex }) => (
               <div key={title} className="relative flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 sm:p-7">
                 <span className="absolute inset-x-0 top-0 h-1" style={{ background: hex }} />
                 <div className="flex items-center gap-4">
@@ -153,9 +147,6 @@ export function CoursesSection() {
                     </li>
                   ))}
                 </ul>
-                <div className="mt-3">
-                  <ReadMore href={href} />
-                </div>
               </div>
             ))}
           </div>

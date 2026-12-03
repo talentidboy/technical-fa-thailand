@@ -87,7 +87,6 @@ export const SPONSORS = [
 // ===== เนื้อหาจากเว็บไซต์ทางการ fathailand.org (หน้าแรก · เกี่ยวกับสมาคมฯ · สภากรรมการและผู้บริหาร) — คัดลอกเมื่อ 3 ธ.ค. 2569 =====
 // ข้อความตามต้นฉบับ (แก้แค่ช่องว่าง/ตัวสะกดที่แตกจากการคัดลอก เช่น "น้ำ แข็ง" → "น้ำแข็ง") · ภาพเก็บไว้ที่ public/fa-content (แปลงเป็น webp)
 // ที่อยู่ public/fa-content ไม่ชนหมวดใดใน proxy (KNOWN_SECTIONS) จึงเปิดได้โดยไม่ต้องล็อกอิน
-export const FA_SITE = "https://fathailand.org";
 
 export const ABOUT = {
   lead: "สมาคมกีฬาฟุตบอลแห่งประเทศไทย ในพระบรมราชูปถัมภ์ เป็นนิติบุคคลเอกชนประเภทสมาคมกีฬา จดทะเบียนสมาคมกีฬากับการกีฬาแห่งประเทศไทย ทำหน้าที่กำกับดูแลกีฬาฟุตบอล, ฟุตซอล และฟุตบอลชายหาดในประเทศไทย รวมถึงทีมชาติเข้าร่วมแข่งขันฟุตบอลระดับนานาชาติ ภายใต้ข้อบังคับลักษณะปกครองของสมาคมฯ ซึ่งรับรองโดยสมาพันธ์ฟุตบอลนานาชาติ (ฟีฟ่า) และสมาพันธ์ฟุตบอลเอเชีย (เอเอฟซี)",
@@ -295,10 +294,10 @@ export const DEPARTMENTS: { name: string; units?: string[]; href?: string }[] = 
   { name: "ฝ่ายการตลาดและบริหารความสัมพันธ์องค์กร" },
 ];
 
-// ข่าวจากเว็บไซต์ทางการ (หน้าแรก fathailand.org) — กดแล้วเปิดข่าวเต็มที่ fathailand.org
+// ข่าวจากเว็บไซต์ทางการ (หน้าแรก fathailand.org) — ข่าวฉบับเต็มดึงมาไว้ที่ src/lib/fa-articles.ts กดแล้วอ่านในเว็บเรา (/news/fa-<id>) ไม่ส่งออกไป fathailand.org
 // ไม่ใส่ประกาศรับสมัครงาน มิ.ย. 2568 (น่าจะปิดรับแล้ว) และผลการแข่งขัน/นัดถัดไปของลีก (ข้อมูลเปลี่ยนทุกสัปดาห์)
 export type FaNews = { id: string; title: string; date: string; image: string; href: string };
-const n = (id: string, date: string, title: string): FaNews => ({ id, title, date, image: `/fa-content/news/${id}.webp`, href: `${FA_SITE}/news-detail/${id}` });
+const n = (id: string, date: string, title: string): FaNews => ({ id, title, date, image: `/fa-content/news/${id}.webp`, href: `/news/fa-${id}` });
 export const FA_FEATURED: FaNews[] = [
   n("6dWl3", "2025-10-08", "ผู้หญิงคนแรกของโลก! ฟีฟ่า แต่งตั้ง “มาดามแป้ง” นวลพรรณ ล่ำซำ เป็นประธานคณะกรรมการการพัฒนาของ FIFA วาระปี 2025-2029"),
   n("hm6Nf", "2025-04-25", "25 เมษายน 2568 : ครบรอบ 109 ปี สมาคมกีฬาฟุตบอลแห่งประเทศไทย ในพระบรมราชูปถัมภ์"),
@@ -318,7 +317,7 @@ export const HOUSE_OF_THAI_FOOTBALL = {
   sub: "สมาคมกีฬาฟุตบอลแห่งประเทศไทย ในพระบรมราชูปถัมภ์",
   text: "25 เมษายน 2566 นับเป็นก้าวสำคัญของสมาคมกีฬาฟุตบอลแห่งประเทศไทย ในพระบรมราชูปถัมภ์ ที่มีที่ทำการอย่างถาวร ณ อาคาร HOUSE OF THAI FOOTBALL โดยได้รับการสนับสนุนจากสหพันธ์ฟุตบอลนานาชาติ (FIFA) ในโอกาสก้าวสู่ 108 ปี สมาคมกีฬาฟุตบอลแห่งประเทศไทย ในพระบรมราชูปถัมภ์",
   image: "/fa-content/news/ALOG-.webp",
-  href: `${FA_SITE}/news-detail/ALOG-`,
+  href: "/news/fa-ALOG-",
 };
 // วันที่ข่าว (ค.ศ. แบบเดียวกับข่าวในระบบ)
 export const faNewsDate = (iso: string) => new Date(`${iso}T12:00:00+07:00`).toLocaleDateString("th-TH-u-ca-gregory", { timeZone: "Asia/Bangkok", year: "numeric", month: "long", day: "numeric" });

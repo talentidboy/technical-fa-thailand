@@ -2,7 +2,8 @@ import { FaChrome, type SearchItem } from "@/components/fa-home/FaChrome";
 import { FaFooter } from "@/components/fa-home/FaPage";
 import { publicDb } from "@/lib/cached-db";
 import { newsDate } from "@/lib/news";
-import { DOCUMENTS, SECTIONS, THAI_LEAGUE_URL } from "@/lib/fa-home";
+import { FA_ARTICLES, faArticleHref } from "@/lib/fa-articles";
+import { DOCUMENTS, SECTIONS, THAI_LEAGUE_URL, faNewsDate } from "@/lib/fa-home";
 
 // เว็บสมาคมฯ (FA Thailand) — หน้าแรก / และทุกหมวด (ไฮไลต์ ข่าวสาร ชุดแข่งขัน ... ติดต่อ) ใช้หัวเว็บ + ท้ายเว็บชุดเดียวกัน · โทนมนแบบฝ่ายเทคนิค: พื้นครีมอุ่น การ์ดขาวมุมโค้ง กรมท่า + ทอง หัวข้อ Kanit ตัวตรง
 // ฝ่ายเทคนิค (/technical และหมวดย่อย) อยู่นอกกลุ่มนี้ มีหัวเว็บของตัวเอง
@@ -13,6 +14,7 @@ export default async function FaLayout({ children }: { children: React.ReactNode
   const search: SearchItem[] = [
     ...SECTIONS.map((s) => ({ title: s.th, sub: s.en, href: s.href, kind: "Page" })),
     ...news.map((n) => ({ title: n.title, sub: newsDate(n.createdAt), href: `/news/${n.id}`, kind: "News" })),
+    ...FA_ARTICLES.map((a) => ({ title: a.title, sub: faNewsDate(a.date), href: faArticleHref(a.id), kind: "News" })),
     ...DOCUMENTS.map((d) => ({ title: d.title, sub: d.type, href: d.href ?? "/documents", kind: "Document" })),
     { title: "ฝ่ายเทคนิค", sub: "Technical — หมวดงานพัฒนาฟุตบอลไทย", href: "/technical", kind: "Gateway" },
     { title: "ลีก-การแข่งขัน (ไทยลีก)", sub: "โปรแกรม ผลการแข่งขัน ตารางคะแนน — thaileague.co.th", href: THAI_LEAGUE_URL, kind: "Gateway" },

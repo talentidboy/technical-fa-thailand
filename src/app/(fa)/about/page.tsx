@@ -1,15 +1,14 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Reveal } from "@/components/g15/Reveal";
 import { PageHead, PageNav } from "@/components/fa-home/FaPage";
-import { BTN_GOLD, BTN_SOFT, CARD, Eyebrow, h } from "@/components/fa-home/ui";
+import { BTN_GOLD, CARD, Eyebrow, h } from "@/components/fa-home/ui";
 import {
   ABOUT,
   ABOUT_CONCEPT,
   ABOUT_HISTORY,
   CENTURY_ONE,
-  FA_SITE,
   MILESTONES,
   PRESIDENTS,
   STRATEGIES,
@@ -332,14 +331,6 @@ export default function AboutPage() {
             <Link href="/organization" className={BTN_GOLD}>
               สภากรรมการชุดปัจจุบัน <ArrowRight className="h-4 w-4" />
             </Link>
-            <a
-              href={`${FA_SITE}/about?language=th`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={BTN_SOFT}
-            >
-              ต้นฉบับที่ fathailand.org <ArrowUpRight className="h-4 w-4" />
-            </a>
           </Reveal>
         </section>
       </div>

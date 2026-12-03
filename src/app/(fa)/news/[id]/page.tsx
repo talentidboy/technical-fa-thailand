@@ -7,11 +7,19 @@ import { parseId } from "@/lib/route-id";
 import { isFacebookUrl } from "@/lib/news/facebook";
 import { newsDate, parseNewsContent, toNewsItem } from "@/lib/news";
 import { faMeta } from "@/lib/fa-home";
+import { faArticle, faArticleHref, type FaBlock } from "@/lib/fa-articles";
+import { FaArticleView } from "@/components/fa-home/FaArticleView";
 import { display } from "@/components/typefaces/federation";
 import { CopyLinkButton } from "@/components/course/CopyLinkButton";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
-  const id = parseId((await params).id);
+  const raw = (await params).id;
+  const fa = faArticle(raw);
+  if (fa) {
+    const lead = fa.blocks.find((b): b is Extract<FaBlock, { p: string }> => "p" in b)?.p ?? fa.title;
+    return faMeta({ title: fa.title, description: lead.slice(0, 160), path: faArticleHref(fa.id), image: fa.cover?.src });
+  }
+  const id = parseId(raw);
   const a = id ? await prisma.announcement.findUnique({ where: { id }, select: { id: true, title: true, excerpt: true, imageUrl: true } }) : null;
   if (!a) return { title: "ไม่พบข่าว" };
   return faMeta({ title: a.title, description: a.excerpt, path: `/news/${a.id}`, image: a.imageUrl });
@@ -20,7 +28,11 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 // หน้าอ่านข่าว (เว็บสมาคมฯ): หัวข่าวบนแถบสีเข้ม → ภาพปกวางคร่อมแถบ → เนื้อข่าวคอลัมน์อ่านง่าย (ย่อหน้า / รายการลำดับ / แฮชแท็กเป็นป้าย) → โพสต์ต้นฉบับ + คัดลอกลิงก์ → ข่าวอื่นๆ
 // ไม่แสดงอีเมลผู้โพสต์ (เดิมขึ้น "โดย <อีเมลเจ้าหน้าที่>" ให้คนทั่วไปเห็น) · ลิงก์ Facebook เป็นปุ่มไปโพสต์ต้นฉบับ (เดิมฝังโพสต์ ซึ่งลิงก์ share/ ฝังไม่ได้ ขึ้นกล่องว่าง)
 export default async function NewsDetailPage({ params }: { params: Promise<{ id: string }> }) {
-  const id = parseId((await params).id) ?? 0;
+  const raw = (await params).id;
+  // ข่าวที่ดึงมาจาก fathailand.org (ที่อยู่ /news/fa-<id>) — อ่านฉบับเต็มในเว็บเรา
+  const fa = faArticle(raw);
+  if (fa) return <FaArticleView a={fa} />;
+  const id = parseId(raw) ?? 0;
   const [announcement, others] = await Promise.all([
     prisma.announcement.findUnique({ where: { id } }),
     prisma.announcement.findMany({ where: { id: { not: id } }, orderBy: { createdAt: "desc" }, take: 3 }),

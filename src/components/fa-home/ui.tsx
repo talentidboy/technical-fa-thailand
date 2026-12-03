@@ -47,7 +47,7 @@ export function SectionHead({ id, dark = false, title, more = true }: { id: Sect
   );
 }
 
-// การ์ดข่าว — ข่าวในระบบ (เปิดในเว็บนี้) หรือข่าวจาก fathailand.org (เปิดแท็บใหม่)
+// การ์ดข่าว — ปกติเปิดในเว็บนี้ (ข่าวในระบบ + ข่าวที่ดึงมาจาก fathailand.org) · external = ลิงก์ภายนอก (เปิดแท็บใหม่) ถ้ามีในอนาคต
 export type NewsCardItem = { key: string; title: string; date: string; image: string | null; href: string; external: boolean; tag?: string | null };
 export function NewsCard({ n, priority = false }: { n: NewsCardItem; priority?: boolean }) {
   const body = (
@@ -68,7 +68,7 @@ export function NewsCard({ n, priority = false }: { n: NewsCardItem; priority?: 
         <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-semibold text-[#7D6B2C]">
           {n.external ? (
             <>
-              อ่านที่ fathailand.org <ArrowUpRight className="h-4 w-4" />
+              อ่านต่อ <ArrowUpRight className="h-4 w-4" />
             </>
           ) : (
             <>

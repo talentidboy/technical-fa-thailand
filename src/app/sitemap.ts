@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/prisma";
 import { SITE_URL } from "@/lib/seo";
+import { FA_ARTICLES, faArticleHref } from "@/lib/fa-articles";
 import { currentLicence, licenceState, showPublicly } from "@/lib/academy";
 
 // sitemap.xml — หน้าสาธารณะทั้งหมด + อคาเดมีที่แสดงบนทำเนียบ + ข่าว + บทความ + ทีม / นัดแข่ง G15
@@ -53,6 +54,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .filter((a) => showPublicly(a.active, licenceState(currentLicence(a.licences), now)))
       .map((a) => ({ url: url(`/academies/${a.id}`), lastModified: a.updatedAt, changeFrequency: "monthly" as const, priority: 0.6 })),
     ...news.map((n) => ({ url: url(`/news/${n.id}`), lastModified: n.createdAt, priority: 0.6 })),
+    ...FA_ARTICLES.map((a) => ({ url: url(faArticleHref(a.id)), lastModified: new Date(`${a.date}T12:00:00+07:00`), priority: 0.6 })),
     ...articles.map((a) => ({ url: url(`/training-centre/${a.id}`), lastModified: a.createdAt, priority: 0.6 })),
     ...teams.map((t) => ({ url: url(`/g15-womens-series/teams/${t.id}`), changeFrequency: "weekly" as const, priority: 0.5 })),
     ...matches.map((m) => ({ url: url(`/g15-womens-series/matches/${m.id}`), changeFrequency: "daily" as const, priority: 0.5 })),

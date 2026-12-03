@@ -44,7 +44,7 @@ const QUICK_LINKS = [
 ];
 
 // หน้าแรก FA Thailand (สมาคมฯ หลัก)
-// เนื้อหา: ไฟล์ร่างของผู้ใช้ + เว็บไซต์ทางการ fathailand.org (ข่าวเด่น · ประวัติ · สภากรรมการ — ข้อความอยู่ที่ src/lib/fa-home.ts) + ข่าวในระบบจริง
+// เนื้อหา: ไฟล์ร่างของผู้ใช้ + เว็บไซต์ทางการ fathailand.org (ข่าวเด่น · ประวัติ · สภากรรมการ — ข้อความอยู่ที่ src/lib/fa-home.ts / fa-articles.ts) + ข่าวในระบบจริง · ข่าวทุกข่าวอ่านในเว็บเรา
 // ไม่แสดงหมวดย่อยของฝ่ายเทคนิค — มีแค่ทางเข้า /technical · ไม่มีหมวดการแข่งขัน (ลีกไปเว็บไทยลีก)
 // ดีไซน์: โทนมนแบบหน้าแรกฝ่ายเทคนิค — การ์ดมุมโค้งใหญ่ ปุ่มแคปซูล หัวข้อตัวตรง · สีกรมท่า #0C3A5D · ขาว · ทอง #9B8740
 export default async function FaThailandHome() {
@@ -52,7 +52,7 @@ export default async function FaThailandHome() {
   // ข่าวในระบบ + ข่าวจาก fathailand.org เรียงตามวันที่ล่าสุด
   const news: NewsCardItem[] = [
     ...own.map((a) => ({ key: `n${a.id}`, ts: a.createdAt.getTime(), title: a.title, date: newsDate(a.createdAt), image: a.imageUrl, href: `/news/${a.id}`, external: false, tag: a.tag })),
-    ...FA_NEWS.map((n) => ({ key: n.id, ts: new Date(`${n.date}T12:00:00+07:00`).getTime(), title: n.title, date: faNewsDate(n.date), image: n.image, href: n.href, external: true })),
+    ...FA_NEWS.map((n) => ({ key: n.id, ts: new Date(`${n.date}T12:00:00+07:00`).getTime(), title: n.title, date: faNewsDate(n.date), image: n.image, href: n.href, external: false })),
   ]
     .sort((a, b) => b.ts - a.ts)
     .slice(0, 6);
@@ -117,7 +117,7 @@ export default async function FaThailandHome() {
         </Reveal>
         <div className="mt-8 grid gap-4 sm:mt-10 sm:gap-5 lg:grid-cols-3 lg:grid-rows-2">
           <Reveal className="lg:col-span-2 lg:row-span-2">
-            <a href={lead.href} target="_blank" rel="noopener noreferrer" className="group relative isolate flex h-full min-h-96 flex-col justify-end overflow-hidden rounded-3xl bg-[#0C3A5D] p-6 text-white shadow-[0_30px_60px_-36px_rgb(8_41_65/0.8)] sm:min-h-[32rem] sm:p-9">
+            <Link href={lead.href} className="group relative isolate flex h-full min-h-96 flex-col justify-end overflow-hidden rounded-3xl bg-[#0C3A5D] p-6 text-white shadow-[0_30px_60px_-36px_rgb(8_41_65/0.8)] sm:min-h-[32rem] sm:p-9">
               <Image src={lead.image} alt="" fill sizes="(min-width: 1024px) 52rem, 100vw" className="-z-20 object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
               <div className="absolute inset-0 -z-10 bg-linear-to-t from-[#082941] via-[#082941]/55 to-transparent" />
               <p className="flex flex-wrap items-center gap-2 text-xs font-medium text-white/80">
@@ -126,13 +126,13 @@ export default async function FaThailandHome() {
               </p>
               <h3 className={`${h} mt-3 max-w-2xl text-2xl font-semibold leading-snug sm:text-[2.1rem]`}>{lead.title}</h3>
               <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-[#CDBB7E]">
-                อ่านที่ fathailand.org <ArrowUpRight className="h-4 w-4" />
+                อ่านข่าว <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </span>
-            </a>
+            </Link>
           </Reveal>
           {side.map((n, i) => (
             <Reveal key={n.id} delay={(i + 1) * 80}>
-              <a href={n.href} target="_blank" rel="noopener noreferrer" className={`group flex h-full flex-col overflow-hidden ${CARD} ${CARD_HOVER}`}>
+              <Link href={n.href} className={`group flex h-full flex-col overflow-hidden ${CARD} ${CARD_HOVER}`}>
                 <div className="relative aspect-video overflow-hidden bg-[#0C3A5D] lg:aspect-auto lg:flex-1">
                   <Image src={n.image} alt="" fill sizes="(min-width: 1024px) 26rem, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
                 </div>
@@ -140,7 +140,7 @@ export default async function FaThailandHome() {
                   <p className="text-xs font-medium text-slate-500">{faNewsDate(n.date)}</p>
                   <p className={`${h} mt-1 line-clamp-2 font-medium leading-snug text-[#0A2033] group-hover:text-[#0C3A5D]`}>{n.title}</p>
                 </div>
-              </a>
+              </Link>
             </Reveal>
           ))}
         </div>
@@ -186,9 +186,9 @@ export default async function FaThailandHome() {
               <p className={`${h} mt-3 text-3xl font-semibold leading-tight sm:text-4xl`}>{HOUSE_OF_THAI_FOOTBALL.title}</p>
               <p className="mt-1 text-white/70">{HOUSE_OF_THAI_FOOTBALL.sub}</p>
               <p className="mt-5 leading-relaxed text-white/80">{HOUSE_OF_THAI_FOOTBALL.text}</p>
-              <a href={HOUSE_OF_THAI_FOOTBALL.href} target="_blank" rel="noopener noreferrer" className={`${BTN_GOLD} mt-7 self-start`}>
-                อ่านต่อ <ArrowUpRight className="h-4 w-4" />
-              </a>
+              <Link href={HOUSE_OF_THAI_FOOTBALL.href} className={`${BTN_GOLD} mt-7 self-start`}>
+                อ่านต่อ <ArrowRight className="h-4 w-4" />
+              </Link>
             </div>
           </div>
         </Reveal>
