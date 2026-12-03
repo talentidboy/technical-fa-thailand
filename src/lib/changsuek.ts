@@ -1569,7 +1569,10 @@ export const CS_TEAMS: CsTeam[] = [
         people: [
           {
             name: "เฉลิมชัย มหากิจศิริ",
-            photo: null,
+            photo: {
+              src: "/changsuek/staff/chalermchai-mahakitsiri.webp",
+              credit: null,
+            },
           },
         ],
       },
@@ -1590,11 +1593,17 @@ export const CS_TEAMS: CsTeam[] = [
         people: [
           {
             name: "เคน วินเทอร์สกิลล์",
-            photo: null,
+            photo: {
+              src: "/changsuek/staff/ken-wintersgill.webp",
+              credit: null,
+            },
           },
           {
             name: "ปีเตอร์ เทย์เลอร์",
-            photo: null,
+            photo: {
+              src: "/changsuek/staff/peter-taylor.webp",
+              credit: null,
+            },
           },
         ],
       },
@@ -1604,13 +1613,8 @@ export const CS_TEAMS: CsTeam[] = [
           {
             name: "กวินทร์ ธรรมสัจจานันท์",
             photo: {
-              src: "/changsuek/people/kawin-thamsatchanan.webp",
-              credit: {
-                file: "Kawin Thamsatchanan.JPG",
-                artist: "KungDekZa",
-                license: "CC BY-SA 3.0",
-                page: "https://commons.wikimedia.org/wiki/File:Kawin_Thamsatchanan.JPG",
-              },
+              src: "/changsuek/staff/kawin-thamsatchanan.webp",
+              credit: null,
             },
           },
         ],
@@ -1633,7 +1637,10 @@ export const CS_TEAMS: CsTeam[] = [
         people: [
           {
             name: "ปาโบล มูนญิซ",
-            photo: null,
+            photo: {
+              src: "/changsuek/staff/pablo-muniz.webp",
+              credit: null,
+            },
           },
           {
             name: "ศรันย์พัทธ์ บ่อพลอย",
@@ -1693,7 +1700,10 @@ export const CS_TEAMS: CsTeam[] = [
         people: [
           {
             name: "หัสดิน สุขโกกี",
-            photo: null,
+            photo: {
+              src: "/changsuek/staff/hasadin-sukkoki.webp",
+              credit: null,
+            },
           },
         ],
       },
@@ -12581,13 +12591,6 @@ export const CS_CREDITS: (CsCredit & { src: string })[] = [
     artist: "BURIRAM UNITED",
     license: "CC BY-SA 3.0",
     page: "https://commons.wikimedia.org/wiki/File:Suphanat_2025.png",
-  },
-  {
-    src: "/changsuek/people/kawin-thamsatchanan.webp",
-    file: "Kawin Thamsatchanan.JPG",
-    artist: "KungDekZa",
-    license: "CC BY-SA 3.0",
-    page: "https://commons.wikimedia.org/wiki/File:Kawin_Thamsatchanan.JPG",
   },
   {
     src: "/changsuek/people/taneekarn-dangda.webp",
