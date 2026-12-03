@@ -40,6 +40,8 @@ const STATIC: { path: string; priority: number; changeFrequency: MetadataRoute.S
   { path: "/g15-womens-series/gallery", priority: 0.6, changeFrequency: "weekly" },
   { path: "/play-and-learn", priority: 0.8, changeFrequency: "monthly" },
   { path: "/grassroots-football", priority: 0.7, changeFrequency: "monthly" },
+  { path: "/talent-id", priority: 0.7, changeFrequency: "weekly" },
+  { path: "/talent-id/register", priority: 0.5, changeFrequency: "yearly" },
   { path: "/training-centre", priority: 0.8, changeFrequency: "weekly" },
 ];
 

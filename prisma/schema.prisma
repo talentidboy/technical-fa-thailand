@@ -145,10 +145,13 @@ model SystemUser {
   lastLoginAt  DateTime? @map("last_login_at")
   createdAt    DateTime  @default(now()) @map("created_at")
 
-  sessions         Session[]
-  announcements    Announcement[]
-  trainingArticles TrainingArticle[]
-  academyMember    AcademyMember?
+  sessions          Session[]
+  announcements     Announcement[]
+  trainingArticles  TrainingArticle[]
+  academyMember     AcademyMember?
+  talentPlayer      TalentPlayer?
+  talentEvaluations TalentEvaluation[]
+  talentScout       TalentScout?
 
   @@unique([email, role])
   @@map("system_users")
@@ -917,4 +920,142 @@ model LoginAttempt {
   @@index([email, createdAt])
   @@index([ip, createdAt])
   @@map("login_attempts")
+}
+
+// ===================== Talent ID — ระบบคัดเลือกนักฟุตบอลเยาวชน =====================
+// นักกีฬา 1 คน = Player ID ถาวร 1 หมายเลข (TID-00001) ใช้สมัคร/ถูกเรียกได้ทุกอีเวนต์ · แยกชาย/หญิงด้วย gender
+// บัญชีนักกีฬา = SystemUser role "PLAYER" (ผู้ปกครองสมัครให้ได้) · นักกีฬาที่เจ้าหน้าที่เพิ่มเองอาจยังไม่มีบัญชี (userId ว่าง)
+model TalentPlayer {
+  id            Int         @id @default(autoincrement())
+  code          String      @unique // TID-00001
+  userId        Int?        @unique @map("user_id")
+  user          SystemUser? @relation(fields: [userId], references: [id], onDelete: SetNull)
+  gender        String // M | F
+  firstName     String      @map("first_name")
+  lastName      String      @map("last_name")
+  nickname      String?
+  nameEn        String?     @map("name_en")
+  dob           DateTime?   @db.Date
+  birthYear     Int?        @map("birth_year") // ค.ศ. (ใช้คัดรุ่นอายุ)
+  position      String? // GK | DF | MF | FW
+  position2     String?     @map("position_2")
+  foot          String? // R | L | B
+  heightCm      Int?        @map("height_cm")
+  weightKg      Int?        @map("weight_kg")
+  club          String?
+  school        String?
+  province      String?
+  phone         String?
+  guardianName  String?     @map("guardian_name")
+  guardianPhone String?     @map("guardian_phone")
+  photoUrl      String?     @map("photo_url")
+  // รหัสสุ่มใน QR ประจำตัว (สแกนลงทะเบียนหน้างาน) — เดาไม่ได้ ไม่ใช้ Player ID ตรงๆ
+  qrToken       String      @unique @default(dbgenerated("substr(replace((gen_random_uuid())::text, '-'::text, ''::text), 1, 20)")) @map("qr_token")
+  createdAt     DateTime    @default(now()) @map("created_at")
+  updatedAt     DateTime    @updatedAt @map("updated_at")
+
+  entries TalentEntry[]
+
+  @@index([gender])
+  @@map("talent_players")
+}
+
+// อีเวนต์: Talent ID (รอบคัดเลือก) · แคมป์ · คัดเลือกพิเศษ · อีเวนต์ภายนอก — รับสมัคร (APPLY) หรือเรียกตัว (INVITE)
+// สถานะ: DRAFT เตรียมการ → OPEN เปิดรับสมัคร → CLOSED ปิดรับ/ตรวจรายชื่อ → ANNOUNCED ประกาศผู้มีสิทธิ์ → DONE คัดเสร็จ
+model TalentEvent {
+  id            Int       @id @default(autoincrement())
+  code          String    @unique // EV-0001 (ลิงก์สาธารณะ /talent-id/events/<code>)
+  name          String
+  kind          String    @default("TALENT_ID") // TALENT_ID | CAMP | SPECIAL | EXTERNAL
+  gender        String // M | F
+  ageGroup      String    @map("age_group") // เช่น U15
+  birthYearFrom Int?      @map("birth_year_from") // ค.ศ. เกิดตั้งแต่ปี
+  birthYearTo   Int?      @map("birth_year_to") // ค.ศ. เกิดถึงปี
+  eventDate     DateTime? @map("event_date") @db.Date
+  session       String    @default("MORNING") // MORNING | AFTERNOON | FULL
+  venue         String?
+  regMode       String    @default("APPLY") @map("reg_mode") // APPLY | INVITE
+  status        String    @default("DRAFT")
+  regCloseAt    DateTime? @map("reg_close_at")
+  capacity      Int?
+  description   String?
+  teamCount     Int       @default(4) @map("team_count")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  entries TalentEntry[]
+  scouts  TalentEventScout[]
+
+  @@index([gender, status])
+  @@map("talent_events")
+}
+
+// นักกีฬา 1 คนในอีเวนต์ 1 งาน: สมัคร/ถูกเรียก → ได้สิทธิ์ (รอยืนยัน) → ยืนยัน/สละสิทธิ์ · ทีม เบอร์ เลข 3 หลัก (bib) · ลงทะเบียนหน้างาน
+// status: APPLIED สมัครแล้ว | SELECTED ได้สิทธิ์/ได้รับคำเชิญ (รอนักกีฬายืนยัน) | CONFIRMED ยืนยันแล้ว | DECLINED สละสิทธิ์ | REJECTED ไม่ผ่านการคัดเลือกรายชื่อ
+model TalentEntry {
+  id          Int          @id @default(autoincrement())
+  eventId     Int          @map("event_id")
+  event       TalentEvent  @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  playerId    Int          @map("player_id")
+  player      TalentPlayer @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  source      String       @default("APPLIED") // APPLIED | INVITED
+  status      String       @default("APPLIED")
+  bib         Int? // เลขประจำตัว 3 หลักในอีเวนต์ (ทีม × 100 + เบอร์) — สเกาต์จดเลขนี้
+  team        Int?
+  shirtNo     Int?         @map("shirt_no")
+  dayPosition String?      @map("day_position")
+  checkedInAt DateTime?    @map("checked_in_at")
+  selectedAt  DateTime?    @map("selected_at")
+  respondedAt DateTime?    @map("responded_at")
+  createdAt   DateTime     @default(now()) @map("created_at")
+  updatedAt   DateTime     @updatedAt @map("updated_at")
+
+  evaluations TalentEvaluation[]
+
+  @@unique([eventId, playerId])
+  @@unique([eventId, bib])
+  @@index([playerId])
+  @@map("talent_entries")
+}
+
+// ผลประเมินของสเกาต์ (ข้อมูลภายใน — ไม่แสดงในหน้าของนักกีฬา) · สเกาต์แต่ละคนประเมินแยกกัน
+model TalentEvaluation {
+  id         Int         @id @default(autoincrement())
+  entryId    Int         @map("entry_id")
+  entry      TalentEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  scoutId    Int         @map("scout_id")
+  scout      SystemUser  @relation(fields: [scoutId], references: [id], onDelete: Cascade)
+  grade      String? // A | B | C | D
+  watch      Boolean     @default(false) // น่าจับตามอง
+  note       String?
+  attributes Json? // ค่าสเตตัส 1–20 แบบ FM (ไม่บังคับ)
+  createdAt  DateTime    @default(now()) @map("created_at")
+  updatedAt  DateTime    @updatedAt @map("updated_at")
+
+  @@unique([entryId, scoutId])
+  @@map("talent_evaluations")
+}
+
+// สเกาต์: บัญชีแยก (SystemUser role "SCOUT" · เข้าที่ /talent-id/scout/login) — เจ้าหน้าที่เป็นคนสร้างบัญชีและเลือกว่าสเกาต์คนไหนประเมินอีเวนต์ไหน
+model TalentScout {
+  id        Int                @id @default(autoincrement())
+  userId    Int                @unique @map("user_id")
+  user      SystemUser         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  phone     String?
+  createdAt DateTime           @default(now()) @map("created_at")
+  events    TalentEventScout[]
+
+  @@map("talent_scouts")
+}
+
+// สเกาต์ประจำอีเวนต์ (สเกาต์เห็นและประเมินได้เฉพาะอีเวนต์ที่ถูกเลือกให้)
+model TalentEventScout {
+  eventId Int         @map("event_id")
+  event   TalentEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  scoutId Int         @map("scout_id")
+  scout   TalentScout @relation(fields: [scoutId], references: [id], onDelete: Cascade)
+
+  @@id([eventId, scoutId])
+  @@map("talent_event_scouts")
 }

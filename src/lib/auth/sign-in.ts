@@ -9,16 +9,18 @@ import { STAFF_DEVICE_COOKIE, staffLoginKey } from "@/lib/auth/staff-login";
 // coach   = ศูนย์อบรมผู้ฝึกสอน (/coach-center/login) → หน้าของฉัน
 // academy = พอร์ทัลอคาเดมี (/academies/login) → พอร์ทัล
 // staff   = ลิงก์ลับของแอดมิน/เจ้าหน้าที่ (lib/auth/staff-login.ts) → หน้าเลือกระบบจัดการ
-export type SignInAudience = "coach" | "academy" | "staff";
+// player  = นักกีฬา Talent ID (/talent-id/login) → หน้าของนักกีฬา
+// scout   = สเกาต์ Talent ID (/talent-id/scout/login) → อีเวนต์ที่ได้รับมอบหมาย
+export type SignInAudience = "coach" | "academy" | "staff" | "player" | "scout";
 
-const HOME: Record<SignInAudience, string> = { coach: "/me", academy: "/academies/portal", staff: "/admin" };
+const HOME: Record<SignInAudience, string> = { coach: "/me", academy: "/academies/portal", staff: "/admin", player: "/talent-id/me", scout: "/talent-id/scout" };
 
 // ไม่พบบัญชี → ยังตรวจรหัสกับค่านี้ ให้เวลาตอบเท่ากับรหัสผิด (เดาจากเวลาไม่ได้ว่าอีเมลนี้มีบัญชีหรือไม่)
 const DUMMY_HASH = "$2b$10$KfX0alNChtqz843xFt/qdOdWYgBBD6G.vMIS2nYdI0B6DW.e3fw.u";
 
 function findAccount(email: string, audience: SignInAudience) {
   if (audience === "staff") return prisma.systemUser.findFirst({ where: { email, role: { in: ["ADMIN", "STAFF"] } } });
-  return prisma.systemUser.findUnique({ where: { email_role: { email, role: audience === "coach" ? "COACH" : "ACADEMY" } } });
+  return prisma.systemUser.findUnique({ where: { email_role: { email, role: ({ coach: "COACH", academy: "ACADEMY", player: "PLAYER", scout: "SCOUT" } as const)[audience] } } });
 }
 
 export async function signIn(formData: FormData, loginPath: string, audience: SignInAudience): Promise<never> {

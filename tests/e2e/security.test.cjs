@@ -17,7 +17,7 @@ module.exports = {
     const coach = await ctx.login("COACH", { coachId });
     const staff = await ctx.login("STAFF");
 
-    for (const url of ["/talent-id", "/talent-id/players", "/talent-id/stats", "/coaches/export", `/coaches/${otherId}/certificate/${recordId}`]) {
+    for (const url of ["/talent-id/manage", "/talent-id/manage/players", "/talent-id/manage/events", "/coaches/export", `/coaches/${otherId}/certificate/${recordId}`]) {
       const res = await fetchAs(url, coach);
       const loc = res.headers.get("location") ?? "";
       check(`โค้ชเปิด ${url} ไม่ได้ (ส่งกลับ /me)`, res.status >= 300 && res.status < 400 && loc.endsWith("/me"), `${res.status} → ${loc}`);
@@ -147,7 +147,7 @@ module.exports = {
     check("proxy: รายการหมวดครบทุกโฟลเดอร์ใน src/app", missing.length === 0, missing.join(", "));
     const typo = await fetchAs("/no-such-page", null);
     check("ที่อยู่ผิด → หน้า 404 (ไม่เด้งไปหน้าเข้าสู่ระบบ)", typo.status === 404, String(typo.status));
-    for (const url of ["/dashboard", "/talent-id", "/academies/manage", "/settings"]) {
+    for (const url of ["/dashboard", "/talent-id/manage", "/academies/manage", "/settings"]) {
       const res = await fetchAs(url, null);
       check(`ยังไม่ล็อกอิน: ${url} → หน้าเข้าสู่ระบบ`, res.status >= 300 && res.status < 400 && (res.headers.get("location") ?? "").includes("/login"), String(res.status));
     }

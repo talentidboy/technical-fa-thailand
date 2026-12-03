@@ -25,6 +25,7 @@
     "geothai": "^3.0.1",
     "html-to-image": "^1.11.13",
     "i18n-iso-countries": "^7.14.0",
+    "jsqr": "^1.4.0",
     "lucide-react": "^1.21.0",
     "next": "16.4.6",
     "papaparse": "^5.5.4",

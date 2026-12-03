@@ -103,6 +103,12 @@ export function proxy(request: NextRequest) {
     pathname.startsWith("/news/") ||
     // ช้างศึก (ทีมชาติไทยทุกชุด) — หน้าทีม /chang-suek/<ทีม> ทำเนียบโค้ช เครดิต
     pathname.startsWith("/chang-suek/") ||
+    // Talent ID: หน้าแรก · หน้าอีเวนต์ · สมัคร/เข้าสู่ระบบนักกีฬา · เข้าสู่ระบบสเกาต์ (/talent-id/manage · /talent-id/me · /talent-id/scout ต้องล็อกอิน)
+    pathname === "/talent-id" ||
+    pathname.startsWith("/talent-id/events/") ||
+    pathname === "/talent-id/login" ||
+    pathname === "/talent-id/register" ||
+    pathname === "/talent-id/scout/login" ||
     // หน้าเข้าสู่ระบบเจ้าหน้าที่ (ลิงก์ลับ) — key ผิดหน้าเพจตอบ 404 เอง (lib/auth/staff-login.ts)
     pathname.startsWith("/staff-access/") ||
     G15_PUBLIC_PATHS.includes(pathname) ||
@@ -134,7 +140,8 @@ export function proxy(request: NextRequest) {
 
   if (!request.cookies.has("session_token")) {
     // เส้นทางของผู้ฝึกสอน (/me และย่อยๆ) ให้เด้งไปหน้าเข้าสู่ระบบของผู้ฝึกสอนโดยเฉพาะ แยกจากผู้ดูแลระบบ/เจ้าหน้าที่
-    const loginPath = pathname === "/me" || pathname.startsWith("/me/") ? "/coach-center/login" : "/login";
+    // หน้าของนักกีฬา Talent ID → หน้าเข้าสู่ระบบนักกีฬา
+    const loginPath = pathname === "/me" || pathname.startsWith("/me/") ? "/coach-center/login" : pathname.startsWith("/talent-id/me") ? "/talent-id/login" : pathname.startsWith("/talent-id/scout") ? "/talent-id/scout/login" : "/login";
     return NextResponse.redirect(new URL(loginPath, request.url));
   }
 

@@ -106,9 +106,9 @@ export const DEPARTMENTS: Department[] = [
   {
     key: "talent",
     title: "Talent ID",
-    subtitle: "สืบค้นและคัดกรองนักฟุตบอลดาวรุ่น",
+    subtitle: "สมัครคัดเลือกนักฟุตบอลเยาวชน · Player ID",
     href: "/talent-id",
-    public: false,
+    public: true,
     icon: Target,
     badge: TALENT_ID_LOGO_URL,
     image: talentIdBg,
