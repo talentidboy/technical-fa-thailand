@@ -60,12 +60,14 @@ export function ChampionPodium({
       </div>
 
       {topScorer && (
-        <div className="mx-auto mt-6 flex w-fit items-center gap-2.5 rounded-full bg-white/10 px-4 py-2 text-sm text-white ring-1 ring-white/15">
-          <Goal className="h-4 w-4 text-amber-300" />
-          <span className="text-g15-200">ดาวซัลโว / Top scorer:</span>
+        <div className="mx-auto mt-6 flex max-w-full flex-wrap items-center justify-center gap-x-2.5 gap-y-1.5 rounded-3xl bg-white/10 px-5 py-3 text-center text-sm text-white ring-1 ring-white/15 sm:w-fit sm:flex-nowrap sm:rounded-full sm:px-4 sm:py-2">
+          <span className="flex w-full items-center justify-center gap-2 text-g15-200 sm:w-auto">
+            <Goal className="h-4 w-4 text-amber-300" />
+            ดาวซัลโว / Top scorer
+          </span>
           <span className="font-bold">{topScorer.playerName}</span>
           <span className="text-g15-200">({topScorer.teamName})</span>
-          <span className="rounded-full bg-amber-400 px-2 py-0.5 text-xs font-extrabold text-amber-950">{topScorer.goals} ประตู</span>
+          <span className="rounded-full bg-amber-400 px-2.5 py-0.5 text-xs font-extrabold text-amber-950">{topScorer.goals} ประตู</span>
         </div>
       )}
     </div>

@@ -94,7 +94,38 @@ export default function StatsPage() {
               </span>
             ))}
           </div>
-          <Reveal className="mt-6 overflow-x-auto rounded-[1.5rem] ring-1 ring-white/10">
+          {/* มือถือ: การ์ดรายคน (ไม่ต้องเลื่อนตารางแนวนอน) */}
+          <ol className="mt-6 space-y-2.5 sm:hidden">
+            {CS_PLAYER_STATS.map((p) => (
+              <li key={p.name} className="rounded-2xl bg-white/[0.04] p-4 ring-1 ring-white/[0.08]">
+                <div className="flex items-start gap-3">
+                  <span className={`${h} w-7 flex-none text-xl font-bold italic leading-none ${p.rank <= 3 ? "text-[#D21F3C]" : "text-white/40"}`}>{p.rank}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-semibold leading-snug">{p.name}</span>
+                    <span className="mt-0.5 block text-sm leading-snug text-white/55">
+                      {p.pos} · {p.club}
+                    </span>
+                  </span>
+                  <span className="flex-none text-right">
+                    <span className={`${h} block text-2xl font-bold leading-none`}>{p.total}</span>
+                    <span className="text-xs text-white/50">ครั้ง</span>
+                  </span>
+                </div>
+                <span className="mt-3 flex h-2.5 overflow-hidden rounded-full bg-white/10">
+                  {CS_LEVELS.filter((l) => p.byLevel[l]).map((l) => (
+                    <span key={l} className={LV_COLOR[l]} style={{ width: `${(p.byLevel[l] / p.total) * 100}%` }} />
+                  ))}
+                </span>
+                <span className="mt-2 flex flex-wrap justify-between gap-x-3 gap-y-1 text-sm text-white/55">
+                  <span>{CS_LEVELS.filter((l) => p.byLevel[l]).map((l) => `${l} ${p.byLevel[l]}`).join(" · ")}</span>
+                  <span>
+                    {p.first} → {p.last}
+                  </span>
+                </span>
+              </li>
+            ))}
+          </ol>
+          <Reveal className="mt-6 hidden overflow-x-auto rounded-[1.5rem] ring-1 ring-white/10 sm:block">
             <table className="w-full min-w-[44rem] text-sm">
               <thead className="bg-white/[0.06] text-left text-xs text-white/60">
                 <tr>

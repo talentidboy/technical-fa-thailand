@@ -162,15 +162,15 @@ export default async function HomePage() {
       <section id="departments" className="scroll-mt-20 px-4 pb-16 pt-16 sm:px-6 sm:pb-24 sm:pt-24 lg:pt-28">
         <span id="categories" className="sr-only" />
         <div className="mx-auto max-w-7xl">
-          <Reveal className="flex items-end justify-between gap-4 sm:gap-6">
+          <Reveal className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
             <div>
-              <h2 className={`${h} whitespace-nowrap text-[1.7rem] font-semibold leading-tight text-[#073c5e] sm:text-6xl`}>
+              <h2 className={`${h} whitespace-nowrap text-[1.9rem] font-semibold leading-tight text-[#073c5e] sm:text-6xl`}>
                 ทุกงานเทคนิค
                 <br />
                 ในที่เดียว
               </h2>
             </div>
-            <p className="max-w-sm text-[11px] leading-relaxed text-slate-500 sm:text-sm">
+            <p className="max-w-sm text-sm leading-relaxed text-slate-500">
               {DEPARTMENTS.length} หมวดงานของฝ่ายเทคนิค เลือกหมวดที่ต้องการได้เลย — หมวดที่มีรูปกุญแจสำหรับเจ้าหน้าที่ ต้องเข้าสู่ระบบก่อนใช้งาน
             </p>
           </Reveal>
@@ -249,8 +249,8 @@ export default async function HomePage() {
 
       {/* ===== ท้ายเว็บ ===== */}
       <footer id="contact" className="bg-[#04223a] text-white/70">
-        <div className="mx-auto grid max-w-7xl grid-cols-3 gap-x-4 gap-y-8 px-4 py-12 sm:gap-10 sm:px-6 sm:py-16 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
-          <div className="col-span-3 lg:col-span-1">
+        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-8 px-4 py-12 sm:grid-cols-3 sm:gap-10 sm:px-6 sm:py-16 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+          <div className="col-span-2 sm:col-span-3 lg:col-span-1">
             <BrandLogo tone="white" className="h-11 sm:h-14" />
             <p className="mt-5 max-w-sm text-sm leading-relaxed">ฝ่ายเทคนิค สมาคมกีฬาฟุตบอลแห่งประเทศไทย ในพระบรมราชูปถัมภ์</p>
             <p className="mt-4 flex items-center gap-2 text-sm">
@@ -337,10 +337,10 @@ function DepartmentTile({ d, href, locked, big, extra }: { d: Department; href: 
         </span>
         <div className="pt-8 sm:pt-10">
           <span className={`${tile.tileBar} block h-1 rounded-full bg-(--accent)`} />
-          <h3 className={`${h} mt-2.5 font-semibold leading-tight sm:mt-3 ${big ? "text-2xl sm:text-5xl" : "text-[15px] sm:text-xl"}`}>{d.title}</h3>
-          <p className={`mt-1.5 text-white/75 ${big ? "max-w-md text-xs sm:text-base" : "hidden text-[13px] leading-snug sm:line-clamp-2"}`}>{d.subtitle}</p>
+          <h3 className={`${h} mt-2.5 font-semibold leading-tight sm:mt-3 ${big ? "text-2xl sm:text-5xl" : "text-base sm:text-xl"}`}>{d.title}</h3>
+          <p className={`mt-1.5 text-white/75 ${big ? "max-w-md text-sm sm:text-base" : "hidden text-[13px] leading-snug sm:line-clamp-2"}`}>{d.subtitle}</p>
           <div className="mt-3 flex items-center justify-between gap-2 sm:mt-4 sm:gap-3">
-            <span className="min-w-0 truncate text-[11px] font-semibold text-white/65 sm:text-xs">{locked ? (d.guestHref ? "เข้าสู่ระบบ / สมัครสมาชิก" : "เข้าสู่ระบบเพื่อใช้งาน") : extra}</span>
+            <span className="line-clamp-2 min-w-0 text-xs font-semibold leading-snug text-white/70 sm:truncate">{locked ? (d.guestHref ? "เข้าสู่ระบบ / สมัครสมาชิก" : "เข้าสู่ระบบเพื่อใช้งาน") : extra}</span>
             <span className={`${tile.tileGo} flex h-8 w-8 flex-none items-center justify-center rounded-full bg-white/10 ring-1 ring-white/25 sm:h-10 sm:w-10`}>
               <ArrowRight className="h-4 w-4" />
             </span>
@@ -354,11 +354,11 @@ function DepartmentTile({ d, href, locked, big, extra }: { d: Department; href: 
 function FooterCol({ title, links }: { title: string; links: { href: string; label: string }[] }) {
   return (
     <div>
-      <p className="text-xs font-semibold text-white/50">{title}</p>
-      <ul className="mt-2 text-xs sm:mt-3 sm:text-sm">
+      <p className="text-sm font-semibold text-white/55">{title}</p>
+      <ul className="mt-2 text-sm sm:mt-3">
         {links.map((l) => (
           <li key={l.label}>
-            <Link href={l.href} className="inline-flex min-h-8 items-center hover:text-white">
+            <Link href={l.href} className="inline-flex min-h-10 items-center py-1 leading-snug hover:text-white sm:min-h-8">
               {l.label}
             </Link>
           </li>

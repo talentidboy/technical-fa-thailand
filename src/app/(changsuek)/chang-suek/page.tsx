@@ -255,7 +255,36 @@ export default function ChangsuekPage() {
                   content: (
                     <div className="space-y-6">
                       <p className="text-sm text-white/60">ทีมชาติชาย ชุดใหญ่ถึง U15 ปี 2025–2026 นับรวมชุดเก็บตัวและชุดแข่งขันจริง (1 ครั้งต่อ 1 รายชื่อในแต่ละประกาศ)</p>
-                      <div className="overflow-x-auto rounded-2xl ring-1 ring-white/10">
+                      {/* มือถือ: การ์ดรายระดับ (ไม่ต้องเลื่อนตารางแนวนอน) */}
+                      <ul className="space-y-2.5 sm:hidden">
+                        {CS_SUMMARY.map((r) => {
+                          const t = CS_TEAMS.find((x) => x.short === r.level || (r.level === "ชุดใหญ่" && x.key === "men"));
+                          return (
+                            <li key={r.level} className="rounded-2xl bg-white/[0.04] p-4 ring-1 ring-white/[0.07]">
+                              <p className={`${h} text-lg font-bold italic`}>{t ? <Link href={`/chang-suek/${t.slug}`} className="hover:text-[#CDBB7E]">{r.level}</Link> : r.level}</p>
+                              <dl className="mt-2 grid grid-cols-2 gap-x-5 gap-y-1.5 text-sm">
+                                {(
+                                  [
+                                    ["ประกาศ", r.callups],
+                                    ["รายชื่อ (ครั้ง)", r.entries],
+                                    ["นักเตะ (คน)", r.players],
+                                    ["สโมสร", r.clubs],
+                                    ["สโมสรไทย", r.thai],
+                                    ["โรงเรียน", r.school],
+                                    ["ต่างประเทศ", r.abroad],
+                                  ] as const
+                                ).map(([k, v]) => (
+                                  <div key={k} className="flex justify-between gap-2">
+                                    <dt className="text-white/55">{k}</dt>
+                                    <dd className="tabular-nums text-white/90">{v}</dd>
+                                  </div>
+                                ))}
+                              </dl>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                      <div className="hidden overflow-x-auto rounded-2xl ring-1 ring-white/10 sm:block">
                         <table className="w-full min-w-[42rem] text-sm">
                           <thead className="bg-white/[0.06] text-left text-xs text-white/60">
                             <tr>
@@ -296,7 +325,7 @@ export default function ChangsuekPage() {
                                   <span className={`${h} text-lg font-bold italic ${i < 3 ? "text-[#D21F3C]" : "text-white/40"}`}>{i + 1}</span>
                                   <span className="min-w-0">
                                     <span className="block truncate font-semibold">{r.k}</span>
-                                    <span className="block truncate text-xs text-white/50">{r.sub}</span>
+                                    <span className="block text-xs leading-snug text-white/50 sm:truncate">{r.sub}</span>
                                   </span>
                                   <span className={`${h} text-xl font-bold`}>{r.v}</span>
                                 </li>

@@ -112,23 +112,24 @@ export function MatchCard({ f, kind, team }: { f: CsFixture; kind: "next" | "las
   );
 }
 
-// แถวโปรแกรม/ผล (รายการยาว)
+// แถวโปรแกรม/ผล (รายการยาว) — มือถือ: วันที่ย้ายขึ้นบรรทัดบนคู่กับรายการ ให้ชื่อทีมได้ความกว้างเต็มแถว
 export function FixtureRow({ f, team }: { f: CsFixture; team?: string }) {
   const main = f.score ? f.score.split(" (")[0] : null;
   return (
-    <li className="group grid grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-4 rounded-2xl bg-white/[0.04] p-4 ring-1 ring-white/[0.07] transition-colors duration-200 hover:bg-white/[0.08] sm:grid-cols-[6rem_minmax(0,1fr)_auto] sm:p-5">
-      <div>
+    <li className="group grid grid-cols-1 items-center gap-4 rounded-2xl bg-white/[0.04] p-4 ring-1 ring-white/[0.07] transition-colors duration-200 hover:bg-white/[0.08] sm:grid-cols-[6rem_minmax(0,1fr)_auto] sm:p-5">
+      <div className="hidden sm:block">
         <p className={`${h} text-2xl font-bold italic leading-none`}>{f.date ? thDate(f.date, { day: "numeric" }) : "—"}</p>
         <p className="mt-1 text-xs uppercase text-white/55">{f.date ? thDate(f.date, { month: "short", year: "2-digit" }) : "รอกำหนด"}</p>
       </div>
       <div className="min-w-0">
-        <p className="truncate text-xs text-[#CDBB7E]">
-          {team && <span className="mr-2 rounded-full bg-white/10 px-2 py-0.5 text-white/80">{team}</span>}
-          {f.comp}
+        <p className="flex min-w-0 items-center gap-2 text-sm text-[#CDBB7E] sm:text-xs">
+          <span className={`${h} flex-none font-bold italic text-white sm:hidden`}>{f.date ? thDate(f.date, { day: "numeric", month: "short", year: "2-digit" }) : "รอกำหนด"}</span>
+          {team && <span className="flex-none rounded-full bg-white/10 px-2 py-0.5 text-white/80">{team}</span>}
+          <span className="truncate">{f.comp}</span>
         </p>
-        <div className="mt-2 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3">
-          <span className={`flex min-w-0 items-center justify-end gap-2 text-right font-semibold ${isThai(f.home) ? "text-white" : "text-white/70"}`}>
-            <span className="truncate">{f.home}</span>
+        <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2.5 sm:mt-2 sm:gap-3">
+          <span className={`flex min-w-0 items-center justify-end gap-2 text-right font-semibold leading-snug ${isThai(f.home) ? "text-white" : "text-white/75"}`}>
+            <span className="line-clamp-2 sm:truncate">{f.home}</span>
             <TeamBadge name={f.home} size={26} />
           </span>
           {main ? (
@@ -138,12 +139,15 @@ export function FixtureRow({ f, team }: { f: CsFixture; team?: string }) {
           ) : (
             <span className={`${h} rounded-lg bg-white/10 px-3 py-1 text-sm font-bold italic text-white/60`}>VS</span>
           )}
-          <span className={`flex min-w-0 items-center gap-2 font-semibold ${isThai(f.away) ? "text-white" : "text-white/70"}`}>
+          <span className={`flex min-w-0 items-center gap-2 font-semibold leading-snug ${isThai(f.away) ? "text-white" : "text-white/75"}`}>
             <TeamBadge name={f.away} size={26} />
-            <span className="truncate">{f.away}</span>
+            <span className="line-clamp-2 sm:truncate">{f.away}</span>
           </span>
         </div>
-        <p className="mt-2 truncate text-center text-[11px] text-white/45 sm:hidden">{[f.venue, f.city].filter(Boolean).join(" · ")}</p>
+        <p className="mt-3 text-center text-xs leading-snug text-white/50 sm:hidden">
+          {f.score && f.score.includes("(") && <span className="block text-white/70">{f.score.slice(f.score.indexOf("("))}</span>}
+          {[f.venue, f.city].filter(Boolean).join(" · ")}
+        </p>
       </div>
       <p className="hidden max-w-48 text-right text-xs leading-snug text-white/45 sm:block">
         {f.score && f.score.includes("(") && <span className="block text-white/70">{f.score.slice(f.score.indexOf("("))}</span>}

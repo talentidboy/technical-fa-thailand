@@ -105,3 +105,31 @@ body {
 body:has(.partners-inline) .partners-global {
   display: none;
 }
+
+/* ===== มือถือ (จอแคบกว่า 640px): อ่านง่าย กดง่าย ทั้งเว็บ =====
+   ตัวอักษรเล็ก (9–12px) ขยายขึ้นเฉพาะบนจอมือถือ — บนจอใหญ่และตอนพิมพ์ยังเป็นขนาดเดิม
+   ลิงก์ในรายการท้ายเว็บสูงอย่างน้อย 36px ให้นิ้วกดโดนง่าย */
+@media screen and (max-width: 639.98px) {
+  :root {
+    --text-xs: 0.8125rem;
+  }
+  .text-\[8px\],
+  .text-\[9px\] {
+    font-size: 10.5px;
+  }
+  .text-\[10px\] {
+    font-size: 11.5px;
+  }
+  .text-\[11px\] {
+    font-size: 12.5px;
+  }
+  .text-\[12px\] {
+    font-size: 13px;
+  }
+  footer li > a,
+  footer li > button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.25rem;
+  }
+}
