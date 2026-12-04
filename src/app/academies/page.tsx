@@ -114,7 +114,7 @@ export default async function AcademiesPage({
                 <span className="h-1 w-10 rounded-full bg-(--ink)" />
                 ระบบรับรองมาตรฐานอคาเดมีฟุตบอล
               </p>
-              <h1 className={`${P} mt-5 text-[2.8rem] font-extrabold leading-[1.3] text-(--ink) sm:text-7xl xl:text-[4.9rem]`}>
+              <h1 className={`${P} mt-5 text-[2.8rem] font-extrabold leading-[1.02] text-(--ink) sm:text-7xl xl:text-[4.9rem]`}>
                 <span className={`${theme.rise} block`} style={i(1)}>
                   อคาเดมีฟุตบอล
                 </span>

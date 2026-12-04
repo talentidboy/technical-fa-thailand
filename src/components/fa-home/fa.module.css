@@ -80,9 +80,8 @@
   display: inline-block;
   overflow: hidden;
   vertical-align: top;
-  /* เผื่อสระ/วรรณยุกต์ของตัวมีหัว ไม่ให้กรอบเลื่อนคำตัดขาด */
-  padding: 0.34em 0.06em 0.22em;
-  margin: -0.34em -0.06em -0.22em;
+  padding: 0.22em 0.06em 0.14em;
+  margin: -0.22em -0.06em -0.14em;
 }
 .split .wi {
   display: inline-block;

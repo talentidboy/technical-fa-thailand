@@ -189,7 +189,7 @@ export function StatLeaderCard({
             {isTeam ? (
               <p className="line-clamp-3 text-lg font-black leading-tight text-g15-900">{leader.nameTh}</p>
             ) : (
-              <p className={`${displayFont} line-clamp-2 text-[2.1rem] uppercase leading-[1.2] text-g15-900`}>
+              <p className={`${displayFont} line-clamp-2 text-[2.1rem] uppercase leading-[0.9] text-g15-900`}>
                 {leader.nameEn || leader.nameTh}
               </p>
             )}

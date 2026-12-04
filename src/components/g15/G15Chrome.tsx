@@ -103,7 +103,7 @@ export function G15Chrome({ user, stage = DEFAULT_STAGE }: { user: { role: strin
                 }`}
               >
                 <Icon className="h-5 w-5" />
-                <span className="whitespace-nowrap text-[10.5px] font-medium leading-tight">{short}</span>
+                <span className="text-[11px] font-semibold leading-none">{short}</span>
               </Link>
             );
           })}

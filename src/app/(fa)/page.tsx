@@ -50,7 +50,7 @@ function Head({ kicker, title, href, more, light = false }: { kicker: string; ti
     <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-6">
       <div>
         <Kicker light={light}>{kicker}</Kicker>
-        <Split text={title} className={`${h} mt-4 text-[2.6rem] font-bold leading-[1.3] tracking-tight sm:text-6xl lg:text-7xl ${light ? "text-white" : "text-[#041627]"}`} />
+        <Split text={title} className={`${h} mt-4 text-[2.6rem] font-bold leading-[1.02] tracking-tight sm:text-6xl lg:text-7xl ${light ? "text-white" : "text-[#041627]"}`} />
       </div>
       <Magnetic>
         <Link
@@ -207,7 +207,7 @@ export default async function FaThailandHome() {
               <div className="mt-8">
                 <Kicker light>Changsuek · Thailand National Teams</Kicker>
               </div>
-              <Split text="ทีมชาติไทย ช้างศึก" className={`${h} mt-4 text-[3rem] font-bold italic leading-[1.3] tracking-tight sm:text-7xl xl:text-8xl`} />
+              <Split text="ทีมชาติไทย ช้างศึก" className={`${h} mt-4 text-[3rem] font-bold italic leading-[0.98] tracking-tight sm:text-7xl xl:text-8xl`} />
               <p className="mt-6 max-w-lg text-lg leading-relaxed text-white/75">
                 ทีมชาติไทย {CS_TEAMS.length} ชุด ทั้งฟุตบอลชาย ฟุตบอลหญิง ฟุตซอล และฟุตบอลชายหาด พร้อมรายชื่อนักเตะ ทีมงาน และโปรแกรมการแข่งขัน
               </p>
@@ -287,7 +287,7 @@ export default async function FaThailandHome() {
             <HScroll label="นักเตะทีมชาติไทยชุดใหญ่ชาย">
               <div className="relative hidden w-[26rem] flex-none flex-col justify-center pr-10 lg:flex">
                 <Kicker light>Squad · ชุดใหญ่ชาย</Kicker>
-                <Split text="ขุนพลช้างศึก" className={`${h} mt-4 text-7xl font-bold italic leading-[1.3]`} />
+                <Split text="ขุนพลช้างศึก" className={`${h} mt-4 text-7xl font-bold italic leading-none`} />
                 <p className="mt-5 max-w-sm leading-relaxed text-white/65">นักเตะทีมชาติไทยชุดใหญ่ชุดล่าสุด ชี้ที่การ์ดเพื่อดูอายุ จำนวนนัด และประตู</p>
                 <Link href="/chang-suek/men#squad" className={`${fx.uline} mt-6 inline-flex min-h-11 items-center gap-2 self-start text-sm font-bold text-[#E3C46B]`}>
                   รายชื่อทั้งหมด {men.players.length} คน <ArrowRight className="h-4 w-4" />
@@ -436,7 +436,7 @@ export default async function FaThailandHome() {
       <section className="bg-[#041627] py-24 text-white sm:py-32">
         <div className={WRAP}>
           <Kicker light>Quick Access</Kicker>
-          <Split text="ลิงก์สำคัญ" className={`${h} mt-4 text-[2.6rem] font-bold leading-[1.3] tracking-tight sm:text-6xl lg:text-7xl`} />
+          <Split text="ลิงก์สำคัญ" className={`${h} mt-4 text-[2.6rem] font-bold leading-[1.02] tracking-tight sm:text-6xl lg:text-7xl`} />
           <ul className="mt-12 border-b border-white/15">
             {QUICK_LINKS.map((q, k) => (
               <li key={q.label}>

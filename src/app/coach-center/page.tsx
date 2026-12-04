@@ -124,7 +124,7 @@ export default async function CoachCenterPage() {
               <span className="h-px w-10 flex-none" style={{ background: GOLD }} />
               Coach Education · มาตรฐาน AFC
             </p>
-            <h1 className={`${h} mt-5 text-5xl font-semibold leading-[1.3] sm:text-7xl`}>
+            <h1 className={`${h} mt-5 text-5xl font-semibold leading-[1.05] sm:text-7xl`}>
               ศูนย์อบรม
               <br />
               ผู้ฝึกสอน<span style={{ color: GOLD }}>ฟุตบอล</span>

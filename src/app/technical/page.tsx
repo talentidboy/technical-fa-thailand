@@ -137,7 +137,7 @@ export default async function HomePage() {
           <div className="mt-8 flex items-end justify-between gap-8 border-t border-white/15 pt-6 sm:mt-12 sm:pt-8">
             <div className={`${styles.rise} flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-10`} style={{ animationDelay: "220ms" }}>
               <p className="max-w-sm text-lg font-semibold leading-snug sm:text-xl">พัฒนาผู้ฝึกสอน อคาเดมี และนักฟุตบอลเยาวชนไทย</p>
-              <div className="flex flex-wrap gap-2.5 sm:gap-3">
+              <div className="flex gap-2.5 sm:gap-3">
                 <a href="#departments" className="inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full bg-amber-400 px-5 text-[13px] font-semibold text-[#073c5e] shadow-[0_12px_30px_-12px_rgb(251_191_36/0.7)] transition-colors hover:bg-amber-300 sm:min-h-12 sm:px-7 sm:text-sm">
                   สำรวจหมวดงาน
                   <ArrowDown className="h-4 w-4" />

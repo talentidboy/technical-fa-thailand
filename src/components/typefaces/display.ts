@@ -1,2 +1,4 @@
-// ตัวหัวข้อของหน้าสาธารณะ Academy Licensing และฝ่ายเทคนิค — ใช้ฟอนต์เดียวกับทั้งเว็บ (ดู site.ts)
-export { siteFont as display } from "./site";
+import { Kanit } from "next/font/google";
+
+// ตัวหัวข้อของหน้าสาธารณะ Academy Licensing (สไตล์กีฬา อ่านภาษาไทยชัด) — เนื้อความยังใช้ Noto Sans Thai ตามทั้งเว็บ
+export const display = Kanit({ subsets: ["thai", "latin"], weight: ["500", "600", "700"], display: "swap" });

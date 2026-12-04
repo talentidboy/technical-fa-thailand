@@ -47,7 +47,7 @@ export function PageHead({ id, intro, title, image, children }: { id: SectionId;
         </nav>
         <div className="mt-auto pt-16">
           <Kicker light>{s.en}</Kicker>
-          <Split as="h1" text={title ?? s.th} className={`${h} mt-4 max-w-5xl text-[2.8rem] font-bold leading-[1.3] tracking-tight sm:text-7xl lg:text-8xl`} />
+          <Split as="h1" text={title ?? s.th} className={`${h} mt-4 max-w-5xl text-[2.8rem] font-bold leading-[1.02] tracking-tight sm:text-7xl lg:text-8xl`} />
           <p className={`${fx.riseIn} mt-6 max-w-2xl text-base leading-relaxed text-white/80 sm:text-lg`} style={{ animationDelay: "350ms" }}>
             {intro ?? s.desc}
           </p>
@@ -98,7 +98,7 @@ export function ArticleHero({ title, date, tag, image, minutes }: { title: strin
             </span>
           )}
         </p>
-        <h1 className={`${h} ${fx.titleIn} mt-5 max-w-4xl text-[2rem] font-bold leading-[1.35] sm:text-5xl lg:text-[3.6rem]`} style={{ "--d": "140ms" } as React.CSSProperties}>
+        <h1 className={`${h} ${fx.titleIn} mt-5 max-w-4xl text-[2rem] font-bold leading-[1.18] sm:text-5xl lg:text-[3.6rem]`} style={{ "--d": "140ms" } as React.CSSProperties}>
           {title}
         </h1>
       </div>
@@ -114,7 +114,7 @@ export function SectionTitle({ kicker, title, href, more, light = false, classNa
     <div className={`flex flex-wrap items-end justify-between gap-x-8 gap-y-6 ${className}`}>
       <div>
         <Kicker light={light}>{kicker}</Kicker>
-        <Split text={title} className={`${h} mt-4 text-[2.4rem] font-bold leading-[1.3] tracking-tight sm:text-6xl lg:text-7xl ${light ? "text-white" : "text-[#041627]"}`} />
+        <Split text={title} className={`${h} mt-4 text-[2.4rem] font-bold leading-[1.04] tracking-tight sm:text-6xl lg:text-7xl ${light ? "text-white" : "text-[#041627]"}`} />
       </div>
       {href && more && (
         <Magnetic>
@@ -145,7 +145,7 @@ export function PageNav({ id }: { id: SectionId }) {
         <Link href={to.href} className={`${fx.row} group flex items-end justify-between gap-6 border-y border-white/15 px-2 py-10 transition-colors duration-300 hover:text-[#041627] sm:px-4 sm:py-14`}>
           <span>
             <span className="block text-sm text-white/55 group-hover:text-[#041627]/70">{to.label}</span>
-            <span className={`${h} mt-2 block text-5xl font-bold leading-[1.3] transition-transform duration-500 group-hover:translate-x-3 sm:text-7xl lg:text-8xl`}>{to.th}</span>
+            <span className={`${h} mt-2 block text-5xl font-bold leading-none transition-transform duration-500 group-hover:translate-x-3 sm:text-7xl lg:text-8xl`}>{to.th}</span>
           </span>
           <span className="flex h-16 w-16 flex-none items-center justify-center rounded-full ring-1 ring-white/25 transition-[transform,background-color] duration-500 group-hover:rotate-[-45deg] group-hover:bg-[#041627] group-hover:text-[#E3C46B] group-hover:ring-0 sm:h-20 sm:w-20">
             <ArrowRight className="h-7 w-7" />
