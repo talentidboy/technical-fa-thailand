@@ -1,16 +1,12 @@
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { ArrowDown, ArrowRight, ChevronDown, Repeat2 } from "lucide-react";
-import { Rv } from "@/components/fa-home/FaMotion";
+import { ArrowRight, ChevronDown } from "lucide-react";
 import { Reveal } from "@/components/g15/Reveal";
 import { Carousel, CountUp, FormGuide, PositionFilter, Tabs } from "@/components/changsuek/CsMotion";
-import { CrestRings, Embers, Floodlights, Marquee, PitchLines } from "@/components/changsuek/CsArt";
-import { Lineup } from "@/components/changsuek/CsFx";
-import { CREST, Crumbs, CsShell, CsTitle, FixtureRow, MatchCard, POS_LABEL, PlayerCard, StaffCard, csNewsHref, formOf, h, headCoach, lineupOf, nextOf, resultsOf } from "@/components/changsuek/CsUi";
+import { CREST, Crumbs, CsShell, CsTitle, FixtureRow, MatchCard, POS_LABEL, PlayerCard, StaffCard, TeamTabs, csNewsHref, formOf, h, headCoach, nextOf, resultsOf } from "@/components/changsuek/CsUi";
 import fx from "@/components/changsuek/cs.module.css";
 import { CS_TEAMS, CS_UPDATED, csTeam } from "@/lib/changsuek";
-import { csBadge, csCat, csTeamPhoto } from "@/lib/changsuek-media";
 import { FA_ARTICLES } from "@/lib/fa-articles";
 import { faMeta, faNewsDate } from "@/lib/fa-home";
 
@@ -27,15 +23,7 @@ export async function generateMetadata({ params }: { params: Promise<{ team: str
 
 const GRID = "grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5";
 
-// สีพื้นหัวหน้าทีมตามประเภท
-const HERO_BG = {
-  men: "bg-[radial-gradient(110%_80%_at_75%_0%,#1b4178_0%,#050E1A_70%)]",
-  women: "bg-[radial-gradient(110%_80%_at_75%_0%,#6e1f45_0%,#050E1A_70%)]",
-  futsal: "bg-[radial-gradient(110%_80%_at_75%_0%,#0d5558_0%,#050E1A_70%)]",
-  beach: "bg-[radial-gradient(110%_80%_at_75%_0%,#73491f_0%,#050E1A_70%)]",
-} as const;
-
-// หน้าทีมชาติแต่ละชุด — หัวหน้ากราฟิกสนาม + ป้ายชุดตัวโต + ภาพทีม (หรือตราในวงแหวน) · แถวนักเตะตัวใหญ่ (ชุดที่มีภาพไดคัด) · นัดถัดไป/ผลล่าสุด · ตัวเลขนับขึ้น · นักเตะกรองตามตำแหน่ง · ทีมงาน · โปรแกรม/ผล (แท็บ) · ประวัติการเรียกตัว · ทำเนียบโค้ช · ข่าว
+// หน้าทีมชาติแต่ละชุด — แบบหน้าทีมของเว็บสโมสร: ชื่อทีมตัวโต + ตราลอย · นัดถัดไป/ผลล่าสุด · ตัวเลขนับขึ้น · นักเตะกรองตามตำแหน่ง · ทีมงาน · โปรแกรม/ผล (แท็บ) · ประวัติการเรียกตัว · ทำเนียบโค้ช · ข่าว
 export default async function TeamPage({ params }: { params: Promise<{ team: string }> }) {
   const t = csTeam((await params).team);
   if (!t) notFound();
@@ -54,55 +42,38 @@ export default async function TeamPage({ params }: { params: Promise<{ team: str
     ...(["GK", "DF", "MF", "FW"] as const).map((k) => ({ key: k, label: POS_LABEL[k], count: t.players.filter((p) => p.pos === k).length })),
     ...(t.players.some((p) => !p.pos) ? [{ key: "none", label: "ไม่ระบุ", count: t.players.filter((p) => !p.pos).length }] : []),
   ].filter((g) => g.count > 0);
-  const cat = csCat(t);
-  const badge = csBadge(t);
-  const photo = csTeamPhoto(t);
-  const lineup = lineupOf(t);
-  const line1 = cat === "women" || t.key === "wfutsal" ? "ทีมชาติไทย · หญิง" : "ทีมชาติไทย";
-  const stats = [
-    { k: "นักเตะชุดล่าสุด", v: t.players.length, show: t.players.length > 0 },
-    { k: "ครั้งที่เรียกตัว (2025–26)", v: t.callups?.length ?? 0, show: !!t.callups?.length },
-    { k: "ชนะ", v: wdl.W, show: results.length > 0, c: "text-emerald-400" },
-    { k: "เสมอ / แพ้", v: null, show: results.length > 0, d: `${wdl.D} / ${wdl.L}` },
-    { k: "ทีมงาน", v: staff.length, show: staff.length > 0 && !t.callups?.length },
-  ]
-    .filter((s) => s.show)
-    .slice(0, 4);
+  // ชื่อทีมสองบรรทัด: "ทีมชาติไทย" + ป้ายใหญ่ (ชุดใหญ่ / U23 / ฟุตซอล / ชายหาด)
+  const big = /U\d+/.exec(t.short)?.[0] ?? (/ฟุตซอล/.test(t.short) ? "ฟุตซอล" : /ชายหาด/.test(t.short) ? "ชายหาด" : "ชุดใหญ่");
+  const line1 = /หญิง/.test(t.group + t.short) ? "ทีมชาติไทย · หญิง" : "ทีมชาติไทย";
 
   return (
     <CsShell>
-      {/* ===== ส่วนบน: กราฟิกสนาม + ป้ายชุดตัวโต + ภาพทีม ===== */}
+      {/* ===== ส่วนบน: ชื่อทีมตัวโต + ตราลอย + นัดถัดไป/ผลล่าสุด ===== */}
       <section className="relative isolate overflow-hidden">
-        <div aria-hidden className={`absolute inset-0 -z-10 ${HERO_BG[cat]} [mask-image:linear-gradient(to_bottom,black_70%,transparent)]`}>
-          <PitchLines kind={cat} className="absolute inset-x-0 bottom-0 h-[80%] w-full text-white/[0.12] [transform:perspective(900px)_rotateX(50deg)_scale(1.3)]" />
-          <Floodlights />
-          <Embers />
-        </div>
+        <span aria-hidden className="absolute -left-40 top-10 -z-10 h-[34rem] w-[34rem] rounded-full bg-[#D21F3C]/25 blur-3xl" />
+        <span aria-hidden className="absolute -right-40 bottom-0 -z-10 h-[28rem] w-[28rem] rounded-full bg-[#2B5BA8]/20 blur-3xl" />
         <div className="mx-auto max-w-7xl px-4 pb-14 pt-28 sm:px-6 sm:pb-20">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <Crumbs items={[{ href: "/chang-suek", label: "ช้างศึก" }, { href: "/chang-suek/teams", label: "ทีมชาติ" }, { label: t.short }]} />
-            <Link href={`/chang-suek/teams#${cat}`} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white/10 px-5 text-sm font-semibold ring-1 ring-white/20 backdrop-blur-md transition-colors hover:bg-white hover:text-[#050E1A]">
-              <Repeat2 className="h-4 w-4" /> เปลี่ยนทีม
-            </Link>
-          </div>
-          <div className="mt-12 grid gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,34rem)] lg:items-center">
+          <Crumbs items={[{ href: "/", label: "หน้าแรก" }, { href: "/chang-suek", label: "ช้างศึก" }, { label: t.short }]} />
+          <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-center">
             <div>
-              <p className={`${fx.rise} flex items-center gap-3 text-sm font-semibold text-[#CDBB7E]`}>
-                <span aria-hidden className="h-1.5 w-10 -skew-x-[24deg] bg-[#D21F3C]" />
+              <p className={`${fx.rise} flex items-center gap-3 text-xs font-semibold uppercase tracking-wide text-[#CDBB7E]`}>
+                <span aria-hidden className="h-4 w-1 rounded-full bg-[#D21F3C]" />
                 ช้างศึก · {t.group}
               </p>
-              <h1 className={`${h} mt-6 font-semibold uppercase`}>
-                <span className={`${fx.unmask} block text-2xl leading-relaxed text-white/90 sm:text-4xl`}>{line1}</span>
-                <span className={`${fx.unmask} mt-3 block text-6xl leading-[1.05] sm:text-8xl lg:text-[6.5rem]`} style={{ animationDelay: "120ms" }}>
-                  <span className={fx.gold}>{badge}</span>
+              <h1 className={`${h} mt-5 font-semibold uppercase leading-snug`}>
+                <span className={`${fx.rise} block text-3xl text-white/85 sm:text-5xl`} style={{ animationDelay: "60ms" }}>
+                  {line1}
+                </span>
+                <span className={`${fx.rise} mt-1 block text-5xl text-[#D21F3C] sm:text-7xl lg:text-8xl`} style={{ animationDelay: "120ms" }}>
+                  {big}
                 </span>
               </h1>
               {t.squadNote && (
-                <p className={`${fx.rise} mt-6 max-w-xl leading-relaxed text-white/70`} style={{ animationDelay: "220ms" }}>
+                <p className={`${fx.rise} mt-5 max-w-xl text-white/70`} style={{ animationDelay: "180ms" }}>
                   ชุดล่าสุด: {t.squadNote}
                 </p>
               )}
-              <div className={`${fx.rise} mt-8 flex flex-wrap items-center gap-3`} style={{ animationDelay: "300ms" }}>
+              <div className={`${fx.rise} mt-7 flex flex-wrap items-center gap-3`} style={{ animationDelay: "240ms" }}>
                 {coach && (
                   <span className="flex items-center gap-3 rounded-full bg-white/[0.07] py-1.5 pl-1.5 pr-5 ring-1 ring-white/10 backdrop-blur-md">
                     <span className="relative h-11 w-11 overflow-hidden rounded-full bg-[#12294A]">
@@ -121,65 +92,48 @@ export default async function TeamPage({ params }: { params: Promise<{ team: str
                   </span>
                 )}
               </div>
-              {t.players.length > 0 && (
-                <a href="#squad" className={`${fx.rise} mt-8 inline-flex min-h-12 items-center gap-2 rounded-full bg-[#D21F3C] px-7 text-sm font-semibold shadow-[0_16px_40px_-14px_rgb(210_31_60/0.9)] transition-colors hover:bg-[#B5172F]`} style={{ animationDelay: "380ms" }}>
-                  ดูรายชื่อนักเตะ <ArrowDown className="h-4 w-4" />
-                </a>
-              )}
             </div>
-            {photo ? (
-              <div className={`${fx.rise} relative`} style={{ animationDelay: "160ms" }}>
-                <span aria-hidden className="absolute inset-0 translate-x-3 translate-y-3 -rotate-2 rounded-[2rem] bg-[#D21F3C] sm:translate-x-5 sm:translate-y-5" />
-                <span aria-hidden className="absolute inset-0 -translate-x-3 -translate-y-3 rotate-1 rounded-[2rem] border border-[#CDBB7E]/50 sm:-translate-x-5 sm:-translate-y-5" />
-                <div className="relative aspect-4/3 overflow-hidden rounded-[2rem] ring-1 ring-white/20">
-                  <Image src={photo} alt={`ภาพ${t.name}`} fill priority sizes="(min-width: 1024px) 34rem, 100vw" className={`object-cover object-[50%_25%] ${fx.kenburns}`} />
-                </div>
+            <div className="relative">
+              <Image src={CREST} alt="ตราช้างศึก" width={487} height={640} priority className={`${fx.float} mx-auto w-40 drop-shadow-[0_30px_60px_rgb(0_0_0/0.6)] sm:w-52 ${upcoming[0] || results[0] ? "lg:hidden" : ""}`} />
+              <div className="hidden space-y-4 lg:block">
+                {upcoming[0] && <MatchCard f={upcoming[0]} kind="next" />}
+                {results[0] && <MatchCard f={results[0]} kind="last" />}
               </div>
-            ) : (
-              <CrestRings className="mx-auto w-full max-w-[18rem] sm:max-w-[26rem]" />
-            )}
+            </div>
           </div>
+
+          {/* ตัวเลขนับขึ้น */}
+          <dl className="mt-12 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {[
+              { k: "นักเตะชุดล่าสุด", v: t.players.length, show: t.players.length > 0 },
+              { k: "ครั้งที่เรียกตัว (2025–26)", v: t.callups?.length ?? 0, show: !!t.callups?.length },
+              { k: "ชนะ", v: wdl.W, show: results.length > 0, c: "text-emerald-400" },
+              { k: "เสมอ / แพ้", v: null, show: results.length > 0, d: `${wdl.D} / ${wdl.L}` },
+              { k: "ทีมงาน", v: staff.length, show: staff.length > 0 && !(t.callups?.length) },
+            ]
+              .filter((s) => s.show)
+              .slice(0, 4)
+              .map((s, i) => (
+                <Reveal key={s.k} delay={i * 60}>
+                  <div className="flex flex-col-reverse rounded-[1.5rem] bg-white/[0.05] p-5 ring-1 ring-white/10">
+                    <dt className="mt-1 text-xs text-white/55">{s.k}</dt>
+                    <dd className={`${h} text-5xl font-semibold leading-none ${s.c ?? ""}`}>{s.v != null ? <CountUp to={s.v} /> : s.d}</dd>
+                  </div>
+                </Reveal>
+              ))}
+          </dl>
         </div>
       </section>
 
-      {lineup.length >= 5 && (
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <Lineup players={lineup} href={`/chang-suek/${t.slug}#squad`} />
-        </div>
-      )}
+      <div className="mx-auto max-w-7xl space-y-24 px-4 sm:space-y-28 sm:px-6">
+        <TeamTabs teams={CS_TEAMS} active={t.slug} />
 
-      <Marquee className="-rotate-1" words={["CHANGSUEK", badge, "WAR ELEPHANTS", "THAILAND"]} />
-
-      <div className="mx-auto max-w-7xl space-y-24 px-4 pt-20 sm:space-y-32 sm:px-6 sm:pt-28">
-        {/* ===== นัดถัดไป / ผลล่าสุด ===== */}
+        {/* นัดถัดไป/ผลล่าสุด บนจอเล็ก */}
         {(upcoming[0] || results[0]) && (
-          <div className={`grid gap-6 lg:gap-8 ${upcoming[0] && results[0] ? "lg:grid-cols-2" : "mx-auto w-full max-w-3xl"}`}>
-            {upcoming[0] && (
-              <Rv v="left">
-                <MatchCard f={upcoming[0]} kind="next" />
-              </Rv>
-            )}
-            {results[0] && (
-              <Rv v="right">
-                <MatchCard f={results[0]} kind="last" />
-              </Rv>
-            )}
+          <div className="grid gap-4 sm:grid-cols-2 lg:hidden">
+            {upcoming[0] && <MatchCard f={upcoming[0]} kind="next" />}
+            {results[0] && <MatchCard f={results[0]} kind="last" />}
           </div>
-        )}
-
-        {/* ===== ตัวเลขนับขึ้น ===== */}
-        {stats.length > 0 && (
-          <dl className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-4">
-            {stats.map((s, i) => (
-              <Rv key={s.k} delay={i * 90}>
-                <div className="flex flex-col-reverse">
-                  <dt className="mt-3 text-sm text-white/55">{s.k}</dt>
-                  <dd className={`${h} text-6xl font-semibold leading-none sm:text-7xl ${s.c ?? ""}`}>{s.v != null ? <CountUp to={s.v} /> : s.d}</dd>
-                  <span aria-hidden className={`${fx.growX} mb-5 h-1 bg-linear-to-r from-[#D21F3C] to-transparent`} />
-                </div>
-              </Rv>
-            ))}
-          </dl>
         )}
 
         {/* ===== นักเตะ ===== */}

@@ -1,7 +1,5 @@
 import Link from "next/link";
-import { Rv } from "@/components/fa-home/FaMotion";
 import { Reveal } from "@/components/g15/Reveal";
-import { Donut, Podium } from "@/components/changsuek/CsChart";
 import { CsPageHead } from "@/components/changsuek/CsPageHead";
 import { CountUp, StatBar } from "@/components/changsuek/CsMotion";
 import { CsShell, CsTitle, h } from "@/components/changsuek/CsUi";
@@ -21,7 +19,7 @@ export default function StatsPage() {
   const slugOf = (level: string) => CS_TEAMS.find((t) => t.short === level || (level === "ชุดใหญ่" && t.key === "men"))?.slug;
   return (
     <CsShell>
-      <CsPageHead band={["CALL UPS", "2025", "2026", "CHANGSUEK"]} crumb="สถิติ" eyebrow="Call-up Statistics 2025–2026" title="สถิติช้างศึก" sub="การเรียกตัวนักฟุตบอลทีมชาติไทยชาย ชุดใหญ่ถึง U15 ปี 2025–2026 นับรวมชุดเก็บตัวและชุดแข่งขันจริง (1 ครั้งต่อ 1 รายชื่อในแต่ละประกาศ)">
+      <CsPageHead crumb="สถิติ" eyebrow="Call-up Statistics 2025–2026" title="สถิติช้างศึก" sub="การเรียกตัวนักฟุตบอลทีมชาติไทยชาย ชุดใหญ่ถึง U15 ปี 2025–2026 นับรวมชุดเก็บตัวและชุดแข่งขันจริง (1 ครั้งต่อ 1 รายชื่อในแต่ละประกาศ)">
         <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {[
             { k: "ชุดประกาศ", v: total.callups },
@@ -41,31 +39,7 @@ export default function StatsPage() {
         </dl>
       </CsPageHead>
 
-      <div className="mx-auto max-w-7xl space-y-24 px-4 sm:space-y-32 sm:px-6">
-        {/* ต้นสังกัด (วงแหวน) + สามอันดับแรก (แท่นรางวัล) */}
-        <section className="grid gap-16 lg:grid-cols-2 lg:gap-12">
-          <Rv v="left">
-            <CsTitle eyebrow="Where they play" title="ต้นสังกัดของผู้ถูกเรียก" />
-            <div className="mt-10">
-              <Donut
-                unit="ครั้ง"
-                parts={[
-                  { label: "สโมสรไทย", value: total.thai, color: "#D21F3C" },
-                  { label: "โรงเรียน", value: total.school, color: "#CDBB7E" },
-                  { label: "ต่างประเทศ", value: total.abroad, color: "#4F8DF5" },
-                  { label: "ไม่ระบุต้นสังกัด", value: total.entries - total.thai - total.school - total.abroad, color: "#64748B" },
-                ].filter((x) => x.value > 0)}
-              />
-            </div>
-          </Rv>
-          <Rv v="right">
-            <CsTitle eyebrow="Top Three" title="ติดทีมมากที่สุด" />
-            <div className="mt-10">
-              <Podium rows={CS_PLAYER_STATS.slice(0, 3).map((p) => ({ rank: p.rank, name: p.name, sub: p.club, value: p.total }))} />
-            </div>
-          </Rv>
-        </section>
-
+      <div className="mx-auto max-w-7xl space-y-24 px-4 sm:px-6">
         {/* รายรุ่น */}
         <section>
           <Reveal>
@@ -77,7 +51,7 @@ export default function StatsPage() {
               const body = (
                 <>
                   <div className="flex items-baseline justify-between gap-3">
-                    <p className={`${h} flex-none whitespace-nowrap text-3xl font-semibold uppercase`}>{r.level}</p>
+                    <p className={`${h} text-3xl font-semibold uppercase`}>{r.level}</p>
                     <p className="text-xs text-white/55">
                       {r.callups} ประกาศ · {r.players} คน · {r.clubs} สโมสร/โรงเรียน
                     </p>

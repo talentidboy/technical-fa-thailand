@@ -5,7 +5,6 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { display } from "@/components/typefaces/federation";
-import { Embers, Floodlights } from "./CsArt";
 import fx from "./cs.module.css";
 
 // ชิ้นส่วนที่ขยับได้ของหน้า "ช้างศึก" (ไม่ใช้ไลบรารีอนิเมชัน — CSS + IntersectionObserver + rAF)
@@ -127,10 +126,6 @@ export function HeroSlider({ slides, interval = 6500 }: { slides: HeroSlide[]; i
       ))}
       <div className="absolute inset-0 -z-10 bg-linear-to-r from-[#050E1A] via-[#050E1A]/75 to-[#050E1A]/10" />
       <div className="absolute inset-0 -z-10 bg-linear-to-t from-[#050E1A] via-transparent to-[#050E1A]/50" />
-      <Floodlights className="-z-10" />
-      <Embers className="-z-10" />
-      {/* แถบแดงเฉียงกวาดผ่านทุกครั้งที่เปลี่ยนข่าว */}
-      <span key={`slash-${i}`} aria-hidden className={`${fx.slash} pointer-events-none absolute inset-y-0 left-0 w-[16vw] bg-linear-to-r from-transparent via-[#D21F3C]/55 to-transparent`} />
 
       <div className="mx-auto flex min-h-[82svh] max-w-7xl flex-col justify-end px-4 pb-14 pt-32 sm:px-6 lg:min-h-svh lg:pb-20">
         <div key={i} className="max-w-2xl">
@@ -141,7 +136,7 @@ export function HeroSlider({ slides, interval = 6500 }: { slides: HeroSlide[]; i
             </span>
             {s.eyebrow} · {s.date}
           </p>
-          <h2 className={`${h} ${fx.unmask} mt-6 line-clamp-4 text-[1.4rem] font-semibold leading-[1.6] sm:line-clamp-3 sm:text-3xl sm:leading-[1.6] lg:text-[2.1rem] lg:leading-[1.6]`} style={{ animationDelay: "90ms" }}>
+          <h2 className={`${h} ${fx.rise} mt-6 line-clamp-4 text-[1.4rem] font-semibold leading-[1.6] sm:line-clamp-3 sm:text-3xl sm:leading-[1.6] lg:text-[2.1rem] lg:leading-[1.6]`} style={{ animationDelay: "90ms" }}>
             {s.title}
           </h2>
           <Link href={s.href} className={`${fx.rise} mt-10 inline-flex min-h-12 items-center gap-2 rounded-full bg-[#D21F3C] px-7 text-sm font-semibold text-white shadow-[0_16px_40px_-14px_rgb(210_31_60/0.9)] transition-colors hover:bg-[#B5172F]`} style={{ animationDelay: "180ms" }}>
@@ -172,10 +167,6 @@ export function HeroSlider({ slides, interval = 6500 }: { slides: HeroSlide[]; i
                 </li>
               ))}
             </ol>
-            <p aria-hidden className={`${h} ml-5 hidden select-none items-baseline gap-2 font-semibold leading-none sm:flex`}>
-              <span key={i} className={`${fx.unmask} text-4xl`}>0{i + 1}</span>
-              <span className="text-lg text-white/40">/ 0{n}</span>
-            </p>
           </div>
         )}
       </div>

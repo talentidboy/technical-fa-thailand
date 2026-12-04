@@ -2,11 +2,10 @@ import Link from "next/link";
 import Image from "next/image";
 import { ChevronDown, Trophy } from "lucide-react";
 import { CountUp } from "@/components/changsuek/CsMotion";
-import { Embers, Floodlights, Marquee, PitchLines } from "@/components/changsuek/CsArt";
-import { Crumbs, CsShell, h } from "@/components/changsuek/CsUi";
+import { Crumbs, CsShell, TeamTabs, h } from "@/components/changsuek/CsUi";
 import fx from "@/components/changsuek/cs.module.css";
 import { Rv, Split } from "@/components/fa-home/FaMotion";
-import { CS_COACHES, CS_UPDATED, type CsCoach } from "@/lib/changsuek";
+import { CS_COACHES, CS_TEAMS, CS_UPDATED, type CsCoach } from "@/lib/changsuek";
 import { faMeta } from "@/lib/fa-home";
 
 export const metadata = faMeta({
@@ -111,18 +110,11 @@ export default function CoachesPage() {
     <CsShell>
       {/* ===== โค้ชคนปัจจุบัน ===== */}
       <section className="relative isolate overflow-hidden pb-16 pt-24 sm:pb-24">
-        <div aria-hidden className="absolute inset-0 -z-20 bg-[radial-gradient(110%_80%_at_20%_0%,#1b4178_0%,#050E1A_70%)] [mask-image:linear-gradient(to_bottom,black_70%,transparent)]">
-          <PitchLines className="absolute inset-x-0 bottom-0 h-[80%] w-full text-white/[0.1] [transform:perspective(900px)_rotateX(50deg)_scale(1.3)]" />
-          <Floodlights />
-          <Embers count={14} />
-        </div>
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <Crumbs items={[{ href: "/", label: "หน้าแรก" }, { href: "/chang-suek", label: "ช้างศึก" }, { label: "ทำเนียบโค้ช" }]} />
           <div className="mt-10 grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-14">
             <div className="relative mx-auto w-full max-w-sm lg:col-span-5 lg:max-w-none">
-              <span aria-hidden className="absolute -inset-8 -z-10 rounded-[3rem] bg-[radial-gradient(closest-side,rgb(210_31_60/0.45),transparent)]" />
-              <span aria-hidden className="absolute inset-0 -z-10 translate-x-3 translate-y-3 -rotate-3 rounded-[2.25rem] bg-[#D21F3C] sm:translate-x-5 sm:translate-y-5" />
-              <span aria-hidden className="absolute inset-0 -z-10 -translate-x-3 -translate-y-3 rotate-2 rounded-[2.25rem] border border-[#CDBB7E]/60 sm:-translate-x-5 sm:-translate-y-5" />
+              <span aria-hidden className="absolute -inset-6 -z-10 rounded-[3rem] bg-[radial-gradient(closest-side,rgb(210_31_60/0.45),transparent)]" />
               <div className={`${fx.rise} group relative aspect-4/5 overflow-hidden rounded-[2.25rem] bg-linear-to-b from-[#12294A] to-[#0A1829] ring-1 ring-white/15`}>
                 {now.photo && <Image src={now.photo.src} alt={now.name} fill priority sizes="(min-width: 1024px) 30rem, 24rem" className={`object-cover object-top ${fx.kenburns}`} />}
               </div>
@@ -140,11 +132,11 @@ export default function CoachesPage() {
                 คนปัจจุบัน · ยุคที่ {CS_COACHES.length}
               </p>
               <h1 className={`${h} mt-4 text-5xl font-semibold uppercase leading-snug sm:text-7xl`}>
-                <span className={`${fx.unmask} block`} style={{ animationDelay: "80ms" }}>
+                <span className={`${fx.rise} block`} style={{ animationDelay: "80ms" }}>
                   {now.name.split(" ")[0]}
                 </span>
-                <span className={`${fx.unmask} block`} style={{ animationDelay: "180ms" }}>
-                  <span className={fx.gold}>{now.name.split(" ").slice(1).join(" ")}</span>
+                <span className={`${fx.rise} block text-[#D21F3C]`} style={{ animationDelay: "160ms" }}>
+                  {now.name.split(" ").slice(1).join(" ")}
                 </span>
               </h1>
               <p className={`${fx.rise} mt-4 text-white/65`} style={{ animationDelay: "220ms" }}>
@@ -187,8 +179,6 @@ export default function CoachesPage() {
         </div>
       </section>
 
-      <Marquee className="mb-20 -rotate-1" words={["HEAD COACHES", "SINCE 1956", "CHANGSUEK", "WAR ELEPHANTS"]} />
-
       <div className="mx-auto max-w-7xl space-y-20 px-4 sm:px-6">
         {/* ===== ตัวเลขรวม ===== */}
         <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-[1.75rem] bg-white/10 ring-1 ring-white/10 lg:grid-cols-4">
@@ -209,6 +199,8 @@ export default function CoachesPage() {
           ))}
         </dl>
 
+        <TeamTabs teams={CS_TEAMS} active="coaches" />
+
         {/* ===== ทุกยุค แยกตามทศวรรษ (ล่าสุดก่อน) ===== */}
         <div>
           <Split text="ทุกยุคของช้างศึก" className={`${h} text-4xl font-semibold uppercase leading-none sm:text-6xl`} />
@@ -217,20 +209,16 @@ export default function CoachesPage() {
         {decades.map((d) => {
           const list = eras.filter(({ c }) => Math.floor(startYear(c) / 10) * 10 === d).reverse();
           return (
-            <section key={d} className="relative grid gap-8 border-t border-white/10 pt-10 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-10 lg:pl-8">
-              {/* เส้นเวลา: ยืดตามการเลื่อน */}
-              <span aria-hidden className={`${fx.growY} absolute bottom-0 left-0 top-10 hidden w-1 rounded-full bg-linear-to-b from-[#D21F3C] via-[#CDBB7E] to-transparent lg:block`} />
+            <section key={d} className="grid gap-8 border-t border-white/10 pt-10 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-10">
               <div className="lg:sticky lg:top-28 lg:self-start">
                 <p className="text-sm font-semibold text-[#CDBB7E]">ทศวรรษ</p>
-                <p className={`${h} mt-1 text-5xl font-semibold leading-none lg:text-6xl`}>
-                  <span className={fx.gold}>{d}</span>
-                </p>
+                <p className={`${h} mt-1 text-5xl font-semibold leading-none lg:text-6xl`}>{d}</p>
                 <p className="mt-2 text-sm text-white/55">{list.length} ยุค</p>
                               </div>
               <ul className="grid grid-cols-2 items-start gap-x-4 gap-y-10 sm:grid-cols-3 sm:gap-x-6 sm:gap-y-12 xl:grid-cols-4">
                 {list.map(({ c, era }, k) => (
                   <li key={c.name + c.period}>
-                    <Rv v={k % 2 ? "scale" : "up"} delay={(k % 4) * 90}>
+                    <Rv delay={(k % 4) * 90}>
                       <CoachCard c={c} era={era} />
                     </Rv>
                   </li>

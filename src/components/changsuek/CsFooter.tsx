@@ -5,7 +5,6 @@ import { display } from "@/components/typefaces/federation";
 import { CS_TEAMS, CS_UPDATED } from "@/lib/changsuek";
 import { THAI_LEAGUE_URL } from "@/lib/fa-home";
 import { OfficialPartners } from "@/components/OfficialPartners";
-import { Marquee } from "./CsArt";
 
 const h = display.className;
 const GROUPS = ["ฟุตบอลชาย", "ฟุตบอลหญิง", "ฟุตซอล", "ฟุตบอลชายหาด"];
@@ -15,7 +14,6 @@ export function CsFooter() {
   return (
     <footer className="relative isolate mt-24 overflow-hidden bg-[#030912] text-white/65">
       <OfficialPartners />
-      <Marquee tone="line" words={["CHANGSUEK", "WAR ELEPHANTS", "THAILAND NATIONAL TEAMS", "SINCE 1916"]} className="border-t-0" />
       <span aria-hidden className="absolute -right-40 top-20 -z-10 h-96 w-96 rounded-full bg-[#D21F3C]/15 blur-3xl" />
 
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 text-sm sm:px-6 lg:grid-cols-12">

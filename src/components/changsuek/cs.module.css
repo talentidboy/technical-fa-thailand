@@ -189,203 +189,16 @@
     transform: translateY(14px);
   }
 }
-
-.stripe {
-  animation: stripe 700ms cubic-bezier(0.7, 0, 0.2, 1) both;
+.wipe {
+  transform-origin: right;
+  animation: wipe 650ms cubic-bezier(0.7, 0, 0.2, 1) both;
 }
-@keyframes stripe {
+@keyframes wipe {
   from {
-    transform: translateX(0) skewX(-14deg);
+    transform: scaleX(1);
   }
   to {
-    transform: translateX(-165%) skewX(-14deg);
-  }
-}
-
-/* ===== กราฟิกสนามกีฬา ===== */
-
-/* เส้นสนามค่อยๆ ถูกวาด (ต้องใส่ pathLength={1} ที่รูปทรง SVG) */
-.draw > * {
-  stroke-dasharray: 1;
-  animation: draw 2200ms cubic-bezier(0.65, 0, 0.35, 1) both;
-}
-.draw > *:nth-child(2n) {
-  animation-delay: 250ms;
-}
-.draw > *:nth-child(3n) {
-  animation-delay: 500ms;
-}
-@keyframes draw {
-  from {
-    stroke-dashoffset: 1;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-/* ลำแสงไฟสนามส่ายช้าๆ */
-.beam {
-  transform-origin: 50% 0;
-  animation: beam 11s ease-in-out infinite alternate;
-}
-.beam:nth-child(2) {
-  animation-duration: 14s;
-  animation-direction: alternate-reverse;
-}
-@keyframes beam {
-  from {
-    transform: rotate(-9deg);
-  }
-  to {
-    transform: rotate(11deg);
-  }
-}
-
-/* ละอองแสงลอยขึ้น */
-.ember {
-  animation: ember linear infinite;
-  opacity: 0;
-}
-@keyframes ember {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, 0, 0);
-  }
-  15%,
-  70% {
-    opacity: 0.9;
-  }
-  100% {
-    opacity: 0;
-    transform: translate3d(28px, -220px, 0);
-  }
-}
-
-/* แถบตัวอักษรวิ่ง (วิ่งกลับทาง) */
-.marqueeRev {
-  animation: marquee 55s linear infinite reverse;
-}
-
-/* วงแหวนหมุนรอบตรา */
-.spin {
-  animation: spin 40s linear infinite;
-}
-.spinRev {
-  animation: spin 26s linear infinite reverse;
-}
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-/* หัวเรื่องเปิดตัว: กวาดจากล่างขึ้นบน (เผื่อสระบน-ล่างของภาษาไทยด้วย inset ติดลบ) */
-.unmask {
-  animation: unmask 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-@keyframes unmask {
-  from {
-    clip-path: inset(100% -5% -35% -5%);
-    transform: translateY(40%);
-  }
-  to {
-    clip-path: inset(-35% -5% -35% -5%);
-    transform: translateY(0);
-  }
-}
-
-/* ตัวอักษรไล่แสงทองวิ่งผ่าน */
-.gold {
-  background: linear-gradient(100deg, #b79f5a 0%, #f4e7b5 22%, #cdbb7e 40%, #8f7a37 60%, #f4e7b5 80%, #b79f5a 100%);
-  background-size: 220% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: gold 7s linear infinite;
-}
-@keyframes gold {
-  to {
-    background-position: -220% 0;
-  }
-}
-
-/* ตัวอักษรเส้นขอบ */
-.outline {
-  color: transparent;
-  -webkit-text-stroke: 1.5px rgb(255 255 255 / 0.16);
-}
-
-/* แถบแดงเฉียงกวาดผ่านตอนเปลี่ยนสไลด์ */
-.slash {
-  animation: slash 1000ms cubic-bezier(0.7, 0, 0.2, 1) both;
-}
-@keyframes slash {
-  from {
-    transform: translateX(-40vw) skewX(-18deg);
-  }
-  to {
-    transform: translateX(130vw) skewX(-18deg);
-  }
-}
-
-/* นักเตะเดินเข้าแถว */
-.lineIn {
-  animation: lineIn 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-@keyframes lineIn {
-  from {
-    opacity: 0;
-    transform: translateY(60px);
-  }
-}
-
-/* เส้นใต้หัวข้อ: ขีดเฉียง 3 ขีดพุ่งเข้ามา */
-.dash {
-  transform: skewX(-24deg);
-  transform-origin: left;
-}
-@supports (animation-timeline: view()) {
-  .dash {
-    animation: dash linear both;
-    animation-timeline: view();
-    animation-range: entry 20% entry 160%;
-  }
-  .dash:nth-child(2) {
-    animation-range: entry 50% entry 190%;
-  }
-  .dash:nth-child(3) {
-    animation-range: entry 80% entry 220%;
-  }
-  .growY {
-    transform-origin: top;
-    animation: growY linear both;
-    animation-timeline: view();
-    animation-range: cover 5% cover 75%;
-  }
-  .growX {
-    transform-origin: left;
-    animation: progress linear both;
-    animation-timeline: view();
-    animation-range: entry 10% cover 45%;
-  }
-}
-@keyframes dash {
-  from {
-    opacity: 0;
-    transform: translateX(-40px) skewX(-24deg);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0) skewX(-24deg);
-  }
-}
-@keyframes growY {
-  from {
-    transform: scaleY(0);
-  }
-  to {
-    transform: scaleY(1);
+    transform: scaleX(0);
   }
 }
 
@@ -393,20 +206,7 @@
   .scrollProgress,
   .popIn,
   .pageIn,
-  .stripe,
-  .draw > *,
-  .beam,
-  .ember,
-  .marqueeRev,
-  .spin,
-  .spinRev,
-  .unmask,
-  .gold,
-  .slash,
-  .lineIn,
-  .dash,
-  .growY,
-  .growX,
+  .wipe,
   .kenburns,
   .rise,
   .slideInRight,
@@ -421,9 +221,7 @@
     animation: none !important;
   }
   .shine::after,
-  .stripe,
-  .slash,
-  .ember {
+  .wipe {
     display: none;
   }
 }

@@ -141,23 +141,20 @@ export function NewsBrowser({ items }: { items: CsNewsItem[] }) {
       />
       <div key={tag} className={`mt-10 ${fx.panelIn}`}>
         {lead && (
-          <Link href={`/chang-suek/news/${lead.id}`} className="group grid overflow-hidden rounded-[2rem] bg-linear-to-br from-[#122c52] to-[#0A1829] ring-1 ring-white/10 transition-[box-shadow] duration-500 hover:shadow-[0_40px_70px_-34px_rgb(210_31_60/0.85)] hover:ring-[#D21F3C]/70 lg:grid-cols-[3fr_2fr]">
-            <span className="relative block aspect-16/10 overflow-hidden lg:aspect-auto lg:min-h-[28rem]">
-              {lead.thumb && <Image src={lead.thumb} alt="" fill priority sizes="(min-width: 1024px) 48rem, 100vw" className={`object-cover transition-transform duration-1000 ${fx.ease} group-hover:scale-105`} />}
-            </span>
-            <span className="flex flex-col justify-center p-6 sm:p-10">
-              <span className="flex items-center gap-2 text-xs font-semibold">
-                <span className="rounded-full bg-[#D21F3C] px-3 py-1">{lead.tag === "women" ? "ทีมชาติหญิง" : "ทีมชาติชาย"}</span>
-                <span className="text-[#CDBB7E]">{lead.date}</span>
-              </span>
-              <span className={`${h} mt-5 block text-xl font-semibold normal-case leading-relaxed sm:text-2xl`}>{lead.title}</span>
-              <span className="mt-7 inline-flex items-center gap-2 text-sm font-semibold">
-                อ่านข่าว <ArrowRight className={`h-4 w-4 transition-transform duration-300 ${fx.ease} group-hover:translate-x-1.5`} />
-              </span>
+          <Link href={`/chang-suek/news/${lead.id}`} className="group relative isolate flex min-h-[26rem] flex-col justify-end overflow-hidden rounded-[2rem] p-6 sm:min-h-[32rem] sm:p-10">
+            {lead.thumb && <Image src={lead.thumb} alt="" fill priority sizes="(min-width: 1280px) 80rem, 100vw" className={`-z-20 object-cover transition-transform duration-700 ${fx.ease} group-hover:scale-105`} />}
+            <div className="absolute inset-0 -z-10 bg-linear-to-t from-[#050E1A] via-[#050E1A]/55 to-transparent" />
+            <p className="flex items-center gap-2 text-xs font-semibold">
+              <span className="rounded-full bg-[#D21F3C] px-3 py-1">{lead.tag === "women" ? "ทีมชาติหญิง" : "ทีมชาติชาย"}</span>
+              <span className="text-[#CDBB7E]">{lead.date}</span>
+            </p>
+            <p className={`${h} mt-3 max-w-3xl text-3xl font-semibold leading-tight sm:text-5xl`}>{lead.title}</p>
+            <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold">
+              อ่านข่าว <ArrowRight className={`h-4 w-4 transition-transform duration-300 ${fx.ease} group-hover:translate-x-1.5`} />
             </span>
           </Link>
         )}
-        <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {rest.map((n, i) => (
             <li key={n.id} className={fx.cardIn} style={{ animationDelay: `${Math.min(i, 9) * 40}ms` }}>
               <Link href={`/chang-suek/news/${n.id}`} className="group block h-full overflow-hidden rounded-[1.5rem] bg-white/[0.04] ring-1 ring-white/[0.08] transition-colors hover:bg-white/[0.08]">
@@ -169,6 +166,76 @@ export function NewsBrowser({ items }: { items: CsNewsItem[] }) {
                   <span className="text-xs text-[#CDBB7E]">{n.date}</span>
                   <span className="mt-1 line-clamp-3 block font-semibold leading-snug">{n.title}</span>
                 </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+// ---------- เลือกทีม 2 ขั้น: เลือก "ชาย / หญิง" ก่อน แล้วค่อยเลือกชุด ----------
+export type CsPickTeam = { slug: string; short: string; group: string; coach: string | null; players: number };
+const isWomen = (t: CsPickTeam) => /หญิง/.test(t.group + t.short);
+const pickLabel = (s: string) => s.replace(/ชุดใหญ่(ชาย|หญิง)/, "ชุดใหญ่").replace(/^หญิง\s*/, "").replace(/ฟุตซอล(ชาย|หญิง)/, "ฟุตซอล").replace("ฟุตบอลชายหาด", "ชายหาด");
+const pickKind = (t: CsPickTeam) => (/ฟุตซอล/.test(t.group + t.short) ? "ฟุตซอล" : /ชายหาด/.test(t.group + t.short) ? "ฟุตบอลชายหาด" : "ฟุตบอล");
+
+export function TeamPicker({ teams, images }: { teams: CsPickTeam[]; images: { men: string | null; women: string | null } }) {
+  const [g, setG] = useState<"men" | "women">("men");
+  const list = teams.filter((t) => (g === "women" ? isWomen(t) : !isWomen(t)));
+  const step = (n: number, label: string) => (
+    <p className="flex items-center gap-3 text-sm font-semibold text-white/80">
+      <span className={`${h} flex h-8 w-8 items-center justify-center rounded-full bg-[#D21F3C] text-sm font-semibold`}>{n}</span>
+      {label}
+    </p>
+  );
+  return (
+    <div className="space-y-12">
+      <div>
+        {step(1, "เลือกประเภททีม")}
+        <div role="radiogroup" aria-label="ประเภททีม" className="mt-4 grid gap-3 sm:grid-cols-2 sm:gap-4">
+          {(["men", "women"] as const).map((k) => {
+            const on = g === k;
+            const n = teams.filter((t) => (k === "women" ? isWomen(t) : !isWomen(t))).length;
+            const img = images[k];
+            return (
+              <button
+                key={k}
+                type="button"
+                role="radio"
+                aria-checked={on}
+                onClick={() => setG(k)}
+                className={`group relative isolate flex min-h-40 items-end overflow-hidden rounded-[1.75rem] p-6 text-left transition-[box-shadow,opacity] duration-300 sm:min-h-52 sm:p-8 ${on ? "ring-2 ring-[#D21F3C] shadow-[0_30px_60px_-30px_rgb(210_31_60/0.7)]" : "opacity-75 ring-1 ring-white/10 hover:opacity-100"}`}
+              >
+                {img && <Image src={img} alt="" fill sizes="(min-width: 640px) 40rem, 100vw" className={`-z-20 object-cover transition-transform duration-700 ${fx.ease} ${on ? "scale-105" : ""}`} />}
+                <div className="absolute inset-0 -z-10 bg-linear-to-t from-[#050E1A] via-[#050E1A]/60 to-[#050E1A]/20" />
+                <span className="flex w-full items-end justify-between gap-4">
+                  <span>
+                    <span className={`${h} block text-3xl font-semibold uppercase leading-snug sm:text-4xl`}>{k === "men" ? "ทีมชาติชาย" : "ทีมชาติหญิง"}</span>
+                    <span className="mt-2 block text-sm text-white/70">{n} ชุด</span>
+                  </span>
+                  <span className={`flex h-10 w-10 flex-none items-center justify-center rounded-full transition-colors ${on ? "bg-[#D21F3C]" : "bg-white/10 ring-1 ring-white/20"}`}>
+                    <ArrowRight className={`h-5 w-5 transition-transform duration-300 ${fx.ease} ${on ? "rotate-90" : ""}`} />
+                  </span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      <div>
+        {step(2, `เลือกชุด · ${g === "men" ? "ทีมชาติชาย" : "ทีมชาติหญิง"}`)}
+        <ul key={g} className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+          {list.map((t, i) => (
+            <li key={t.slug} className={fx.cardIn} style={{ animationDelay: `${i * 40}ms` }}>
+              <Link href={`/chang-suek/${t.slug}`} className={`${fx.shine} group relative flex h-full min-h-40 flex-col justify-between gap-4 overflow-hidden rounded-[1.5rem] bg-linear-to-br from-[#12294A] to-[#0A1829] p-5 ring-1 ring-white/10 transition-[box-shadow] duration-300 hover:ring-[#D21F3C]/60`}>
+                <span className="text-[11px] font-semibold uppercase tracking-wide text-[#CDBB7E]">{pickKind(t)}</span>
+                <span>
+                  <span className={`${h} block text-2xl font-semibold uppercase leading-snug`}>{pickLabel(t.short)}</span>
+                  <span className="mt-2 block truncate text-xs text-white/55">{t.coach ?? (t.players ? `${t.players} นักเตะ` : "ข้อมูลทีม")}</span>
+                </span>
+                <ArrowRight className={`absolute right-4 top-4 h-5 w-5 text-white/40 transition-[transform,color] duration-300 ${fx.ease} group-hover:translate-x-1 group-hover:text-white`} />
               </Link>
             </li>
           ))}
