@@ -5,6 +5,7 @@ import { display } from "@/components/typefaces/federation";
 import type { CsFixture, CsPerson, CsPlayer, CsTeam } from "@/lib/changsuek";
 import fx from "./cs.module.css";
 import { PlayerPop } from "./PlayerPop";
+import { thaiTrack } from "@/lib/thai-tracking";
 
 // ชิ้นส่วนหน้า "ช้างศึก" — โทนมืดแบบเว็บสโมสร: พื้นกรมท่าเกือบดำ · แดงจากตราช้างศึก · ทอง · ตัวหนาเอียงตัวพิมพ์ใหญ่ · เลขเสื้อตัวโต
 export const h = display.className;
@@ -46,7 +47,7 @@ export function CsTitle({ eyebrow, title, ghost, action }: { eyebrow: string; ti
         </span>
       )}
       <div className="relative">
-        <p className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.2em] text-[#CDBB7E]">
+        <p className={`flex items-center gap-3 text-xs font-semibold uppercase ${thaiTrack(eyebrow, "tracking-[0.2em]")} text-[#CDBB7E]`}>
           <span aria-hidden className="h-4 w-1 rounded-full bg-[#D21F3C]" />
           {eyebrow}
         </p>
@@ -210,7 +211,7 @@ export function PlayerCard({ p, sizes = "(min-width: 1024px) 16rem, 45vw" }: { p
         )}
       </div>
       <div className="relative z-30 px-4 pb-4">
-        <p className="text-[11px] font-semibold uppercase tracking-wider text-[#CDBB7E]">{p.pos ? POS_LABEL[p.pos] : "ไม่ระบุตำแหน่ง"}</p>
+        <p className="text-[11px] font-semibold uppercase tracking-wide text-[#CDBB7E]">{p.pos ? POS_LABEL[p.pos] : "ไม่ระบุตำแหน่ง"}</p>
         <p className={`${h} mt-0.5 text-lg font-bold uppercase italic leading-snug`}>{p.name}</p>
         {p.club && <p className="mt-0.5 line-clamp-1 text-xs text-white/55">{p.club}</p>}
       </div>

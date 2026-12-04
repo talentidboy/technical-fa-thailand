@@ -136,7 +136,7 @@ export function MatchSpotlight({
 
         {mode === "upcoming" && match.matchDate && serverNow != null && (
           <div className="mt-8">
-            <p className="mb-3 text-center text-xs font-bold uppercase tracking-widest text-g15-600">
+            <p className="mb-3 text-center text-xs font-bold uppercase tracking-wide text-g15-600">
               เริ่มเตะใน / Kick-off in
             </p>
             <Countdown target={match.matchDate.toISOString()} serverNow={serverNow} />

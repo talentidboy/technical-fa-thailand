@@ -23,6 +23,7 @@ import { applyToSession } from "./courses/actions";
 import { cancelRenewalRequest } from "./renewal-actions";
 import { RenewalRequestForm } from "@/components/renewal/RenewalRequestForm";
 import { canRequestRenewal, currentLicenseRecords, daysUntil } from "@/lib/license/renewal";
+import { thaiTrack } from "@/lib/thai-tracking";
 import {
   Mail,
   Phone,
@@ -603,7 +604,7 @@ export default async function CoachHomePage({
                     </span>
                     <div className="relative flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/60">{labelFor(RECORD_TYPES, record.recordType)}</p>
+                        <p className={`text-[10px] font-bold uppercase ${thaiTrack(labelFor(RECORD_TYPES, record.recordType), "tracking-[0.2em]")} text-white/60`}>{labelFor(RECORD_TYPES, record.recordType)}</p>
                         <p className="mt-0.5 font-bold">ใบอนุญาตระดับ {labelFor(LICENSE_TYPES, record.licenseType)}</p>
                       </div>
                       <span className={`flex-none rounded-full px-2.5 py-1 text-xs font-semibold ${style.className}`}>{style.label}</span>

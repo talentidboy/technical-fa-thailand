@@ -130,7 +130,7 @@ export function KnockoutBracket({ ties }: { ties: BracketTie[] }) {
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_3.5rem_minmax(0,1.15fr)] lg:gap-0">
         {/* รอบรองชนะเลิศ */}
         <div className="flex flex-col gap-5">
-          <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-g15-600">
+          <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-g15-600">
             <Swords className="h-3.5 w-3.5" />
             รอบรองชนะเลิศ / Semi-finals
           </p>
@@ -157,7 +157,7 @@ export function KnockoutBracket({ ties }: { ties: BracketTie[] }) {
                 <Trophy className="h-5.5 w-5.5 text-amber-950" />
                 <Sparkles className="animate-float-y absolute -right-2 -top-1 h-4 w-4 text-amber-400" />
               </span>
-              <p className="bg-linear-to-r from-amber-700 via-amber-400 to-amber-700 bg-clip-text text-xl font-black uppercase tracking-widest text-transparent">
+              <p className="bg-linear-to-r from-amber-700 via-amber-400 to-amber-700 bg-clip-text text-xl font-black uppercase tracking-wide text-transparent">
                 ชิงชนะเลิศ · Final
               </p>
             </div>
@@ -170,7 +170,7 @@ export function KnockoutBracket({ ties }: { ties: BracketTie[] }) {
                 <div className="relative flex items-center gap-3">
                   <Trophy className="h-7 w-7 flex-none" />
                   <div className="min-w-0">
-                    <p className="text-[11px] font-bold uppercase tracking-widest">แชมป์ประเทศไทย / Champion</p>
+                    <p className="text-[11px] font-bold uppercase tracking-wide">แชมป์ประเทศไทย / Champion</p>
                     <p className="truncate text-base font-black">{champion.name}</p>
                   </div>
                 </div>
@@ -182,7 +182,7 @@ export function KnockoutBracket({ ties }: { ties: BracketTie[] }) {
 
       {/* ชิงอันดับที่ 3 — แถวล่าง ใต้นัดชิง */}
       <div className="lg:ml-auto lg:w-[calc((100%-3.5rem)*1.15/2.15)]">
-        <p className="mb-3 flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-orange-800">
+        <p className="mb-3 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-orange-800">
           <Medal className="h-3.5 w-3.5" />
           ชิงอันดับที่ 3 / 3rd Place
         </p>

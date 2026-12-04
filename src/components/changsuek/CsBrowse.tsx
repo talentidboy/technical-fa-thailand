@@ -233,7 +233,7 @@ export function TeamPicker({ teams, images }: { teams: CsPickTeam[]; images: { m
                 <span aria-hidden className={`${h} pointer-events-none absolute -bottom-3 -right-1 select-none text-6xl font-extrabold uppercase italic leading-none text-white/[0.06] transition-transform duration-500 ${fx.ease} group-hover:-translate-x-2`}>
                   {pickLabel(t.short)}
                 </span>
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#CDBB7E]">{pickKind(t)}</span>
+                <span className="text-[11px] font-semibold uppercase tracking-wide text-[#CDBB7E]">{pickKind(t)}</span>
                 <span>
                   <span className={`${h} block text-3xl font-extrabold uppercase italic leading-none`}>{pickLabel(t.short)}</span>
                   <span className="mt-2 block truncate text-xs text-white/55">{t.coach ?? (t.players ? `${t.players} นักเตะ` : "ข้อมูลทีม")}</span>

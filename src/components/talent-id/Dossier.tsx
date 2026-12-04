@@ -5,6 +5,7 @@ import { Lock, Pencil } from "lucide-react";
 import { ATTRIBUTE_GROUPS, GENDERS, be, bibText, footLabel, fullName, posLabel, thDate } from "@/lib/talent-id/constants";
 import { averageGrade } from "@/lib/talent-id/data";
 import { EntryStatusPill, InfoLine, Pill, T, tf } from "./TidUi";
+import { thaiTrack } from "@/lib/thai-tracking";
 
 // แฟ้มนักกีฬา (PLAYER DOSSIER · ต้นแบบ v9) ใช้ทั้งฝั่งเจ้าหน้าที่และหน้าของนักกีฬา
 // staff  = เห็นค่าสเตตัส/เรดาร์/ดัชนีพัฒนาการ (เฉลี่ยจากสเกาต์) + เกรด ดาว บันทึก (ข้อมูลภายใน)
@@ -172,7 +173,7 @@ export async function Dossier({ p, entries, mode, editHref }: { p: Player; entri
         <div className="grid gap-3 md:grid-cols-3">
           {ATTRIBUTE_GROUPS.map((g) => (
             <section key={g.key} className="rounded-xl border border-[#343a3e] bg-[#1a1e20] p-[13px]">
-              <h4 className="mb-2.5 text-[11px] font-bold tracking-[0.09em] text-[#f2c62e]">{g.label}</h4>
+              <h4 className={`mb-2.5 text-[11px] font-bold ${thaiTrack(g.label, "tracking-[0.09em]")} text-[#f2c62e]`}>{g.label}</h4>
               {g.items.map(([k, en, th]) => (
                 <div key={k} title={th} className="flex justify-between gap-2 border-b border-[#2b3033] py-1.5 text-[11px] last:border-0">
                   <span>{en}</span>

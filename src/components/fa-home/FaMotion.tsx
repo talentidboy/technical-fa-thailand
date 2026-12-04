@@ -6,6 +6,7 @@ import Image from "next/image";
 import { ArrowLeft, ArrowRight, Pause, Play } from "lucide-react";
 import { display } from "@/components/typefaces/federation";
 import fx from "./fa.module.css";
+import { thaiTrack } from "@/lib/thai-tracking";
 
 // ชิ้นส่วนเคลื่อนไหวของหน้าแรก FA Thailand (ไม่ใช้ไลบรารีอนิเมชัน — CSS + IntersectionObserver + requestAnimationFrame)
 // ขยับเฉพาะ transform / opacity / clip-path · ทุกชิ้นหยุดนิ่งเมื่อเครื่องตั้ง "ลดการเคลื่อนไหว" (prefers-reduced-motion) และเนื้อหาแสดงครบ
@@ -110,7 +111,7 @@ export function Split({ text, as: Tag = "h2", className = "", delay = 0, stagger
 export function Kicker({ children, light = false }: { children: React.ReactNode; light?: boolean }) {
   const [ref, on] = useInView<HTMLParagraphElement>(0.5);
   return (
-    <p ref={ref} data-on={on || undefined} className={`${fx.kicker} flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.2em] ${light ? "text-[#E3C46B]" : "text-[#9B7F2E]"}`}>
+    <p ref={ref} data-on={on || undefined} className={`${fx.kicker} flex items-center gap-3 text-xs font-semibold uppercase ${thaiTrack(children, "tracking-[0.2em]")} ${light ? "text-[#E3C46B]" : "text-[#9B7F2E]"}`}>
       <span aria-hidden className={`${fx.kickerLine} h-0.5 w-10 flex-none rounded-full ${light ? "bg-[#E3C46B]" : "bg-[#C9A94E]"}`} />
       {children}
     </p>

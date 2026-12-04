@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Menu, X, type LucideIcon } from "lucide-react";
 import { talentFont } from "@/components/typefaces/talent";
 import "./tid-dark.css";
+import { thaiTrack } from "@/lib/thai-tracking";
 
 // โครงหน้าของ Talent ID (ต้นแบบ v9): แถบซ้าย 246px (แบรนด์ · กลุ่มเมนู · ท้ายแถบ) · แถบบน (เส้นทาง · ชื่อหน้า · เครื่องมือ) · เนื้อหา
 // ใช้ร่วมกันทั้งฝั่งเจ้าหน้าที่ (ADMIN WORKSPACE) · นักกีฬา (PLAYER PORTAL) · สเกาต์ (SCOUT WORKSPACE) · จอเล็กใช้ลิ้นชักเมนู
@@ -18,7 +19,7 @@ export function Shell({ sections, title, crumb = "TALENT IDENTIFICATION PLATFORM
     <nav className="text-sm">
       {sections.map((s) => (
         <div key={s.label}>
-          <p className="mb-[5px] mt-2 px-[11px] text-[10px] tracking-[0.15em] text-[#737d82]">{s.label}</p>
+          <p className={`mb-[5px] mt-2 px-[11px] text-[10px] ${thaiTrack(s.label, "tracking-[0.15em]")} text-[#737d82]`}>{s.label}</p>
           {s.items.map((i) => (
             <Link
               key={i.href}
@@ -57,7 +58,7 @@ export function Shell({ sections, title, crumb = "TALENT IDENTIFICATION PLATFORM
               <Menu className="h-5 w-5" />
             </button>
             <div className="min-w-0">
-              <p className="truncate text-[10px] tracking-[0.15em] text-[#9aa2a7]">{crumb}</p>
+              <p className={`truncate text-[10px] ${thaiTrack(crumb, "tracking-[0.15em]")} text-[#9aa2a7]`}>{crumb}</p>
               <h1 className="mt-0.5 truncate text-xl font-bold">{title}</h1>
             </div>
           </div>

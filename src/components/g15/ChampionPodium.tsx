@@ -54,7 +54,7 @@ export function ChampionPodium({
           <Trophy className="h-10 w-10 drop-shadow" />
           <TeamBadge team={champion} size="lg" />
           <p className="text-lg font-extrabold leading-tight sm:text-xl">{champion.name}</p>
-          <p className="text-xs font-bold uppercase tracking-widest">แชมป์ประเทศไทย / Champion</p>
+          <p className="text-xs font-bold uppercase tracking-wide">แชมป์ประเทศไทย / Champion</p>
         </Link>
         <div className="order-3">{place(third, 3)}</div>
       </div>

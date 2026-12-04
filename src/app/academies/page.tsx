@@ -352,7 +352,7 @@ export default async function AcademiesPage({
                       <span className="flex items-start gap-4">
                         <AcademyCrest name={a.nameEn} logoUrl={a.logoUrl} level={a.level} />
                         <span className="min-w-0 flex-1">
-                          <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em]" style={{ color: lv ? LEVEL_TEXT[lv] : "#94a3b8" }}>
+                          <span className={`flex items-center gap-1.5 text-[11px] font-bold uppercase ${lv ? "tracking-[0.14em]" : "tracking-wide"}`} style={{ color: lv ? LEVEL_TEXT[lv] : "#94a3b8" }}>
                             <span className="h-2.5 w-2.5 rounded-full" style={{ background: lv ? COIN[lv].face : "#cbd5e1" }} />
                             {lv ? `FAT ${LEVEL_META[lv].label}` : "รอระดับ"}
                           </span>

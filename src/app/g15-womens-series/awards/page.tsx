@@ -603,7 +603,7 @@ export default async function G15AwardsPage() {
                     </span>
                     {finalDone && (
                       <div className="mt-7 w-full border-t border-white/10 pt-6">
-                        <p className="text-[11px] font-bold uppercase tracking-widest text-white/45">นัดชิงชนะเลิศ · Final</p>
+                        <p className="text-[11px] font-bold uppercase tracking-wide text-white/45">นัดชิงชนะเลิศ · Final</p>
                         <div className="mt-3 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
                           <span className="flex min-w-0 items-center justify-end gap-2 text-right text-xs font-semibold text-white/75">
                             <span className="line-clamp-2">{final.homeTeam.name}</span>
@@ -628,7 +628,7 @@ export default async function G15AwardsPage() {
                 ) : (
                   <>
                     <div className="flex items-center justify-between gap-3">
-                      <span className="rounded-full bg-amber-400/15 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-amber-300 ring-1 ring-amber-300/30">
+                      <span className="rounded-full bg-amber-400/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-amber-300 ring-1 ring-amber-300/30">
                         Final · ชิงชนะเลิศ
                       </span>
                       {final?.matchDate && <span className="text-xs text-white/50">{formatMatchDateTime(final.matchDate)}</span>}
@@ -650,7 +650,7 @@ export default async function G15AwardsPage() {
                     )}
                     {finalUpcoming ? (
                       <div className="mt-7 border-t border-white/10 pt-6 text-center">
-                        <p className="mb-3 text-[11px] font-bold uppercase tracking-widest text-white/50">เริ่มใน / Kick-off in</p>
+                        <p className="mb-3 text-[11px] font-bold uppercase tracking-wide text-white/50">เริ่มใน / Kick-off in</p>
                         <Countdown target={final!.matchDate!.toISOString()} serverNow={now.getTime()} />
                       </div>
                     ) : null}

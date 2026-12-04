@@ -178,7 +178,7 @@ export function CsChrome({ teams, search }: { teams: CsNavTeam[]; search: CsSear
             <div className="grid grid-cols-4 gap-6">
               {GROUPS.map((g, gi) => (
                 <div key={g}>
-                  <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#CDBB7E]">
+                  <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wide text-[#CDBB7E]">
                     <span className="h-3 w-1 rounded-full bg-[#D21F3C]" />
                     {g}
                   </p>
@@ -227,7 +227,7 @@ export function CsChrome({ teams, search }: { teams: CsNavTeam[]; search: CsSear
               </li>
             ))}
           </ul>
-          <p className="mt-8 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#CDBB7E]">ทีมชาติทุกชุด</p>
+          <p className="mt-8 text-[11px] font-semibold uppercase tracking-wide text-[#CDBB7E]">ทีมชาติทุกชุด</p>
           <ul className="mt-3 grid grid-cols-2 gap-2">
             {teams.map((t, i) => (
               <li key={t.slug} className={`transition-[opacity,transform] duration-500 ${fx.ease} ${open === "menu" ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"}`} style={{ transitionDelay: open === "menu" ? `${300 + i * 25}ms` : "0ms" }}>

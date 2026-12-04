@@ -59,7 +59,7 @@ export default async function TeamPage({ params }: { params: Promise<{ team: str
           <Crumbs items={[{ href: "/", label: "หน้าแรก" }, { href: "/chang-suek", label: "ช้างศึก" }, { label: t.short }]} />
           <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-center">
             <div>
-              <p className={`${fx.rise} flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.25em] text-[#CDBB7E]`}>
+              <p className={`${fx.rise} flex items-center gap-3 text-xs font-semibold uppercase tracking-wide text-[#CDBB7E]`}>
                 <span aria-hidden className="h-4 w-1 rounded-full bg-[#D21F3C]" />
                 ช้างศึก · {t.group}
               </p>

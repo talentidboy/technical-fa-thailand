@@ -124,7 +124,7 @@ export function PenaltyShootout({
         {/* หัวข้อ */}
         <div className="flex flex-col items-center gap-1.5">
           {live && !st.winner ? (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-red-600 px-3 py-1 text-[11px] font-black uppercase tracking-wider text-white shadow-lg shadow-red-900/40">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-red-600 px-3 py-1 text-[11px] font-black uppercase tracking-wide text-white shadow-lg shadow-red-900/40">
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" />
               Live · กำลังดวลจุดโทษ
             </span>
@@ -179,7 +179,7 @@ export function PenaltyShootout({
             </div>
           ))}
           {st.suddenDeath && !st.winner && (
-            <p className="pt-1 text-center text-xs font-black uppercase tracking-wider text-amber-300">ซัดเดนเดธ · Sudden death</p>
+            <p className="pt-1 text-center text-xs font-black uppercase tracking-wide text-amber-300">ซัดเดนเดธ · Sudden death</p>
           )}
         </div>
 

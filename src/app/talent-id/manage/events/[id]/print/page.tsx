@@ -86,7 +86,7 @@ export default async function PrintPage({ params, searchParams }: { params: Prom
             <div className="grid grid-cols-2 gap-3">
               {entries.map((e) => (
                 <div key={e.id} className="break-inside-avoid rounded-lg border-2 border-dashed border-neutral-400 p-4">
-                  <p className={`${tf} text-[10px] font-bold tracking-[0.2em] text-neutral-500`}>TALENT ID · ใบแจ้งทีม</p>
+                  <p className={`${tf} text-[10px] font-bold tracking-wide text-neutral-500`}>TALENT ID · ใบแจ้งทีม</p>
                   <p className="mt-0.5 truncate text-[11px] text-neutral-600">{head}</p>
                   <p className="mt-2 text-base font-bold leading-tight">{fullName(e.player)}</p>
                   <p className="text-[11px] text-neutral-600">

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { talentFont } from "@/components/typefaces/talent";
 import { ENTRY_STATUS, EVENT_STATUS } from "@/lib/talent-id/constants";
+import { thaiTrack } from "@/lib/thai-tracking";
 
 // ชุดดีไซน์ของ Talent ID (ตามต้นแบบ v9): พื้นดำ #0d0f10 · การ์ด #171a1c · เส้น #343a3e · ตัวอักษร #f5f5f1 · ทอง #f2c62e
 export const tf = talentFont.className;
@@ -49,7 +50,7 @@ export function PageHead({ eyebrow, title, desc, action }: { eyebrow: string; ti
   return (
     <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
-        <p className="text-[10px] font-semibold tracking-[0.16em] text-[#f2c62e]">{eyebrow}</p>
+        <p className={`text-[10px] font-semibold ${thaiTrack(eyebrow, "tracking-[0.16em]")} text-[#f2c62e]`}>{eyebrow}</p>
         <h2 className="mt-[3px] text-[25px] font-bold leading-tight">{title}</h2>
         {desc && <p className="mt-[3px] text-sm text-[#9aa2a7]">{desc}</p>}
       </div>

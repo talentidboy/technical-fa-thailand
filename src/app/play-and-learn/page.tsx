@@ -515,7 +515,7 @@ export default async function PlayAndLearnPage() {
 
             {/* แถบเวลา 1 คาบ: หมุด 5 ช่วง + ลูกบอลกลิ้งไปตามแถบ (จอใหญ่) */}
             <div className="hidden md:block" aria-hidden>
-              <div className="mx-[10%] mb-12 flex justify-between text-[11px] font-bold uppercase tracking-widest text-purple-300">
+              <div className="mx-[10%] mb-12 flex justify-between text-[11px] font-bold uppercase tracking-wide text-purple-300">
                 <span>เริ่มคาบ</span>
                 <span>45 นาที</span>
               </div>
@@ -725,7 +725,7 @@ export default async function PlayAndLearnPage() {
       {/* พาร์ทเนอร์ */}
       {partners.length > 0 && (
         <section aria-label="พาร์ทเนอร์" className="mx-auto max-w-6xl px-6 pt-14">
-          <p className="mb-6 text-center text-xs font-bold uppercase tracking-widest text-purple-400">ร่วมสนับสนุนโดย</p>
+          <p className="mb-6 text-center text-xs font-bold uppercase tracking-wide text-purple-400">ร่วมสนับสนุนโดย</p>
           {partners.length >= 5 ? (
             <div className={`overflow-hidden ${styles.marqueeWrap}`}>
               <div className={`gap-4 ${styles.marquee}`}>

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { CREST, Crumbs, h } from "./CsUi";
 import fx from "./cs.module.css";
+import { thaiTrack } from "@/lib/thai-tracking";
 
 // หัวหน้าย่อยของช้างศึก (โปรแกรม-ผล · ข่าว · สถิติ): คำอังกฤษโปร่งตัวโตเลื่อนเข้า · ชื่อหน้าตัวหนาเอียง · ตราลอย
 export function CsPageHead({ crumb, eyebrow, title, ghost, sub, children }: { crumb: string; eyebrow: string; title: string; ghost: string; sub?: string; children?: React.ReactNode }) {
@@ -15,7 +16,7 @@ export function CsPageHead({ crumb, eyebrow, title, ghost, sub, children }: { cr
         <Crumbs items={[{ href: "/chang-suek", label: "ช้างศึก" }, { label: crumb }]} />
         <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
           <div>
-            <p className={`${fx.rise} flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.25em] text-[#CDBB7E]`}>
+            <p className={`${fx.rise} flex items-center gap-3 text-xs font-semibold uppercase ${thaiTrack(eyebrow, "tracking-[0.25em]")} text-[#CDBB7E]`}>
               <span aria-hidden className="h-4 w-1 rounded-full bg-[#D21F3C]" />
               {eyebrow}
             </p>

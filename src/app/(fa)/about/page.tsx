@@ -190,7 +190,7 @@ export default function AboutPage() {
                 <span aria-hidden className="pointer-events-none absolute inset-x-4 top-1/2 h-0.5 -translate-y-1/2 bg-white/25" />
                 <span aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white/25" />
                 <span aria-hidden className="pointer-events-none absolute bottom-4 left-1/2 h-14 w-40 -translate-x-1/2 rounded-t-xl border-2 border-b-0 border-white/25" />
-                <p className={`${h} relative text-center text-sm font-bold uppercase tracking-[0.2em] text-white/80`}>ทีมชาติสยามชุดแรก · 2458</p>
+                <p className={`${h} relative text-center text-sm font-bold uppercase tracking-wide text-white/80`}>ทีมชาติสยามชุดแรก · 2458</p>
                 <div className="relative mt-4 flex min-h-[26rem] flex-col justify-between gap-4 py-2">
                   {pitch.map((g, gi) => (
                     <div key={g.pos}>

@@ -421,7 +421,7 @@ export default async function G15MatchDetailPage({
 
           {showCountdown && (
             <div className="mx-auto mt-8 max-w-md rounded-2xl bg-white/10 px-4 py-5 ring-1 ring-white/15 backdrop-blur">
-              <p className="mb-3 text-center text-xs font-bold uppercase tracking-widest text-amber-300">เริ่มเตะใน / Kick-off in</p>
+              <p className="mb-3 text-center text-xs font-bold uppercase tracking-wide text-amber-300">เริ่มเตะใน / Kick-off in</p>
               <Countdown target={match.matchDate!.toISOString()} serverNow={now.getTime()} />
             </div>
           )}

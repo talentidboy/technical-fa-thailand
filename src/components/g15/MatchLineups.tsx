@@ -163,7 +163,7 @@ function TeamLineup({
         <>
           {starting.length > 0 && (
             <div className="px-2 py-3">
-              <p className="mb-1 px-2 text-[11px] font-bold uppercase tracking-widest text-slate-400">
+              <p className="mb-1 px-2 text-[11px] font-bold uppercase tracking-wide text-slate-400">
                 ตัวจริง <span className="font-medium">/ Starting XI</span>
               </p>
               <ul>{starting.map((l) => row(l, false))}</ul>
@@ -171,7 +171,7 @@ function TeamLineup({
           )}
           {bench.length > 0 && (
             <div className="border-t border-dashed border-slate-200 bg-slate-50/60 px-2 py-3">
-              <p className="mb-1 px-2 text-[11px] font-bold uppercase tracking-widest text-slate-400">
+              <p className="mb-1 px-2 text-[11px] font-bold uppercase tracking-wide text-slate-400">
                 ตัวสำรอง <span className="font-medium">/ Substitutes</span>
               </p>
               <ul>{bench.map((l) => row(l, true))}</ul>

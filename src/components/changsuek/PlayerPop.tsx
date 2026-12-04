@@ -85,7 +85,7 @@ export function PlayerPop({ p, sizes, age, posLabel, font }: { p: CsPlayer; size
         <div className="relative mt-3 flex items-start gap-3 px-1">
           {p.no && <span className={`${font} text-[2.4rem] font-extrabold italic leading-[0.85] tracking-tighter text-[#D21F3C]`}>{p.no}</span>}
           <div className="min-w-0">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#CDBB7E]">{posLabel}</p>
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-[#CDBB7E]">{posLabel}</p>
             <p className={`${font} text-lg font-bold uppercase italic leading-snug`}>{p.name}</p>
             {p.club && <p className="line-clamp-1 text-xs text-white/55">{p.club}</p>}
             {stats.length > 0 && <p className="mt-1 text-[11px] text-white/45">{stats.join(" · ")}</p>}
