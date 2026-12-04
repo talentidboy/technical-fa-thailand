@@ -130,6 +130,7 @@ export function proxy(request: NextRequest) {
     pathname === "/api/deploy-id" ||
     // งานอัตโนมัติรายวัน (ตรวจสิทธิ์ด้วย CRON_SECRET ในตัว route เอง)
     pathname === "/api/cron/daily" ||
+    pathname === "/api/cron/sync-matches" ||
     // สำหรับเครื่องมือค้นหา (ภาพตัวอย่างลิงก์ /og/*.jpg ผ่านกฎ "หมวดที่ไม่มีหน้า" ด้านล่าง)
     pathname === "/robots.txt" ||
     pathname === "/sitemap.xml" ||

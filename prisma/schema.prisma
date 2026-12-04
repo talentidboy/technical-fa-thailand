@@ -1059,3 +1059,41 @@ model TalentEventScout {
   @@id([eventId, scoutId])
   @@map("talent_event_scouts")
 }
+
+// ผลและโปรแกรมทีมชาติจาก API-Football (หน้า /chang-suek/match-center) — เขียนโดย /api/cron/sync-matches วันละครั้งเท่านั้น
+model NationalMatch {
+  fixtureId      BigInt   @id @map("fixture_id")
+  category       String // "men" | "women"
+  leagueName     String   @map("league_name") // ภาษาไทย
+  roundName      String   @map("round_name") // ภาษาไทย
+  matchDate      DateTime @map("match_date") @db.Timestamptz(6)
+  statusShort    String   @map("status_short")
+  homeTeamName   String   @map("home_team_name")
+  homeTeamLogo   String?  @map("home_team_logo")
+  homeGoals      Int?     @map("home_goals")
+  homeWinner     Boolean? @map("home_winner")
+  awayTeamName   String   @map("away_team_name")
+  awayTeamLogo   String?  @map("away_team_logo")
+  awayGoals      Int?     @map("away_goals")
+  awayWinner     Boolean? @map("away_winner")
+  aggregateScore String?  @map("aggregate_score") // รวมผลสองนัด เรียงตามเจ้าบ้าน - ทีมเยือนของนัดนี้
+  timeline       Json? // events[] ดิบจาก API
+  lineups        Json? // { lineups: [], players: [] }
+  statistics     Json? // statistics[] ดิบจาก API
+  isDetailSynced Boolean  @default(false) @map("is_detail_synced")
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  // ใช้จับคู่เหย้า-เยือน แยกฝั่งในไทม์ไลน์ และแสดงสนาม/ผู้ตัดสิน
+  homeTeamId     Int      @map("home_team_id")
+  awayTeamId     Int      @map("away_team_id")
+  leagueId       Int      @map("league_id")
+  season         Int
+  roundRaw       String   @map("round_raw")
+  venueName      String?  @map("venue_name")
+  venueCity      String?  @map("venue_city")
+  referee        String?
+  homePenalty    Int?     @map("home_penalty")
+  awayPenalty    Int?     @map("away_penalty")
+
+  @@index([category, matchDate])
+  @@map("national_matches")
+}

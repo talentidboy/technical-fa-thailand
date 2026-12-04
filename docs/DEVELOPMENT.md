@@ -66,3 +66,13 @@ npm run build      # build ให้ผ่านก่อน
 | ลิงก์ผิด (`/coaches/abc`) ขึ้น error | `parseId()` (`src/lib/route-id.ts`) → ตอบหน้า "ไม่พบ" |
 | ผู้ฝึกสอนต่างชาติชื่อว่างเปล่า | ใช้ `coachName()` (`src/lib/coach/name.ts`) ทุกที่ที่แสดงชื่อ |
 | build ล้มเพราะต่อฐานข้อมูลไม่ได้ชั่วคราว | หน้าที่อ่านฐานข้อมูลใช้ `await connection()` ไม่ prerender ตอน build |
+
+## ผลการแข่งขันทีมชาติ (API-Football) — `/chang-suek/match-center`
+
+- ตาราง `national_matches` (migration `20261205090000_national_matches`) · ตรรกะ `src/lib/match-center/` · หน้าจอ `src/components/match-center/`
+- Vercel Cron เรียก `/api/cron/sync-matches` ทุกวัน 20:00 UTC (03:00 น. ไทย) — ใช้ 4 คำขอ + รายละเอียดนัดที่จบแล้วไม่เกิน 6 นัดต่อรอบ
+- ตัวแปรสภาพแวดล้อม: `API_FOOTBALL_KEY` (จาก dashboard.api-football.com ไม่ใช่ RapidAPI) · `CRON_SECRET` (ตัวเดียวกับงานรายวัน) ·
+  `API_FOOTBALL_SEASON` (ไม่บังคับ เช่น `2024` ใช้ทดสอบกับคีย์ฟรีที่เรียกฤดูกาลปัจจุบันไม่ได้ — ลบออกเมื่อใช้แพ็กเกจเสียเงิน)
+- สั่งดึงเอง: `curl -H "Authorization: Bearer <CRON_SECRET>" https://<โดเมน>/api/cron/sync-matches`
+- รหัสทีมอยู่ที่ `THAI_TEAMS` ใน `src/lib/match-center/sync.ts` (ชาย 1564 · หญิง 1735 — ตรวจจาก /teams?search=thailand แล้ว) — ถ้ารหัสผิด ผล sync จะแจ้ง "ไม่ใช่ทีมชาติไทย"
+- ชื่อรายการ/รอบ/ประเทศภาษาไทยอยู่ที่ `src/lib/match-center/thai.ts` · ชื่อนักเตะ สนาม ผู้ตัดสิน แสดงตามที่ API ส่งมา (อังกฤษ)
