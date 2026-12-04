@@ -18,8 +18,8 @@ export default async function MyDossier() {
     return status ? [{ ...e, status, team: shown ? e.team : null, shirtNo: shown ? e.shirtNo : null, bib: shown ? e.bib : null }] : [];
   });
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-      <Link href="/talent-id/me" className="mb-4 inline-flex items-center gap-1.5 text-sm text-[#9aa2a7] hover:text-white">
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
+      <Link href="/talent-id/me" className="mb-5 inline-flex items-center gap-1.5 text-sm text-[#9aa2a7] transition-colors hover:text-white">
         <ArrowLeft className="h-4 w-4" /> หน้าของฉัน
       </Link>
       <Dossier p={player} entries={entries} />

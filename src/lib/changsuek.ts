@@ -1,7 +1,8 @@
 // ทีมชาติไทย "ช้างศึก" ทุกชุด — รายชื่อนักเตะชุดล่าสุด สตาฟ ตารางและผลการแข่งขัน ทำเนียบโค้ช (สร้างจากสคริปต์ · ข้อมูล ณ 3 ธ.ค. 2569)
 // แหล่งข้อมูล: Wikipedia ภาษาอังกฤษ/ไทย (CC BY-SA) + ข่าวทางการของสมาคมฯ · ภาพบุคคลเฉพาะภาพสัญญาอนุญาตเสรีจาก Wikimedia Commons (เครดิตอยู่ใน CS_CREDITS)
 // ภาพโค้ชที่สมาคมฯ ส่งมาเองอยู่ที่ public/changsuek/coaches/ (credit: null) · คนที่ยังไม่มีภาพ: วางไฟล์ภาพทางการที่ public/changsuek/people/ แล้วใส่ photo ให้คนนั้น
-export type CsPhoto = { src: string; credit: CsCredit | null };
+// cut = ภาพไดคัดพื้นโปร่ง (ภาพทางการจากสมาคมฯ) → การ์ดนักเตะแบบโผล่ออกนอกกรอบ
+export type CsPhoto = { src: string; credit: CsCredit | null; cut?: boolean; size?: [number, number] };
 export type CsCredit = {
   file: string;
   artist: string | null;
@@ -105,15 +106,7 @@ export const CS_TEAMS: CsTeam[] = [
         goals: 0,
         club: "ทรู แบงค็อก ยูไนเต็ด",
         captain: null,
-        photo: {
-          src: "/changsuek/people/patiwat-khammai.webp",
-          credit: {
-            file: "Patiwat Khammai with Thailand National Football Team in 2024.jpeg",
-            artist: "RuinDig/Yuki Uchida",
-            license: "CC BY 4.0",
-            page: "https://commons.wikimedia.org/wiki/File:Patiwat_Khammai_with_Thailand_National_Football_Team_in_2024.jpeg",
-          },
-        },
+        photo: { src: "/changsuek/squad/patiwat-khammai.webp", credit: null, cut: true, size: [350, 609] },
       },
       {
         no: "20",
@@ -125,15 +118,7 @@ export const CS_TEAMS: CsTeam[] = [
         goals: 0,
         club: "บีจี ปทุม ยูไนเต็ด",
         captain: null,
-        photo: {
-          src: "/changsuek/people/saranon-anuin.webp",
-          credit: {
-            file: "Saranon Anuin 20191401.jpg",
-            artist: "El Loko Foto",
-            license: "CC BY 4.0",
-            page: "https://commons.wikimedia.org/wiki/File:Saranon_Anuin_20191401.jpg",
-          },
-        },
+        photo: { src: "/changsuek/squad/saranon-anuin.webp", credit: null, cut: true, size: [418, 607] },
       },
       {
         no: "23",
@@ -145,7 +130,7 @@ export const CS_TEAMS: CsTeam[] = [
         goals: 0,
         club: "ปัตตานี เอฟซี",
         captain: null,
-        photo: null,
+        photo: { src: "/changsuek/squad/sorawat-phosaman.webp", credit: null, cut: true, size: [418, 602] },
       },
       {
         no: "2",
@@ -157,7 +142,7 @@ export const CS_TEAMS: CsTeam[] = [
         goals: 0,
         club: "ชลบุรี เอฟซี",
         captain: null,
-        photo: null,
+        photo: { src: "/changsuek/squad/nattapong-sayriya.webp", credit: null, cut: true, size: [347, 532] },
       },
       {
         no: "5",
@@ -169,15 +154,7 @@ export const CS_TEAMS: CsTeam[] = [
         goals: 0,
         club: "ทรู แบงค็อก ยูไนเต็ด",
         captain: null,
-        photo: {
-          src: "/changsuek/people/suphan-thongsong.webp",
-          credit: {
-            file: "Suphan Thongsong 20191401.jpg",
-            artist: "El Loko Foto",
-            license: "CC BY 4.0",
-            page: "https://commons.wikimedia.org/wiki/File:Suphan_Thongsong_20191401.jpg",
-          },
-        },
+        photo: { src: "/changsuek/squad/suphan-thongsong.webp", credit: null, cut: true, size: [376, 523] },
       },
       {
         no: "12",
@@ -189,15 +166,7 @@ export const CS_TEAMS: CsTeam[] = [
         goals: 2,
         club: "เอสวี เอลเวอร์สแบร์ก",
         captain: null,
-        photo: {
-          src: "/changsuek/people/nicholas-mickelson.webp",
-          credit: {
-            file: "Nicholas Mickelson in match with Japan in 2024.jpeg",
-            artist: "RuinDig/Yuki Uchida",
-            license: "CC BY 4.0",
-            page: "https://commons.wikimedia.org/wiki/File:Nicholas_Mickelson_in_match_with_Japan_in_2024.jpeg",
-          },
-        },
+        photo: { src: "/changsuek/squad/nicholas-mickelson.webp", credit: null, cut: true, size: [376, 557] },
       },
       {
         no: "13",
@@ -209,7 +178,7 @@ export const CS_TEAMS: CsTeam[] = [
         goals: 0,
         club: "พีที ประจวบ เอฟซี",
         captain: null,
-        photo: null,
+        photo: { src: "/changsuek/squad/oussama-thiangkham.webp", credit: null, cut: true, size: [376, 541] },
       },
       {
         no: "21",
@@ -221,15 +190,7 @@ export const CS_TEAMS: CsTeam[] = [
         goals: 3,
         club: "การท่าเรือ เอฟซี",
         captain: null,
-        photo: {
-          src: "/changsuek/people/suphanan-bureerat.webp",
-          credit: {
-            file: "Suphanan in 2024.jpeg",
-            artist: "RuinDig/Yuki Uchida",
-            license: "CC BY 4.0",
-            page: "https://commons.wikimedia.org/wiki/File:Suphanan_in_2024.jpeg",
-          },
-        },
+        photo: { src: "/changsuek/squad/suphanan-bureerat.webp", credit: null, cut: true, size: [371, 552] },
       },
       {
         no: null,
@@ -241,7 +202,7 @@ export const CS_TEAMS: CsTeam[] = [
         goals: null,
         club: "การท่าเรือ เอฟซี",
         captain: null,
-        photo: null,
+        photo: { src: "/changsuek/squad/manuel-tom-bihr.webp", credit: null, cut: true, size: [344, 518] },
       },
       {
         no: null,
@@ -253,7 +214,7 @@ export const CS_TEAMS: CsTeam[] = [
         goals: null,
         club: "ทรู แบงค็อก ยูไนเต็ด",
         captain: null,
-        photo: null,
+        photo: { src: "/changsuek/squad/james-beresford.webp", credit: null, cut: true, size: [376, 550] },
       },
       {
         no: "3",
@@ -265,15 +226,7 @@ export const CS_TEAMS: CsTeam[] = [
         goals: 9,
         club: "บุรีรัมย์ ยูไนเต็ด",
         captain: null,
-        photo: {
-          src: "/changsuek/people/theerathon-bunmathan.webp",
-          credit: {
-            file: "250930 FC 서울 vs 부리람 (Theerathon Bunmathan).jpg",
-            artist: "Explicit",
-            license: "CC BY-SA 4.0",
-            page: "https://commons.wikimedia.org/wiki/File:250930_FC_%EC%84%9C%EC%9A%B8_vs_%EB%B6%80%EB%A6%AC%EB%9E%8C_(Theerathon_Bunmathan).jpg",
-          },
-        },
+        photo: { src: "/changsuek/squad/theerathon-bunmathan.webp", credit: null, cut: true, size: [398, 634] },
       },
       {
         no: "6",
@@ -285,15 +238,7 @@ export const CS_TEAMS: CsTeam[] = [
         goals: 9,
         club: "บีจี ปทุม ยูไนเต็ด",
         captain: null,
-        photo: {
-          src: "/changsuek/people/sarach-yooyen.webp",
-          credit: {
-            file: "Sarach Yooyen in 2024.jpeg",
-            artist: "RuinDig/Yuki Uchida",
-            license: "CC BY 4.0",
-            page: "https://commons.wikimedia.org/wiki/File:Sarach_Yooyen_in_2024.jpeg",
-          },
-        },
+        photo: { src: "/changsuek/squad/sarach-yooyen.webp", credit: null, cut: true, size: [412, 618] },
       },
       {
         no: "7",
@@ -305,15 +250,7 @@ export const CS_TEAMS: CsTeam[] = [
         goals: 12,
         club: "ฮอกไกโด คอนซาโดเล่ ซัปโปโร",
         captain: null,
-        photo: {
-          src: "/changsuek/people/supachok-sarachat.webp",
-          credit: {
-            file: "Supachok.jpg",
-            artist: "ブルキン",
-            license: "CC BY-SA 4.0",
-            page: "https://commons.wikimedia.org/wiki/File:Supachok.jpg",
-          },
-        },
+        photo: { src: "/changsuek/squad/supachok-sarachat.webp", credit: null, cut: true, size: [423, 634] },
       },
       {
         no: "10",
@@ -325,15 +262,7 @@ export const CS_TEAMS: CsTeam[] = [
         goals: 15,
         club: "แอร์เบ โอมิยะ อาร์ดิจา",
         captain: null,
-        photo: {
-          src: "/changsuek/people/suphanat-mueanta.webp",
-          credit: {
-            file: "Suphanat 2025.png",
-            artist: "BURIRAM UNITED",
-            license: "CC BY-SA 3.0",
-            page: "https://commons.wikimedia.org/wiki/File:Suphanat_2025.png",
-          },
-        },
+        photo: { src: "/changsuek/squad/suphanat-mueanta.webp", credit: null, cut: true, size: [412, 602] },
       },
       {
         no: "11",
@@ -345,15 +274,7 @@ export const CS_TEAMS: CsTeam[] = [
         goals: 1,
         club: "บุรีรัมย์ ยูไนเต็ด",
         captain: null,
-        photo: {
-          src: "/changsuek/people/anan-yodsangwal.webp",
-          credit: {
-            file: "WarriorAnuntachokYodsangwalNo66Nov13.jpg",
-            artist: "Lady.Melon",
-            license: "CC0",
-            page: "https://commons.wikimedia.org/wiki/File:WarriorAnuntachokYodsangwalNo66Nov13.jpg",
-          },
-        },
+        photo: { src: "/changsuek/squad/anan-yodsangwal.webp", credit: null, cut: true, size: [422, 618] },
       },
       {
         no: "14",
@@ -365,7 +286,7 @@ export const CS_TEAMS: CsTeam[] = [
         goals: 3,
         club: "ทรู แบงค็อก ยูไนเต็ด",
         captain: null,
-        photo: null,
+        photo: { src: "/changsuek/squad/kakana-khamyok.webp", credit: null, cut: true, size: [423, 625] },
       },
       {
         no: "18",
@@ -377,15 +298,7 @@ export const CS_TEAMS: CsTeam[] = [
         goals: 0,
         club: "ทรู แบงค็อก ยูไนเต็ด",
         captain: null,
-        photo: {
-          src: "/changsuek/people/weerathep-pomphan.webp",
-          credit: {
-            file: "Weerathep Pomphan in 2024.jpeg",
-            artist: "RuinDig/Yuki Uchida",
-            license: "CC BY 4.0",
-            page: "https://commons.wikimedia.org/wiki/File:Weerathep_Pomphan_in_2024.jpeg",
-          },
-        },
+        photo: { src: "/changsuek/squad/weerathep-pomphan.webp", credit: null, cut: true, size: [423, 609] },
       },
       {
         no: "19",
@@ -397,7 +310,7 @@ export const CS_TEAMS: CsTeam[] = [
         goals: 0,
         club: "ฮอกไกโด คอนซาโดเล่ ซัปโปโร",
         captain: null,
-        photo: null,
+        photo: { src: "/changsuek/squad/teerapat-pruetong.webp", credit: null, cut: true, size: [423, 612] },
       },
       {
         no: "22",
@@ -409,7 +322,7 @@ export const CS_TEAMS: CsTeam[] = [
         goals: 8,
         club: "การท่าเรือ เอฟซี",
         captain: null,
-        photo: null,
+        photo: { src: "/changsuek/squad/seksan-ratree.webp", credit: null, cut: true, size: [374, 621] },
       },
       {
         no: null,
@@ -421,7 +334,7 @@ export const CS_TEAMS: CsTeam[] = [
         goals: null,
         club: "ราชบุรี เอฟซี",
         captain: null,
-        photo: null,
+        photo: { src: "/changsuek/squad/thanawat-suengchitthawon.webp", credit: null, cut: true, size: [367, 601] },
       },
       {
         no: null,
@@ -433,7 +346,7 @@ export const CS_TEAMS: CsTeam[] = [
         goals: null,
         club: "บุรีรัมย์ ยูไนเต็ด",
         captain: null,
-        photo: null,
+        photo: { src: "/changsuek/squad/iklas-sanron.webp", credit: null, cut: true, size: [403, 608] },
       },
       {
         no: "9",
@@ -445,7 +358,7 @@ export const CS_TEAMS: CsTeam[] = [
         goals: 6,
         club: "ชลบุรี เอฟซี",
         captain: null,
-        photo: null,
+        photo: { src: "/changsuek/squad/yotsakorn-burapha.webp", credit: null, cut: true, size: [413, 613] },
       },
       {
         no: null,
@@ -457,7 +370,7 @@ export const CS_TEAMS: CsTeam[] = [
         goals: null,
         club: "การท่าเรือ เอฟซี",
         captain: null,
-        photo: null,
+        photo: { src: "/changsuek/squad/jude-soonsup-bell.webp", credit: null, cut: true, size: [391, 617] },
       },
     ],
     callups: [
@@ -12515,83 +12428,6 @@ export const CS_COACHES: CsCoach[] = [
 ];
 
 export const CS_CREDITS: (CsCredit & { src: string })[] = [
-  {
-    src: "/changsuek/people/patiwat-khammai.webp",
-    file: "Patiwat Khammai with Thailand National Football Team in 2024.jpeg",
-    artist: "RuinDig/Yuki Uchida",
-    license: "CC BY 4.0",
-    page: "https://commons.wikimedia.org/wiki/File:Patiwat_Khammai_with_Thailand_National_Football_Team_in_2024.jpeg",
-  },
-  {
-    src: "/changsuek/people/saranon-anuin.webp",
-    file: "Saranon Anuin 20191401.jpg",
-    artist: "El Loko Foto",
-    license: "CC BY 4.0",
-    page: "https://commons.wikimedia.org/wiki/File:Saranon_Anuin_20191401.jpg",
-  },
-  {
-    src: "/changsuek/people/suphanan-bureerat.webp",
-    file: "Suphanan in 2024.jpeg",
-    artist: "RuinDig/Yuki Uchida",
-    license: "CC BY 4.0",
-    page: "https://commons.wikimedia.org/wiki/File:Suphanan_in_2024.jpeg",
-  },
-  {
-    src: "/changsuek/people/nicholas-mickelson.webp",
-    file: "Nicholas Mickelson in match with Japan in 2024.jpeg",
-    artist: "RuinDig/Yuki Uchida",
-    license: "CC BY 4.0",
-    page: "https://commons.wikimedia.org/wiki/File:Nicholas_Mickelson_in_match_with_Japan_in_2024.jpeg",
-  },
-  {
-    src: "/changsuek/people/suphan-thongsong.webp",
-    file: "Suphan Thongsong 20191401.jpg",
-    artist: "El Loko Foto",
-    license: "CC BY 4.0",
-    page: "https://commons.wikimedia.org/wiki/File:Suphan_Thongsong_20191401.jpg",
-  },
-  {
-    src: "/changsuek/people/theerathon-bunmathan.webp",
-    file: "250930 FC 서울 vs 부리람 (Theerathon Bunmathan).jpg",
-    artist: "Explicit",
-    license: "CC BY-SA 4.0",
-    page: "https://commons.wikimedia.org/wiki/File:250930_FC_%EC%84%9C%EC%9A%B8_vs_%EB%B6%80%EB%A6%AC%EB%9E%8C_(Theerathon_Bunmathan).jpg",
-  },
-  {
-    src: "/changsuek/people/sarach-yooyen.webp",
-    file: "Sarach Yooyen in 2024.jpeg",
-    artist: "RuinDig/Yuki Uchida",
-    license: "CC BY 4.0",
-    page: "https://commons.wikimedia.org/wiki/File:Sarach_Yooyen_in_2024.jpeg",
-  },
-  {
-    src: "/changsuek/people/supachok-sarachat.webp",
-    file: "Supachok.jpg",
-    artist: "ブルキン",
-    license: "CC BY-SA 4.0",
-    page: "https://commons.wikimedia.org/wiki/File:Supachok.jpg",
-  },
-  {
-    src: "/changsuek/people/weerathep-pomphan.webp",
-    file: "Weerathep Pomphan in 2024.jpeg",
-    artist: "RuinDig/Yuki Uchida",
-    license: "CC BY 4.0",
-    page: "https://commons.wikimedia.org/wiki/File:Weerathep_Pomphan_in_2024.jpeg",
-  },
-  {
-    src: "/changsuek/people/anan-yodsangwal.webp",
-    file: "WarriorAnuntachokYodsangwalNo66Nov13.jpg",
-    artist: "Lady.Melon",
-    license: "CC0",
-    page: "https://commons.wikimedia.org/wiki/File:WarriorAnuntachokYodsangwalNo66Nov13.jpg",
-  },
-  {
-    src: "/changsuek/people/suphanat-mueanta.webp",
-    file: "Suphanat 2025.png",
-    artist: "BURIRAM UNITED",
-    license: "CC BY-SA 3.0",
-    page: "https://commons.wikimedia.org/wiki/File:Suphanat_2025.png",
-  },
   {
     src: "/changsuek/people/taneekarn-dangda.webp",
     file: "Taneekarn Dangda 7.jpg",

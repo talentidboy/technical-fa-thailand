@@ -7,7 +7,18 @@ module.exports = {
   async run(ctx) {
     const { check, sql, BASE } = ctx;
     const one = async (q, p) => (await sql(q, p))[0];
-    const shot = (p, name) => p.screenshot({ path: path.join(ctx.artifactsDir, `talent-${name}.png`), fullPage: true });
+    // เลื่อนทั้งหน้าก่อนถ่าย ให้ส่วนที่โผล่เมื่อเลื่อนถึง (Reveal) แสดงครบ
+    const shot = async (p, name) => {
+      await p.evaluate(async () => {
+        for (let y = 0; y < document.body.scrollHeight; y += 500) {
+          window.scrollTo(0, y);
+          await new Promise((r) => setTimeout(r, 90));
+        }
+        window.scrollTo(0, 0);
+      });
+      await p.waitForTimeout(1400);
+      await p.screenshot({ path: path.join(ctx.artifactsDir, `talent-${name}.png`), fullPage: true });
+    };
     const staff = await ctx.page(await ctx.login("STAFF"));
 
     // ===== 1) เจ้าหน้าที่สร้างอีเวนต์ (เปิดรับสมัครทันที) =====
@@ -138,7 +149,17 @@ module.exports = {
     const pub = await ctx.page(null);
     await pub.goto(`${BASE}/talent-id/events/EV-0001`, { waitUntil: "networkidle" });
     check("ประกาศรายชื่อสาธารณะ (ชื่อเต็ม)", (await pub.locator("#list").innerText()).includes("ธนกฤต ทดสอบดี"));
+    await shot(pub, "event-public");
     await pub.goto(`${BASE}/talent-id`, { waitUntil: "networkidle" });
     await shot(pub, "home");
+    await pub.goto(`${BASE}/talent-id/register`, { waitUntil: "networkidle" });
+    await shot(pub, "register");
+    await pl.goto(`${BASE}/talent-id/me`, { waitUntil: "networkidle" });
+    await shot(pl, "me");
+    await staff.goto(`${BASE}/talent-id/manage`, { waitUntil: "networkidle" });
+    await shot(staff, "dashboard");
+    const mob = await ctx.page(null, { width: 390, height: 844 });
+    await mob.goto(`${BASE}/talent-id`, { waitUntil: "networkidle" });
+    await shot(mob, "home-mobile");
   },
 };

@@ -15,7 +15,7 @@ export default async function ScoutLayout({ children }: { children: React.ReactN
         <div className="mx-auto flex h-16 max-w-5xl items-center gap-4 px-4 sm:px-6">
           <Link href="/talent-id/scout" className="leading-none">
             <span className={`${tf} block text-xl font-bold tracking-[0.14em] text-[#f2c62e]`}>TALENT ID</span>
-            <span className="block text-[9px] tracking-[0.2em] text-[#9aa2a7]">SCOUT WORKSPACE · ข้อมูลภายใน</span>
+            <span className="block text-[9px] tracking-[0.2em] text-[#9aa2a7]">SCOUT WORKSPACE · INTERNAL</span>
           </Link>
           {me && (
             <div className="ml-auto flex items-center gap-2 text-sm">

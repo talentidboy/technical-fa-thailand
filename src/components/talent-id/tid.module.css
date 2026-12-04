@@ -1,0 +1,199 @@
+/* โมชันของ Talent ID (CSS ล้วน + IntersectionObserver ใน TidMotion.tsx) — ทุกชิ้นหยุดนิ่งเมื่อผู้ใช้ตั้ง prefers-reduced-motion */
+
+/* ภาพ hero ซูมออกช้าๆ ตอนเปิดหน้า */
+.kenburns {
+  animation: kenburns 24s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes kenburns {
+  from {
+    transform: scale(1.14);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+/* ตัวหนังสือโผล่ขึ้นจากใต้เส้น (ห่อด้วย span overflow-hidden) */
+.maskUp {
+  display: inline-block;
+  animation: maskUp 1.1s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+@keyframes maskUp {
+  from {
+    transform: translateY(110%) skewY(4deg);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* ลอยขึ้นตอนเปิดหน้า */
+.rise {
+  animation: rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* โผล่เมื่อเลื่อนมาถึง (TidMotion Reveal ตั้ง data-in) */
+.reveal {
+  opacity: 0;
+  transform: translateY(36px);
+  transition:
+    opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: var(--d, 0ms);
+}
+.reveal[data-in="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+/* แถบตัวหนังสือวิ่ง */
+.marquee {
+  animation: marquee 40s linear infinite;
+}
+.marqueeRev {
+  animation: marquee 46s linear infinite reverse;
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* แสงวาบพาดผ่านการ์ด (ใส่กับกล่อง position:relative overflow:hidden) */
+.sheen::after {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  background: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / 0.32) 50%, transparent 62%);
+  transform: translateX(-130%);
+  animation: sheen 5s ease-in-out infinite;
+  animation-delay: 1.4s;
+  pointer-events: none;
+}
+@keyframes sheen {
+  0%,
+  58% {
+    transform: translateX(-130%);
+  }
+  88%,
+  100% {
+    transform: translateX(130%);
+  }
+}
+
+/* วงคลื่นรอบจุด (สถานะสด / ตำแหน่งในสนาม) */
+.ping {
+  animation: ping 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+@keyframes ping {
+  from {
+    transform: scale(0.7);
+    opacity: 0.85;
+  }
+  to {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+/* ลอยขึ้นลงช้าๆ */
+.float {
+  animation: float 7s ease-in-out infinite;
+}
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(var(--r, 0deg));
+  }
+  50% {
+    transform: translateY(-14px) rotate(var(--r, 0deg));
+  }
+}
+
+/* แถบความยาว (ค่าสเตตัส) ยืดออกเมื่อเห็น */
+.bar {
+  transform-origin: left;
+  transform: scaleX(0);
+  transition: transform 1.3s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: var(--d, 0ms);
+}
+[data-in="true"] .bar {
+  transform: scaleX(1);
+}
+
+/* เส้นวาดตัวเอง (SVG ที่มี pathLength=1) */
+.draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 2s cubic-bezier(0.65, 0, 0.35, 1);
+  transition-delay: var(--d, 0ms);
+}
+[data-in="true"] .draw {
+  stroke-dashoffset: 0;
+}
+
+/* เส้นสแกนสีทองเลื่อนลงในกรอบ (บัตร Player ID) */
+.scan {
+  animation: scan 3.6s ease-in-out infinite;
+}
+@keyframes scan {
+  0% {
+    top: 6%;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    top: 90%;
+    opacity: 0;
+  }
+}
+
+/* ขอบเรืองแสงหมุนรอบการ์ด */
+.spinGlow {
+  animation: spin 6s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kenburns,
+  .maskUp,
+  .rise,
+  .marquee,
+  .marqueeRev,
+  .sheen::after,
+  .ping,
+  .float,
+  .scan,
+  .spinGlow {
+    animation: none !important;
+  }
+  .reveal,
+  .bar,
+  .draw {
+    opacity: 1;
+    transform: none;
+    stroke-dashoffset: 0;
+    transition: none;
+  }
+}

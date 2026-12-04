@@ -4,6 +4,7 @@ import { UserRound } from "lucide-react";
 import { display } from "@/components/typefaces/federation";
 import type { CsFixture, CsPerson, CsPlayer, CsTeam } from "@/lib/changsuek";
 import fx from "./cs.module.css";
+import { PlayerPop } from "./PlayerPop";
 
 // ชิ้นส่วนหน้า "ช้างศึก" — โทนมืดแบบเว็บสโมสร: พื้นกรมท่าเกือบดำ · แดงจากตราช้างศึก · ทอง · ตัวหนาเอียงตัวพิมพ์ใหญ่ · เลขเสื้อตัวโต
 export const h = display.className;
@@ -167,6 +168,8 @@ function Portrait({ p, sizes, className = "" }: { p: CsPerson; sizes: string; cl
 // การ์ดนักเตะ: เลขเสื้อตัวโตด้านหลัง · ชี้แล้วเลขเลื่อน ภาพยกขึ้น และแถบสถิติโผล่ (ไม่ใช้ scale ทั้งใบ)
 export function PlayerCard({ p, sizes = "(min-width: 1024px) 16rem, 45vw" }: { p: CsPlayer; sizes?: string }) {
   const a = age(p.dob);
+  // ภาพไดคัด (ภาพทางการของสมาคมฯ) → การ์ดโผล่ออกนอกกรอบ
+  if (p.photo?.cut) return <PlayerPop p={p} sizes={sizes} age={a} posLabel={p.pos ? POS_LABEL[p.pos] : "ไม่ระบุตำแหน่ง"} font={h} />;
   return (
     <article className={`${fx.shine} group relative h-full overflow-hidden rounded-[1.5rem] bg-linear-to-b from-[#12294A] to-[#0A1829] ring-1 ring-white/10 transition-[box-shadow] duration-300 hover:shadow-[0_30px_60px_-30px_rgb(210_31_60/0.55)] hover:ring-[#D21F3C]/60`}>
       <div className="relative aspect-4/5 overflow-hidden">

@@ -4,7 +4,8 @@ import { getPlayerUser } from "@/lib/talent-id/data";
 import { registerPlayer } from "@/app/talent-id/account-actions";
 import { ResultForm } from "@/components/ui/ResultForm";
 import { PlayerFields } from "@/components/talent-id/PlayerForm";
-import { Field, T, tf } from "@/components/talent-id/TidUi";
+import { Field, T } from "@/components/talent-id/TidUi";
+import { AuthShell } from "@/components/talent-id/AuthShell";
 
 export const metadata = { title: "สมัครบัญชีนักกีฬา — Talent ID" };
 
@@ -12,11 +13,8 @@ export const metadata = { title: "สมัครบัญชีนักกี�
 export default async function RegisterPlayer() {
   if (await getPlayerUser()) redirect("/talent-id/me");
   return (
-    <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
-      <p className={`${tf} text-xs font-bold tracking-[0.25em] text-[#f2c62e]`}>CREATE PLAYER ACCOUNT</p>
-      <h1 className={`${tf} mt-2 text-3xl font-bold`}>สมัครบัญชีนักกีฬา</h1>
-      <p className={`mt-2 text-sm ${T.muted}`}>สมัครครั้งเดียว ได้ Player ID ถาวร ใช้สมัครทุกอีเวนต์และรับคำเชิญเข้าแคมป์</p>
-      <ResultForm action={registerPlayer} className={`${T.card} mt-6 space-y-6 p-5 sm:p-6`}>
+    <AuthShell wide eyebrow="CREATE PLAYER ACCOUNT" title="สมัครบัญชีนักกีฬา" desc="สมัครครั้งเดียว ได้ Player ID ถาวร ใช้สมัครทุกอีเวนต์และรับคำเชิญเข้าแคมป์">
+      <ResultForm action={registerPlayer} className={`${T.card} space-y-7 p-5 sm:p-7`}>
         <fieldset className="grid gap-4 sm:grid-cols-2">
           <legend className="mb-3 font-bold">บัญชีเข้าสู่ระบบ</legend>
           <Field label="อีเมล (ของนักกีฬาหรือผู้ปกครอง) *" className="sm:col-span-2">
@@ -37,7 +35,7 @@ export default async function RegisterPlayer() {
           <input type="checkbox" name="consent" required className="mt-0.5 h-4 w-4 flex-none accent-[#f2c62e]" />
           <span>ข้าพเจ้า (ผู้ปกครอง หรือนักกีฬาที่บรรลุนิติภาวะ) ยินยอมให้สมาคมกีฬาฟุตบอลแห่งประเทศไทยฯ เก็บและใช้ข้อมูลข้างต้นเพื่อการคัดเลือกและพัฒนานักกีฬาเท่านั้น</span>
         </label>
-        <button className={`${T.btn} min-h-12 px-6`}>สมัครและรับ Player ID</button>
+        <button className={`${T.btn} min-h-14 w-full text-base`}>สมัครและรับ Player ID</button>
       </ResultForm>
       <p className={`mt-5 text-center text-sm ${T.muted}`}>
         มีบัญชีแล้ว?{" "}
@@ -45,6 +43,6 @@ export default async function RegisterPlayer() {
           เข้าสู่ระบบ
         </Link>
       </p>
-    </div>
+    </AuthShell>
   );
 }
