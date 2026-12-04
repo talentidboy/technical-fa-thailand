@@ -1,7 +1,4 @@
 {
   "regions": ["hnd1"],
-  "crons": [
-    { "path": "/api/cron/daily", "schedule": "0 1 * * *" },
-    { "path": "/api/cron/sync-matches", "schedule": "0 20 * * *" }
-  ]
+  "crons": [{ "path": "/api/cron/daily", "schedule": "0 1 * * *" }]
 }

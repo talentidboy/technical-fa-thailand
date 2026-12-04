@@ -67,10 +67,13 @@ npm run build      # build ให้ผ่านก่อน
 | ผู้ฝึกสอนต่างชาติชื่อว่างเปล่า | ใช้ `coachName()` (`src/lib/coach/name.ts`) ทุกที่ที่แสดงชื่อ |
 | build ล้มเพราะต่อฐานข้อมูลไม่ได้ชั่วคราว | หน้าที่อ่านฐานข้อมูลใช้ `await connection()` ไม่ prerender ตอน build |
 
-## ผลการแข่งขันทีมชาติ (API-Football) — `/chang-suek/match-center`
+## ผลการแข่งขันทีมชาติ (API-Football) — ปิดไว้ชั่วคราว
 
+- **เอาหน้า `/chang-suek/match-center` และงาน cron ออกจากเว็บแล้ว (5 ธ.ค. 2569)** เพราะข้อมูลจากแพ็กเกจฟรียังไม่ครบ/ไม่ใช่ปัจจุบัน
+  โค้ดดึงข้อมูล หน้าจอ และตาราง `national_matches` (มีข้อมูลฤดูกาล 2024 ค้างอยู่) ยังเก็บไว้
+  เปิดใหม่: `git revert` commit ที่ชื่อ "Match center: take the page down" แล้ว push
 - ตาราง `national_matches` (migration `20261205090000_national_matches`) · ตรรกะ `src/lib/match-center/` · หน้าจอ `src/components/match-center/`
-- Vercel Cron เรียก `/api/cron/sync-matches` ทุกวัน 20:00 UTC (03:00 น. ไทย) — ใช้ 4 คำขอ + รายละเอียดนัดที่จบแล้วไม่เกิน 6 นัดต่อรอบ
+- (ตอนเปิดใช้) Vercel Cron เรียก `/api/cron/sync-matches` ทุกวัน 20:00 UTC (03:00 น. ไทย) — ใช้ 4 คำขอ + รายละเอียดนัดที่จบแล้วไม่เกิน 6 นัดต่อรอบ
 - ตัวแปรสภาพแวดล้อม: `API_FOOTBALL_KEY` (จาก dashboard.api-football.com ไม่ใช่ RapidAPI) · `CRON_SECRET` (ตัวเดียวกับงานรายวัน) ·
   `API_FOOTBALL_SEASON` (ไม่บังคับ เช่น `2024` ใช้ทดสอบกับคีย์ฟรีที่เรียกฤดูกาลปัจจุบันไม่ได้ — ลบออกเมื่อใช้แพ็กเกจเสียเงิน)
 - สั่งดึงเอง: `curl -H "Authorization: Bearer <CRON_SECRET>" https://<โดเมน>/api/cron/sync-matches`
