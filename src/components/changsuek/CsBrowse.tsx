@@ -89,9 +89,9 @@ export function MatchesBrowser({ items, today }: { items: { slug: string; team: 
         />
         {mode === "results" && res.length > 0 && (
           <p key={team} className={`${fx.panelIn} flex items-center gap-2 text-sm`}>
-            <span className={`${h} rounded-lg bg-emerald-500 px-2.5 py-1 font-bold`}>ชนะ {w}</span>
-            <span className={`${h} rounded-lg bg-slate-500 px-2.5 py-1 font-bold`}>เสมอ {d}</span>
-            <span className={`${h} rounded-lg bg-[#D21F3C] px-2.5 py-1 font-bold`}>แพ้ {l}</span>
+            <span className={`${h} rounded-lg bg-emerald-500 px-2.5 py-1 font-semibold`}>ชนะ {w}</span>
+            <span className={`${h} rounded-lg bg-slate-500 px-2.5 py-1 font-semibold`}>เสมอ {d}</span>
+            <span className={`${h} rounded-lg bg-[#D21F3C] px-2.5 py-1 font-semibold`}>แพ้ {l}</span>
           </p>
         )}
       </div>
@@ -104,10 +104,10 @@ export function MatchesBrowser({ items, today }: { items: { slug: string; team: 
         ) : (
           groups.map(([k, g]) => (
             <section key={k}>
-              <h2 className={`${h} sticky top-24 z-10 inline-flex items-center gap-3 rounded-full bg-[#050E1A]/85 px-4 py-1.5 text-lg font-bold uppercase italic ring-1 ring-white/10 backdrop-blur-md`}>
+              <h2 className={`${h} sticky top-24 z-10 inline-flex items-center gap-3 rounded-full bg-[#050E1A]/85 px-4 py-1.5 text-lg font-semibold uppercase ring-1 ring-white/10 backdrop-blur-md`}>
                 <span className="h-4 w-1 rounded-full bg-[#D21F3C]" />
                 {monthLabel(k)}
-                <span className="text-sm font-medium not-italic text-white/50">{g.length} นัด</span>
+                <span className="text-sm font-medium text-white/50">{g.length} นัด</span>
               </h2>
               <ul className="mt-4 space-y-3">
                 {g.map((it, i) => (
@@ -148,7 +148,7 @@ export function NewsBrowser({ items }: { items: CsNewsItem[] }) {
               <span className="rounded-full bg-[#D21F3C] px-3 py-1">{lead.tag === "women" ? "ทีมชาติหญิง" : "ทีมชาติชาย"}</span>
               <span className="text-[#CDBB7E]">{lead.date}</span>
             </p>
-            <p className={`${h} mt-3 max-w-3xl text-3xl font-bold italic leading-tight sm:text-5xl`}>{lead.title}</p>
+            <p className={`${h} mt-3 max-w-3xl text-3xl font-semibold leading-tight sm:text-5xl`}>{lead.title}</p>
             <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold">
               อ่านข่าว <ArrowRight className={`h-4 w-4 transition-transform duration-300 ${fx.ease} group-hover:translate-x-1.5`} />
             </span>
@@ -186,12 +186,12 @@ export function TeamPicker({ teams, images }: { teams: CsPickTeam[]; images: { m
   const list = teams.filter((t) => (g === "women" ? isWomen(t) : !isWomen(t)));
   const step = (n: number, label: string) => (
     <p className="flex items-center gap-3 text-sm font-semibold text-white/80">
-      <span className={`${h} flex h-8 w-8 items-center justify-center rounded-full bg-[#D21F3C] text-sm font-bold`}>{n}</span>
+      <span className={`${h} flex h-8 w-8 items-center justify-center rounded-full bg-[#D21F3C] text-sm font-semibold`}>{n}</span>
       {label}
     </p>
   );
   return (
-    <div className="space-y-8">
+    <div className="space-y-12">
       <div>
         {step(1, "เลือกประเภททีม")}
         <div role="radiogroup" aria-label="ประเภททีม" className="mt-4 grid gap-3 sm:grid-cols-2 sm:gap-4">
@@ -206,13 +206,13 @@ export function TeamPicker({ teams, images }: { teams: CsPickTeam[]; images: { m
                 role="radio"
                 aria-checked={on}
                 onClick={() => setG(k)}
-                className={`group relative isolate flex min-h-40 items-end overflow-hidden rounded-[1.75rem] p-6 text-left transition-[box-shadow,opacity] duration-300 sm:min-h-52 sm:p-8 ${on ? "ring-2 ring-[#D21F3C] shadow-[0_30px_60px_-30px_rgb(210_31_60/0.7)]" : "opacity-60 ring-1 ring-white/10 hover:opacity-90"}`}
+                className={`group relative isolate flex min-h-40 items-end overflow-hidden rounded-[1.75rem] p-6 text-left transition-[box-shadow,opacity] duration-300 sm:min-h-52 sm:p-8 ${on ? "ring-2 ring-[#D21F3C] shadow-[0_30px_60px_-30px_rgb(210_31_60/0.7)]" : "opacity-75 ring-1 ring-white/10 hover:opacity-100"}`}
               >
-                {img && <Image src={img} alt="" fill sizes="(min-width: 640px) 40rem, 100vw" className={`-z-20 object-cover transition-transform duration-700 ${fx.ease} ${on ? "scale-105" : "grayscale group-hover:grayscale-0"}`} />}
+                {img && <Image src={img} alt="" fill sizes="(min-width: 640px) 40rem, 100vw" className={`-z-20 object-cover transition-transform duration-700 ${fx.ease} ${on ? "scale-105" : ""}`} />}
                 <div className="absolute inset-0 -z-10 bg-linear-to-t from-[#050E1A] via-[#050E1A]/60 to-[#050E1A]/20" />
                 <span className="flex w-full items-end justify-between gap-4">
                   <span>
-                    <span className={`${h} block text-4xl font-extrabold uppercase italic leading-none sm:text-5xl`}>{k === "men" ? "ทีมชาติชาย" : "ทีมชาติหญิง"}</span>
+                    <span className={`${h} block text-3xl font-semibold uppercase leading-snug sm:text-4xl`}>{k === "men" ? "ทีมชาติชาย" : "ทีมชาติหญิง"}</span>
                     <span className="mt-2 block text-sm text-white/70">{n} ชุด</span>
                   </span>
                   <span className={`flex h-10 w-10 flex-none items-center justify-center rounded-full transition-colors ${on ? "bg-[#D21F3C]" : "bg-white/10 ring-1 ring-white/20"}`}>
@@ -226,16 +226,13 @@ export function TeamPicker({ teams, images }: { teams: CsPickTeam[]; images: { m
       </div>
       <div>
         {step(2, `เลือกชุด · ${g === "men" ? "ทีมชาติชาย" : "ทีมชาติหญิง"}`)}
-        <ul key={g} className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
+        <ul key={g} className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
           {list.map((t, i) => (
             <li key={t.slug} className={fx.cardIn} style={{ animationDelay: `${i * 40}ms` }}>
-              <Link href={`/chang-suek/${t.slug}`} className={`${fx.shine} group relative flex h-full min-h-36 flex-col justify-between overflow-hidden rounded-[1.5rem] bg-linear-to-br from-[#12294A] to-[#0A1829] p-5 ring-1 ring-white/10 transition-[box-shadow] duration-300 hover:ring-[#D21F3C]/60`}>
-                <span aria-hidden className={`${h} pointer-events-none absolute -bottom-3 -right-1 select-none text-6xl font-extrabold uppercase italic leading-none text-white/[0.06] transition-transform duration-500 ${fx.ease} group-hover:-translate-x-2`}>
-                  {pickLabel(t.short)}
-                </span>
+              <Link href={`/chang-suek/${t.slug}`} className={`${fx.shine} group relative flex h-full min-h-40 flex-col justify-between gap-4 overflow-hidden rounded-[1.5rem] bg-linear-to-br from-[#12294A] to-[#0A1829] p-5 ring-1 ring-white/10 transition-[box-shadow] duration-300 hover:ring-[#D21F3C]/60`}>
                 <span className="text-[11px] font-semibold uppercase tracking-wide text-[#CDBB7E]">{pickKind(t)}</span>
                 <span>
-                  <span className={`${h} block text-3xl font-extrabold uppercase italic leading-none`}>{pickLabel(t.short)}</span>
+                  <span className={`${h} block text-2xl font-semibold uppercase leading-snug`}>{pickLabel(t.short)}</span>
                   <span className="mt-2 block truncate text-xs text-white/55">{t.coach ?? (t.players ? `${t.players} นักเตะ` : "ข้อมูลทีม")}</span>
                 </span>
                 <ArrowRight className={`absolute right-4 top-4 h-5 w-5 text-white/40 transition-[transform,color] duration-300 ${fx.ease} group-hover:translate-x-1 group-hover:text-white`} />

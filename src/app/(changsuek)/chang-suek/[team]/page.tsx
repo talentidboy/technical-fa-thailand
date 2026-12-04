@@ -52,9 +52,6 @@ export default async function TeamPage({ params }: { params: Promise<{ team: str
       <section className="relative isolate overflow-hidden">
         <span aria-hidden className="absolute -left-40 top-10 -z-10 h-[34rem] w-[34rem] rounded-full bg-[#D21F3C]/25 blur-3xl" />
         <span aria-hidden className="absolute -right-40 bottom-0 -z-10 h-[28rem] w-[28rem] rounded-full bg-[#2B5BA8]/20 blur-3xl" />
-        <span aria-hidden className={`${h} ${fx.slideInRight} pointer-events-none absolute -right-4 top-16 -z-10 select-none whitespace-nowrap text-[9rem] font-extrabold uppercase italic leading-none text-transparent [-webkit-text-stroke:2px_rgb(255_255_255/0.08)] sm:text-[14rem]`}>
-          {big}
-        </span>
         <div className="mx-auto max-w-7xl px-4 pb-14 pt-28 sm:px-6 sm:pb-20">
           <Crumbs items={[{ href: "/", label: "หน้าแรก" }, { href: "/chang-suek", label: "ช้างศึก" }, { label: t.short }]} />
           <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-center">
@@ -63,11 +60,11 @@ export default async function TeamPage({ params }: { params: Promise<{ team: str
                 <span aria-hidden className="h-4 w-1 rounded-full bg-[#D21F3C]" />
                 ช้างศึก · {t.group}
               </p>
-              <h1 className={`${h} mt-4 font-extrabold uppercase italic leading-[0.95] tracking-tight`}>
+              <h1 className={`${h} mt-5 font-semibold uppercase leading-snug`}>
                 <span className={`${fx.rise} block text-3xl text-white/85 sm:text-5xl`} style={{ animationDelay: "60ms" }}>
                   {line1}
                 </span>
-                <span className={`${fx.rise} block text-6xl text-[#D21F3C] sm:text-8xl lg:text-9xl`} style={{ animationDelay: "120ms" }}>
+                <span className={`${fx.rise} mt-1 block text-5xl text-[#D21F3C] sm:text-7xl lg:text-8xl`} style={{ animationDelay: "120ms" }}>
                   {big}
                 </span>
               </h1>
@@ -120,7 +117,7 @@ export default async function TeamPage({ params }: { params: Promise<{ team: str
                 <Reveal key={s.k} delay={i * 60}>
                   <div className="flex flex-col-reverse rounded-[1.5rem] bg-white/[0.05] p-5 ring-1 ring-white/10">
                     <dt className="mt-1 text-xs text-white/55">{s.k}</dt>
-                    <dd className={`${h} text-5xl font-extrabold italic leading-none ${s.c ?? ""}`}>{s.v != null ? <CountUp to={s.v} /> : s.d}</dd>
+                    <dd className={`${h} text-5xl font-semibold leading-none ${s.c ?? ""}`}>{s.v != null ? <CountUp to={s.v} /> : s.d}</dd>
                   </div>
                 </Reveal>
               ))}
@@ -142,7 +139,7 @@ export default async function TeamPage({ params }: { params: Promise<{ team: str
         {/* ===== นักเตะ ===== */}
         <section id="squad" className="scroll-mt-24">
           <Reveal>
-            <CsTitle eyebrow={t.squadNote ? t.squadNote.split(" · ")[0] : "Squad"} title="รายชื่อนักเตะ" ghost="Squad" />
+            <CsTitle eyebrow={t.squadNote ? t.squadNote.split(" · ")[0] : "Squad"} title="รายชื่อนักเตะ" />
           </Reveal>
           <div className="mt-10">
             {t.players.length === 0 ? (
@@ -157,7 +154,7 @@ export default async function TeamPage({ params }: { params: Promise<{ team: str
         {staff.length > 0 && (
           <section id="staff" className="scroll-mt-24">
             <Reveal>
-              <CsTitle eyebrow="Staff" title="ทีมงานผู้ฝึกสอน" ghost="Staff" />
+              <CsTitle eyebrow="Staff" title="ทีมงานผู้ฝึกสอน" />
             </Reveal>
             <Reveal className="mt-10">
               {staff.length > 5 ? (
@@ -183,7 +180,7 @@ export default async function TeamPage({ params }: { params: Promise<{ team: str
         {t.fixtures.length > 0 && (
           <section id="fixtures" className="scroll-mt-24">
             <Reveal>
-              <CsTitle eyebrow="Fixtures & Results" title="โปรแกรมและผลการแข่งขัน" ghost="Matches" />
+              <CsTitle eyebrow="Fixtures & Results" title="โปรแกรมและผลการแข่งขัน" />
             </Reveal>
             <Reveal className="mt-10">
               <Tabs
@@ -201,7 +198,7 @@ export default async function TeamPage({ params }: { params: Promise<{ team: str
         {t.callups && t.callups.length > 0 && (
           <section id="callups" className="scroll-mt-24">
             <Reveal>
-              <CsTitle eyebrow="Call-ups 2025–2026" title={`ประวัติการเรียกตัว ${t.short}`} ghost="Call-ups" />
+              <CsTitle eyebrow="Call-ups 2025–2026" title={`ประวัติการเรียกตัว ${t.short}`} />
             </Reveal>
             <ol className="mt-10 space-y-3">
               {[...t.callups].reverse().map((c, i) => (
@@ -209,7 +206,7 @@ export default async function TeamPage({ params }: { params: Promise<{ team: str
                   <Reveal delay={Math.min(i, 6) * 40}>
                     <details open={i === 0} className="group/d overflow-hidden rounded-2xl bg-white/[0.04] ring-1 ring-white/[0.08] open:bg-white/[0.06]">
                       <summary className="flex cursor-pointer list-none items-center gap-4 p-5 transition-colors hover:bg-white/[0.04] sm:p-6 [&::-webkit-details-marker]:hidden">
-                        <span className={`${h} flex h-12 w-12 flex-none items-center justify-center rounded-xl text-lg font-bold italic ${i === 0 ? "bg-[#D21F3C]" : "bg-white/10"}`}>{t.callups!.length - i}</span>
+                        <span className={`${h} flex h-12 w-12 flex-none items-center justify-center rounded-xl text-lg font-semibold ${i === 0 ? "bg-[#D21F3C]" : "bg-white/10"}`}>{t.callups!.length - i}</span>
                         <span className="min-w-0 flex-1">
                           <span className="block font-semibold leading-snug">{c.title}</span>
                           <span className="mt-0.5 block text-xs text-white/55">
@@ -247,14 +244,14 @@ export default async function TeamPage({ params }: { params: Promise<{ team: str
         {t.coaches && t.coaches.length > 0 && (
           <section id="coaches" className="scroll-mt-24">
             <Reveal>
-              <CsTitle eyebrow="Head Coaches" title="ทำเนียบหัวหน้าผู้ฝึกสอน" ghost="Coaches" />
+              <CsTitle eyebrow="Head Coaches" title="ทำเนียบหัวหน้าผู้ฝึกสอน" />
             </Reveal>
             <Reveal className="mt-10">
               <Carousel label="ทำเนียบหัวหน้าผู้ฝึกสอน">
                 {[...t.coaches].reverse().map((c, i) => (
                   <div key={c.name + c.period} className={`w-60 flex-none snap-start rounded-2xl p-5 ring-1 ${i === 0 ? "bg-[#D21F3C] ring-[#D21F3C]" : "bg-white/[0.04] ring-white/[0.08]"}`}>
                     <p className={`text-xs ${i === 0 ? "text-white/80" : "text-[#CDBB7E]"}`}>{i === 0 ? "ปัจจุบัน" : c.period}</p>
-                    <p className={`${h} mt-2 text-xl font-bold uppercase italic leading-snug`}>{c.name}</p>
+                    <p className={`${h} mt-2 text-xl font-semibold uppercase leading-snug`}>{c.name}</p>
                     <p className={`mt-1 text-xs ${i === 0 ? "text-white/80" : "text-white/50"}`}>{[c.country, i === 0 ? c.period : null].filter(Boolean).join(" · ")}</p>
                   </div>
                 ))}
@@ -270,7 +267,6 @@ export default async function TeamPage({ params }: { params: Promise<{ team: str
               <CsTitle
                 eyebrow="News"
                 title={`ข่าว${women ? "ทีมชาติหญิง" : "ทีมชาติชาย"}`}
-                ghost="News"
                 action={
                   <Link href="/chang-suek/news" className="inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold ring-1 ring-white/25 transition-colors hover:bg-white hover:text-[#050E1A]">
                     ข่าวช้างศึกทั้งหมด <ArrowRight className="h-4 w-4" />

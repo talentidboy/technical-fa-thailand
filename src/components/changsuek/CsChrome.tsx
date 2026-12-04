@@ -114,7 +114,7 @@ export function CsChrome({ teams, search }: { teams: CsNavTeam[]; search: CsSear
           <Link href="/chang-suek" className="group flex flex-none items-center gap-2.5 rounded-full py-1 pl-1.5 pr-3" aria-label="ช้างศึก — หน้าหลัก">
             <Image src={CREST} alt="" width={36} height={47} priority className={`h-11 w-auto transition-transform duration-500 ${fx.ease} group-hover:-rotate-6 group-hover:scale-105`} />
             <span className="leading-none">
-              <span className={`${h} block text-xl font-extrabold uppercase italic tracking-tight`}>ช้างศึก</span>
+              <span className={`${h} block text-xl font-semibold uppercase`}>ช้างศึก</span>
               <span className="mt-0.5 block text-[9px] font-semibold uppercase tracking-[0.22em] text-[#CDBB7E]">Thailand National Teams</span>
             </span>
           </Link>
@@ -130,7 +130,7 @@ export function CsChrome({ teams, search }: { teams: CsNavTeam[]; search: CsSear
                   onClick={() => setOpen((o) => (o === "mega" ? null : "mega"))}
                   onMouseEnter={openMega}
                   onMouseLeave={closeMegaSoon}
-                  className={`${h} relative inline-flex min-h-10 items-center gap-1 rounded-full px-4 text-[15px] font-semibold italic transition-colors duration-150 ${active(n.href) || open === "mega" ? "bg-[#D21F3C] text-white" : "text-white/75 hover:bg-white/10 hover:text-white"}`}
+                  className={`${h} relative inline-flex min-h-10 items-center gap-1 rounded-full px-4 text-[15px] font-semibold transition-colors duration-150 ${active(n.href) || open === "mega" ? "bg-[#D21F3C] text-white" : "text-white/75 hover:bg-white/10 hover:text-white"}`}
                 >
                   {n.label}
                   <ChevronDown className={`h-4 w-4 transition-transform duration-300 ${fx.ease} ${open === "mega" ? "rotate-180" : ""}`} />
@@ -140,7 +140,7 @@ export function CsChrome({ teams, search }: { teams: CsNavTeam[]; search: CsSear
                   key={n.href}
                   href={n.href}
                   aria-current={active(n.href) ? "page" : undefined}
-                  className={`${h} inline-flex min-h-10 items-center rounded-full px-4 text-[15px] font-semibold italic transition-colors duration-150 ${active(n.href) ? "bg-[#D21F3C] text-white" : "text-white/75 hover:bg-white/10 hover:text-white"}`}
+                  className={`${h} inline-flex min-h-10 items-center rounded-full px-4 text-[15px] font-semibold transition-colors duration-150 ${active(n.href) ? "bg-[#D21F3C] text-white" : "text-white/75 hover:bg-white/10 hover:text-white"}`}
                 >
                   {n.label}
                 </Link>
@@ -189,7 +189,7 @@ export function CsChrome({ teams, search }: { teams: CsNavTeam[]; search: CsSear
                         <li key={t.slug} className={`transition-[opacity,transform] duration-300 ${fx.ease} ${open === "mega" ? "translate-y-0 opacity-100" : "translate-y-1 opacity-0"}`} style={{ transitionDelay: open === "mega" ? `${gi * 40 + i * 25}ms` : "0ms" }}>
                           <Link href={`/chang-suek/${t.slug}`} aria-current={path === `/chang-suek/${t.slug}` ? "page" : undefined} className="group flex items-center justify-between gap-3 rounded-2xl px-3 py-2.5 transition-colors hover:bg-white/[0.07] aria-[current=page]:bg-[#D21F3C]/20">
                             <span className="min-w-0">
-                              <span className={`${h} block text-lg font-bold uppercase italic leading-tight`}>{t.short}</span>
+                              <span className={`${h} block text-lg font-semibold uppercase leading-tight`}>{t.short}</span>
                               <span className="block truncate text-xs text-white/50">{t.coach ?? `${t.players} นักเตะ`}</span>
                             </span>
                             <ArrowRight className={`h-4 w-4 flex-none -translate-x-1 text-[#D21F3C] opacity-0 transition-[opacity,transform] duration-200 group-hover:translate-x-0 group-hover:opacity-100`} />
@@ -210,7 +210,7 @@ export function CsChrome({ teams, search }: { teams: CsNavTeam[]; search: CsSear
         <div className="relative flex items-center justify-between px-5 pt-5">
           <span className="flex items-center gap-2.5">
             <Image src={CREST} alt="" width={36} height={47} className="h-11 w-auto" />
-            <span className={`${h} text-xl font-extrabold uppercase italic`}>ช้างศึก</span>
+            <span className={`${h} text-xl font-semibold uppercase`}>ช้างศึก</span>
           </span>
           <button type="button" onClick={() => setOpen(null)} aria-label="ปิดเมนู" className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10">
             <X className="h-5 w-5" />
@@ -220,7 +220,7 @@ export function CsChrome({ teams, search }: { teams: CsNavTeam[]; search: CsSear
           <ul className="space-y-1">
             {NAV.filter((n) => !n.mega).map((n, i) => (
               <li key={n.href} className={`transition-[opacity,transform] duration-500 ${fx.ease} ${open === "menu" ? "translate-x-0 opacity-100" : "-translate-x-6 opacity-0"}`} style={{ transitionDelay: open === "menu" ? `${80 + i * 45}ms` : "0ms" }}>
-                <Link href={n.href} aria-current={active(n.href) ? "page" : undefined} className={`${h} flex items-center justify-between py-2 text-4xl font-extrabold uppercase italic text-white/85 aria-[current=page]:text-[#D21F3C]`}>
+                <Link href={n.href} aria-current={active(n.href) ? "page" : undefined} className={`${h} flex items-center justify-between py-2 text-4xl font-semibold uppercase text-white/85 aria-[current=page]:text-[#D21F3C]`}>
                   {n.label}
                   <ArrowRight className="h-6 w-6 opacity-40" />
                 </Link>
@@ -232,7 +232,7 @@ export function CsChrome({ teams, search }: { teams: CsNavTeam[]; search: CsSear
             {teams.map((t, i) => (
               <li key={t.slug} className={`transition-[opacity,transform] duration-500 ${fx.ease} ${open === "menu" ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"}`} style={{ transitionDelay: open === "menu" ? `${300 + i * 25}ms` : "0ms" }}>
                 <Link href={`/chang-suek/${t.slug}`} className="block rounded-2xl bg-white/[0.06] px-4 py-3 ring-1 ring-white/10">
-                  <span className={`${h} block text-lg font-bold uppercase italic`}>{t.short}</span>
+                  <span className={`${h} block text-lg font-semibold uppercase`}>{t.short}</span>
                   <span className="block truncate text-[11px] text-white/50">{t.group}</span>
                 </Link>
               </li>

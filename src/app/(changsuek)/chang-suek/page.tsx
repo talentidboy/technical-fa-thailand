@@ -4,7 +4,7 @@ import { ArrowRight, ArrowUpRight, Trophy } from "lucide-react";
 import { Reveal } from "@/components/g15/Reveal";
 import { Carousel, CountUp, FormGuide, HeroSlider, StatBar, Tabs, type HeroSlide } from "@/components/changsuek/CsMotion";
 import { TeamPicker } from "@/components/changsuek/CsBrowse";
-import { CREST, CsShell, CsTitle, FixtureRow, MatchCard, PlayerCard, TeamTabs, csNewsHref, formOf, h, headCoach, nextOf, resultsOf } from "@/components/changsuek/CsUi";
+import { CREST, CsShell, CsTitle, FixtureRow, MatchCard, PlayerCard, csNewsHref, formOf, h, headCoach, nextOf, resultsOf } from "@/components/changsuek/CsUi";
 import fx from "@/components/changsuek/cs.module.css";
 import { CS_CLUB_STATS, CS_COACHES, CS_LEVELS, CS_PLAYER_STATS, CS_SUMMARY, CS_TEAMS, CS_UPDATED } from "@/lib/changsuek";
 import { FA_ARTICLES } from "@/lib/fa-articles";
@@ -26,7 +26,7 @@ const FACTS = {
   kingsCup: { v: 17, note: "แชมป์คิงส์คัพ (ล่าสุด ครั้งที่ 52)", href: csNewsHref("2EqgF") },
 };
 
-// ช้างศึก — ศูนย์รวมทีมชาติไทยทุกชุด แบบเว็บสโมสรฟุตบอล (พื้นมืด ภาพใหญ่ ตัวหนาเอียง เลขเสื้อตัวโต) พร้อมโมชัน
+// ช้างศึก — ศูนย์รวมทีมชาติไทยทุกชุด แบบเว็บสโมสรฟุตบอล (พื้นมืด ภาพใหญ่ เว้นช่องว่างโปร่ง เลขเสื้อตัวโต) พร้อมโมชัน
 // ข้อมูล: src/lib/changsuek.ts (ไฟล์รายชื่อของสมาคมฯ + Wikipedia) · ข่าว: src/lib/fa-articles.ts (หมวดทีมชาติ)
 export default function ChangsuekPage() {
   const today = new Date().toISOString().slice(0, 10);
@@ -43,8 +43,8 @@ export default function ChangsuekPage() {
     .slice(0, 4)
     .map((a) => ({ href: csNewsHref(a.id), image: a.cover!.src, eyebrow: a.tag === "National Team Women" ? "ทีมชาติหญิง" : "ทีมชาติไทย", title: a.title, date: faNewsDate(a.date) }));
   const squad = [...men.players].sort((a, b) => Number(!!b.photo) - Number(!!a.photo) || (+a.no! || 99) - (+b.no! || 99));
-  const upcoming = CS_TEAMS.flatMap((t) => nextOf(t, today).map((f) => ({ f, team: t.short }))).sort((a, b) => (a.f.date ?? "9999").localeCompare(b.f.date ?? "9999")).slice(0, 8);
-  const results = CS_TEAMS.flatMap((t) => resultsOf(t).map((f) => ({ f, team: t.short }))).sort((a, b) => (b.f.date ?? "").localeCompare(a.f.date ?? "")).slice(0, 10);
+  const upcoming = CS_TEAMS.flatMap((t) => nextOf(t, today).map((f) => ({ f, team: t.short }))).sort((a, b) => (a.f.date ?? "9999").localeCompare(b.f.date ?? "9999")).slice(0, 5);
+  const results = CS_TEAMS.flatMap((t) => resultsOf(t).map((f) => ({ f, team: t.short }))).sort((a, b) => (b.f.date ?? "").localeCompare(a.f.date ?? "")).slice(0, 5);
   const [lead, ...rest] = news;
   // ภาพการ์ด "ชุดใหญ่": ข่าวแชมป์คิงส์คัพล่าสุด (ภาพทีมในสนาม)
   const menCover = FA_ARTICLES.find((a) => a.id === "2EqgF")?.cover?.src ?? slides[0]?.image;
@@ -53,15 +53,12 @@ export default function ChangsuekPage() {
     <CsShell>
       {/* ===== ส่วนบน: สไลด์ข่าวเด่นช้างศึก + ตราลอย + ชื่อโปร่งตัวโต ===== */}
       <section className="relative">
-        <span aria-hidden className={`${h} ${fx.slideInRight} pointer-events-none absolute -right-6 top-24 z-10 hidden select-none text-[11rem] font-extrabold uppercase italic leading-none text-transparent [-webkit-text-stroke:2px_rgb(255_255_255/0.12)] xl:block`}>
-          Changsuek
-        </span>
         <Image src={CREST} alt="" aria-hidden width={487} height={640} priority className={`${fx.float} pointer-events-none absolute right-10 top-36 z-10 hidden w-56 drop-shadow-[0_30px_60px_rgb(0_0_0/0.6)] lg:block xl:right-24 xl:w-64`} />
         <HeroSlider slides={slides} />
       </section>
 
       {/* ===== นัดถัดไป / ผลล่าสุด (ชุดใหญ่) — ทับขอบล่างของส่วนบน ===== */}
-      <section className="relative z-20 mx-auto -mt-10 grid max-w-7xl gap-4 px-4 sm:px-6 lg:grid-cols-2">
+      <section className="relative z-20 mx-auto -mt-10 grid max-w-7xl gap-5 px-4 sm:px-6 lg:grid-cols-2">
         {next && (
           <Reveal>
             <MatchCard f={next} kind="next" team="ชุดใหญ่" />
@@ -74,15 +71,13 @@ export default function ChangsuekPage() {
         )}
       </section>
 
-      <div className="mx-auto max-w-7xl space-y-24 px-4 pt-14 sm:space-y-32 sm:px-6">
-        <TeamTabs teams={CS_TEAMS} />
-
+      <div className="mx-auto max-w-7xl space-y-28 px-4 pt-20 sm:space-y-40 sm:px-6 sm:pt-28">
         {/* ===== ตัวเลขเด่น ===== */}
-        <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <section className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           <Reveal className="h-full">
-            <Link href={FACTS.fifaRank.href} className={`${fx.shine} group flex h-full flex-col justify-between rounded-[1.75rem] bg-[#D21F3C] p-6 shadow-[0_24px_60px_-30px_rgb(210_31_60/0.9)]`}>
+            <Link href={FACTS.fifaRank.href} className={`${fx.shine} group flex h-full flex-col justify-between rounded-[1.75rem] bg-[#D21F3C] p-7 shadow-[0_24px_60px_-30px_rgb(210_31_60/0.9)]`}>
               <p className="text-sm font-semibold text-white/80">อันดับโลก</p>
-              <p className={`${h} mt-4 text-7xl font-extrabold italic leading-none`}>
+              <p className={`${h} mt-4 text-7xl font-semibold leading-none`}>
                 <CountUp to={FACTS.fifaRank.v} />
               </p>
               <p className="mt-3 flex items-center justify-between text-xs text-white/80">
@@ -91,11 +86,11 @@ export default function ChangsuekPage() {
             </Link>
           </Reveal>
           <Reveal delay={70} className="h-full">
-            <Link href={FACTS.kingsCup.href} className={`${fx.shine} group flex h-full flex-col justify-between rounded-[1.75rem] bg-linear-to-br from-[#CDBB7E] to-[#9B8740] p-6 text-[#050E1A]`}>
+            <Link href={FACTS.kingsCup.href} className={`${fx.shine} group flex h-full flex-col justify-between rounded-[1.75rem] bg-linear-to-br from-[#CDBB7E] to-[#9B8740] p-7 text-[#050E1A]`}>
               <p className="flex items-center gap-2 text-sm font-semibold">
                 <Trophy className="h-4 w-4" /> คิงส์คัพ
               </p>
-              <p className={`${h} mt-4 text-7xl font-extrabold italic leading-none`}>
+              <p className={`${h} mt-4 text-7xl font-semibold leading-none`}>
                 <CountUp to={FACTS.kingsCup.v} />
                 <span className="text-2xl"> สมัย</span>
               </p>
@@ -105,7 +100,7 @@ export default function ChangsuekPage() {
             </Link>
           </Reveal>
           <Reveal delay={140} className="h-full">
-            <div className="flex h-full flex-col justify-between rounded-[1.75rem] bg-white/[0.05] p-6 ring-1 ring-white/10">
+            <div className="flex h-full flex-col justify-between rounded-[1.75rem] bg-white/[0.05] p-7 ring-1 ring-white/10">
               <p className="text-sm font-semibold text-white/70">ยุค {coach.name}</p>
               <div className="mt-4 space-y-3">
                 <StatBar label="ชนะ" value={coach.w ?? 0} max={coach.p ?? 1} color="bg-emerald-500" />
@@ -118,7 +113,7 @@ export default function ChangsuekPage() {
             </div>
           </Reveal>
           <Reveal delay={210} className="h-full">
-            <div className="flex h-full flex-col justify-between rounded-[1.75rem] bg-white/[0.05] p-6 ring-1 ring-white/10">
+            <div className="flex h-full flex-col justify-between rounded-[1.75rem] bg-white/[0.05] p-7 ring-1 ring-white/10">
               <p className="text-sm font-semibold text-white/70">ฟอร์ม 5 นัดล่าสุด · ชุดใหญ่</p>
               <div className="mt-6">
                 <FormGuide results={formOf(men)} />
@@ -136,7 +131,6 @@ export default function ChangsuekPage() {
             <CsTitle
               eyebrow={`Squad · ${men.squadNote?.split(" · ")[0] ?? "ชุดล่าสุด"}`}
               title="นักเตะช้างศึก"
-              ghost="Squad"
               action={
                 <Link href="/chang-suek/men" className="inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold ring-1 ring-white/25 transition-colors hover:bg-white hover:text-[#050E1A]">
                   ดูทั้งทีม <ArrowRight className="h-4 w-4" />
@@ -144,7 +138,7 @@ export default function ChangsuekPage() {
               }
             />
           </Reveal>
-          <Reveal className="mt-10">
+          <Reveal className="mt-12">
             <Carousel label="นักเตะทีมชาติไทยชุดใหญ่">
               {squad.map((p) => (
                 <div key={p.name} className="w-52 flex-none snap-start sm:w-60">
@@ -158,9 +152,9 @@ export default function ChangsuekPage() {
         {/* ===== ทีมชาติทุกชุด: เลือกชาย/หญิงก่อน แล้วค่อยเลือกชุด ===== */}
         <section>
           <Reveal>
-            <CsTitle eyebrow="All Teams" title="ทีมชาติไทยทุกชุด" ghost="Teams" />
+            <CsTitle eyebrow="All Teams" title="ทีมชาติไทยทุกชุด" />
           </Reveal>
-          <Reveal className="mt-10">
+          <Reveal className="mt-12">
             <TeamPicker
               teams={CS_TEAMS.map((t) => ({ slug: t.slug, short: t.short, group: t.group, coach: headCoach(t)?.name ?? null, players: t.players.length }))}
               images={{ men: menCover ?? null, women: FA_ARTICLES.find((a) => a.id === "Sw-ZQ")?.cover?.src ?? null }}
@@ -175,7 +169,6 @@ export default function ChangsuekPage() {
               <CsTitle
                 eyebrow="Changsuek News"
                 title="ข่าวช้างศึก"
-                ghost="News"
                 action={
                   <Link href="/chang-suek/news" className="inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold ring-1 ring-white/25 transition-colors hover:bg-white hover:text-[#050E1A]">
                     ข่าวทั้งหมด <ArrowRight className="h-4 w-4" />
@@ -183,29 +176,30 @@ export default function ChangsuekPage() {
                 }
               />
             </Reveal>
-            <div className="mt-10 grid gap-4 lg:grid-cols-12">
-              <Reveal className="lg:col-span-8">
-                <Link href={csNewsHref(lead.id)} className="group relative isolate flex min-h-96 flex-col justify-end overflow-hidden rounded-[1.75rem] p-6 sm:min-h-[30rem] sm:p-9">
-                  {lead.cover && <Image src={lead.cover.src} alt="" fill sizes="(min-width: 1024px) 52rem, 100vw" className={`-z-20 object-cover transition-transform duration-700 ${fx.ease} group-hover:scale-105`} />}
-                  <div className="absolute inset-0 -z-10 bg-linear-to-t from-[#050E1A] via-[#050E1A]/50 to-transparent" />
-                  <p className="text-xs font-semibold text-[#CDBB7E]">{faNewsDate(lead.date)}</p>
-                  <p className={`${h} mt-2 max-w-2xl text-2xl font-bold italic leading-snug sm:text-4xl`}>{lead.title}</p>
-                  <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold">
+            <div className="mt-12 grid gap-12 lg:grid-cols-12 lg:gap-14">
+              <Reveal className="lg:col-span-7">
+                <Link href={csNewsHref(lead.id)} className="group block">
+                  <span className="relative block aspect-16/10 overflow-hidden rounded-[1.75rem] bg-white/10">
+                    {lead.cover && <Image src={lead.cover.src} alt="" fill sizes="(min-width: 1024px) 46rem, 100vw" className={`object-cover transition-transform duration-700 ${fx.ease} group-hover:scale-105`} />}
+                  </span>
+                  <span className="mt-6 block text-sm text-[#CDBB7E]">{faNewsDate(lead.date)}</span>
+                  <span className={`${h} mt-3 line-clamp-3 text-xl font-semibold leading-relaxed sm:text-2xl`}>{lead.title}</span>
+                  <span className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-semibold">
                     อ่านต่อ <ArrowRight className={`h-4 w-4 transition-transform duration-300 ${fx.ease} group-hover:translate-x-1.5`} />
                   </span>
                 </Link>
               </Reveal>
-              <ul className="grid gap-3 lg:col-span-4">
+              <ul className="divide-y divide-white/10 lg:col-span-5">
                 {rest.slice(0, 4).map((a, i) => (
-                  <li key={a.id}>
+                  <li key={a.id} className="py-6 first:pt-0 last:pb-0">
                     <Reveal delay={i * 60}>
-                      <Link href={csNewsHref(a.id)} className={`group flex gap-4 rounded-2xl p-3 transition-colors duration-200 ${i === 0 ? "bg-[#D21F3C] hover:bg-[#B5172F]" : "bg-white/[0.04] ring-1 ring-white/[0.07] hover:bg-white/[0.08]"}`}>
-                        <span className="relative h-20 w-24 flex-none overflow-hidden rounded-xl bg-white/10">
-                          {a.thumb && <Image src={a.thumb} alt="" fill sizes="96px" className={`object-cover transition-transform duration-500 ${fx.ease} group-hover:scale-110`} />}
+                      <Link href={csNewsHref(a.id)} className="group flex gap-5">
+                        <span className="relative h-20 w-24 flex-none overflow-hidden rounded-2xl bg-white/10 sm:h-24 sm:w-32">
+                          {a.thumb && <Image src={a.thumb} alt="" fill sizes="128px" className={`object-cover transition-transform duration-500 ${fx.ease} group-hover:scale-110`} />}
                         </span>
                         <span className="min-w-0">
-                          <span className={`block text-[11px] ${i === 0 ? "text-white/80" : "text-[#CDBB7E]"}`}>{faNewsDate(a.date)}</span>
-                          <span className="mt-1 line-clamp-3 block text-sm font-semibold leading-snug">{a.title}</span>
+                          <span className="block text-xs text-[#CDBB7E]">{faNewsDate(a.date)}</span>
+                          <span className="mt-2 line-clamp-3 text-[15px] font-medium leading-relaxed group-hover:text-[#CDBB7E]">{a.title}</span>
                         </span>
                       </Link>
                     </Reveal>
@@ -219,9 +213,9 @@ export default function ChangsuekPage() {
         {/* ===== โปรแกรม · ผล · สถิติ (แท็บ) ===== */}
         <section>
           <Reveal>
-            <CsTitle eyebrow="Fixtures · Results · Stats" title="โปรแกรมและผลการแข่งขัน" ghost="Fixtures" />
+            <CsTitle eyebrow="Fixtures · Results · Stats" title="โปรแกรมและผลการแข่งขัน" />
           </Reveal>
-          <Reveal className="mt-10">
+          <Reveal className="mt-12">
             <Tabs
               label="โปรแกรม ผล และสถิติ"
               tabs={[
@@ -261,7 +255,7 @@ export default function ChangsuekPage() {
                           const t = CS_TEAMS.find((x) => x.short === r.level || (r.level === "ชุดใหญ่" && x.key === "men"));
                           return (
                             <li key={r.level} className="rounded-2xl bg-white/[0.04] p-4 ring-1 ring-white/[0.07]">
-                              <p className={`${h} text-lg font-bold italic`}>{t ? <Link href={`/chang-suek/${t.slug}`} className="hover:text-[#CDBB7E]">{r.level}</Link> : r.level}</p>
+                              <p className={`${h} text-lg font-semibold`}>{t ? <Link href={`/chang-suek/${t.slug}`} className="hover:text-[#CDBB7E]">{r.level}</Link> : r.level}</p>
                               <dl className="mt-2 grid grid-cols-2 gap-x-5 gap-y-1.5 text-sm">
                                 {(
                                   [
@@ -300,7 +294,7 @@ export default function ChangsuekPage() {
                               const t = CS_TEAMS.find((x) => x.short === r.level || (r.level === "ชุดใหญ่" && x.key === "men"));
                               return (
                                 <tr key={r.level} className="border-t border-white/[0.07] transition-colors hover:bg-white/[0.04]">
-                                  <td className={`${h} px-4 py-3 pl-5 font-bold italic`}>{t ? <Link href={`/chang-suek/${t.slug}`} className="hover:text-[#CDBB7E]">{r.level}</Link> : r.level}</td>
+                                  <td className={`${h} px-4 py-3 pl-5 font-semibold`}>{t ? <Link href={`/chang-suek/${t.slug}`} className="hover:text-[#CDBB7E]">{r.level}</Link> : r.level}</td>
                                   {[r.callups, r.entries, r.players, r.clubs, r.thai, r.school, r.abroad].map((v, k) => (
                                     <td key={k} className="px-4 py-3 tabular-nums text-white/80">
                                       {v}
@@ -312,22 +306,22 @@ export default function ChangsuekPage() {
                           </tbody>
                         </table>
                       </div>
-                      <div className="grid gap-4 lg:grid-cols-2">
+                      <div className="grid gap-5 lg:grid-cols-2">
                         {[
-                          { t: "นักเตะที่ถูกเรียกตัวมากที่สุด", rows: CS_PLAYER_STATS.slice(0, 8).map((p) => ({ k: p.name, sub: `${p.pos} · ${p.club} · ${CS_LEVELS.filter((l) => p.byLevel[l]).map((l) => `${l} ${p.byLevel[l]}`).join(" / ")}`, v: p.total })) },
-                          { t: "สโมสร/ต้นสังกัดที่ส่งนักเตะมากที่สุด", rows: CS_CLUB_STATS.slice(0, 8).map((c) => ({ k: c.club, sub: `${c.type} · ${c.players} คน · มากสุด ${c.top}`, v: c.total })) },
+                          { t: "นักเตะที่ถูกเรียกตัวมากที่สุด", rows: CS_PLAYER_STATS.slice(0, 5).map((p) => ({ k: p.name, sub: `${p.pos} · ${p.club} · ${CS_LEVELS.filter((l) => p.byLevel[l]).map((l) => `${l} ${p.byLevel[l]}`).join(" / ")}`, v: p.total })) },
+                          { t: "สโมสร/ต้นสังกัดที่ส่งนักเตะมากที่สุด", rows: CS_CLUB_STATS.slice(0, 5).map((c) => ({ k: c.club, sub: `${c.type} · ${c.players} คน · มากสุด ${c.top}`, v: c.total })) },
                         ].map((box) => (
-                          <div key={box.t} className="rounded-2xl bg-white/[0.04] p-5 ring-1 ring-white/[0.07]">
-                            <p className={`${h} font-bold uppercase italic`}>{box.t}</p>
-                            <ol className="mt-3 space-y-2.5">
+                          <div key={box.t} className="rounded-2xl bg-white/[0.04] p-6 ring-1 ring-white/[0.07]">
+                            <p className={`${h} font-semibold uppercase`}>{box.t}</p>
+                            <ol className="mt-5 space-y-4">
                               {box.rows.map((r, i) => (
                                 <li key={r.k} className="grid grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-3">
-                                  <span className={`${h} text-lg font-bold italic ${i < 3 ? "text-[#D21F3C]" : "text-white/40"}`}>{i + 1}</span>
+                                  <span className={`${h} text-lg font-semibold ${i < 3 ? "text-[#D21F3C]" : "text-white/40"}`}>{i + 1}</span>
                                   <span className="min-w-0">
                                     <span className="block truncate font-semibold">{r.k}</span>
                                     <span className="block text-xs leading-snug text-white/50 sm:truncate">{r.sub}</span>
                                   </span>
-                                  <span className={`${h} text-xl font-bold`}>{r.v}</span>
+                                  <span className={`${h} text-xl font-semibold`}>{r.v}</span>
                                 </li>
                               ))}
                             </ol>
@@ -339,21 +333,28 @@ export default function ChangsuekPage() {
                 },
               ]}
             />
+            <div className="mt-8 flex flex-wrap justify-center gap-3">
+              <Link href="/chang-suek/matches" className="inline-flex min-h-12 items-center gap-2 rounded-full px-6 text-sm font-semibold ring-1 ring-white/25 transition-colors hover:bg-white hover:text-[#050E1A]">
+                โปรแกรม-ผลทั้งหมด <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link href="/chang-suek/stats" className="inline-flex min-h-12 items-center gap-2 rounded-full px-6 text-sm font-semibold ring-1 ring-white/25 transition-colors hover:bg-white hover:text-[#050E1A]">
+                สถิติทั้งหมด <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
           </Reveal>
         </section>
 
         {/* ===== ทำเนียบโค้ช ===== */}
         <section>
-          <Reveal className="relative isolate overflow-hidden rounded-[2rem] bg-linear-to-br from-[#12294A] to-[#0A1829] p-7 ring-1 ring-white/10 sm:rounded-[2.5rem] sm:p-12">
-            <span aria-hidden className="absolute -right-24 -top-24 -z-10 h-80 w-80 rounded-full bg-[#D21F3C]/25 blur-3xl" />
+          <Reveal>
             <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
               <div>
                 <p className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.2em] text-[#CDBB7E]">
                   <span aria-hidden className="h-4 w-1 rounded-full bg-[#D21F3C]" />
                   Head Coaches since 1956
                 </p>
-                <h2 className={`${h} mt-2 text-3xl font-bold uppercase italic sm:text-5xl`}>ทำเนียบหัวหน้าผู้ฝึกสอน</h2>
-                <p className="mt-3 max-w-xl text-white/70">
+                <h2 className={`${h} mt-2 text-3xl font-semibold uppercase sm:text-5xl`}>ทำเนียบหัวหน้าผู้ฝึกสอน</h2>
+                <p className="mt-4 max-w-xl leading-relaxed text-white/70">
                   {CS_COACHES.length} ยุค ตั้งแต่ {CS_COACHES[0].name} ({CS_COACHES[0].period}) ถึง {coach.name} — พร้อมสถิติและผลงานของแต่ละยุค
                 </p>
               </div>
@@ -361,18 +362,18 @@ export default function ChangsuekPage() {
                 <Trophy className="h-4 w-4" /> ดูทำเนียบทั้งหมด
               </Link>
             </div>
-            <div className="mt-8">
+            <div className="mt-12">
               <Carousel label="หัวหน้าผู้ฝึกสอนทีมชาติไทย" fade={false}>
                 {[...CS_COACHES]
                   .reverse()
                   .filter((c) => c.photo)
                   .map((c) => (
-                    <Link key={c.name + c.period} href="/chang-suek/coaches" className="group w-36 flex-none snap-start sm:w-40">
+                    <Link key={c.name + c.period} href="/chang-suek/coaches" className="group w-44 flex-none snap-start sm:w-52">
                       <span className="relative block aspect-4/5 overflow-hidden rounded-2xl bg-white/10">
-                        <Image src={c.photo!.src} alt={c.name} fill sizes="160px" className={`object-cover object-top grayscale transition-[filter,transform] duration-500 ${fx.ease} group-hover:-translate-y-1 group-hover:grayscale-0`} />
+                        <Image src={c.photo!.src} alt={c.name} fill sizes="208px" className={`object-cover object-top transition-transform duration-500 ${fx.ease} group-hover:scale-105`} />
                       </span>
-                      <span className="mt-2 block truncate text-sm font-semibold">{c.name}</span>
-                      <span className="block truncate text-xs text-white/50">{c.period}</span>
+                      <span className="mt-3 block truncate text-sm font-semibold">{c.name}</span>
+                      <span className="mt-1 block truncate text-xs text-white/50">{c.period}</span>
                     </Link>
                   ))}
               </Carousel>

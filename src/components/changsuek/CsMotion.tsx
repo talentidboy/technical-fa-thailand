@@ -77,7 +77,7 @@ export function FormGuide({ results }: { results: ("W" | "D" | "L")[] }) {
         <li
           key={i}
           title={r === "W" ? "ชนะ" : r === "D" ? "เสมอ" : "แพ้"}
-          className={`${h} flex h-8 w-8 items-center justify-center rounded-lg text-sm font-bold text-white transition-[opacity,transform] duration-500 ${fx.ease} ${FORM[r].c} ${seen ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"}`}
+          className={`${h} flex h-8 w-8 items-center justify-center rounded-lg text-sm font-semibold text-white transition-[opacity,transform] duration-500 ${fx.ease} ${FORM[r].c} ${seen ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"}`}
           style={{ transitionDelay: `${i * 70}ms` }}
         >
           {FORM[r].t}
@@ -94,7 +94,7 @@ export function StatBar({ label, value, max, color = "bg-[#D21F3C]" }: { label: 
     <div ref={ref}>
       <div className="flex items-baseline justify-between text-sm">
         <span className="text-white/70">{label}</span>
-        <span className={`${h} font-bold`}>{value}</span>
+        <span className={`${h} font-semibold`}>{value}</span>
       </div>
       <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-white/10">
         <div className={`h-full origin-left rounded-full transition-transform duration-1000 ${fx.ease} ${color}`} style={{ transform: `scaleX(${seen ? Math.max(0.02, value / max) : 0})` }} />
@@ -136,7 +136,7 @@ export function HeroSlider({ slides, interval = 6500 }: { slides: HeroSlide[]; i
             </span>
             {s.eyebrow} · {s.date}
           </p>
-          <h2 className={`${h} ${fx.rise} mt-4 text-4xl font-bold italic leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl`} style={{ animationDelay: "90ms" }}>
+          <h2 className={`${h} ${fx.rise} mt-5 line-clamp-4 text-[1.65rem] font-semibold sm:line-clamp-3 leading-[1.45] sm:text-4xl sm:leading-[1.4] lg:text-5xl lg:leading-[1.35]`} style={{ animationDelay: "90ms" }}>
             {s.title}
           </h2>
           <Link href={s.href} className={`${fx.rise} mt-8 inline-flex min-h-12 items-center gap-2 rounded-full bg-[#D21F3C] px-7 text-sm font-semibold text-white shadow-[0_16px_40px_-14px_rgb(210_31_60/0.9)] transition-colors hover:bg-[#B5172F]`} style={{ animationDelay: "180ms" }}>
@@ -163,7 +163,6 @@ export function HeroSlider({ slides, interval = 6500 }: { slides: HeroSlide[]; i
                         <span className={`block h-full bg-white transition-transform ${k < i ? "scale-x-100" : "scale-x-0"} origin-left`} />
                       )}
                     </span>
-                    <span className={`mt-2 hidden truncate text-left text-xs transition-colors sm:block ${k === i ? "text-white" : "text-white/45 group-hover:text-white/80"}`}>{sl.title}</span>
                   </button>
                 </li>
               ))}
@@ -255,7 +254,7 @@ export function Tabs({ tabs, label }: { tabs: { key: string; label: string; cont
             role="tab"
             aria-selected={t.key === active}
             onClick={() => setActive(t.key)}
-            className={`${h} min-h-12 flex-none px-4 text-sm font-semibold uppercase italic tracking-wide transition-colors duration-150 ${t.key === active ? "text-white" : "text-white/45 hover:text-white/80"}`}
+            className={`${h} min-h-12 flex-none px-4 text-sm font-semibold uppercase tracking-wide transition-colors duration-150 ${t.key === active ? "text-white" : "text-white/45 hover:text-white/80"}`}
           >
             {t.label}
           </button>

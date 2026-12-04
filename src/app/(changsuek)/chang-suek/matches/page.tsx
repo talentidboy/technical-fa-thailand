@@ -19,7 +19,7 @@ export default function MatchesPage() {
   const last = resultsOf(men)[0];
   return (
     <CsShell>
-      <CsPageHead crumb="โปรแกรม-ผล" eyebrow="Fixtures & Results" title="โปรแกรม-ผล" ghost="Matches" sub="ตารางและผลการแข่งขันของทีมชาติไทยทุกชุด ปี 2569 — เลือกดูทีละทีม หรือดูรวมทุกทีม">
+      <CsPageHead crumb="โปรแกรม-ผล" eyebrow="Fixtures & Results" title="โปรแกรม-ผล" sub="ตารางและผลการแข่งขันของทีมชาติไทยทุกชุด ปี 2569 — เลือกดูทีละทีม หรือดูรวมทุกทีม">
         <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {[
             { k: "นัดที่แข่งแล้ว", v: played.length, c: "" },
@@ -30,7 +30,7 @@ export default function MatchesPage() {
             <Reveal key={s.k} delay={i * 60}>
               <div className="flex flex-col-reverse rounded-[1.5rem] bg-white/[0.05] p-5 ring-1 ring-white/10">
                 <dt className="mt-1 text-xs text-white/55">{s.k}</dt>
-                <dd className={`${h} text-5xl font-extrabold italic leading-none ${s.c}`}>
+                <dd className={`${h} text-5xl font-semibold leading-none ${s.c}`}>
                   <CountUp to={s.v} />
                 </dd>
               </div>

@@ -55,7 +55,7 @@ export default async function ChangsuekArticle({ params }: { params: Promise<{ i
               {faNewsDate(a.date)}
             </span>
           </p>
-          <h1 className={`${h} ${fx.rise} mt-4 text-3xl font-extrabold italic leading-tight sm:text-5xl`} style={{ animationDelay: "80ms" }}>
+          <h1 className={`${h} ${fx.rise} mt-4 text-3xl font-semibold leading-tight sm:text-5xl`} style={{ animationDelay: "80ms" }}>
             {a.title}
           </h1>
         </div>
@@ -89,7 +89,7 @@ export default async function ChangsuekArticle({ params }: { params: Promise<{ i
             const lead = "p" in b && firstP;
             if ("p" in b) firstP = false;
             return (
-              <p key={i} className={"h" in b ? `${h} text-xl font-bold italic leading-snug text-white` : lead ? "border-l-4 border-[#D21F3C] pl-5 text-lg font-medium leading-[1.85] text-white sm:text-xl" : undefined}>
+              <p key={i} className={"h" in b ? `${h} text-xl font-semibold leading-snug text-white` : lead ? "border-l-4 border-[#D21F3C] pl-5 text-lg font-medium leading-[1.85] text-white sm:text-xl" : undefined}>
                 {text.split("\n").map((line, j) => (
                   <span key={j}>
                     {j > 0 && <br />}
@@ -110,7 +110,7 @@ export default async function ChangsuekArticle({ params }: { params: Promise<{ i
 
       {others.length > 0 && (
         <section className="mx-auto max-w-7xl px-4 sm:px-6">
-          <h2 className={`${h} text-3xl font-bold uppercase italic`}>ข่าว{tagTh}อื่นๆ</h2>
+          <h2 className={`${h} text-3xl font-semibold uppercase`}>ข่าว{tagTh}อื่นๆ</h2>
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {others.map((o, i) => (
               <Reveal key={o.id} delay={i * 70}>

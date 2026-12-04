@@ -14,9 +14,6 @@ export function CsFooter() {
   return (
     <footer className="relative isolate mt-24 overflow-hidden bg-[#030912] text-white/65">
       <OfficialPartners />
-      <span aria-hidden className={`${h} pointer-events-none absolute -bottom-8 left-1/2 -z-10 -translate-x-1/2 select-none whitespace-nowrap text-[9rem] font-extrabold uppercase italic leading-none text-transparent [-webkit-text-stroke:2px_rgb(255_255_255/0.05)] sm:text-[16rem]`}>
-        Changsuek
-      </span>
       <span aria-hidden className="absolute -right-40 top-20 -z-10 h-96 w-96 rounded-full bg-[#D21F3C]/15 blur-3xl" />
 
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 text-sm sm:px-6 lg:grid-cols-12">
@@ -24,7 +21,7 @@ export function CsFooter() {
           <Link href="/chang-suek" className="flex items-center gap-3">
             <Image src="/changsuek/crest.webp" alt="" width={48} height={63} className="h-16 w-auto" />
             <span>
-              <span className={`${h} block text-3xl font-extrabold uppercase italic leading-none text-white`}>ช้างศึก</span>
+              <span className={`${h} block text-3xl font-semibold uppercase leading-none text-white`}>ช้างศึก</span>
               <span className="mt-1 block text-[10px] font-semibold uppercase tracking-[0.22em] text-[#CDBB7E]">Thailand National Teams</span>
             </span>
           </Link>
@@ -36,7 +33,7 @@ export function CsFooter() {
         <div className="grid grid-cols-2 gap-8 sm:grid-cols-4 lg:col-span-8">
           {GROUPS.slice(0, 2).map((g) => (
             <div key={g}>
-              <p className={`${h} text-sm font-bold uppercase italic text-[#CDBB7E]`}>{g}</p>
+              <p className={`${h} text-sm font-semibold uppercase text-[#CDBB7E]`}>{g}</p>
               <ul className="mt-3 space-y-2">
                 {CS_TEAMS.filter((t) => t.group === g).map((t) => (
                   <li key={t.slug}>
@@ -49,7 +46,7 @@ export function CsFooter() {
             </div>
           ))}
           <div>
-            <p className={`${h} text-sm font-bold uppercase italic text-[#CDBB7E]`}>ฟุตซอล · ชายหาด</p>
+            <p className={`${h} text-sm font-semibold uppercase text-[#CDBB7E]`}>ฟุตซอล · ชายหาด</p>
             <ul className="mt-3 space-y-2">
               {CS_TEAMS.filter((t) => GROUPS.slice(2).includes(t.group)).map((t) => (
                 <li key={t.slug}>
@@ -59,7 +56,7 @@ export function CsFooter() {
                 </li>
               ))}
             </ul>
-            <p className={`${h} mt-6 text-sm font-bold uppercase italic text-[#CDBB7E]`}>ช้างศึก</p>
+            <p className={`${h} mt-6 text-sm font-semibold uppercase text-[#CDBB7E]`}>ช้างศึก</p>
             <ul className="mt-3 space-y-2">
               {[
                 ["/chang-suek/matches", "โปรแกรม-ผล"],
@@ -76,7 +73,7 @@ export function CsFooter() {
             </ul>
           </div>
           <div>
-            <p className={`${h} text-sm font-bold uppercase italic text-[#CDBB7E]`}>เว็บไซต์ในเครือ</p>
+            <p className={`${h} text-sm font-semibold uppercase text-[#CDBB7E]`}>เว็บไซต์ในเครือ</p>
             <ul className="mt-3 space-y-2">
               <li>
                 <Link href="/" className="transition-colors hover:text-white">

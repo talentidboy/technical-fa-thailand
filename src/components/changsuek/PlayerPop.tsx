@@ -50,7 +50,7 @@ export function PlayerPop({ p, sizes, age, posLabel, font }: { p: CsPlayer; size
             <span aria-hidden className="absolute inset-0 bg-[repeating-linear-gradient(120deg,transparent_0_18px,rgb(255_255_255/0.045)_18px_19px)]" />
             <span aria-hidden className="absolute -left-1/4 top-0 h-full w-1/2 -skew-x-12 bg-linear-to-r from-transparent via-white/10 to-transparent" />
             {p.no && (
-              <span aria-hidden className={`${font} absolute -right-1 -top-3 select-none text-[7.5rem] font-extrabold italic leading-none tracking-tighter text-white/[0.16] transition-transform duration-700 ${EASE} group-hover:-translate-x-2 group-hover:-translate-y-1`}>
+              <span aria-hidden className={`${font} absolute -right-1 -top-3 select-none text-[7.5rem] font-semibold leading-none text-white/[0.16] transition-transform duration-700 ${EASE} group-hover:-translate-x-2 group-hover:-translate-y-1`}>
                 {p.no}
               </span>
             )}
@@ -82,11 +82,11 @@ export function PlayerPop({ p, sizes, age, posLabel, font }: { p: CsPlayer; size
           )}
         </div>
 
-        <div className="relative mt-3 flex items-start gap-3 px-1">
-          {p.no && <span className={`${font} text-[2.4rem] font-extrabold italic leading-[0.85] tracking-tighter text-[#D21F3C]`}>{p.no}</span>}
+        <div className="relative mt-4 flex items-start gap-3 px-1">
+          {p.no && <span className={`${font} hidden text-[2.4rem] sm:block font-semibold leading-[0.85] text-[#D21F3C]`}>{p.no}</span>}
           <div className="min-w-0">
             <p className="text-[11px] font-semibold uppercase tracking-wide text-[#CDBB7E]">{posLabel}</p>
-            <p className={`${font} text-lg font-bold uppercase italic leading-snug`}>{p.name}</p>
+            <p className={`${font} mt-0.5 text-base font-semibold uppercase leading-snug sm:text-lg`}>{p.name}</p>
             {p.club && <p className="line-clamp-1 text-xs text-white/55">{p.club}</p>}
             {stats.length > 0 && <p className="mt-1 text-[11px] text-white/45">{stats.join(" · ")}</p>}
           </div>

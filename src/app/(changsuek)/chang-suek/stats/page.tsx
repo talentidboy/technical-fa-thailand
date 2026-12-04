@@ -19,7 +19,7 @@ export default function StatsPage() {
   const slugOf = (level: string) => CS_TEAMS.find((t) => t.short === level || (level === "ชุดใหญ่" && t.key === "men"))?.slug;
   return (
     <CsShell>
-      <CsPageHead crumb="สถิติ" eyebrow="Call-up Statistics 2025–2026" title="สถิติช้างศึก" ghost="Stats" sub="การเรียกตัวนักฟุตบอลทีมชาติไทยชาย ชุดใหญ่ถึง U15 ปี 2025–2026 นับรวมชุดเก็บตัวและชุดแข่งขันจริง (1 ครั้งต่อ 1 รายชื่อในแต่ละประกาศ)">
+      <CsPageHead crumb="สถิติ" eyebrow="Call-up Statistics 2025–2026" title="สถิติช้างศึก" sub="การเรียกตัวนักฟุตบอลทีมชาติไทยชาย ชุดใหญ่ถึง U15 ปี 2025–2026 นับรวมชุดเก็บตัวและชุดแข่งขันจริง (1 ครั้งต่อ 1 รายชื่อในแต่ละประกาศ)">
         <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {[
             { k: "ชุดประกาศ", v: total.callups },
@@ -30,7 +30,7 @@ export default function StatsPage() {
             <Reveal key={s.k} delay={i * 60}>
               <div className="flex flex-col-reverse rounded-[1.5rem] bg-white/[0.05] p-5 ring-1 ring-white/10">
                 <dt className="mt-1 text-xs text-white/55">{s.k}</dt>
-                <dd className={`${h} text-5xl font-extrabold italic leading-none`}>
+                <dd className={`${h} text-5xl font-semibold leading-none`}>
                   <CountUp to={s.v} />
                 </dd>
               </div>
@@ -43,7 +43,7 @@ export default function StatsPage() {
         {/* รายรุ่น */}
         <section>
           <Reveal>
-            <CsTitle eyebrow="By Level" title="เทียบรายรุ่น" ghost="Levels" />
+            <CsTitle eyebrow="By Level" title="เทียบรายรุ่น" />
           </Reveal>
           <div className="mt-10 grid gap-4 lg:grid-cols-2">
             {CS_SUMMARY.map((r, i) => {
@@ -51,7 +51,7 @@ export default function StatsPage() {
               const body = (
                 <>
                   <div className="flex items-baseline justify-between gap-3">
-                    <p className={`${h} text-3xl font-extrabold uppercase italic`}>{r.level}</p>
+                    <p className={`${h} text-3xl font-semibold uppercase`}>{r.level}</p>
                     <p className="text-xs text-white/55">
                       {r.callups} ประกาศ · {r.players} คน · {r.clubs} สโมสร/โรงเรียน
                     </p>
@@ -84,7 +84,7 @@ export default function StatsPage() {
         {/* นักเตะ */}
         <section>
           <Reveal>
-            <CsTitle eyebrow="Most Called-up Players" title="นักเตะที่ติดทีมชาติบ่อยที่สุด" ghost="Players" />
+            <CsTitle eyebrow="Most Called-up Players" title="นักเตะที่ติดทีมชาติบ่อยที่สุด" />
           </Reveal>
           <div className="mt-6 flex flex-wrap gap-3 text-xs">
             {CS_LEVELS.map((l) => (
@@ -99,7 +99,7 @@ export default function StatsPage() {
             {CS_PLAYER_STATS.map((p) => (
               <li key={p.name} className="rounded-2xl bg-white/[0.04] p-4 ring-1 ring-white/[0.08]">
                 <div className="flex items-start gap-3">
-                  <span className={`${h} w-7 flex-none text-xl font-bold italic leading-none ${p.rank <= 3 ? "text-[#D21F3C]" : "text-white/40"}`}>{p.rank}</span>
+                  <span className={`${h} w-7 flex-none text-xl font-semibold leading-none ${p.rank <= 3 ? "text-[#D21F3C]" : "text-white/40"}`}>{p.rank}</span>
                   <span className="min-w-0 flex-1">
                     <span className="block font-semibold leading-snug">{p.name}</span>
                     <span className="mt-0.5 block text-sm leading-snug text-white/55">
@@ -107,7 +107,7 @@ export default function StatsPage() {
                     </span>
                   </span>
                   <span className="flex-none text-right">
-                    <span className={`${h} block text-2xl font-bold leading-none`}>{p.total}</span>
+                    <span className={`${h} block text-2xl font-semibold leading-none`}>{p.total}</span>
                     <span className="text-xs text-white/50">ครั้ง</span>
                   </span>
                 </div>
@@ -139,7 +139,7 @@ export default function StatsPage() {
               <tbody>
                 {CS_PLAYER_STATS.map((p) => (
                   <tr key={p.name} className="border-t border-white/[0.07] transition-colors hover:bg-white/[0.04]">
-                    <td className={`${h} px-4 py-3 pl-5 text-lg font-bold italic ${p.rank <= 3 ? "text-[#D21F3C]" : "text-white/40"}`}>{p.rank}</td>
+                    <td className={`${h} px-4 py-3 pl-5 text-lg font-semibold ${p.rank <= 3 ? "text-[#D21F3C]" : "text-white/40"}`}>{p.rank}</td>
                     <td className="px-4 py-3">
                       <span className="block font-semibold">{p.name}</span>
                       <span className="block text-xs text-white/50">
@@ -154,7 +154,7 @@ export default function StatsPage() {
                       </span>
                       <span className="mt-1 block text-[11px] text-white/45">{CS_LEVELS.filter((l) => p.byLevel[l]).map((l) => `${l} ${p.byLevel[l]}`).join(" · ")}</span>
                     </td>
-                    <td className={`${h} px-4 py-3 text-right text-xl font-bold`}>{p.total}</td>
+                    <td className={`${h} px-4 py-3 text-right text-xl font-semibold`}>{p.total}</td>
                     <td className="px-4 py-3 pr-5 text-xs text-white/55">
                       {p.first} → {p.last}
                     </td>
@@ -168,14 +168,14 @@ export default function StatsPage() {
         {/* สโมสร */}
         <section>
           <Reveal>
-            <CsTitle eyebrow="Clubs & Schools" title="สโมสร/โรงเรียนที่ส่งนักเตะมากที่สุด" ghost="Clubs" />
+            <CsTitle eyebrow="Clubs & Schools" title="สโมสร/โรงเรียนที่ส่งนักเตะมากที่สุด" />
           </Reveal>
           <ol className="mt-10 grid gap-3 lg:grid-cols-2">
             {CS_CLUB_STATS.map((c, i) => (
               <li key={c.club}>
                 <Reveal delay={(i % 2) * 50}>
                   <div className="grid grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-4 rounded-2xl bg-white/[0.04] p-4 ring-1 ring-white/[0.07]">
-                    <span className={`${h} text-2xl font-extrabold italic ${c.rank <= 3 ? "text-[#D21F3C]" : "text-white/35"}`}>{c.rank}</span>
+                    <span className={`${h} text-2xl font-semibold ${c.rank <= 3 ? "text-[#D21F3C]" : "text-white/35"}`}>{c.rank}</span>
                     <div className="min-w-0">
                       <p className="truncate font-semibold">{c.club}</p>
                       <p className="truncate text-xs text-white/50">
@@ -185,7 +185,7 @@ export default function StatsPage() {
                         <div className="h-full rounded-full bg-linear-to-r from-[#D21F3C] to-[#FF7A45]" style={{ width: `${(c.total / maxClub) * 100}%` }} />
                       </div>
                     </div>
-                    <span className={`${h} text-2xl font-bold`}>{c.total}</span>
+                    <span className={`${h} text-2xl font-semibold`}>{c.total}</span>
                   </div>
                 </Reveal>
               </li>

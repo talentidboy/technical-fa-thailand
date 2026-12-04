@@ -11,7 +11,7 @@ export default function ChangsuekNewsPage() {
   const items: CsNewsItem[] = FA_ARTICLES.filter((a) => a.tag).map((a) => ({ id: a.id, title: a.title, date: faNewsDate(a.date), thumb: a.thumb, tag: a.tag === "National Team Women" ? "women" : "men" }));
   return (
     <CsShell>
-      <CsPageHead crumb="ข่าว" eyebrow="Changsuek News" title="ข่าวช้างศึก" ghost="News" sub="ข่าวทีมชาติไทยทุกชุด ทั้งชาย หญิง และเยาวชน — ประกาศรายชื่อ ผลการแข่งขัน และบทสัมภาษณ์" />
+      <CsPageHead crumb="ข่าว" eyebrow="Changsuek News" title="ข่าวช้างศึก" sub="ข่าวทีมชาติไทยทุกชุด ทั้งชาย หญิง และเยาวชน — ประกาศรายชื่อ ผลการแข่งขัน และบทสัมภาษณ์" />
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <NewsBrowser items={items} />
       </div>

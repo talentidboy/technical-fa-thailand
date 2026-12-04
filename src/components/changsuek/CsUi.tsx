@@ -14,7 +14,6 @@ export const BG = "#050E1A";
 export const POS_LABEL: Record<string, string> = { GK: "ผู้รักษาประตู", DF: "กองหลัง", MF: "กองกลาง", FW: "กองหน้า" };
 export const POS_SHORT: Record<string, string> = { GK: "GK", DF: "DF", MF: "MF", FW: "FW" };
 export const POS_ORDER = ["GK", "DF", "MF", "FW", null] as const;
-const OUTLINE = "text-transparent [-webkit-text-stroke:1.5px_rgb(255_255_255/0.14)]";
 
 const TZ = { timeZone: "Asia/Bangkok" } as const;
 export const thDate = (iso: string | null, opts: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", year: "numeric" }) =>
@@ -37,21 +36,16 @@ export function CsShell({ children }: { children: React.ReactNode }) {
 // ข่าวทีมชาติเปิดอ่านในช้างศึกเอง (หัวเว็บ/ท้ายเว็บช้างศึก)
 export const csNewsHref = (id: string) => `/chang-suek/news/${id}`;
 
-// หัวข้อส่วน: แถบแดง + ข้อความนำ + ชื่อหัวข้อตัวหนาเอียง + ตัวอักษรโปร่งขนาดใหญ่ด้านหลัง
-export function CsTitle({ eyebrow, title, ghost, action }: { eyebrow: string; title: string; ghost?: string; action?: React.ReactNode }) {
+// หัวข้อส่วน: แถบแดง + ข้อความนำ + ชื่อหัวข้อ (ตัวตั้ง เว้นบรรทัดโปร่ง ไม่มีอะไรซ้อนด้านหลัง)
+export function CsTitle({ eyebrow, title, action }: { eyebrow: string; title: string; action?: React.ReactNode }) {
   return (
     <div className="relative flex flex-wrap items-end justify-between gap-4">
-      {ghost && (
-        <span aria-hidden className={`${h} ${OUTLINE} ${fx.parallax} pointer-events-none absolute -top-10 left-0 -z-0 select-none whitespace-nowrap text-7xl font-extrabold uppercase italic leading-none sm:-top-14 sm:text-9xl`}>
-          {ghost}
-        </span>
-      )}
       <div className="relative">
         <p className={`flex items-center gap-3 text-xs font-semibold uppercase ${thaiTrack(eyebrow, "tracking-[0.2em]")} text-[#CDBB7E]`}>
           <span aria-hidden className="h-4 w-1 rounded-full bg-[#D21F3C]" />
           {eyebrow}
         </p>
-        <h2 className={`${h} mt-2 text-3xl font-bold uppercase italic leading-tight tracking-tight sm:text-5xl`}>{title}</h2>
+        <h2 className={`${h} mt-3 text-[1.75rem] font-semibold uppercase leading-snug sm:text-[2.5rem]`}>{title}</h2>
       </div>
       {action && <div className="relative">{action}</div>}
     </div>
@@ -62,7 +56,7 @@ export function CsTitle({ eyebrow, title, ghost, action }: { eyebrow: string; ti
 export function TeamBadge({ name, size = 48 }: { name: string; size?: number }) {
   if (isThai(name)) return <Image src={CREST} alt="ไทย" width={Math.round(size * 0.76)} height={size} className="drop-shadow-lg" style={{ width: size * 0.76, height: size }} />;
   return (
-    <span className={`${h} flex flex-none items-center justify-center rounded-full bg-white/10 font-bold text-white/80 ring-1 ring-white/15`} style={{ width: size, height: size, fontSize: size * 0.34 }}>
+    <span className={`${h} flex flex-none items-center justify-center rounded-full bg-white/10 font-semibold text-white/80 ring-1 ring-white/15`} style={{ width: size, height: size, fontSize: size * 0.34 }}>
       {name.replace(/[^ก-๙A-Za-z]/g, "").slice(0, 2)}
     </span>
   );
@@ -76,26 +70,26 @@ export function MatchCard({ f, kind, team }: { f: CsFixture; kind: "next" | "las
   const main = f.score ? f.score.split(" (")[0] : null;
   const extra = f.score && f.score.includes("(") ? f.score.slice(f.score.indexOf("(")) : null;
   return (
-    <div className={`${fx.shine} group relative overflow-hidden rounded-[1.75rem] bg-linear-to-br from-[#0F2440] to-[#0A1829] p-6 ring-1 ring-white/10 sm:p-7`}>
+    <div className={`${fx.shine} group relative overflow-hidden rounded-[1.75rem] bg-linear-to-br from-[#0F2440] to-[#0A1829] p-7 ring-1 ring-white/10 sm:p-9`}>
       <div className="flex items-center justify-between gap-3">
-        <p className={`${h} text-sm font-bold uppercase italic tracking-wide`}>
+        <p className={`${h} text-sm font-semibold uppercase tracking-wide`}>
           <span className={kind === "next" ? "text-[#CDBB7E]" : "text-white"}>{kind === "next" ? "นัดถัดไป" : "ผลล่าสุด"}</span>
           {team && <span className="text-white/50"> · {team}</span>}
         </p>
         <p className="truncate text-right text-xs text-white/55">{f.comp}</p>
       </div>
-      <div className="mt-6 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3">
+      <div className="mt-8 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3">
         <div className="flex flex-col items-center gap-2 text-center">
           <TeamBadge name={f.home} size={56} />
           <span className={`${h} truncate text-sm font-semibold uppercase ${isThai(f.home) ? "text-white" : "text-white/75"}`}>{f.home}</span>
         </div>
         <div className="text-center">
           {main ? (
-            <span title={f.result ? RESULT_TH[f.result] : undefined} className={`${h} block text-5xl font-extrabold italic tabular-nums tracking-tight sm:text-6xl`}>
+            <span title={f.result ? RESULT_TH[f.result] : undefined} className={`${h} block text-5xl font-semibold tabular-nums sm:text-6xl`}>
               {main.replace("–", " – ")}
             </span>
           ) : (
-            <span className={`${h} block text-4xl font-extrabold italic text-white/25 sm:text-5xl`}>VS</span>
+            <span className={`${h} block text-4xl font-semibold text-white/25 sm:text-5xl`}>VS</span>
           )}
           {f.result && <span className={`mt-1 inline-block rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${RESULT[f.result]}`}>{RESULT_TH[f.result]}</span>}
         </div>
@@ -104,7 +98,7 @@ export function MatchCard({ f, kind, team }: { f: CsFixture; kind: "next" | "las
           <span className={`${h} truncate text-sm font-semibold uppercase ${isThai(f.away) ? "text-white" : "text-white/75"}`}>{f.away}</span>
         </div>
       </div>
-      <p className="mt-5 text-center text-xs text-white/55">
+      <p className="mt-8 text-center text-xs leading-relaxed text-white/55">
         {thDate(f.date, { weekday: "short", day: "numeric", month: "long", year: "numeric" })}
         {extra && ` · ${extra}`}
         {(f.venue || f.city) && ` · ${[f.venue, f.city].filter(Boolean).join(", ")}`}
@@ -117,28 +111,28 @@ export function MatchCard({ f, kind, team }: { f: CsFixture; kind: "next" | "las
 export function FixtureRow({ f, team }: { f: CsFixture; team?: string }) {
   const main = f.score ? f.score.split(" (")[0] : null;
   return (
-    <li className="group grid grid-cols-1 items-center gap-4 rounded-2xl bg-white/[0.04] p-4 ring-1 ring-white/[0.07] transition-colors duration-200 hover:bg-white/[0.08] sm:grid-cols-[6rem_minmax(0,1fr)_auto] sm:p-5">
+    <li className="group grid grid-cols-1 items-center gap-4 rounded-2xl bg-white/[0.04] px-5 py-6 ring-1 ring-white/[0.07] transition-colors duration-200 hover:bg-white/[0.08] sm:grid-cols-[6rem_minmax(0,1fr)_auto] sm:px-7">
       <div className="hidden sm:block">
-        <p className={`${h} text-2xl font-bold italic leading-none`}>{f.date ? thDate(f.date, { day: "numeric" }) : "—"}</p>
+        <p className={`${h} text-2xl font-semibold leading-none`}>{f.date ? thDate(f.date, { day: "numeric" }) : "—"}</p>
         <p className="mt-1 text-xs uppercase text-white/55">{f.date ? thDate(f.date, { month: "short", year: "2-digit" }) : "รอกำหนด"}</p>
       </div>
       <div className="min-w-0">
         <p className="flex min-w-0 items-center gap-2 text-sm text-[#CDBB7E] sm:text-xs">
-          <span className={`${h} flex-none font-bold italic text-white sm:hidden`}>{f.date ? thDate(f.date, { day: "numeric", month: "short", year: "2-digit" }) : "รอกำหนด"}</span>
+          <span className={`${h} flex-none font-semibold text-white sm:hidden`}>{f.date ? thDate(f.date, { day: "numeric", month: "short", year: "2-digit" }) : "รอกำหนด"}</span>
           {team && <span className="flex-none rounded-full bg-white/10 px-2 py-0.5 text-white/80">{team}</span>}
           <span className="truncate">{f.comp}</span>
         </p>
-        <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2.5 sm:mt-2 sm:gap-3">
+        <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2.5 sm:mt-3 sm:gap-3">
           <span className={`flex min-w-0 items-center justify-end gap-2 text-right font-semibold leading-snug ${isThai(f.home) ? "text-white" : "text-white/75"}`}>
             <span className="line-clamp-2 sm:truncate">{f.home}</span>
             <TeamBadge name={f.home} size={26} />
           </span>
           {main ? (
-            <span title={f.result ? RESULT_TH[f.result] : undefined} className={`${h} whitespace-nowrap rounded-lg px-3 py-1 text-base font-bold tabular-nums ${f.result ? RESULT[f.result] : "bg-white text-[#050E1A]"}`}>
+            <span title={f.result ? RESULT_TH[f.result] : undefined} className={`${h} whitespace-nowrap rounded-lg px-3 py-1 text-base font-semibold tabular-nums ${f.result ? RESULT[f.result] : "bg-white text-[#050E1A]"}`}>
               {main}
             </span>
           ) : (
-            <span className={`${h} rounded-lg bg-white/10 px-3 py-1 text-sm font-bold italic text-white/60`}>VS</span>
+            <span className={`${h} rounded-lg bg-white/10 px-3 py-1 text-sm font-semibold text-white/60`}>VS</span>
           )}
           <span className={`flex min-w-0 items-center gap-2 font-semibold leading-snug ${isThai(f.away) ? "text-white" : "text-white/75"}`}>
             <TeamBadge name={f.away} size={26} />
@@ -184,7 +178,7 @@ export function PlayerCard({ p, sizes = "(min-width: 1024px) 16rem, 45vw" }: { p
         {/* เลขเสื้อตัวโตทับมุมบนซ้าย (มีภาพ = ตัวขาวบนเงาไล่ · ไม่มีภาพ = ตัวแดง) */}
         {p.photo && <div aria-hidden className="absolute inset-x-0 top-0 z-20 h-2/5 bg-linear-to-b from-[#050E1A]/70 to-transparent" />}
         {p.no && (
-          <span aria-hidden className={`${h} absolute left-3 top-1 z-20 select-none text-[5.5rem] font-extrabold italic leading-none tracking-tighter transition-transform duration-500 ${fx.ease} group-hover:translate-x-1.5 ${p.photo ? "text-white/95 drop-shadow-[0_4px_16px_rgb(0_0_0/0.5)]" : "text-[#D21F3C]"}`}>
+          <span aria-hidden className={`${h} absolute left-3 top-1 z-20 select-none text-[5.5rem] font-semibold leading-none transition-transform duration-500 ${fx.ease} group-hover:translate-x-1.5 ${p.photo ? "text-white/95 drop-shadow-[0_4px_16px_rgb(0_0_0/0.5)]" : "text-[#D21F3C]"}`}>
             {p.no}
           </span>
         )}
@@ -203,7 +197,7 @@ export function PlayerCard({ p, sizes = "(min-width: 1024px) 16rem, 45vw" }: { p
               ["ประตู", p.goals],
             ].map(([k, v]) => (
               <div key={k as string}>
-                <dd className={`${h} text-lg font-bold leading-none`}>{v ?? "–"}</dd>
+                <dd className={`${h} text-lg font-semibold leading-none`}>{v ?? "–"}</dd>
                 <dt className="mt-0.5 text-[10px] text-white/55">{k}</dt>
               </div>
             ))}
@@ -212,7 +206,7 @@ export function PlayerCard({ p, sizes = "(min-width: 1024px) 16rem, 45vw" }: { p
       </div>
       <div className="relative z-30 px-4 pb-4">
         <p className="text-[11px] font-semibold uppercase tracking-wide text-[#CDBB7E]">{p.pos ? POS_LABEL[p.pos] : "ไม่ระบุตำแหน่ง"}</p>
-        <p className={`${h} mt-0.5 text-lg font-bold uppercase italic leading-snug`}>{p.name}</p>
+        <p className={`${h} mt-0.5 text-lg font-semibold uppercase leading-snug`}>{p.name}</p>
         {p.club && <p className="mt-0.5 line-clamp-1 text-xs text-white/55">{p.club}</p>}
       </div>
     </article>
@@ -230,7 +224,7 @@ export function StaffCard({ p, role }: { p: CsPerson; role: string }) {
       </div>
       <div className="px-4 pb-4 pt-1">
         <p className="text-[11px] font-semibold text-[#CDBB7E]">{role}</p>
-        <p className={`${h} mt-0.5 font-bold uppercase italic leading-snug`}>{p.name}</p>
+        <p className={`${h} mt-0.5 font-semibold uppercase leading-snug`}>{p.name}</p>
       </div>
     </article>
   );
