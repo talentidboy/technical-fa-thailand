@@ -137,7 +137,7 @@ export default async function FaThailandHome() {
   const vicePresidents = BOARD[1].members.filter((m) => m.role === "อุปนายก");
 
   return (
-    <div className="-mb-28 overflow-x-clip">
+    <div className="-mb-16 overflow-x-clip">
       <ScrollProgress />
 
       {/* ===== 1. สไลด์ข่าวเด่นเต็มจอ ===== */}
@@ -433,7 +433,7 @@ export default async function FaThailandHome() {
       </section>
 
       {/* ===== 9. ลิงก์สำคัญ: แถวใหญ่ พื้นทองกวาดขึ้นเมื่อชี้ ===== */}
-      <section className="bg-[#041627] pb-36 pt-24 text-white sm:pb-44 sm:pt-32">
+      <section className="bg-[#041627] py-24 text-white sm:py-32">
         <div className={WRAP}>
           <Kicker light>Quick Access</Kicker>
           <Split text="ลิงก์สำคัญ" className={`${h} mt-4 text-[2.6rem] font-bold leading-[1.02] tracking-tight sm:text-6xl lg:text-7xl`} />

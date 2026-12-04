@@ -22,6 +22,7 @@ import { display } from "@/components/typefaces/display";
 import styles from "./home.module.css";
 import { ArrowDown, ArrowRight, Lock, Mail, MapPin } from "lucide-react";
 import { pageMeta } from "@/lib/seo";
+import { OfficialPartners } from "@/components/OfficialPartners";
 
 export const metadata = pageMeta({ description: "ฝ่ายเทคนิค สมาคมกีฬาฟุตบอลแห่งประเทศไทย ในพระบรมราชูปถัมภ์ — พัฒนาผู้ฝึกสอน อคาเดมี และนักฟุตบอลเยาวชนไทย", path: "/technical" });
 
@@ -243,6 +244,8 @@ export default async function HomePage() {
       </section>
 
       <NewsSection items={newsItems} />
+
+      <OfficialPartners />
 
       {/* ===== ท้ายเว็บ ===== */}
       <footer id="contact" className="bg-[#04223a] text-white/70">

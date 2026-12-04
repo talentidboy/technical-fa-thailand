@@ -61,6 +61,7 @@ import {
   Map as MapIcon,
 } from "lucide-react";
 import { pageMeta } from "@/lib/seo";
+import { OfficialPartners } from "@/components/OfficialPartners";
 
 export const metadata = pageMeta({ title: "Play and Learn เพลินให้สุดกับฟุตบอล", description: "โครงการ Play and Learn ฟุตบอลสำหรับเด็กเล็ก เรียนรู้ทักษะการเคลื่อนไหว ทักษะสังคม และฟุตบอลขั้นพื้นฐานผ่านการเล่น", path: "/play-and-learn" });
 
@@ -798,6 +799,7 @@ export default async function PlayAndLearnPage() {
         </Reveal>
       </section>
 
+      <OfficialPartners />
       <footer className="relative overflow-hidden bg-linear-to-br from-purple-100 via-fuchsia-50 to-pink-100 py-10 text-center">
         <div className="relative mx-auto max-w-2xl px-6">
           <Image src={PLAY_AND_LEARN_ELEMENTS.hashtag} alt="#wherethaigirlsgrowplayandshine" width={800} height={90} className="mx-auto mb-4 h-auto w-full max-w-sm opacity-90" />

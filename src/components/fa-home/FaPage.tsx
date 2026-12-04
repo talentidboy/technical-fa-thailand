@@ -8,6 +8,7 @@ import { Kicker, Magnetic, Parallax, ScrollProgress, Split } from "@/components/
 import fx from "@/components/fa-home/fa.module.css";
 import { CONTACT, SECTIONS, THAI_LEAGUE_URL, section, type SectionId } from "@/lib/fa-home";
 import { FA_ARTICLES } from "@/lib/fa-articles";
+import { OfficialPartners } from "@/components/OfficialPartners";
 
 const h = display.className;
 export const WRAP = "mx-auto max-w-7xl px-4 sm:px-6";
@@ -167,10 +168,11 @@ export function PageNav({ id }: { id: SectionId }) {
   );
 }
 
-// ท้ายเว็บ: คอลัมน์ลิงก์บนพื้นน้ำเงินเข้ม · บรรทัดลิขสิทธิ์ + นโยบายคุ้มครองข้อมูล
+// ท้ายเว็บ: แถบผู้สนับสนุน (พื้นเทาต่อลงไปใต้มุมโค้ง) · คอลัมน์ลิงก์บนพื้นน้ำเงินเข้ม · บรรทัดลิขสิทธิ์ + นโยบายคุ้มครองข้อมูล
 export function FaFooter() {
   return (
-    <footer className="mt-16">
+    <footer className="mt-16 bg-[#dfe0e2]">
+      <OfficialPartners />
       <div className="relative isolate overflow-hidden rounded-t-[2.5rem] bg-[#082941] text-white/65 sm:rounded-t-[3.5rem]">
         <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 text-sm sm:px-6 lg:grid-cols-12">
           <div className="lg:col-span-4">

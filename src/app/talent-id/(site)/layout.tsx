@@ -3,6 +3,7 @@ import { LogOut } from "lucide-react";
 import { getPlayerUser } from "@/lib/talent-id/data";
 import { playerLogout } from "@/app/talent-id/account-actions";
 import { tf } from "@/components/talent-id/TidUi";
+import { OfficialPartners } from "@/components/OfficialPartners";
 import "@/components/talent-id/tid-dark.css";
 
 export const metadata = { title: "Talent ID — FA Thailand", description: "สมัครคัดเลือกนักฟุตบอลเยาวชน รับคำเชิญ และ Player ID ประจำตัว" };
@@ -44,6 +45,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         </div>
       </header>
       <main className="flex-1">{children}</main>
+      <OfficialPartners />
       <footer className="border-t border-[#343a3e] px-4 py-6 text-center text-[11px] text-[#9aa2a7]">
         Talent ID · ฝ่ายเทคนิค สมาคมกีฬาฟุตบอลแห่งประเทศไทย ในพระบรมราชูปถัมภ์ ·{" "}
         <Link href="/technical" className="hover:text-[#f2c62e]">

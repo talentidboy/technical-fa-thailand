@@ -100,3 +100,8 @@ body {
 .animate-float-y {
   animation: float-y 3.5s ease-in-out infinite;
 }
+
+/* แถบผู้สนับสนุน: หน้าที่วางไว้เหนือท้ายเว็บแล้ว (.partners-inline) ไม่ต้องแสดงชุดท้ายสุดของ root layout (.partners-global) ซ้ำ */
+body:has(.partners-inline) .partners-global {
+  display: none;
+}

@@ -16,6 +16,7 @@ import { display, levelTone } from "@/components/coach/CoachUi";
 import styles from "@/components/coach/coach.module.css";
 import { ArrowRight, CalendarDays, Clock, LogIn, MapPin, Settings, ShieldCheck, UserPlus, UserRound, Users } from "lucide-react";
 import { pageMeta } from "@/lib/seo";
+import { OfficialPartners } from "@/components/OfficialPartners";
 
 export const metadata = pageMeta({
   title: "ศูนย์อบรมผู้ฝึกสอนฟุตบอล",
@@ -328,6 +329,7 @@ export default async function CoachCenterPage() {
         </div>
       </section>
 
+      <OfficialPartners />
       <footer className="border-t border-white/10 bg-[#021424] px-4 py-10 text-white/60 sm:px-6">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 text-xs">
           <span className="flex items-center gap-3">

@@ -4,14 +4,16 @@ import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { display } from "@/components/typefaces/federation";
 import { CS_TEAMS, CS_UPDATED } from "@/lib/changsuek";
 import { THAI_LEAGUE_URL } from "@/lib/fa-home";
+import { OfficialPartners } from "@/components/OfficialPartners";
 
 const h = display.className;
 const GROUPS = ["ฟุตบอลชาย", "ฟุตบอลหญิง", "ฟุตซอล", "ฟุตบอลชายหาด"];
 
-// ท้ายเว็บของ "ช้างศึก" (โลโก้ผู้สนับสนุนอยู่ที่แถบท้ายทุกหน้า): คำว่า CHANGSUEK ตัวโตโปร่ง · ตรา + ลิงก์ทีมทุกชุด + เมนู + เว็บในเครือ (กลับเว็บสมาคมฯ)
+// ท้ายเว็บของ "ช้างศึก": แถบผู้สนับสนุนด้านบน · คำว่า CHANGSUEK ตัวโตโปร่ง · ตรา + ลิงก์ทีมทุกชุด + เมนู + เว็บในเครือ (กลับเว็บสมาคมฯ)
 export function CsFooter() {
   return (
     <footer className="relative isolate mt-24 overflow-hidden bg-[#030912] text-white/65">
+      <OfficialPartners />
       <span aria-hidden className={`${h} pointer-events-none absolute -bottom-8 left-1/2 -z-10 -translate-x-1/2 select-none whitespace-nowrap text-[9rem] font-extrabold uppercase italic leading-none text-transparent [-webkit-text-stroke:2px_rgb(255_255_255/0.05)] sm:text-[16rem]`}>
         Changsuek
       </span>

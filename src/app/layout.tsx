@@ -20,8 +20,8 @@ export default function RootLayout({
     <html lang="th" className="h-full antialiased">
       <body className="h-full bg-slate-50 text-slate-900">
         {children}
-        {/* แถบผู้สนับสนุนอย่างเป็นทางการ — ท้ายทุกหน้า */}
-        <OfficialPartners />
+        {/* แถบผู้สนับสนุน — ท้ายสุดเฉพาะหน้าที่ไม่มีท้ายเว็บ (หน้าที่มีท้ายเว็บวางไว้เหนือ footer แล้ว ชุดนี้ถูกซ่อน) */}
+        <OfficialPartners global />
       </body>
     </html>
   );
