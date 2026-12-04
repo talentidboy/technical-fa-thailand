@@ -188,7 +188,7 @@ export default async function FaThailandHome() {
         </section>
       )}
 
-      {/* ===== 4. ตัวเลขของสมาคมฯ: นับขึ้น + ปีก่อตั้งตัวโปร่งเลื่อนช้า ===== */}
+      {/* ===== 4. ตัวเลขของสมาคมฯ (ไม่มีหัวข้อ): นับขึ้น + ปีก่อตั้งตัวโปร่งเลื่อนช้า ===== */}
       <section className="relative isolate overflow-hidden bg-[#0C3A5D] py-24 text-white sm:py-32">
         <Parallax speed={0.25} className="pointer-events-none absolute inset-x-0 top-1/4 -z-10 select-none text-center">
           <span aria-hidden className={`${h} ${fx.outline} block text-[34vw] font-bold leading-none text-white/[0.08]`}>
@@ -196,9 +196,7 @@ export default async function FaThailandHome() {
           </span>
         </Parallax>
         <div className={WRAP}>
-          <Kicker light>Since 1916</Kicker>
-          <Split text="110 ปี ของฟุตบอลไทย" className={`${h} mt-4 max-w-3xl text-[2.6rem] font-bold leading-[1.02] tracking-tight sm:text-6xl lg:text-7xl`} />
-          <dl className="mt-14 grid gap-px overflow-hidden rounded-[1.75rem] bg-white/10 sm:grid-cols-2 lg:grid-cols-4">
+          <dl className="grid gap-px overflow-hidden rounded-[1.75rem] bg-white/10 sm:grid-cols-2 lg:grid-cols-4">
             {[
               { v: 110, u: "ปี", l: "ก่อตั้งเมื่อ 25 เมษายน พ.ศ. 2459" },
               { v: 37, u: "ของโลก", l: "สมาชิกฟีฟ่าลำดับที่ 37 ชาติแรกของเอเชีย (พ.ศ. 2468)" },
