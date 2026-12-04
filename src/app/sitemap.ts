@@ -17,6 +17,7 @@ const STATIC: { path: string; priority: number; changeFrequency: MetadataRoute.S
   { path: "/news", priority: 0.7, changeFrequency: "weekly" },
   { path: "/highlights", priority: 0.6, changeFrequency: "monthly" },
   { path: "/chang-suek", priority: 0.8, changeFrequency: "weekly" },
+  { path: "/chang-suek/teams", priority: 0.7, changeFrequency: "monthly" },
   { path: "/chang-suek/coaches", priority: 0.6, changeFrequency: "monthly" },
   { path: "/chang-suek/matches", priority: 0.7, changeFrequency: "weekly" },
   { path: "/chang-suek/news", priority: 0.7, changeFrequency: "weekly" },

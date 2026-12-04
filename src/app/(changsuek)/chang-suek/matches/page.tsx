@@ -19,7 +19,7 @@ export default function MatchesPage() {
   const last = resultsOf(men)[0];
   return (
     <CsShell>
-      <CsPageHead crumb="โปรแกรม-ผล" eyebrow="Fixtures & Results" title="โปรแกรม-ผล" sub="ตารางและผลการแข่งขันของทีมชาติไทยทุกชุด ปี 2569 — เลือกดูทีละทีม หรือดูรวมทุกทีม">
+      <CsPageHead band={["MATCHDAY", "CHANGSUEK", "FIXTURES", "RESULTS"]} crumb="โปรแกรม-ผล" eyebrow="Fixtures & Results" title="โปรแกรม-ผล" sub="ตารางและผลการแข่งขันของทีมชาติไทยทุกชุด ปี 2569 — เลือกดูทีละทีม หรือดูรวมทุกทีม">
         <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {[
             { k: "นัดที่แข่งแล้ว", v: played.length, c: "" },

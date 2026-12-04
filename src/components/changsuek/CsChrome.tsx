@@ -1,44 +1,41 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, ChevronDown, CornerDownLeft, Menu, Search, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, CornerDownLeft, Menu, Search, X } from "lucide-react";
 import { display } from "@/components/typefaces/federation";
 import fx from "./cs.module.css";
 
 // หัวเว็บของ "ช้างศึก" (ทุกหน้าใต้ /chang-suek) — แยกจากหัวเว็บสมาคมฯ:
-// เมนูลอยแบบกระจก (ย่อเมื่อเลื่อน + แถบความคืบหน้าการอ่าน) · เมกะเมนูทีมชาติ · ค้นหานักเตะ/ทีม/ข่าว (Ctrl+K) · เมนูเต็มจอบนมือถือ
+// เมนูลอยแบบกระจก (ย่อเมื่อเลื่อน + แถบความคืบหน้าการอ่าน) · "ทีมชาติ" เปิดหน้าเลือกทีม (/chang-suek/teams) · ค้นหานักเตะ/ทีม/ข่าว (Ctrl+K) · เมนูเต็มจอบนมือถือ
 const h = display.className;
 const CREST = "/changsuek/crest.webp";
 
-export type CsNavTeam = { slug: string; short: string; name: string; group: string; coach: string | null; players: number };
 export type CsSearchItem = { title: string; sub: string; href: string; kind: string };
 
 const NAV = [
   { href: "/chang-suek", label: "หน้าหลัก" },
-  { href: "#teams", label: "ทีมชาติ", mega: true },
+  { href: "/chang-suek/teams", label: "ทีมชาติ" },
   { href: "/chang-suek/matches", label: "โปรแกรม-ผล" },
   { href: "/chang-suek/news", label: "ข่าว" },
   { href: "/chang-suek/stats", label: "สถิติ" },
   { href: "/chang-suek/coaches", label: "ทำเนียบโค้ช" },
 ];
-const GROUPS = ["ฟุตบอลชาย", "ฟุตบอลหญิง", "ฟุตซอล", "ฟุตบอลชายหาด"];
 
-export function CsChrome({ teams, search }: { teams: CsNavTeam[]; search: CsSearchItem[] }) {
+export function CsChrome({ teamSlugs, search }: { teamSlugs: string[]; search: CsSearchItem[] }) {
   const path = usePathname();
   const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
-  const [open, setOpen] = useState<"mega" | "menu" | "search" | null>(null);
+  const [open, setOpen] = useState<"menu" | "search" | null>(null);
   const [q, setQ] = useState("");
   const [sel, setSel] = useState(0);
-  const megaTimer = useRef<number | null>(null);
 
-  const teamSlugs = useMemo(() => new Set(teams.map((t) => t.slug)), [teams]);
   const active = (href: string) => {
-    if (href === "#teams") return teamSlugs.has(path.split("/")[2] ?? "");
     if (href === "/chang-suek") return path === "/chang-suek";
+    // หน้าของแต่ละทีมนับอยู่ใต้เมนู "ทีมชาติ"
+    if (href === "/chang-suek/teams" && teamSlugs.includes(path.split("/")[2] ?? "")) return true;
     return path === href || path.startsWith(`${href}/`);
   };
 
@@ -90,15 +87,6 @@ export function CsChrome({ teams, search }: { teams: CsNavTeam[]; search: CsSear
     return search.filter((s) => `${s.title} ${s.sub}`.toLowerCase().includes(t)).slice(0, 14);
   }, [q, search]);
 
-  const openMega = () => {
-    if (megaTimer.current) window.clearTimeout(megaTimer.current);
-    setOpen((o) => (o === "menu" || o === "search" ? o : "mega"));
-  };
-  const closeMegaSoon = () => {
-    if (megaTimer.current) window.clearTimeout(megaTimer.current);
-    megaTimer.current = window.setTimeout(() => setOpen((o) => (o === "mega" ? null : o)), 160);
-  };
-
   return (
     <>
       {/* แถบความคืบหน้าการเลื่อนหน้า (scroll-driven — เบราว์เซอร์ที่ไม่รองรับจะไม่แสดง) */}
@@ -120,32 +108,16 @@ export function CsChrome({ teams, search }: { teams: CsNavTeam[]; search: CsSear
           </Link>
 
           <nav aria-label="เมนูช้างศึก" className="ml-auto hidden items-center gap-2 whitespace-nowrap xl:flex">
-            {NAV.map((n) =>
-              n.mega ? (
-                <button
-                  key={n.label}
-                  type="button"
-                  aria-expanded={open === "mega"}
-                  aria-haspopup="true"
-                  onClick={() => setOpen((o) => (o === "mega" ? null : "mega"))}
-                  onMouseEnter={openMega}
-                  onMouseLeave={closeMegaSoon}
-                  className={`${h} relative inline-flex min-h-10 items-center gap-1 rounded-full px-4 text-[15px] font-semibold transition-colors duration-150 ${active(n.href) || open === "mega" ? "bg-[#D21F3C] text-white" : "text-white/75 hover:bg-white/10 hover:text-white"}`}
-                >
-                  {n.label}
-                  <ChevronDown className={`h-4 w-4 transition-transform duration-300 ${fx.ease} ${open === "mega" ? "rotate-180" : ""}`} />
-                </button>
-              ) : (
-                <Link
-                  key={n.href}
-                  href={n.href}
-                  aria-current={active(n.href) ? "page" : undefined}
-                  className={`${h} inline-flex min-h-10 items-center rounded-full px-4 text-[15px] font-semibold transition-colors duration-150 ${active(n.href) ? "bg-[#D21F3C] text-white" : "text-white/75 hover:bg-white/10 hover:text-white"}`}
-                >
-                  {n.label}
-                </Link>
-              ),
-            )}
+            {NAV.map((n) => (
+              <Link
+                key={n.href}
+                href={n.href}
+                aria-current={active(n.href) ? "page" : undefined}
+                className={`${h} inline-flex min-h-10 items-center rounded-full px-4 text-[15px] font-semibold transition-colors duration-150 ${active(n.href) ? "bg-[#D21F3C] text-white" : "text-white/75 hover:bg-white/10 hover:text-white"}`}
+              >
+                {n.label}
+              </Link>
+            ))}
           </nav>
 
           <div className="ml-auto flex flex-none items-center gap-2">
@@ -171,36 +143,6 @@ export function CsChrome({ teams, search }: { teams: CsNavTeam[]; search: CsSear
           </div>
         </div>
 
-        {/* เมกะเมนู: ทีมชาติทุกชุด */}
-        <div onMouseEnter={openMega} onMouseLeave={closeMegaSoon} className={`absolute inset-x-3 top-full hidden pt-3 sm:inset-x-5 xl:block ${open === "mega" ? "pointer-events-auto" : "pointer-events-none"}`}>
-          <div className={`mx-auto max-w-7xl origin-top overflow-hidden rounded-[2rem] bg-[#06111F]/95 p-6 shadow-[0_40px_80px_-30px_rgb(0_0_0/0.9)] ring-1 ring-white/10 backdrop-blur-xl transition-[opacity,transform] duration-300 ${fx.ease} ${open === "mega" ? "translate-y-0 scale-100 opacity-100" : "-translate-y-2 scale-[0.98] opacity-0"}`}>
-            <div className="grid grid-cols-4 gap-6">
-              {GROUPS.map((g, gi) => (
-                <div key={g}>
-                  <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wide text-[#CDBB7E]">
-                    <span className="h-3 w-1 rounded-full bg-[#D21F3C]" />
-                    {g}
-                  </p>
-                  <ul className="mt-3 space-y-1">
-                    {teams
-                      .filter((t) => t.group === g)
-                      .map((t, i) => (
-                        <li key={t.slug} className={`transition-[opacity,transform] duration-300 ${fx.ease} ${open === "mega" ? "translate-y-0 opacity-100" : "translate-y-1 opacity-0"}`} style={{ transitionDelay: open === "mega" ? `${gi * 40 + i * 25}ms` : "0ms" }}>
-                          <Link href={`/chang-suek/${t.slug}`} aria-current={path === `/chang-suek/${t.slug}` ? "page" : undefined} className="group flex items-center justify-between gap-3 rounded-2xl px-3 py-2.5 transition-colors hover:bg-white/[0.07] aria-[current=page]:bg-[#D21F3C]/20">
-                            <span className="min-w-0">
-                              <span className={`${h} block text-lg font-semibold uppercase leading-tight`}>{t.short}</span>
-                              <span className="block truncate text-xs text-white/50">{t.coach ?? `${t.players} นักเตะ`}</span>
-                            </span>
-                            <ArrowRight className={`h-4 w-4 flex-none -translate-x-1 text-[#D21F3C] opacity-0 transition-[opacity,transform] duration-200 group-hover:translate-x-0 group-hover:opacity-100`} />
-                          </Link>
-                        </li>
-                      ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
       </header>
 
       {/* เมนูเต็มจอ (มือถือ) */}
@@ -217,22 +159,11 @@ export function CsChrome({ teams, search }: { teams: CsNavTeam[]; search: CsSear
         </div>
         <nav className="relative px-5 pb-10 pt-8">
           <ul className="space-y-1">
-            {NAV.filter((n) => !n.mega).map((n, i) => (
+            {NAV.map((n, i) => (
               <li key={n.href} className={`transition-[opacity,transform] duration-500 ${fx.ease} ${open === "menu" ? "translate-x-0 opacity-100" : "-translate-x-6 opacity-0"}`} style={{ transitionDelay: open === "menu" ? `${80 + i * 45}ms` : "0ms" }}>
                 <Link href={n.href} aria-current={active(n.href) ? "page" : undefined} className={`${h} flex items-center justify-between py-2 text-4xl font-semibold uppercase text-white/85 aria-[current=page]:text-[#D21F3C]`}>
                   {n.label}
                   <ArrowRight className="h-6 w-6 opacity-40" />
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-8 text-[11px] font-semibold uppercase tracking-wide text-[#CDBB7E]">ทีมชาติทุกชุด</p>
-          <ul className="mt-3 grid grid-cols-2 gap-2">
-            {teams.map((t, i) => (
-              <li key={t.slug} className={`transition-[opacity,transform] duration-500 ${fx.ease} ${open === "menu" ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"}`} style={{ transitionDelay: open === "menu" ? `${300 + i * 25}ms` : "0ms" }}>
-                <Link href={`/chang-suek/${t.slug}`} className="block rounded-2xl bg-white/[0.06] px-4 py-3 ring-1 ring-white/10">
-                  <span className={`${h} block text-lg font-semibold uppercase`}>{t.short}</span>
-                  <span className="block truncate text-[11px] text-white/50">{t.group}</span>
                 </Link>
               </li>
             ))}

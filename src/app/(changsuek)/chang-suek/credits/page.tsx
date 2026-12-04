@@ -1,5 +1,6 @@
 import Image from "next/image";
-import { Crumbs, CsShell, h } from "@/components/changsuek/CsUi";
+import { CsPageHead } from "@/components/changsuek/CsPageHead";
+import { CsShell } from "@/components/changsuek/CsUi";
 import { CS_CREDITS, CS_UPDATED } from "@/lib/changsuek";
 import { faMeta } from "@/lib/fa-home";
 
@@ -9,9 +10,8 @@ export const metadata = faMeta({ title: "เครดิตภาพและแ
 export default function CreditsPage() {
   return (
     <CsShell>
-      <div className="mx-auto max-w-5xl space-y-10 px-4 pt-28 sm:px-6">
-        <Crumbs items={[{ href: "/", label: "หน้าแรก" }, { href: "/chang-suek", label: "ช้างศึก" }, { label: "เครดิต" }]} />
-        <h1 className={`${h} text-4xl font-semibold uppercase sm:text-6xl`}>เครดิตภาพและแหล่งข้อมูล</h1>
+      <CsPageHead crumb="เครดิต" eyebrow="Photo Credits" title="เครดิตภาพและแหล่งข้อมูล" />
+      <div className="mx-auto max-w-5xl space-y-10 px-4 sm:px-6">
         <section className="rounded-[1.5rem] bg-white/[0.04] p-6 text-sm leading-relaxed text-white/75 ring-1 ring-white/[0.08] sm:p-8">
           <p className="font-semibold text-white">แหล่งข้อมูล (ณ {CS_UPDATED})</p>
           <ul className="mt-3 list-disc space-y-1.5 pl-5">

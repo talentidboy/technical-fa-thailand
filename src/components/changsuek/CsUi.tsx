@@ -6,6 +6,8 @@ import type { CsFixture, CsPerson, CsPlayer, CsTeam } from "@/lib/changsuek";
 import fx from "./cs.module.css";
 import { PlayerPop } from "./PlayerPop";
 import { thaiTrack } from "@/lib/thai-tracking";
+import { Dashes, PitchLines } from "./CsArt";
+import type { CsLinePlayer } from "./CsFx";
 
 // ชิ้นส่วนหน้า "ช้างศึก" — โทนมืดแบบเว็บสโมสร: พื้นกรมท่าเกือบดำ · แดงจากตราช้างศึก · ทอง · ตัวหนาเอียงตัวพิมพ์ใหญ่ · เลขเสื้อตัวโต
 export const h = display.className;
@@ -45,7 +47,8 @@ export function CsTitle({ eyebrow, title, action }: { eyebrow: string; title: st
           <span aria-hidden className="h-4 w-1 rounded-full bg-[#D21F3C]" />
           {eyebrow}
         </p>
-        <h2 className={`${h} mt-3 text-[1.75rem] font-semibold uppercase leading-snug sm:text-[2.5rem]`}>{title}</h2>
+        <h2 className={`${h} mt-3 text-[1.75rem] font-semibold uppercase leading-snug sm:text-[2.75rem]`}>{title}</h2>
+        <Dashes className="mt-4" />
       </div>
       {action && <div className="relative">{action}</div>}
     </div>
@@ -69,8 +72,11 @@ const RESULT_TH = { W: "ชนะ", D: "เสมอ", L: "แพ้" } as const
 export function MatchCard({ f, kind, team }: { f: CsFixture; kind: "next" | "last"; team?: string }) {
   const main = f.score ? f.score.split(" (")[0] : null;
   const extra = f.score && f.score.includes("(") ? f.score.slice(f.score.indexOf("(")) : null;
+  const days = f.date ? Math.round((Date.parse(`${f.date}T00:00:00Z`) - Date.parse(`${new Date().toLocaleDateString("en-CA", TZ)}T00:00:00Z`)) / 86_400_000) : null;
   return (
-    <div className={`${fx.shine} group relative overflow-hidden rounded-[1.75rem] bg-linear-to-br from-[#0F2440] to-[#0A1829] p-7 ring-1 ring-white/10 sm:p-9`}>
+    <div className={`${fx.shine} group relative isolate h-full overflow-hidden rounded-[1.75rem] bg-[radial-gradient(120%_90%_at_50%_0%,#173766_0%,#0A1829_70%)] p-7 ring-1 ring-white/10 sm:p-9`}>
+      <PitchLines className="absolute inset-0 -z-10 h-full w-full text-white/[0.08]" />
+      <span aria-hidden className="absolute -left-10 top-0 -z-10 h-full w-24 -skew-x-[18deg] bg-linear-to-b from-[#D21F3C]/45 to-transparent" />
       <div className="flex items-center justify-between gap-3">
         <p className={`${h} text-sm font-semibold uppercase tracking-wide`}>
           <span className={kind === "next" ? "text-[#CDBB7E]" : "text-white"}>{kind === "next" ? "นัดถัดไป" : "ผลล่าสุด"}</span>
@@ -80,7 +86,7 @@ export function MatchCard({ f, kind, team }: { f: CsFixture; kind: "next" | "las
       </div>
       <div className="mt-8 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3">
         <div className="flex flex-col items-center gap-2 text-center">
-          <TeamBadge name={f.home} size={56} />
+          <TeamBadge name={f.home} size={64} />
           <span className={`${h} truncate text-sm font-semibold uppercase ${isThai(f.home) ? "text-white" : "text-white/75"}`}>{f.home}</span>
         </div>
         <div className="text-center">
@@ -89,12 +95,13 @@ export function MatchCard({ f, kind, team }: { f: CsFixture; kind: "next" | "las
               {main.replace("–", " – ")}
             </span>
           ) : (
-            <span className={`${h} block text-4xl font-semibold text-white/25 sm:text-5xl`}>VS</span>
+            <span className={`${h} block text-5xl font-semibold text-white drop-shadow-[0_0_22px_rgb(255_77_99/0.85)] sm:text-6xl`}>VS</span>
           )}
+          {kind === "next" && days != null && days >= 0 && <span className="mt-1 inline-block rounded-full bg-[#CDBB7E] px-3 py-0.5 text-[11px] font-bold text-[#050E1A]">{days === 0 ? "วันนี้" : `อีก ${days} วัน`}</span>}
           {f.result && <span className={`mt-1 inline-block rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${RESULT[f.result]}`}>{RESULT_TH[f.result]}</span>}
         </div>
         <div className="flex flex-col items-center gap-2 text-center">
-          <TeamBadge name={f.away} size={56} />
+          <TeamBadge name={f.away} size={64} />
           <span className={`${h} truncate text-sm font-semibold uppercase ${isThai(f.away) ? "text-white" : "text-white/75"}`}>{f.away}</span>
         </div>
       </div>
@@ -230,26 +237,6 @@ export function StaffCard({ p, role }: { p: CsPerson; role: string }) {
   );
 }
 
-// แถบเลือกทีม
-export function TeamTabs({ teams, active }: { teams: CsTeam[]; active?: string }) {
-  const cls = "min-h-10 flex-none whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition-colors duration-150 ring-1 ring-white/10 text-white/60 hover:text-white hover:bg-white/10 aria-[current=page]:bg-[#D21F3C] aria-[current=page]:text-white aria-[current=page]:ring-[#D21F3C]";
-  return (
-    <nav aria-label="เลือกทีม" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:-mx-6 sm:px-6">
-      <Link href="/chang-suek" aria-current={!active ? "page" : undefined} className={cls}>
-        ภาพรวม
-      </Link>
-      {teams.map((t) => (
-        <Link key={t.slug} href={`/chang-suek/${t.slug}`} aria-current={active === t.slug ? "page" : undefined} className={cls}>
-          {t.short}
-        </Link>
-      ))}
-      <Link href="/chang-suek/coaches" aria-current={active === "coaches" ? "page" : undefined} className={cls}>
-        ทำเนียบโค้ช
-      </Link>
-    </nav>
-  );
-}
-
 // เส้นทาง (breadcrumb) บนพื้นมืด
 export function Crumbs({ items }: { items: { href?: string; label: string }[] }) {
   return (
@@ -279,3 +266,13 @@ export const formOf = (t: CsTeam, n = 5) =>
     .map((f) => f.result!) as ("W" | "D" | "L")[];
 export const nextOf = (t: CsTeam, today: string) => t.fixtures.filter((f) => !f.score && (!f.date || f.date >= today)).sort((a, b) => (a.date ?? "9999").localeCompare(b.date ?? "9999"));
 export const resultsOf = (t: CsTeam) => t.fixtures.filter((f) => f.score).sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""));
+
+// นักเตะ 5 คนสำหรับแถวตัวใหญ่: เลือกคนที่ติดทีมมากที่สุดที่มีภาพไดคัด แล้ววางคนที่มากที่สุดไว้กลาง
+export function lineupOf(t: CsTeam): CsLinePlayer[] {
+  const top = t.players
+    .filter((p) => p.photo?.cut && p.photo.size)
+    .sort((a, b) => (b.caps ?? 0) - (a.caps ?? 0))
+    .slice(0, 5)
+    .map((p) => ({ name: p.name, no: p.no, src: p.photo!.src, w: p.photo!.size![0], h: p.photo!.size![1] }));
+  return top.length < 5 ? [] : [top[3], top[1], top[0], top[2], top[4]];
+}

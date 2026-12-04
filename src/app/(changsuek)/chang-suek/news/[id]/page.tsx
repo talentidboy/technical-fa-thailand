@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, CalendarDays } from "lucide-react";
 import { Reveal } from "@/components/g15/Reveal";
 import { CopyLinkButton } from "@/components/course/CopyLinkButton";
+import { Dashes, Embers, Floodlights, Marquee, PitchLines } from "@/components/changsuek/CsArt";
 import { Crumbs, CsShell, h } from "@/components/changsuek/CsUi";
 import fx from "@/components/changsuek/cs.module.css";
 import { FA_ARTICLES, type FaBlock, type FaImage } from "@/lib/fa-articles";
@@ -43,23 +44,35 @@ export default async function ChangsuekArticle({ params }: { params: Promise<{ i
 
   return (
     <CsShell>
-      <section className="relative isolate flex min-h-[78svh] flex-col justify-end overflow-hidden">
-        {a.cover && <Image src={a.cover.src} alt={a.title} fill priority sizes="100vw" className={`-z-20 object-cover object-[50%_30%] ${fx.kenburns}`} />}
-        <div className="absolute inset-0 -z-10 bg-linear-to-t from-[#050E1A] via-[#050E1A]/70 to-[#050E1A]/30" />
+      <section className="relative isolate overflow-hidden">
+        <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(110%_80%_at_75%_0%,#1b4178_0%,#050E1A_70%)] [mask-image:linear-gradient(to_bottom,black_65%,transparent)]">
+          <PitchLines className="absolute inset-x-0 top-0 h-[34rem] w-full text-white/[0.1] [transform:perspective(900px)_rotateX(50deg)_scale(1.3)]" />
+          <Floodlights />
+          <Embers count={12} />
+        </div>
         <div className="mx-auto w-full max-w-5xl px-4 pb-12 pt-28 sm:px-6 sm:pb-16">
           <Crumbs items={[{ href: "/chang-suek", label: "ช้างศึก" }, { href: "/chang-suek/news", label: "ข่าว" }, { label: tagTh }]} />
-          <p className={`${fx.rise} mt-8 flex flex-wrap items-center gap-3 text-sm`}>
+          <p className={`${fx.rise} mt-10 flex flex-wrap items-center gap-3 text-sm`}>
             <span className="rounded-full bg-[#D21F3C] px-3 py-1 text-xs font-semibold">{tagTh}</span>
             <span className="inline-flex items-center gap-1.5 text-white/75">
               <CalendarDays className="h-4 w-4 text-[#CDBB7E]" />
               {faNewsDate(a.date)}
             </span>
           </p>
-          <h1 className={`${h} ${fx.rise} mt-4 text-3xl font-semibold leading-tight sm:text-5xl`} style={{ animationDelay: "80ms" }}>
+          <h1 className={`${h} ${fx.unmask} mt-5 text-2xl font-semibold normal-case leading-relaxed sm:text-4xl sm:leading-relaxed`} style={{ animationDelay: "80ms" }}>
             {a.title}
           </h1>
+          <Dashes className="mt-6" />
+          {a.cover && (
+            <div className={`${fx.rise} relative mx-auto mt-10 w-fit max-w-full`} style={{ animationDelay: "200ms" }}>
+              <span aria-hidden className="absolute inset-0 translate-x-3 translate-y-3 -rotate-1 rounded-[2rem] bg-[#D21F3C]" />
+              <Image src={a.cover.src} alt={a.title} width={a.cover.w} height={a.cover.h} priority sizes="(min-width: 1024px) 62rem, 100vw" className="relative block h-auto max-h-[75svh] w-auto max-w-full rounded-[2rem] ring-1 ring-white/15" />
+            </div>
+          )}
         </div>
       </section>
+
+      <Marquee className="-rotate-1" words={["CHANGSUEK", "WAR ELEPHANTS", "THAILAND NATIONAL TEAMS"]} />
 
       <article className="mx-auto w-full max-w-3xl px-4 py-12 sm:px-6 sm:py-16">
         <div className="space-y-6 text-[1.0625rem] leading-[1.9] text-white/80">

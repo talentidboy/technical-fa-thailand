@@ -1,6 +1,5 @@
 import { CsChrome, type CsSearchItem } from "@/components/changsuek/CsChrome";
 import { CsFooter } from "@/components/changsuek/CsFooter";
-import { headCoach } from "@/components/changsuek/CsUi";
 import { CS_COACHES, CS_TEAMS } from "@/lib/changsuek";
 import { FA_ARTICLES } from "@/lib/fa-articles";
 import { faNewsDate } from "@/lib/fa-home";
@@ -8,8 +7,6 @@ import { faNewsDate } from "@/lib/fa-home";
 // "ช้างศึก" (ทุกหน้าใต้ /chang-suek) — เว็บย่อยของทีมชาติไทย มีหัวเว็บ/ท้ายเว็บของตัวเอง (โทนมืดแบบเว็บสโมสร)
 // แยกจากเว็บสมาคมฯ (กลุ่ม (fa)) — มีปุ่ม "FA Thailand" กลับเว็บสมาคมฯ ทั้งหัวเว็บและท้ายเว็บ
 export default function ChangsuekLayout({ children }: { children: React.ReactNode }) {
-  const teams = CS_TEAMS.map((t) => ({ slug: t.slug, short: t.short, name: t.name, group: t.group, coach: headCoach(t)?.name ?? null, players: t.players.length }));
-
   // ค้นหา: หน้า · ทีม · นักเตะ (ชุดล่าสุด + เคยติดทีมปี 2025–26) · โค้ช · ข่าวทีมชาติ
   const seen = new Set<string>();
   const players: CsSearchItem[] = [];
@@ -32,6 +29,7 @@ export default function ChangsuekLayout({ children }: { children: React.ReactNod
   const search: CsSearchItem[] = [
     ...[
       ["/chang-suek", "ช้างศึก — หน้าหลัก"],
+      ["/chang-suek/teams", "เลือกทีมชาติ"],
       ["/chang-suek/matches", "โปรแกรมและผลการแข่งขัน"],
       ["/chang-suek/news", "ข่าวช้างศึก"],
       ["/chang-suek/stats", "สถิติการเรียกตัว"],
@@ -46,7 +44,7 @@ export default function ChangsuekLayout({ children }: { children: React.ReactNod
 
   return (
     <div id="top" className="flex min-h-svh flex-col bg-[#050E1A] text-white">
-      <CsChrome teams={teams} search={search} />
+      <CsChrome teamSlugs={CS_TEAMS.map((t) => t.slug)} search={search} />
       <main className="flex-1">{children}</main>
       <CsFooter />
     </div>
