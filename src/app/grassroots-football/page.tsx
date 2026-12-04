@@ -12,7 +12,6 @@ import { Reveal } from "@/components/g15/Reveal";
 import styles from "./grassroots.module.css";
 import { ArrowDown } from "lucide-react";
 import { pageMeta } from "@/lib/seo";
-import { OfficialPartners } from "@/components/OfficialPartners";
 
 type Lang = "th" | "en";
 type SP = Promise<{ year?: string; lang?: string }>;
@@ -851,7 +850,6 @@ export default async function GrassrootsFootballPage({ searchParams }: { searchP
         {detail && t.method}
       </p>
 
-      <OfficialPartners />
       <footer className="px-4 py-10 text-white sm:px-6" style={{ background: C.green }}>
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 text-sm">
           <span className="flex items-center gap-3">

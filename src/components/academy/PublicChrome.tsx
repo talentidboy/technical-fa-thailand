@@ -3,7 +3,6 @@ import Link from "next/link";
 import { AcademyLogo } from "@/components/brand/SectionLogos";
 import { HomeButton } from "@/components/ui/HomeButton";
 import { academyPoster } from "@/components/typefaces/academy";
-import { OfficialPartners } from "@/components/OfficialPartners";
 
 type Viewer = "admin" | "academy" | "staff-other" | "guest";
 
@@ -62,56 +61,53 @@ export function PublicHeader({ viewer, manageHref = "/academies/manage" }: { vie
 
 export function PublicFooter() {
   return (
-    <>
-      <OfficialPartners />
-      <footer className="bg-(--ink) text-white/65">
-        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 md:grid-cols-[1.6fr_1fr_1fr]">
-          <div>
-            <div className="flex items-center gap-3">
-              <BrandLogo tone="white" className="h-10" />
-              <span className="h-8 w-px bg-white/20" />
-              <AcademyLogo className="h-10" />
-            </div>
-            <p className={`${academyPoster.className} mt-6 text-2xl font-bold text-white`}>
-              FAT <span className="text-(--yellow)">Academy Licensing</span>
-            </p>
-            <p className="mt-2 max-w-sm text-sm leading-relaxed">
-              ใบอนุญาตรับรองมาตรฐานศูนย์ฝึกเยาวชนและอคาเดมีฟุตบอล โดยสมาคมกีฬาฟุตบอลแห่งประเทศไทย ในพระบรมราชูปถัมภ์
-            </p>
+    <footer className="bg-(--ink) text-white/65">
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 md:grid-cols-[1.6fr_1fr_1fr]">
+        <div>
+          <div className="flex items-center gap-3">
+            <BrandLogo tone="white" className="h-10" />
+            <span className="h-8 w-px bg-white/20" />
+            <AcademyLogo className="h-10" />
           </div>
-          <div className="text-sm">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-(--yellow)">For academies</p>
-            <ul className="mt-3 space-y-0.5">
-              <li>
-                <Link href="/academies/register" className="inline-flex min-h-8 items-center hover:text-white">
-                  สมัครและยื่นขอใบอนุญาต
-                </Link>
-              </li>
-              <li>
-                <Link href="/academies/login" className="inline-flex min-h-8 items-center hover:text-white">
-                  เข้าสู่ระบบพอร์ทัล
-                </Link>
-              </li>
-            </ul>
-          </div>
-          <div className="text-sm">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-(--yellow)">Explore</p>
-            <ul className="mt-3 space-y-0.5">
-              <li>
-                <Link href="/academies#directory" className="inline-flex min-h-8 items-center hover:text-white">
-                  ทำเนียบอคาเดมี
-                </Link>
-              </li>
-              <li>
-                <Link href="/technical" className="inline-flex min-h-8 items-center hover:text-white">
-                  เว็บไซต์ฝ่ายเทคนิค
-                </Link>
-              </li>
-            </ul>
-          </div>
+          <p className={`${academyPoster.className} mt-6 text-2xl font-bold text-white`}>
+            FAT <span className="text-(--yellow)">Academy Licensing</span>
+          </p>
+          <p className="mt-2 max-w-sm text-sm leading-relaxed">
+            ใบอนุญาตรับรองมาตรฐานศูนย์ฝึกเยาวชนและอคาเดมีฟุตบอล โดยสมาคมกีฬาฟุตบอลแห่งประเทศไทย ในพระบรมราชูปถัมภ์
+          </p>
         </div>
-        <p className="border-t border-white/10 px-4 py-5 text-center text-xs text-white/40">ข้อมูลจากทะเบียน Academy Licensing ของสมาคมฯ · หากข้อมูลไม่ถูกต้องโปรดติดต่อฝ่ายเทคนิค</p>
-      </footer>
-    </>
+        <div className="text-sm">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-(--yellow)">For academies</p>
+          <ul className="mt-3 space-y-0.5">
+            <li>
+              <Link href="/academies/register" className="inline-flex min-h-8 items-center hover:text-white">
+                สมัครและยื่นขอใบอนุญาต
+              </Link>
+            </li>
+            <li>
+              <Link href="/academies/login" className="inline-flex min-h-8 items-center hover:text-white">
+                เข้าสู่ระบบพอร์ทัล
+              </Link>
+            </li>
+          </ul>
+        </div>
+        <div className="text-sm">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-(--yellow)">Explore</p>
+          <ul className="mt-3 space-y-0.5">
+            <li>
+              <Link href="/academies#directory" className="inline-flex min-h-8 items-center hover:text-white">
+                ทำเนียบอคาเดมี
+              </Link>
+            </li>
+            <li>
+              <Link href="/technical" className="inline-flex min-h-8 items-center hover:text-white">
+                เว็บไซต์ฝ่ายเทคนิค
+              </Link>
+            </li>
+          </ul>
+        </div>
+      </div>
+      <p className="border-t border-white/10 px-4 py-5 text-center text-xs text-white/40">ข้อมูลจากทะเบียน Academy Licensing ของสมาคมฯ · หากข้อมูลไม่ถูกต้องโปรดติดต่อฝ่ายเทคนิค</p>
+    </footer>
   );
 }
