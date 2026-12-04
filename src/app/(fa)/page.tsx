@@ -4,7 +4,7 @@ import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { h } from "@/components/fa-home/ui";
 import fx from "@/components/fa-home/fa.module.css";
-import { Count, FaHero, HScroll, HistoryScroller, Kicker, Magnetic, Parallax, Rv, ScrollProgress, Split, StackCards, Tilt, type FaSlide } from "@/components/fa-home/FaMotion";
+import { Count, FaHero, HScroll, Kicker, Magnetic, Parallax, Rv, ScrollProgress, Split, StackCards, Tilt, type FaSlide } from "@/components/fa-home/FaMotion";
 import { WRAP } from "@/components/fa-home/FaPage";
 import { CREST, PlayerCard, TeamBadge, formOf, nextOf, resultsOf, thDate } from "@/components/changsuek/CsUi";
 import { FormGuide } from "@/components/changsuek/CsMotion";
@@ -12,7 +12,7 @@ import { publicDb } from "@/lib/cached-db";
 import { newsDate } from "@/lib/news";
 import { FA_ARTICLES, faArticleHref, type FaArticle } from "@/lib/fa-articles";
 import { CS_TEAMS, type CsFixture } from "@/lib/changsuek";
-import { BOARD, BOARD_TERM, CENTURY_ONE, FA_FEATURED, MILESTONES, THAI_LEAGUE_URL, faMeta, faNewsDate } from "@/lib/fa-home";
+import { BOARD, BOARD_TERM, FA_FEATURED, THAI_LEAGUE_URL, faMeta, faNewsDate } from "@/lib/fa-home";
 
 export const metadata = faMeta({
   description: "สมาคมกีฬาฟุตบอลแห่งประเทศไทย ในพระบรมราชูปถัมภ์: ข่าวสาร ทีมชาติไทยทุกชุด ประวัติสมาคมฯ สภากรรมการ ผู้สนับสนุน และการติดต่อ",
@@ -362,26 +362,6 @@ export default async function FaThailandHome() {
                 </Link>
               ))}
             </StackCards>
-          </div>
-        </div>
-      </section>
-
-      {/* ===== 7. ประวัติ: ปีตัวใหญ่เปลี่ยนตามการเลื่อน ===== */}
-      <section className="bg-[#F2F5F9] py-24 sm:py-32">
-        <div className={WRAP}>
-          <Head kicker="Our History" title="ประวัติสมาคมฯ" href="/about" more="อ่านประวัติฉบับเต็ม" />
-          <div className="mt-14">
-            <HistoryScroller
-              items={MILESTONES}
-              media={
-                <Link href="/about#century" className="group relative block aspect-4/3 overflow-hidden rounded-[1.75rem] bg-[#0C3A5D]" aria-label="ศตวรรษที่ 1: ทีมชาติสยามชุดแรก">
-                  <Parallax speed={-0.08} className="absolute -inset-y-10 inset-x-0">
-                    <Image src={CENTURY_ONE.image} alt="ทีมชาติสยามชุดแรก พ.ศ. 2458" fill sizes="(min-width: 1024px) 30rem, 100vw" className="object-cover grayscale transition-[filter] duration-700 group-hover:grayscale-0" />
-                  </Parallax>
-                  <span className="absolute bottom-4 left-4 rounded-full bg-white/90 px-3 py-1 text-xs font-bold text-[#0C3A5D] backdrop-blur">ทีมชาติสยามชุดแรก พ.ศ. 2458</span>
-                </Link>
-              }
-            />
           </div>
         </div>
       </section>
