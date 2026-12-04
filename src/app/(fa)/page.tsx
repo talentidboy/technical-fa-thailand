@@ -188,35 +188,6 @@ export default async function FaThailandHome() {
         </section>
       )}
 
-      {/* ===== 4. ตัวเลขของสมาคมฯ (ไม่มีหัวข้อ): นับขึ้น + ปีก่อตั้งตัวโปร่งเลื่อนช้า ===== */}
-      <section className="relative isolate overflow-hidden bg-[#0C3A5D] py-24 text-white sm:py-32">
-        <Parallax speed={0.25} className="pointer-events-none absolute inset-x-0 top-1/4 -z-10 select-none text-center">
-          <span aria-hidden className={`${h} ${fx.outline} block text-[34vw] font-bold leading-none text-white/[0.08]`}>
-            2459
-          </span>
-        </Parallax>
-        <div className={WRAP}>
-          <dl className="grid gap-px overflow-hidden rounded-[1.75rem] bg-white/10 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              { v: 110, u: "ปี", l: "ก่อตั้งเมื่อ 25 เมษายน พ.ศ. 2459" },
-              { v: 37, u: "ของโลก", l: "สมาชิกฟีฟ่าลำดับที่ 37 ชาติแรกของเอเชีย (พ.ศ. 2468)" },
-              { v: CS_TEAMS.length, u: "ชุด", l: "ทีมชาติไทย ชาย หญิง ฟุตซอล ฟุตบอลชายหาด" },
-              { v: 17, u: "สมัย", l: "แชมป์คิงส์คัพของทีมชาติไทยชุดใหญ่ ล่าสุด พ.ศ. 2569" },
-            ].map((s, k) => (
-              <Rv key={s.l} delay={k * 120} className="bg-[#0C3A5D]">
-                <div className="flex h-full flex-col-reverse justify-end p-7 sm:p-8">
-                  <dt className="mt-3 text-sm leading-relaxed text-white/70">{s.l}</dt>
-                  <dd className="flex items-baseline gap-2">
-                    <Count to={s.v} className={`${h} text-7xl font-bold leading-none text-[#E3C46B] sm:text-8xl`} />
-                    <span className={`${h} text-xl font-semibold`}>{s.u}</span>
-                  </dd>
-                </div>
-              </Rv>
-            ))}
-          </dl>
-        </div>
-      </section>
-
       {/* ===== 5. ช้างศึก: ภาพทีมเต็มกว้าง + ศูนย์ข้อมูลการแข่งขัน · ขุนพลช้างศึก (เลื่อนแนวนอนตามการเลื่อนหน้า) · ทุกชุด ===== */}
       <section className="bg-[#050E1A] text-white">
         <div className="relative isolate overflow-hidden">
