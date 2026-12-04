@@ -3,26 +3,15 @@ import Image from "next/image";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { display } from "@/components/typefaces/federation";
 import { CS_TEAMS, CS_UPDATED } from "@/lib/changsuek";
-import { SPONSORS, THAI_LEAGUE_URL } from "@/lib/fa-home";
-import fx from "./cs.module.css";
+import { THAI_LEAGUE_URL } from "@/lib/fa-home";
 
 const h = display.className;
 const GROUPS = ["ฟุตบอลชาย", "ฟุตบอลหญิง", "ฟุตซอล", "ฟุตบอลชายหาด"];
 
-// ท้ายเว็บของ "ช้างศึก": ผู้สนับสนุนวิ่ง · คำว่า CHANGSUEK ตัวโตโปร่ง · ตรา + ลิงก์ทีมทุกชุด + เมนู + เว็บในเครือ (กลับเว็บสมาคมฯ)
+// ท้ายเว็บของ "ช้างศึก" (โลโก้ผู้สนับสนุนอยู่ที่แถบท้ายทุกหน้า): คำว่า CHANGSUEK ตัวโตโปร่ง · ตรา + ลิงก์ทีมทุกชุด + เมนู + เว็บในเครือ (กลับเว็บสมาคมฯ)
 export function CsFooter() {
   return (
     <footer className="relative isolate mt-24 overflow-hidden bg-[#030912] text-white/65">
-      <div className={`${fx.marqueeWrap} overflow-hidden border-y border-white/[0.06] bg-white py-6`} aria-label="ผู้สนับสนุนอย่างเป็นทางการ">
-        <ul className={`${fx.marquee} flex w-max gap-4`}>
-          {[...SPONSORS, ...SPONSORS].map((s, i) => (
-            <li key={s.name + i} aria-hidden={i >= SPONSORS.length} className="relative aspect-16/7 w-44 flex-none overflow-hidden rounded-xl">
-              <Image src={s.logo} alt={i < SPONSORS.length ? s.name : ""} fill sizes="11rem" className="object-cover" />
-            </li>
-          ))}
-        </ul>
-      </div>
-
       <span aria-hidden className={`${h} pointer-events-none absolute -bottom-8 left-1/2 -z-10 -translate-x-1/2 select-none whitespace-nowrap text-[9rem] font-extrabold uppercase italic leading-none text-transparent [-webkit-text-stroke:2px_rgb(255_255_255/0.05)] sm:text-[16rem]`}>
         Changsuek
       </span>

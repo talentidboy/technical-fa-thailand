@@ -4,6 +4,7 @@ import "@fontsource/noto-sans-thai/500.css";
 import "@fontsource/noto-sans-thai/600.css";
 import "@fontsource/noto-sans-thai/700.css";
 import "./globals.css";
+import { OfficialPartners } from "@/components/OfficialPartners";
 
 export const metadata: Metadata = {
   title: "FA Thailand Technical",
@@ -17,7 +18,11 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="th" className="h-full antialiased">
-      <body className="h-full bg-slate-50 text-slate-900">{children}</body>
+      <body className="h-full bg-slate-50 text-slate-900">
+        {children}
+        {/* แถบผู้สนับสนุนอย่างเป็นทางการ — ท้ายทุกหน้า */}
+        <OfficialPartners />
+      </body>
     </html>
   );
 }

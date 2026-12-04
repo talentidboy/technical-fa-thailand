@@ -4,7 +4,7 @@ import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { h } from "@/components/fa-home/ui";
 import fx from "@/components/fa-home/fa.module.css";
-import { Count, FaHero, HScroll, HistoryScroller, Kicker, Magnetic, Marquee, Parallax, Rv, ScrollProgress, Split, StackCards, Tilt, type FaSlide } from "@/components/fa-home/FaMotion";
+import { Count, FaHero, HScroll, HistoryScroller, Kicker, Magnetic, Parallax, Rv, ScrollProgress, Split, StackCards, Tilt, type FaSlide } from "@/components/fa-home/FaMotion";
 import { WRAP } from "@/components/fa-home/FaPage";
 import { CREST, PlayerCard, TeamBadge, formOf, nextOf, resultsOf, thDate } from "@/components/changsuek/CsUi";
 import { FormGuide } from "@/components/changsuek/CsMotion";
@@ -12,7 +12,7 @@ import { publicDb } from "@/lib/cached-db";
 import { newsDate } from "@/lib/news";
 import { FA_ARTICLES, faArticleHref, type FaArticle } from "@/lib/fa-articles";
 import { CS_TEAMS, type CsFixture } from "@/lib/changsuek";
-import { BOARD, BOARD_TERM, CENTURY_ONE, FA_FEATURED, MILESTONES, SPONSORS, THAI_LEAGUE_URL, faMeta, faNewsDate } from "@/lib/fa-home";
+import { BOARD, BOARD_TERM, CENTURY_ONE, FA_FEATURED, MILESTONES, THAI_LEAGUE_URL, faMeta, faNewsDate } from "@/lib/fa-home";
 
 export const metadata = faMeta({
   description: "สมาคมกีฬาฟุตบอลแห่งประเทศไทย ในพระบรมราชูปถัมภ์: ข่าวสาร ทีมชาติไทยทุกชุด ประวัติสมาคมฯ สภากรรมการ ผู้สนับสนุน และการติดต่อ",
@@ -137,7 +137,7 @@ export default async function FaThailandHome() {
   const vicePresidents = BOARD[1].members.filter((m) => m.role === "อุปนายก");
 
   return (
-    <div className="-mb-16 overflow-x-clip">
+    <div className="-mb-28 overflow-x-clip">
       <ScrollProgress />
 
       {/* ===== 1. สไลด์ข่าวเด่นเต็มจอ ===== */}
@@ -464,7 +464,7 @@ export default async function FaThailandHome() {
       </section>
 
       {/* ===== 9. ลิงก์สำคัญ: แถวใหญ่ พื้นทองกวาดขึ้นเมื่อชี้ ===== */}
-      <section className="bg-[#041627] py-24 text-white sm:py-32">
+      <section className="bg-[#041627] pb-36 pt-24 text-white sm:pb-44 sm:pt-32">
         <div className={WRAP}>
           <Kicker light>Quick Access</Kicker>
           <Split text="ลิงก์สำคัญ" className={`${h} mt-4 text-[2.6rem] font-bold leading-[1.02] tracking-tight sm:text-6xl lg:text-7xl`} />
@@ -489,24 +489,6 @@ export default async function FaThailandHome() {
               </li>
             ))}
           </ul>
-        </div>
-      </section>
-
-      {/* ===== 10. ผู้สนับสนุน: โลโก้วิ่งสองแถวสวนกัน (ท้ายเว็บโค้งทับขอบล่าง) ===== */}
-      <section className="bg-white pb-36 pt-24 sm:pt-32">
-        <div className={WRAP}>
-          <Head kicker="Official Partners" title="ผู้สนับสนุนอย่างเป็นทางการ" href="/sponsors" more="ดูทั้งหมด" />
-        </div>
-        <div className="mt-12 space-y-4 [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)]">
-          {[false, true].map((rev) => (
-            <Marquee key={String(rev)} reverse={rev} duration={rev ? 46 : 40} pausable>
-              {SPONSORS.map((s) => (
-                <span key={s.name} className="relative mx-2 block aspect-16/7 w-52 flex-none overflow-hidden rounded-2xl ring-1 ring-black/5 transition-transform duration-300 hover:scale-105 sm:w-64">
-                  <Image src={s.logo} alt={rev ? "" : s.name} fill sizes="16rem" className="object-cover" />
-                </span>
-              ))}
-            </Marquee>
-          ))}
         </div>
       </section>
     </div>
