@@ -2,7 +2,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { requireScout } from "@/lib/talent-id/data";
 import { ON_LIST, GENDERS, kindLabel, sessionLabel, thDate } from "@/lib/talent-id/constants";
-import { Empty, EventStatusPill, T, tf } from "@/components/talent-id/TidUi";
+import { Card, Empty, EventStatusPill, PageHead, Pill, T, tf } from "@/components/talent-id/TidUi";
 
 export const dynamic = "force-dynamic";
 
@@ -16,36 +16,40 @@ export default async function ScoutHome() {
   });
   return (
     <>
-      <p className={`${tf} text-[11px] font-bold tracking-[0.2em] text-[#8a6200]`}>SCOUT · {scout.name}</p>
-      <h1 className={`${tf} mt-1 text-3xl font-bold`}>อีเวนต์ที่ต้องประเมิน</h1>
+      <PageHead eyebrow={`SCOUT · ${scout.name.toUpperCase()}`} title="อีเวนต์ที่ต้องประเมิน" desc="เลือกอีเวนต์เพื่อเปิดกระดานประเมิน · ผลประเมินเป็นข้อมูลภายใน ไม่แสดงในหน้าของนักกีฬา" action={<Pill tone="red">ข้อมูลลับ</Pill>} />
       {events.length ? (
-        <ul className="mt-6 space-y-3">
+        <div className="grid gap-[13px] md:grid-cols-2">
           {events.map((e) => {
             const done = e.entries.filter((x) => x.evaluations.length).length;
             return (
-              <li key={e.id}>
-                <Link href={`/talent-id/scout/events/${e.id}`} className={`${T.card} flex flex-wrap items-center justify-between gap-3 p-5 transition-colors hover:border-[#e2b93b]`}>
+              <Link key={e.id} href={`/talent-id/scout/events/${e.id}`} className={`${T.card} group block p-[17px] transition-colors hover:border-[#6b5a1e]`}>
+                <span className="flex items-start justify-between gap-3">
                   <span className="min-w-0">
-                    <span className="block font-semibold">{e.name}</span>
-                    <span className={`block text-xs ${T.muted}`}>
+                    <b className="block truncate group-hover:text-[#f2c62e]">{e.name}</b>
+                    <span className="block text-[11px] text-[#9aa2a7]">
                       {kindLabel(e.kind)} · {GENDERS[e.gender as "M" | "F"]} {e.ageGroup} · {thDate(e.eventDate)} · {sessionLabel(e.session)}
                     </span>
                   </span>
-                  <span className="flex items-center gap-3">
-                    <span className={`${tf} text-sm`}>
-                      ประเมินแล้ว <b className="text-[#8a6200]">{done}</b> / {e.entries.length}
-                    </span>
-                    <EventStatusPill status={e.status} />
+                  <EventStatusPill status={e.status} />
+                </span>
+                <span className="mt-3 flex items-end justify-between gap-3">
+                  <span className="text-[11px] text-[#9aa2a7]">ประเมินแล้ว</span>
+                  <span className={`${tf} text-[29px] font-bold leading-none`}>
+                    <span className="text-[#f2c62e]">{done}</span>
+                    <span className="text-base text-[#9aa2a7]"> / {e.entries.length}</span>
                   </span>
-                </Link>
-              </li>
+                </span>
+                <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-[#292e32]">
+                  <span className="block h-full rounded-full bg-[#f2c62e]" style={{ width: `${e.entries.length ? (done / e.entries.length) * 100 : 0}%` }} />
+                </span>
+              </Link>
             );
           })}
-        </ul>
-      ) : (
-        <div className="mt-6">
-          <Empty>ยังไม่ได้รับมอบหมายอีเวนต์ — ติดต่อเจ้าหน้าที่ Talent ID</Empty>
         </div>
+      ) : (
+        <Card>
+          <Empty>ยังไม่ได้รับมอบหมายอีเวนต์ — ติดต่อเจ้าหน้าที่ Talent ID</Empty>
+        </Card>
       )}
     </>
   );

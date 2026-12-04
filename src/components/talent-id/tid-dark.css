@@ -1,0 +1,26 @@
+/* Talent ID — ธีมดำ-ทอง (ตามต้นแบบ talent-id-platform v9) ใช้กับทุกหน้าที่อยู่ใต้ .tid-dark */
+.tid-dark {
+  color-scheme: dark;
+}
+body:has(.tid-dark) {
+  background: #0d0f10;
+}
+@media print {
+  body:has(.tid-dark) {
+    background: #fff;
+  }
+}
+
+/* ข้อความผลการบันทึกของ ResultForm (คอมโพเนนต์กลางของเว็บใช้สีพื้นอ่อน) → โทนมืด */
+.tid-dark .bg-slate-50.text-slate-500 {
+  background: #202427;
+  color: #9aa2a7;
+}
+.tid-dark .bg-emerald-50.text-emerald-700 {
+  background: #1c382b;
+  color: #67d39b;
+}
+.tid-dark .bg-red-50.text-red-700 {
+  background: #422629;
+  color: #ffaaaa;
+}

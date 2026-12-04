@@ -8,9 +8,10 @@ import { Dossier } from "@/components/talent-id/Dossier";
 import { PlayerFields } from "@/components/talent-id/PlayerForm";
 import { T } from "@/components/talent-id/TidUi";
 
-// แฟ้มนักกีฬาฝั่งเจ้าหน้าที่: ข้อมูลทั้งหมด + ผลประเมินของสเกาต์ทุกครั้ง (ข้อมูลภายใน) + แก้ไขข้อมูล
-export default async function StaffDossier({ params }: { params: Promise<{ code: string }> }) {
+// แฟ้มนักกีฬาฝั่งเจ้าหน้าที่ (PLAYER DOSSIER): ข้อมูลทั้งหมด + ค่าสเตตัส/เกรด/บันทึกจากสเกาต์ทุกครั้ง (ข้อมูลภายใน) + แก้ไขข้อมูล
+export default async function StaffDossier({ params, searchParams }: { params: Promise<{ code: string }>; searchParams: Promise<{ edit?: string }> }) {
   const code = decodeURIComponent((await params).code).toUpperCase();
+  const edit = (await searchParams).edit === "1";
   const p = await prisma.talentPlayer.findUnique({
     where: { code },
     include: {
@@ -24,13 +25,13 @@ export default async function StaffDossier({ params }: { params: Promise<{ code:
   if (!p) notFound();
   return (
     <>
-      <Link href="/talent-id/manage/players" className="mb-4 inline-flex items-center gap-1.5 text-sm text-[#5b6470] hover:text-[#1f2328]">
+      <Link href="/talent-id/manage/players" className="mb-3 inline-flex items-center gap-1.5 text-xs text-[#9aa2a7] hover:text-[#f2c62e]">
         <ArrowLeft className="h-4 w-4" /> ฐานข้อมูลนักกีฬา
       </Link>
-      <Dossier p={p} entries={p.entries} staff />
-      <details className={`${T.card} mt-4 p-5`}>
-        <summary className="cursor-pointer font-bold">แก้ไขข้อมูลนักกีฬา</summary>
-        <p className={`mt-1 text-xs ${T.muted}`}>
+      <Dossier p={p} entries={p.entries} mode="staff" editHref="?edit=1#edit" />
+      <details id="edit" open={edit} className={`${T.card} mt-[14px] scroll-mt-24 p-[17px]`}>
+        <summary className="cursor-pointer text-[15px] font-bold">แก้ไขข้อมูลนักกีฬา</summary>
+        <p className="mt-1 text-xs text-[#9aa2a7]">
           {p.user ? `บัญชีนักกีฬา: ${p.user.email}` : "ยังไม่มีบัญชีนักกีฬา (เพิ่มโดยเจ้าหน้าที่)"} · ผู้ปกครอง: {p.guardianName ?? "—"} {p.guardianPhone ?? ""}
         </p>
         <ResultForm action={savePlayer} className="mt-4 space-y-5">

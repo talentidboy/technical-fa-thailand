@@ -1,43 +1,44 @@
 import Link from "next/link";
 import { CalendarDays, MapPin } from "lucide-react";
 import { GENDERS, be, kindLabel, sessionLabel, thDate } from "@/lib/talent-id/constants";
-import { EventStatusPill, Pill, T, tf } from "./TidUi";
+import { EventStatusPill, Pill } from "./TidUi";
 
 type Ev = { code: string; name: string; kind: string; gender: string; ageGroup: string; birthYearFrom: number | null; birthYearTo: number | null; eventDate: Date | null; session: string; venue: string | null; status: string; regCloseAt: Date | null };
 
-// แถวอีเวนต์ (หน้าสาธารณะ / หน้าของนักกีฬา): รุ่นอายุ · ชื่อ · วัน/รอบ/สนาม · ปุ่มด้านขวา
-export function EventCard({ ev, footer }: { ev: Ev; footer?: React.ReactNode }) {
+// การ์ดอีเวนต์ (ต้นแบบ .eventcard) สำหรับหน้าสาธารณะ / หน้าของนักกีฬา — วางเป็นกริดได้
+export function EventCard({ ev, footer, showStatus = false }: { ev: Ev; footer?: React.ReactNode; showStatus?: boolean }) {
   return (
-    <article className={`${T.card} flex flex-wrap items-center gap-4 p-4 sm:p-5`}>
-      <span className={`${tf} grid h-14 w-16 flex-none place-items-center rounded-xl bg-[#23272b] text-xl font-bold text-[#f2c62e]`}>{ev.ageGroup}</span>
-      <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <Pill tone={ev.gender === "F" ? "red" : "blue"}>{GENDERS[ev.gender as "M" | "F"]}</Pill>
-          <Pill tone="slate">{kindLabel(ev.kind)}</Pill>
-          <EventStatusPill status={ev.status} />
-        </div>
-        <Link href={`/talent-id/events/${ev.code}`} className="mt-1.5 block font-bold leading-snug hover:text-[#8a6200]">
+    <article className="flex flex-col rounded-[13px] border border-[#343a3e] p-4" style={{ background: "linear-gradient(140deg, #202427, #171a1c)" }}>
+      <div className="flex flex-wrap items-center gap-1.5">
+        <Pill tone="gold">{kindLabel(ev.kind)}</Pill>
+        <Pill tone={ev.gender === "F" ? "red" : "blue"}>
+          {GENDERS[ev.gender as "M" | "F"]} {ev.ageGroup}
+        </Pill>
+        {showStatus && <EventStatusPill status={ev.status} />}
+      </div>
+      <h3 className="my-[5px] font-bold leading-snug">
+        <Link href={`/talent-id/events/${ev.code}`} className="hover:text-[#f2c62e]">
           {ev.name}
         </Link>
-        <p className="mt-1 flex flex-wrap gap-x-4 gap-y-0.5 text-sm text-[#5b6470]">
-          <span className="flex items-center gap-1.5">
-            <CalendarDays className="h-4 w-4 text-[#c99700]" /> {thDate(ev.eventDate, { weekday: "short", day: "numeric", month: "short", year: "numeric" })} · {sessionLabel(ev.session)}
-          </span>
-          {ev.venue && (
-            <span className="flex items-center gap-1.5">
-              <MapPin className="h-4 w-4 text-[#c99700]" /> {ev.venue}
-            </span>
-          )}
-          {ev.birthYearFrom && (
-            <span>
-              เกิด พ.ศ. {be(ev.birthYearFrom)}
-              {ev.birthYearTo && ev.birthYearTo !== ev.birthYearFrom ? `–${be(ev.birthYearTo)}` : ""}
-            </span>
-          )}
+      </h3>
+      <div className="space-y-0.5 text-[11px] text-[#9aa2a7]">
+        <p className="flex items-center gap-1.5">
+          <CalendarDays className="h-3.5 w-3.5 text-[#c99d12]" /> {thDate(ev.eventDate, { weekday: "short", day: "numeric", month: "short", year: "numeric" })} · {sessionLabel(ev.session)}
         </p>
-        {ev.status === "OPEN" && ev.regCloseAt && <p className="mt-1 text-xs font-semibold text-[#8a6200]">ปิดรับสมัคร {thDate(ev.regCloseAt)}</p>}
+        {ev.venue && (
+          <p className="flex items-center gap-1.5">
+            <MapPin className="h-3.5 w-3.5 text-[#c99d12]" /> {ev.venue}
+          </p>
+        )}
+        {ev.birthYearFrom && (
+          <p>
+            เกิด พ.ศ. {be(ev.birthYearFrom)}
+            {ev.birthYearTo && ev.birthYearTo !== ev.birthYearFrom ? `–${be(ev.birthYearTo)}` : ""}
+          </p>
+        )}
+        {ev.status === "OPEN" && ev.regCloseAt && <p className="font-semibold text-[#f2c62e]">ปิดรับสมัคร {thDate(ev.regCloseAt)}</p>}
       </div>
-      {footer && <div className="w-full sm:w-auto">{footer}</div>}
+      {footer && <div className="mt-auto pt-3">{footer}</div>}
     </article>
   );
 }

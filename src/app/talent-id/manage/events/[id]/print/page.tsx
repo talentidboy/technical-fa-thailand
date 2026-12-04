@@ -27,19 +27,19 @@ export default async function PrintPage({ params, searchParams }: { params: Prom
   return (
     <div className="print:m-0">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3 print:hidden">
-        <Link href={`/talent-id/manage/events/${id}?tab=teams`} className="inline-flex items-center gap-1.5 text-sm text-[#5b6470] hover:text-[#1f2328]">
+        <Link href={`/talent-id/manage/teams?event=${id}`} className="inline-flex items-center gap-1.5 text-xs text-[#9aa2a7] hover:text-[#f2c62e]">
           <ArrowLeft className="h-4 w-4" /> กลับไปจัดทีม
         </Link>
         <div className="flex flex-wrap gap-2">
           {Object.entries(DOCS).map(([k, v]) => (
-            <Link key={k} href={`?doc=${k}`} className={`rounded-lg px-3 py-2 text-sm font-semibold ${k === doc ? "bg-[#23272b] text-[#f2c62e]" : "bg-[#f3f4f6] text-[#4b535c]"}`}>
+            <Link key={k} href={`?doc=${k}`} className={`rounded-lg px-3 py-2 text-sm font-semibold ${k === doc ? "border border-[#74601e] bg-[#3a321a] text-[#f2c62e]" : "border border-[#343a3e] bg-[#1a1e20] text-[#b7bec1] hover:text-[#f5f5f1]"}`}>
               {v}
             </Link>
           ))}
-          <PrintButton label="พิมพ์" className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#f2c62e] px-4 text-sm font-bold text-[#1f2328]" />
+          <PrintButton label="พิมพ์" className="inline-flex min-h-10 items-center gap-2 rounded-[9px] bg-[#f2c62e] px-4 text-sm font-extrabold text-[#171717] hover:bg-[#ffda4e]" />
         </div>
       </div>
-      {!entries.length && <p className="text-sm text-[#5b6470]">ยังไม่มีผู้มีสิทธิ์ในอีเวนต์นี้</p>}
+      {!entries.length && <p className="text-sm text-[#9aa2a7]">ยังไม่มีผู้มีสิทธิ์ในอีเวนต์นี้</p>}
 
       {/* กระดาษ (หน้าจอแสดงเป็นแผ่นขาว · พิมพ์เต็มหน้า) */}
       <div className="space-y-6 text-black print:space-y-0 [&_.sheet]:bg-white [&_.sheet]:p-8 [&_.sheet]:shadow-xl print:[&_.sheet]:p-0 print:[&_.sheet]:shadow-none">

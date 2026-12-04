@@ -68,33 +68,33 @@ module.exports = {
     }
 
     // ===== 3) ก่อนประกาศ: นักกีฬายังไม่เห็นผล · ให้สิทธิ์ → ประกาศ → นักกีฬายืนยัน =====
-    await staff.goto(`${BASE}/talent-id/manage/events/${ev.id}?tab=entries&status=APPLIED`, { waitUntil: "networkidle" });
+    await staff.goto(`${BASE}/talent-id/manage/applicants?event=${ev.id}&status=APPLIED`, { waitUntil: "networkidle" });
     await staff.locator('input[name="entry"]').first().check();
-    await staff.getByRole("button", { name: "ให้สิทธิ์ / เรียกตัว" }).click();
+    await staff.getByRole("button", { name: "ให้สิทธิ์ผู้ที่เลือก" }).click();
     await staff.getByText("อัปเดตรายชื่อแล้ว").waitFor({ timeout: 30_000 });
     await pl.goto(`${BASE}/talent-id/me`, { waitUntil: "networkidle" });
-    check("ยังไม่ประกาศ: นักกีฬายังไม่เห็นปุ่มยืนยัน", (await pl.getByRole("button", { name: "ยืนยันเข้าร่วม" }).count()) === 0);
+    check("ยังไม่ประกาศ: นักกีฬายังไม่เห็นปุ่มยืนยัน", (await pl.getByRole("button", { name: "ยืนยันสิทธิ์", exact: true }).count()) === 0);
     await sql(`update talent_events set status = 'ANNOUNCED' where id = $1`, [ev.id]);
     await pl.goto(`${BASE}/talent-id/me`, { waitUntil: "networkidle" });
-    await pl.getByRole("button", { name: "ยืนยันเข้าร่วม" }).click();
+    await pl.getByRole("button", { name: "ยืนยันสิทธิ์", exact: true }).click();
     await pl.waitForTimeout(1500);
     check("ประกาศแล้ว: นักกีฬากดยืนยันสิทธิ์ได้", (await one(`select e.status from talent_entries e join talent_players p on p.id = e.player_id where p.code = 'TID-00001'`)).status === "CONFIRMED");
 
     // ===== 4) แบ่งทีมอัตโนมัติ 2 ทีม → เลข 3 หลัก = ทีม × 100 + เบอร์ · พิมพ์ =====
-    await staff.goto(`${BASE}/talent-id/manage/events/${ev.id}?tab=teams`, { waitUntil: "networkidle" });
+    await staff.goto(`${BASE}/talent-id/manage/teams?event=${ev.id}`, { waitUntil: "networkidle" });
     await staff.fill('input[name="teamCount"]', "2");
     await staff.getByRole("button", { name: "แบ่งทีมอัตโนมัติ" }).click();
     await staff.getByText("แบ่งทีมแล้ว").waitFor({ timeout: 30_000 });
     const bibs = (await sql(`select team, shirt_no, bib from talent_entries where event_id = $1 order by bib`, [ev.id])).map((r) => r.bib);
     check("แบ่งครบ 6 คน 2 ทีม · เลขเริ่ม 101 / 201", bibs.length === 6 && bibs.includes(101) && bibs.includes(201) && bibs.every((b) => b === Math.floor(b / 100) * 100 + (b % 100)), bibs.join(","));
-    await staff.goto(`${BASE}/talent-id/manage/events/${ev.id}?tab=teams`, { waitUntil: "networkidle" });
+    await staff.goto(`${BASE}/talent-id/manage/teams?event=${ev.id}`, { waitUntil: "networkidle" });
     await shot(staff, "teams");
     await staff.goto(`${BASE}/talent-id/manage/events/${ev.id}/print?doc=slips`, { waitUntil: "networkidle" });
     check("พิมพ์ใบแจ้งทีม/เบอร์รายคน", (await staff.locator("body").innerText()).includes("ใบแจ้งทีม"));
     await shot(staff, "print-slips");
 
     // ===== 5) ลงทะเบียนหน้างานด้วย Player ID =====
-    await staff.goto(`${BASE}/talent-id/manage/events/${ev.id}?tab=checkin`, { waitUntil: "networkidle" });
+    await staff.goto(`${BASE}/talent-id/manage/checkin?event=${ev.id}`, { waitUntil: "networkidle" });
     await staff.fill('input[placeholder="TID-00001 หรือ 307"]', "TID-00001");
     await staff.getByRole("button", { name: "ค้นหา" }).click();
     await staff.getByRole("button", { name: "ยืนยันว่ามาถึง" }).click();
@@ -136,11 +136,12 @@ module.exports = {
 
     // ===== 7) ผลประเมินเป็นข้อมูลภายใน: เจ้าหน้าที่เห็น · นักกีฬาไม่เห็น =====
     await staff.goto(`${BASE}/talent-id/manage/players/TID-00001`, { waitUntil: "networkidle" });
-    check("แฟ้มนักกีฬา (เจ้าหน้าที่): เห็นสรุปสเกาต์", (await staff.locator("body").innerText()).includes("SCOUT SUMMARY"));
+    const stText = await staff.locator("body").innerText();
+    check("แฟ้มนักกีฬา (เจ้าหน้าที่): เห็นผลประเมิน", stText.includes("เกรดเฉลี่ย A") && stText.includes("เห็นเฉพาะเจ้าหน้าที่"));
     await shot(staff, "dossier-staff");
     await pl.goto(`${BASE}/talent-id/me/profile`, { waitUntil: "networkidle" });
     const plText = await pl.locator("body").innerText();
-    check("แฟ้มนักกีฬา (นักกีฬา): ไม่มีผลประเมิน/ชื่อสเกาต์", !plText.includes("SCOUT SUMMARY") && !plText.includes("scout1@") && plText.includes("TID-00001"));
+    check("แฟ้มนักกีฬา (นักกีฬา): ไม่มีผลประเมิน/ชื่อสเกาต์", !plText.includes("เกรดเฉลี่ย") && !plText.includes("เห็นเฉพาะเจ้าหน้าที่") && !plText.includes("scout1@") && plText.includes("TID-00001"));
     await shot(pl, "dossier-player");
     const plManage = await pl.goto(`${BASE}/talent-id/manage`);
     check("นักกีฬาเข้าหน้าจัดการไม่ได้", !pl.url().includes("/talent-id/manage"), `${plManage.status()} ${pl.url()}`);
@@ -158,7 +159,7 @@ module.exports = {
     await shot(pl, "me");
     await staff.goto(`${BASE}/talent-id/manage`, { waitUntil: "networkidle" });
     await shot(staff, "dashboard");
-    await staff.goto(`${BASE}/talent-id/manage/events/${ev.id}?tab=entries`, { waitUntil: "networkidle" });
+    await staff.goto(`${BASE}/talent-id/manage/applicants?event=${ev.id}`, { waitUntil: "networkidle" });
     await shot(staff, "entries");
     const mob = await ctx.page(null, { width: 390, height: 844 });
     await mob.goto(`${BASE}/talent-id`, { waitUntil: "networkidle" });

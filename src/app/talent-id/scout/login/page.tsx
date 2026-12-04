@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { getScoutUser } from "@/lib/talent-id/data";
 import { scoutLogin } from "../actions";
-import { Field, T, tf } from "@/components/talent-id/TidUi";
+import { Field, PageHead, T } from "@/components/talent-id/TidUi";
 
 export const metadata = { title: "เข้าสู่ระบบสเกาต์ — Talent ID" };
 
@@ -12,11 +12,9 @@ export default async function ScoutLogin({ searchParams }: { searchParams: Promi
   const { error } = await searchParams;
   return (
     <div className="mx-auto max-w-md py-8">
-      <p className={`${tf} text-xs font-bold tracking-[0.25em] text-[#8a6200]`}>SCOUT LOGIN</p>
-      <h1 className={`${tf} mt-2 text-3xl font-bold`}>เข้าสู่ระบบสเกาต์</h1>
-      <p className={`mt-1 text-sm ${T.muted}`}>บัญชีสเกาต์สร้างโดยเจ้าหน้าที่ Talent ID</p>
-      <form action={scoutLogin} className={`${T.card} mt-6 space-y-4 p-6`}>
-        {error && <p className="rounded-lg bg-[#fdecec] px-3 py-2 text-sm text-[#b42318]">{ERR[error] ?? "เข้าสู่ระบบไม่สำเร็จ"}</p>}
+      <PageHead eyebrow="SCOUT LOGIN" title="เข้าสู่ระบบสเกาต์" desc="บัญชีสเกาต์สร้างโดยเจ้าหน้าที่ Talent ID" />
+      <form action={scoutLogin} className={`${T.card} space-y-4 p-6`}>
+        {error && <p className="rounded-lg bg-[#422629] px-3 py-2 text-sm text-[#ffaaaa]">{ERR[error] ?? "เข้าสู่ระบบไม่สำเร็จ"}</p>}
         <Field label="อีเมล">
           <input name="email" type="email" required autoComplete="email" className={T.input} />
         </Field>

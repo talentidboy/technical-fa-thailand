@@ -1,38 +1,29 @@
 import Link from "next/link";
-import { LogOut } from "lucide-react";
 import { getScoutUser } from "@/lib/talent-id/data";
-import { scoutLogout } from "./actions";
-import { Emblem, tf } from "@/components/talent-id/TidUi";
+import { ScoutChrome } from "@/components/talent-id/ScoutChrome";
+import { tf } from "@/components/talent-id/TidUi";
+import "@/components/talent-id/tid-dark.css";
 
 export const metadata = { title: "Talent ID — สเกาต์", robots: { index: false } };
 
-// พื้นที่ของสเกาต์ (บัญชีแยก): อีเวนต์ที่ได้รับมอบหมาย → กระดานประเมิน
+// พื้นที่ของสเกาต์ (บัญชีแยก): ล็อกอินแล้ว = โครงแถบเมนู SCOUT WORKSPACE · ยังไม่ล็อกอิน = หน้าเข้าสู่ระบบเรียบๆ
 export default async function ScoutLayout({ children }: { children: React.ReactNode }) {
   const me = await getScoutUser();
+  if (me)
+    return (
+      <ScoutChrome name={me.scout.name} email={me.user.email}>
+        {children}
+      </ScoutChrome>
+    );
   return (
-    <div className="min-h-svh bg-[#f6f7f8] text-[#1f2328]">
-      <header className="sticky top-0 z-30 bg-[#23272b] text-white">
-        <div className="mx-auto flex h-16 max-w-5xl items-center gap-4 px-4 sm:px-6">
-          <Link href="/talent-id/scout" className="flex items-center gap-2.5 leading-none">
-            <Emblem className="h-9 w-9" />
-            <span>
-              <span className={`${tf} block text-lg font-bold tracking-[0.14em]`}>TALENT ID</span>
-              <span className="mt-0.5 block text-[10px] text-[#f2c62e]">สเกาต์ · ข้อมูลภายใน</span>
-            </span>
-          </Link>
-          {me && (
-            <div className="ml-auto flex items-center gap-2 text-sm">
-              <span className="hidden text-white/80 sm:block">{me.scout.name}</span>
-              <form action={scoutLogout}>
-                <button aria-label="ออกจากระบบ" className="flex h-9 w-9 items-center justify-center rounded-lg text-white/70 hover:bg-white/10 hover:text-white">
-                  <LogOut className="h-4 w-4" />
-                </button>
-              </form>
-            </div>
-          )}
-        </div>
+    <div className="tid-dark min-h-svh bg-[#0d0f10] px-4 text-[#f5f5f1]">
+      <header className="mx-auto flex h-16 max-w-md items-center">
+        <Link href="/talent-id" className="leading-none">
+          <span className={`${tf} block text-xl font-bold tracking-[0.08em] text-[#f2c62e]`}>TALENT ID</span>
+          <span className="mt-1 block text-[9px] tracking-[0.15em] text-[#9aa2a7]">SCOUT · PRIVATE DATA</span>
+        </Link>
       </header>
-      <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">{children}</main>
+      <main>{children}</main>
     </div>
   );
 }

@@ -3,9 +3,9 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireScout } from "@/lib/talent-id/data";
-import { ON_LIST, GENDERS, bibText, fullName, sessionLabel, thDate } from "@/lib/talent-id/constants";
+import { ON_LIST, GENDERS, bibText, fullName, kindLabel, sessionLabel, thDate } from "@/lib/talent-id/constants";
 import { ScoutBoard, type ScoutRow } from "@/components/talent-id/ScoutBoard";
-import { Empty, tf } from "@/components/talent-id/TidUi";
+import { Callout, Card, Empty, PageHead, Pill } from "@/components/talent-id/TidUi";
 
 export const dynamic = "force-dynamic";
 
@@ -40,14 +40,17 @@ export default async function ScoutEvent({ params }: { params: Promise<{ id: str
   });
   return (
     <>
-      <Link href="/talent-id/scout" className="mb-4 inline-flex items-center gap-1.5 text-sm text-[#5b6470] hover:text-[#1f2328]">
+      <Link href="/talent-id/scout" className="mb-3 inline-flex items-center gap-1.5 text-xs text-[#9aa2a7] hover:text-[#f2c62e]">
         <ArrowLeft className="h-4 w-4" /> อีเวนต์ของฉัน
       </Link>
-      <p className={`${tf} text-[11px] font-bold tracking-[0.2em] text-[#8a6200]`}>
-        {GENDERS[ev.gender as "M" | "F"]} {ev.ageGroup} · {thDate(ev.eventDate)} · {sessionLabel(ev.session)}
-      </p>
-      <h1 className={`${tf} mb-5 mt-1 text-2xl font-bold sm:text-3xl`}>{ev.name}</h1>
-      {rows.length ? <ScoutBoard rows={rows} teams={Math.max(ev.teamCount, ...entries.map((e) => e.team ?? 0))} /> : <Empty>ยังไม่มีรายชื่อผู้มีสิทธิ์ในอีเวนต์นี้</Empty>}
+      <PageHead
+        eyebrow="SCOUT ONLY · PRIVATE DATA"
+        title={ev.name}
+        desc={`${kindLabel(ev.kind)} · ${GENDERS[ev.gender as "M" | "F"]} ${ev.ageGroup} · ${thDate(ev.eventDate)} · ${sessionLabel(ev.session)}`}
+        action={<Pill tone="red">ข้อมูลลับ</Pill>}
+      />
+      <Callout className="mb-[15px]">คะแนนและหมายเหตุเป็นข้อมูลภายใน ไม่แสดงใน Player Portal · ค้นด้วยเลข 3 หลักที่จดจากสนาม แล้วกดเกรด A–D หรือติดดาวน่าจับตามอง (บันทึกอัตโนมัติ) · กดชื่อเพื่อจดบันทึกและให้ค่าสเตตัส 1–20</Callout>
+      <Card>{rows.length ? <ScoutBoard rows={rows} teams={Math.max(ev.teamCount, ...entries.map((e) => e.team ?? 0))} /> : <Empty>ยังไม่มีรายชื่อผู้มีสิทธิ์ในอีเวนต์นี้</Empty>}</Card>
     </>
   );
 }
