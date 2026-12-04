@@ -111,15 +111,15 @@ export function CsChrome({ teams, search }: { teams: CsNavTeam[]; search: CsSear
             scrolled || open ? "bg-[#06111F]/85 shadow-[0_18px_50px_-20px_rgb(0_0_0/0.8)] ring-1 ring-white/10 backdrop-blur-xl" : "bg-white/[0.04] ring-1 ring-white/10 backdrop-blur-md"
           }`}
         >
-          <Link href="/chang-suek" className="group flex flex-none items-center gap-2.5 rounded-full py-1 pl-1.5 pr-3" aria-label="ช้างศึก — หน้าหลัก">
+          <Link href="/chang-suek" className="group flex min-w-0 items-center gap-2.5 rounded-full py-1 pl-1.5 pr-1 sm:pr-3" aria-label="ช้างศึก — หน้าหลัก">
             <Image src={CREST} alt="" width={36} height={47} priority className={`h-11 w-auto transition-transform duration-500 ${fx.ease} group-hover:-rotate-6 group-hover:scale-105`} />
-            <span className="leading-none">
+            <span className="min-w-0 leading-none">
               <span className={`${h} block text-xl font-semibold uppercase`}>ช้างศึก</span>
-              <span className="mt-0.5 block text-[9px] font-semibold uppercase tracking-[0.22em] text-[#CDBB7E]">Thailand National Teams</span>
+              <span className="mt-0.5 block truncate text-[9px] font-semibold uppercase tracking-[0.04em] text-[#CDBB7E] sm:tracking-[0.18em]">Thailand National Teams</span>
             </span>
           </Link>
 
-          <nav aria-label="เมนูช้างศึก" className="ml-auto hidden items-center gap-0.5 whitespace-nowrap xl:flex">
+          <nav aria-label="เมนูช้างศึก" className="ml-auto hidden items-center gap-2 whitespace-nowrap xl:flex">
             {NAV.map((n) =>
               n.mega ? (
                 <button
@@ -148,7 +148,7 @@ export function CsChrome({ teams, search }: { teams: CsNavTeam[]; search: CsSear
             )}
           </nav>
 
-          <div className="ml-auto flex flex-none items-center gap-1.5 xl:ml-2">
+          <div className="ml-auto flex flex-none items-center gap-2">
             <button
               type="button"
               onClick={() => {
@@ -157,11 +157,10 @@ export function CsChrome({ teams, search }: { teams: CsNavTeam[]; search: CsSear
                 setOpen("search");
               }}
               aria-label="ค้นหานักเตะ ทีม และข่าว"
-              className="flex h-11 items-center gap-2 rounded-full px-3 text-white/80 ring-1 ring-white/15 transition-colors hover:bg-white/10 hover:text-white xl:px-4"
+              title="ค้นหา (Ctrl+K)"
+              className="flex h-11 w-11 items-center justify-center rounded-full text-white/80 ring-1 ring-white/15 transition-colors hover:bg-white/10 hover:text-white"
             >
               <Search className="h-4 w-4" />
-              <span className="hidden text-sm xl:inline">ค้นหานักเตะ</span>
-              <kbd className="hidden rounded-md bg-white/10 px-1.5 text-[10px] font-semibold text-white/60 xl:inline">Ctrl K</kbd>
             </button>
             <Link href="/" className="hidden h-11 items-center gap-1.5 rounded-full bg-white px-4 text-sm font-semibold text-[#050E1A] transition-colors hover:bg-[#CDBB7E] sm:flex">
               <ArrowLeft className="h-4 w-4" /> FA Thailand

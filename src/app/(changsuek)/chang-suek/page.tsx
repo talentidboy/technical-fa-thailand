@@ -4,7 +4,7 @@ import { ArrowRight, ArrowUpRight, Trophy } from "lucide-react";
 import { Reveal } from "@/components/g15/Reveal";
 import { Carousel, CountUp, FormGuide, HeroSlider, StatBar, Tabs, type HeroSlide } from "@/components/changsuek/CsMotion";
 import { TeamPicker } from "@/components/changsuek/CsBrowse";
-import { CREST, CsShell, CsTitle, FixtureRow, MatchCard, PlayerCard, csNewsHref, formOf, h, headCoach, nextOf, resultsOf } from "@/components/changsuek/CsUi";
+import { CsShell, CsTitle, FixtureRow, MatchCard, PlayerCard, csNewsHref, formOf, h, headCoach, nextOf, resultsOf } from "@/components/changsuek/CsUi";
 import fx from "@/components/changsuek/cs.module.css";
 import { CS_CLUB_STATS, CS_COACHES, CS_LEVELS, CS_PLAYER_STATS, CS_SUMMARY, CS_TEAMS, CS_UPDATED } from "@/lib/changsuek";
 import { FA_ARTICLES } from "@/lib/fa-articles";
@@ -51,14 +51,11 @@ export default function ChangsuekPage() {
 
   return (
     <CsShell>
-      {/* ===== ส่วนบน: สไลด์ข่าวเด่นช้างศึก + ตราลอย + ชื่อโปร่งตัวโต ===== */}
-      <section className="relative">
-        <Image src={CREST} alt="" aria-hidden width={487} height={640} priority className={`${fx.float} pointer-events-none absolute right-10 top-36 z-10 hidden w-56 drop-shadow-[0_30px_60px_rgb(0_0_0/0.6)] lg:block xl:right-24 xl:w-64`} />
-        <HeroSlider slides={slides} />
-      </section>
+      {/* ===== ส่วนบน: สไลด์ข่าวเด่นเต็มจอแรก — ให้ภาพกับพาดหัวมีที่หายใจ ===== */}
+      <HeroSlider slides={slides} />
 
-      {/* ===== นัดถัดไป / ผลล่าสุด (ชุดใหญ่) — ทับขอบล่างของส่วนบน ===== */}
-      <section className="relative z-20 mx-auto -mt-10 grid max-w-7xl gap-5 px-4 sm:px-6 lg:grid-cols-2">
+      {/* ===== นัดถัดไป / ผลล่าสุด (ชุดใหญ่) ===== */}
+      <section className="mx-auto grid max-w-7xl gap-6 px-4 pt-14 sm:px-6 sm:pt-24 lg:grid-cols-2 lg:gap-8">
         {next && (
           <Reveal>
             <MatchCard f={next} kind="next" team="ชุดใหญ่" />
