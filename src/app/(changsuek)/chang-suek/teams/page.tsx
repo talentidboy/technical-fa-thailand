@@ -28,19 +28,19 @@ export default function TeamsPage() {
     <CsShell>
       <div className="mx-auto max-w-6xl px-4 pt-28 sm:px-6">
         <Crumbs items={[{ href: "/chang-suek", label: "ช้างศึก" }, { label: "ทีมชาติ" }]} />
-        <h1 className={`${h} mt-10 text-3xl font-semibold leading-snug sm:text-5xl`}>เลือกทีมชาติ</h1>
+        <h1 className={`${h} mt-6 text-3xl font-semibold leading-snug sm:text-4xl`}>เลือกทีมชาติ</h1>
 
-        <ul className="mt-10 grid gap-10 sm:mt-14 sm:grid-cols-2 sm:gap-8">
+        <ul className="mt-8 grid gap-10 sm:grid-cols-2 sm:gap-8">
           {SENIORS.map((s, i) => {
             const t = CS_TEAMS.find((x) => x.key === s.key)!;
             const photo = FA_ARTICLES.find((a) => a.id === s.article)?.cover?.src;
             return (
               <li key={s.key}>
                 <Link href={`/chang-suek/${t.slug}`} className="group block">
-                  <span className="relative block aspect-3/2 overflow-hidden rounded-2xl bg-white/[0.06]">
+                  <span className="relative block aspect-16/9 overflow-hidden rounded-2xl bg-white/[0.06]">
                     {photo && <Image src={photo} alt="" fill priority={i === 0} sizes="(min-width: 640px) 36rem, 100vw" className="object-cover" />}
                   </span>
-                  <span className="mt-5 flex items-center justify-between gap-4">
+                  <span className="mt-4 flex items-center justify-between gap-4">
                     <span className="min-w-0">
                       <span className="block text-xl font-semibold group-hover:text-[#CDBB7E]">{s.title}</span>
                       <span className="mt-1 block text-sm text-white/55">{detail(t)}</span>
