@@ -1,9 +1,7 @@
 import Link from "next/link";
-import { Bebas_Neue } from "next/font/google";
+import { displayCompact as display } from "@/components/typefaces/site";
 import { UserRound } from "lucide-react";
 import { BEST_XI_SLOTS } from "@/lib/g15/awards";
-
-const display = Bebas_Neue({ weight: "400", subsets: ["latin"], display: "swap" });
 
 export type BestXIPick = {
   slot: string;

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { HomeButton } from "@/components/ui/HomeButton";
 import { DataCentreLogo } from "@/components/brand/SectionLogos";
+import { display } from "@/components/typefaces/site";
 import { trainingFont } from "@/components/typefaces/training";
 
 // แถบบนของ Technical Data & Articles Centre (ศูนย์ข้อมูลและบทความด้านเทคนิค) — ปุ่มกลับหน้าแรกอยู่มุมขวาสุดเหมือนทุกหมวด
@@ -14,7 +15,7 @@ export function TrainingHeader({ links = [], actions }: { links?: { href: string
           <span className="h-7 w-px flex-none bg-slate-200" />
           <DataCentreLogo className="hidden h-9 sm:block" />
           <span className="min-w-0 leading-tight">
-            <span className={`${trainingFont.className} block truncate text-[15px] font-bold text-slate-900`}>Technical Data & Articles Centre</span>
+            <span className={`${display.className} block truncate text-[12.5px] sm:text-[15px] font-bold text-slate-900`}>Technical Data & Articles Centre</span>
             <span className="block truncate text-[11px] text-slate-500">ศูนย์ข้อมูลและบทความด้านเทคนิค</span>
           </span>
         </Link>

@@ -1,10 +1,8 @@
 import Link from "next/link";
-import { Bebas_Neue } from "next/font/google";
+import { displayCompact as display } from "@/components/typefaces/site";
 import { Star, UserRound, ArrowRight } from "lucide-react";
 import { TeamBadge } from "./TeamBadge";
 import { BallIcon } from "./BallIcon";
-
-const display = Bebas_Neue({ weight: "400", subsets: ["latin"], display: "swap" });
 
 // การ์ดผู้เล่นยอดเยี่ยมประจำนัด (หน้ารายละเอียดแมท) — ฉากสนามสีม่วง + รูปไดคัทชิดขอบล่าง + ชื่อตัวใหญ่แบบโปรไฟล์นักกีฬา
 export function PlayerOfMatchCard({
@@ -58,7 +56,7 @@ export function PlayerOfMatchCard({
             <Star className="h-3 w-3 fill-amber-950" />
             Player of the Match
           </p>
-          <h3 className={`${display.className} mt-3 text-4xl uppercase leading-[0.9] text-white drop-shadow sm:text-6xl`}>
+          <h3 className={`${display.className} mt-3 text-3xl uppercase leading-none text-white drop-shadow [overflow-wrap:anywhere] sm:text-6xl`}>
             {nameEn || `${player.firstNameTh} ${player.lastNameTh}`}
           </h3>
           {nameEn && (

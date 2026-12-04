@@ -6,6 +6,9 @@ import Link from "next/link";
 import { ArrowRight, UserRound, X } from "lucide-react";
 import { TeamBadge } from "./TeamBadge";
 
+// ขนาดชื่อให้คำที่ยาวสุดพอดีความกว้างช่อง (ตัวอักษรกว้างเฉลี่ยราว 0.56em) ไม่เกิน 2.1rem
+const fitName = (name: string) => `min(2.1rem, ${(100 / (Math.max(...name.split(/\s+/).map((w) => w.length)) * 0.56)).toFixed(1)}cqw)`;
+
 export type StatLeaderRow = {
   key: string;
   playerId: number | null;
@@ -185,11 +188,11 @@ export function StatLeaderCard({
         )}
         <div className={`relative flex h-full flex-col justify-between p-5 ${isTeam ? "max-w-[56%]" : "max-w-[58%]"}`}>
           <RankBadge rank={1} solid />
-          <div>
+          <div style={{ containerType: "inline-size" }}>
             {isTeam ? (
               <p className="line-clamp-3 text-lg font-black leading-tight text-g15-900">{leader.nameTh}</p>
             ) : (
-              <p className={`${displayFont} line-clamp-2 text-[2.1rem] uppercase leading-[0.9] text-g15-900`}>
+              <p className={`${displayFont} line-clamp-2 uppercase leading-none text-g15-900 [overflow-wrap:anywhere]`} style={{ fontSize: fitName(leader.nameEn || leader.nameTh) }}>
                 {leader.nameEn || leader.nameTh}
               </p>
             )}

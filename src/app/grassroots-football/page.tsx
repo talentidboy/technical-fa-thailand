@@ -541,7 +541,7 @@ export default async function GrassrootsFootballPage({ searchParams }: { searchP
               <Image src={GRASSROOTS_LOGO_URL} alt="" fill sizes="40px" className="object-contain" />
             </span>
             <span className="min-w-0 leading-tight">
-              <span className={`${g} block truncate text-lg font-medium`} style={{ color: C.green }}>
+              <span className={`${g} block truncate text-[13px] font-medium sm:text-lg`} style={{ color: C.green }}>
                 Grassroots Football
               </span>
               <span className="block truncate text-[11px] text-slate-500">{t.logoSub}</span>

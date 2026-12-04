@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Bebas_Neue } from "next/font/google";
+import { displayCompact as display } from "@/components/typefaces/site";
 import { MapPin, ChevronRight } from "lucide-react";
 import { TeamBadge } from "./TeamBadge";
 import { LivePill } from "./LivePill";
@@ -7,8 +7,6 @@ import { LiveClock } from "./LiveClock";
 import { BallIcon } from "./BallIcon";
 import { isClockLive, formatMinute, minuteOrder } from "@/lib/g15/clock";
 import { roundStyle, roundEn, hasPenalties, isLive, hasLiveScore } from "@/lib/g15/stage";
-
-const display = Bebas_Neue({ weight: "400", subsets: ["latin"], display: "swap" });
 
 const TZ = "Asia/Bangkok";
 const timeLabel = (d: Date) => d.toLocaleTimeString("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit", hour12: false });

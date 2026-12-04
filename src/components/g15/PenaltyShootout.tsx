@@ -1,9 +1,7 @@
-import { Bebas_Neue } from "next/font/google";
+import { displayCompact as display } from "@/components/typefaces/site";
 import { Check, X, Trophy } from "lucide-react";
 import { TeamBadge } from "./TeamBadge";
 import { shootoutState, REGULATION_KICKS, type ShootoutKick, type KickSide } from "@/lib/g15/penalties";
-
-const display = Bebas_Neue({ weight: "400", subsets: ["latin"], display: "swap" });
 
 type Team = { name: string; logoUrl: string | null; groupName?: string | null };
 const badge = (t: Team) => ({ name: t.name, logoUrl: t.logoUrl, groupName: t.groupName ?? null });

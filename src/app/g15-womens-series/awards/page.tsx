@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Montserrat } from "next/font/google";
+import { display as heavy } from "@/components/typefaces/site";
 // อ่านผ่านตัวเก็บผลซ้ำ (30 วินาที) — รับคนดูพร้อมกันได้มาก · แอดมินบันทึกผลแล้วข้อมูลใหม่ขึ้นทันที (updateTag "g15")
 import { g15Db as prisma } from "@/lib/cached-db";
 import { getCurrentUser } from "@/lib/auth";
@@ -29,8 +29,6 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { pageMeta } from "@/lib/seo";
-
-const heavy = Montserrat({ weight: ["700", "800", "900"], subsets: ["latin"], display: "swap" });
 
 export const metadata = pageMeta({ title: "รางวัล / Awards — G15 Women's Football Series", description: "รางวัลประจำการแข่งขัน G15 Women's Football Series 2026 — ผู้เล่นยอดเยี่ยม ดาวซัลโว ผู้รักษาประตูยอดเยี่ยม และรางวัลผู้ฝึกสอน", path: "/g15-womens-series/awards" });
 
@@ -385,7 +383,7 @@ function MvpFeature({ mvps }: { mvps: Winner[] }) {
                 <Crown className="h-3.5 w-3.5" />
                 Most Valuable Player
               </span>
-              <WinnerName w={single} className="mt-5 block text-4xl font-black leading-[1.1] text-white sm:text-5xl" />
+              <WinnerName w={single} className="mt-5 block text-[1.9rem] font-black leading-[1.2] text-white sm:text-5xl" />
               {single.nameEn && <p className="mt-2 text-sm font-semibold uppercase tracking-[0.2em] text-white/40">{single.nameEn}</p>}
               <div className="mt-7 flex flex-wrap items-center justify-center gap-2 md:justify-start">
                 {single.team && <TeamChip team={single.team} className="text-sm" />}

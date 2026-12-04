@@ -1,5 +1,5 @@
-import { IBM_Plex_Sans_Thai, Sriracha } from "next/font/google";
+import { Sriracha } from "next/font/google";
 
-// ศูนย์ข้อมูลและบทความด้านเทคนิค (กระดานแทคติก): ตัวหลักแบบเอกสารเทคนิค + ลายมือปากกาไวท์บอร์ดสำหรับโน้ตบนกระดาน (แยกไฟล์ให้โหลดเฉพาะหมวดนี้)
-export const trainingFont = IBM_Plex_Sans_Thai({ subsets: ["thai", "latin"], weight: ["400", "500", "600", "700"], display: "swap" });
+// ศูนย์ข้อมูลและบทความ: เนื้อความใช้ตัวเดียวกับทั้งเว็บ · ลายมือปากกาไวท์บอร์ดเฉพาะโน้ตบนกระดานแทคติก
+export { body as trainingFont } from "./site";
 export const markerFont = Sriracha({ subsets: ["thai", "latin"], weight: "400", display: "swap" });

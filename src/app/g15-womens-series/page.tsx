@@ -36,7 +36,7 @@ import { MatchSpotlight } from "@/components/g15/MatchSpotlight";
 import { type PlayerLeaderboardRow } from "@/components/g15/PlayerLeaderboard";
 import { MatchCard } from "@/components/g15/MatchCard";
 import { StatLeaderCard, type StatLeaderRow } from "@/components/g15/StatLeaderCard";
-import { Bebas_Neue } from "next/font/google";
+import { displayCompact as display } from "@/components/typefaces/site";
 import { Reveal } from "@/components/g15/Reveal";
 import { AnimatedCounter } from "@/components/g15/AnimatedCounter";
 import {
@@ -55,15 +55,12 @@ import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({ title: "G15 Women's Football Series 2026", description: "การแข่งขันฟุตบอลหญิงรุ่นอายุไม่เกิน 15 ปี — โปรแกรม ผลการแข่งขันสด ตารางคะแนน สถิติ และทีมที่เข้าร่วม", path: "/g15-womens-series" });
 
-// ตัวอักษรแคบสูงสำหรับหัวข้อ/ตัวเลข (ชุดเดียวกับหน้าสถิติ/ตารางคะแนน)
-const display = Bebas_Neue({ weight: "400", subsets: ["latin"], display: "swap" });
-
 // หัวข้อแต่ละส่วนของหน้าแรก — ภาษาอังกฤษตัวใหญ่ + ภาษาไทย + ลิงก์ "ดูทั้งหมด"
 function SectionHead({ en, th, href }: { en: string; th: string; href?: string }) {
   return (
     <div className="mb-4 flex items-end justify-between gap-3">
       <h2 className="flex min-w-0 flex-wrap items-baseline gap-x-2">
-        <span className={`${display.className} text-4xl uppercase leading-none text-g15-950`}>{en}</span>
+        <span className={`${display.className} text-3xl uppercase leading-none text-g15-950 sm:text-4xl`}>{en}</span>
         <span className="text-sm font-semibold text-slate-400">/ {th}</span>
       </h2>
       {href && (

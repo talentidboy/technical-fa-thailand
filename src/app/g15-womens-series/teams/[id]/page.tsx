@@ -14,12 +14,9 @@ import { G15Chrome } from "@/components/g15/G15Chrome";
 import { HeroArt } from "@/components/g15/HeroArt";
 import { TeamBadge } from "@/components/g15/TeamBadge";
 import { Reveal } from "@/components/g15/Reveal";
-import { Bebas_Neue } from "next/font/google";
+import { displayCompact as display } from "@/components/typefaces/site";
 import { MapPin, Calendar, Trophy, Users, Shirt } from "lucide-react";
 import { pageMeta } from "@/lib/seo";
-
-// ตัวอักษรแคบสูงสำหรับชื่อทีม/หัวข้อ/ตัวเลข (ชุดเดียวกับหน้าสถิติและโปรไฟล์นักกีฬา)
-const display = Bebas_Neue({ weight: "400", subsets: ["latin"], display: "swap" });
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const id = parseId((await params).id);

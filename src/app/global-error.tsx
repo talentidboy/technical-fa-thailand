@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { thaiFont } from "@/components/typefaces/site";
 import { isStaleDeploymentError, reloadOnceForNewVersion, reportClientError } from "@/lib/client-error";
 
 // ใช้เมื่อ layout หลักพังทั้งหน้า — ต้องมี <html>/<body> เอง และไม่มี CSS ของเว็บ จึงใช้ style ในบรรทัด
@@ -12,7 +13,7 @@ export default function GlobalError({ error, unstable_retry }: { error: Error & 
 
   return (
     <html lang="th">
-      <body style={{ margin: 0, fontFamily: "system-ui, sans-serif", background: "#f8fafc", color: "#0f172a" }}>
+      <body className={thaiFont.className} style={{ margin: 0, background: "#f8fafc", color: "#0f172a" }}>
         <title>เกิดข้อผิดพลาด — FA Thailand Technical</title>
         <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
           <div style={{ maxWidth: 420, width: "100%", background: "#fff", borderRadius: 24, padding: 32, textAlign: "center", boxShadow: "0 10px 30px rgba(15,23,42,.1)" }}>

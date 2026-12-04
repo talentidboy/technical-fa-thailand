@@ -1,11 +1,9 @@
 import Link from "next/link";
-import { Bebas_Neue } from "next/font/google";
+import { displayCompact as display } from "@/components/typefaces/site";
 import { LivePill } from "./LivePill";
 import { TeamBadge } from "./TeamBadge";
 import { FormPills } from "./StandingTable";
 import type { StandingGroup } from "@/lib/g15";
-
-const display = Bebas_Neue({ weight: "400", subsets: ["latin"], display: "swap" });
 
 // สีประจำกลุ่ม (ชุดเดียวกับหน้าทีมที่เข้าร่วม)
 const GROUP_TONE: Record<string, string> = {

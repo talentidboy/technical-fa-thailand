@@ -3,7 +3,30 @@
 :root {
   --background: #f8fafc;
   --foreground: #0f172a;
-  --font-thai: "Noto Sans Thai", Arial, sans-serif;
+  --font-thai: var(--font-anuphan), Arial, sans-serif;
+  --font-heading: var(--font-fat), var(--font-thai);
+}
+
+/* ตัวอักษร (ดู components/typefaces/site.ts)
+   หัวข้อและป้ายตัวใหญ่ = ฟอนต์สมาคมฯ ซึ่งมีแต่ตัวพิมพ์ใหญ่ จึงต้อง uppercase คู่กันเสมอ · ที่เหลือ = Anuphan */
+html {
+  font-synthesis: weight small-caps; /* ไม่สร้างตัวเอียงเทียม */
+}
+.face-body,
+.normal-case {
+  font-family: var(--font-thai);
+}
+:is(h1, h2, .face-display):not(.normal-case, .font-mono) {
+  font-family: var(--font-heading);
+  text-transform: uppercase;
+}
+.uppercase:not(input, textarea, select, .font-mono) {
+  font-family: var(--font-heading);
+}
+/* G15: ฟอนต์สมาคมฯ ย่อ 80% — ต้องอยู่หลังกฎด้านบนเพื่อทับ */
+.face-compact:not(.normal-case, .font-mono) {
+  font-family: var(--font-fat-compact), var(--font-thai);
+  text-transform: uppercase;
 }
 
 @theme inline {

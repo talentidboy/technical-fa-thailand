@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { parseId } from "@/lib/route-id";
-import { Bebas_Neue } from "next/font/google";
+import { displayCompact as display } from "@/components/typefaces/site";
 import { notFound } from "next/navigation";
 // อ่านผ่านตัวเก็บผลซ้ำ (30 วินาที) — รับคนดูพร้อมกันได้มาก · แอดมินบันทึกผลแล้วข้อมูลใหม่ขึ้นทันที (updateTag "g15")
 import { g15Db as prisma } from "@/lib/cached-db";
@@ -13,9 +13,6 @@ import { TeamBadge } from "@/components/g15/TeamBadge";
 import { Reveal } from "@/components/g15/Reveal";
 import { User, Goal, Square, ListOrdered } from "lucide-react";
 import { pageMeta } from "@/lib/seo";
-
-// ตัวอักษรแคบสูงสำหรับชื่อ/เบอร์เสื้อบนแบนเนอร์ (โหลดเฉพาะหน้านี้)
-const display = Bebas_Neue({ weight: "400", subsets: ["latin"], display: "swap" });
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const id = parseId((await params).id);

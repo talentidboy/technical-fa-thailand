@@ -1,8 +1,5 @@
 import type { Metadata } from "next";
-import "@fontsource/noto-sans-thai/400.css";
-import "@fontsource/noto-sans-thai/500.css";
-import "@fontsource/noto-sans-thai/600.css";
-import "@fontsource/noto-sans-thai/700.css";
+import { fatCompactFont, fatFont, thaiFont } from "@/components/typefaces/site";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -16,7 +13,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="th" className="h-full antialiased">
+    <html lang="th" className={`h-full antialiased ${thaiFont.variable} ${fatFont.variable} ${fatCompactFont.variable}`}>
       <body className="h-full bg-slate-50 text-slate-900">
         {children}
       </body>

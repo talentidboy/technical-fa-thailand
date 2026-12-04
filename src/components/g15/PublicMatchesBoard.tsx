@@ -1,12 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Bebas_Neue } from "next/font/google";
+import { displayCompact as display } from "@/components/typefaces/site";
 import { CheckCircle2 } from "lucide-react";
 import { roundStyle, roundEn, isLive } from "@/lib/g15/stage";
 import { MatchCard, type MatchCardData } from "./MatchCard";
-
-const display = Bebas_Neue({ weight: "400", subsets: ["latin"], display: "swap" });
 
 type Team = { id: number; name: string; logoUrl: string | null; groupName: string | null };
 

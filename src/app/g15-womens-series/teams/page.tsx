@@ -9,15 +9,13 @@ import { StageSwitcher } from "@/components/g15/StageSwitcher";
 import { TeamsGrid, type TeamWithCounts } from "@/components/g15/TeamsGrid";
 import { Reveal } from "@/components/g15/Reveal";
 import Link from "next/link";
-import { Bebas_Neue } from "next/font/google";
+import { displayCompact as display } from "@/components/typefaces/site";
 import { TeamBadge } from "@/components/g15/TeamBadge";
 import { getNationalStandings } from "@/lib/g15";
 import { Users, MapPin, Shirt, ChevronRight } from "lucide-react";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({ title: "ทีมที่เข้าร่วม — G15 Women's Football Series", description: "ทีมที่เข้าร่วมการแข่งขัน G15 Women's Football Series 2026 ทุกภูมิภาค", path: "/g15-womens-series/teams" });
-
-const display = Bebas_Neue({ weight: "400", subsets: ["latin"], display: "swap" });
 
 // สีประจำกลุ่ม (ชุดเดียวกับป้ายกลุ่มทั่วเว็บ)
 const GROUP_TONE: Record<string, { grad: string; text: string }> = {
