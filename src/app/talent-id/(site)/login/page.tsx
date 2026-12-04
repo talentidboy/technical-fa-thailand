@@ -2,8 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getPlayerUser } from "@/lib/talent-id/data";
 import { playerLogin } from "@/app/talent-id/account-actions";
-import { Field, T } from "@/components/talent-id/TidUi";
-import { AuthShell } from "@/components/talent-id/AuthShell";
+import { Field, T, tf } from "@/components/talent-id/TidUi";
 
 export const metadata = { title: "เข้าสู่ระบบนักกีฬา — Talent ID" };
 
@@ -14,9 +13,11 @@ export default async function PlayerLogin({ searchParams }: { searchParams: Prom
   if (await getPlayerUser()) redirect("/talent-id/me");
   const { error } = await searchParams;
   return (
-    <AuthShell eyebrow="PLAYER LOGIN" title="เข้าสู่ระบบนักกีฬา" desc="ดูสิทธิ์ คำเชิญ ทีม เบอร์ และ QR ประจำตัวของคุณ">
-      <form action={playerLogin} className={`${T.card} space-y-4 p-6 sm:p-7`}>
-        {error && <p className="rounded-lg bg-[#422629] px-3 py-2 text-sm text-[#ffaaaa]">{ERR[error] ?? "เข้าสู่ระบบไม่สำเร็จ"}</p>}
+    <div className="mx-auto max-w-md px-4 py-12">
+      <h1 className={`${tf} text-3xl font-bold`}>เข้าสู่ระบบนักกีฬา</h1>
+      <p className={`mt-1 text-sm ${T.muted}`}>ดูสิทธิ์ คำเชิญ ทีม เบอร์ และ QR ประจำตัวของคุณ</p>
+      <form action={playerLogin} className={`${T.card} mt-6 space-y-4 p-6`}>
+        {error && <p className="rounded-lg bg-[#fdecec] px-3 py-2 text-sm text-[#b42318]">{ERR[error] ?? "เข้าสู่ระบบไม่สำเร็จ"}</p>}
         <Field label="อีเมล">
           <input name="email" type="email" required autoComplete="email" className={T.input} />
         </Field>
@@ -27,10 +28,10 @@ export default async function PlayerLogin({ searchParams }: { searchParams: Prom
       </form>
       <p className={`mt-5 text-center text-sm ${T.muted}`}>
         ยังไม่มีบัญชี?{" "}
-        <Link href="/talent-id/register" className="font-semibold text-[#f2c62e] hover:underline">
+        <Link href="/talent-id/register" className="font-semibold text-[#8a6200] hover:underline">
           สมัครบัญชีนักกีฬา
         </Link>
       </p>
-    </AuthShell>
+    </div>
   );
 }

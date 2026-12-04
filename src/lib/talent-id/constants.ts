@@ -47,11 +47,13 @@ export const ENTRY_STATUS = {
 } as const;
 export type EntryStatus = keyof typeof ENTRY_STATUS;
 export const entryStatusLabel = (s: string) => ENTRY_STATUS[s as EntryStatus]?.label ?? s;
-// มีสิทธิ์เข้าร่วมวันงาน (จัดทีม · ลงทะเบียน · ประเมิน)
+// ได้สิทธิ์แล้ว (ประกาศรายชื่อสาธารณะ · นักกีฬาเห็นทีม/เบอร์)
 export const ACTIVE_ENTRY: EntryStatus[] = ["SELECTED", "CONFIRMED"];
+// อยู่ในรายชื่อของอีเวนต์ (จัดทีม · ลงทะเบียน · ประเมิน ทำได้กับทุกคนยกเว้นไม่ผ่าน/สละสิทธิ์ — ไม่ต้องรอให้สิทธิ์ก่อน)
+export const ON_LIST: EntryStatus[] = ["APPLIED", "SELECTED", "CONFIRMED"];
 
 export const GRADES = ["A", "B", "C", "D"] as const;
-export const GRADE_TONE: Record<string, string> = { A: "bg-[#67d39b] text-[#0d0f10]", B: "bg-[#8ebcff] text-[#0d0f10]", C: "bg-[#f2c62e] text-[#0d0f10]", D: "bg-[#ff7777] text-[#0d0f10]" };
+export const GRADE_TONE: Record<string, string> = { A: "bg-[#1e9e5a] text-white", B: "bg-[#2f6fdb] text-white", C: "bg-[#f2c62e] text-[#1f2328]", D: "bg-[#d93b3b] text-white" };
 
 // ค่าสเตตัสแบบ Football Manager (1–20) — สเกาต์ให้คะแนนได้ (ไม่บังคับ) · ใช้แสดงในแฟ้มนักกีฬาฝั่งเจ้าหน้าที่
 export const ATTRIBUTE_GROUPS = [

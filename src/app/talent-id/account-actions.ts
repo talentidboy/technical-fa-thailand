@@ -140,7 +140,7 @@ export async function withdrawApplication(fd: FormData): Promise<FormResult> {
   return { ok: true };
 }
 
-// ตอบรับสิทธิ์/คำเชิญ: ยืนยัน หรือ สละสิทธิ์
+// ตอบรับสิทธิ์/คำเชิญ: ยืนยัน หรือ สละสิทธิ์ (กดเปลี่ยนได้)
 export async function respondEntry(fd: FormData): Promise<FormResult> {
   const { player } = await requirePlayer();
   if (!player) return { ok: false, error: "ไม่พบโปรไฟล์นักกีฬา" };
@@ -149,8 +149,10 @@ export async function respondEntry(fd: FormData): Promise<FormResult> {
   if (!entryId || !["CONFIRMED", "DECLINED"].includes(answer)) return { ok: false, error: "ข้อมูลไม่ถูกต้อง" };
   const entry = await prisma.talentEntry.findFirst({ where: { id: entryId, playerId: player.id }, include: { event: { select: { regMode: true, status: true } } } });
   if (!entry || !resultVisible(entry.event)) return { ok: false, error: "ยังไม่ประกาศผล" };
-  const res = await prisma.talentEntry.updateMany({ where: { id: entryId, playerId: player.id, status: "SELECTED" }, data: { status: answer, respondedAt: new Date() } });
-  if (!res.count) return { ok: false, error: "ตอบรับรายการนี้ไม่ได้แล้ว" };
+  if (entry.event.status === "DONE") return { ok: false, error: "อีเวนต์นี้จบแล้ว" };
+  // เปลี่ยนใจได้ตลอดจนกว่าอีเวนต์จะจบ (ยืนยัน ↔ สละสิทธิ์)
+  const res = await prisma.talentEntry.updateMany({ where: { id: entryId, playerId: player.id, status: { in: ["SELECTED", "CONFIRMED", "DECLINED"] } }, data: { status: answer, respondedAt: new Date() } });
+  if (!res.count) return { ok: false, error: "เปลี่ยนสถานะรายการนี้ไม่ได้" };
   revalidatePath("/talent-id", "layout");
   return { ok: true };
 }

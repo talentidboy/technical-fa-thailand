@@ -88,10 +88,10 @@ export default async function PlayersPage({ searchParams }: { searchParams: Prom
             </thead>
             <tbody>
               {players.map((p) => (
-                <tr key={p.id} className="hover:bg-[#1c2023]">
-                  <td className={`${T.td} ${tf} font-bold text-[#f2c62e]`}>{p.code}</td>
+                <tr key={p.id} className="hover:bg-[#fffbea]">
+                  <td className={`${T.td} ${tf} font-bold text-[#8a6200]`}>{p.code}</td>
                   <td className={T.td}>
-                    <Link href={`/talent-id/manage/players/${p.code}`} className="font-semibold hover:text-[#f2c62e]">
+                    <Link href={`/talent-id/manage/players/${p.code}`} className="font-semibold hover:text-[#8a6200]">
                       {fullName(p)}
                     </Link>
                     {p.entries.length > 0 && (
@@ -118,7 +118,7 @@ export default async function PlayersPage({ searchParams }: { searchParams: Prom
       {pages > 1 && (
         <nav className="mt-4 flex flex-wrap gap-1.5">
           {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
-            <Link key={n} href={`?${new URLSearchParams({ ...(q ? { q } : {}), ...(pos ? { pos } : {}), ...(sp.year ? { year: sp.year } : {}), page: String(n) })}`} className={`rounded-lg px-3 py-1.5 text-sm ${n === page ? "bg-[#f2c62e] font-bold text-[#171717]" : "bg-[#202427]"}`}>
+            <Link key={n} href={`?${new URLSearchParams({ ...(q ? { q } : {}), ...(pos ? { pos } : {}), ...(sp.year ? { year: sp.year } : {}), page: String(n) })}`} className={`rounded-lg px-3 py-1.5 text-sm ${n === page ? "bg-[#f2c62e] font-bold text-[#1f2328]" : "bg-[#f3f4f6]"}`}>
               {n}
             </Link>
           ))}

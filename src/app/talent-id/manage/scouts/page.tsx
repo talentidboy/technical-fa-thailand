@@ -13,7 +13,7 @@ export default async function ScoutsPage() {
   const evaluated = Object.fromEntries((await prisma.talentEvaluation.groupBy({ by: ["scoutId"], _count: true })).map((g) => [g.scoutId, g._count]));
   const eventChecks = (picked: number[]) =>
     events.length ? (
-      <div className="max-h-44 space-y-1 overflow-y-auto rounded-lg border border-[#2b3033] p-2">
+      <div className="max-h-44 space-y-1 overflow-y-auto rounded-lg border border-[#eef0f2] p-2">
         {events.map((e) => (
           <label key={e.id} className="flex items-center gap-2 text-sm">
             <input type="checkbox" name="event" value={e.id} defaultChecked={picked.includes(e.id)} className="h-4 w-4 accent-[#f2c62e]" />
@@ -71,7 +71,7 @@ export default async function ScoutsPage() {
                   </label>
                   <button className={T.btn}>บันทึก</button>
                 </ResultForm>
-                <ResultForm action={deleteScout} quiet className="mt-3 border-t border-[#2b3033] pt-3">
+                <ResultForm action={deleteScout} quiet className="mt-3 border-t border-[#eef0f2] pt-3">
                   <input type="hidden" name="id" value={s.id} />
                   <p className={`mb-2 text-[11px] ${T.muted}`}>ลบบัญชีแล้วผลประเมินของสเกาต์คนนี้จะถูกลบด้วย — ถ้าต้องการเก็บผลไว้ให้ระงับบัญชีแทน</p>
                   <button className={T.btnDanger}>ลบบัญชีสเกาต์</button>

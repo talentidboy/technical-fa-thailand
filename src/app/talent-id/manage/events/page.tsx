@@ -28,7 +28,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
       />
       <nav className="mb-4 flex flex-wrap gap-1.5 text-sm">
         {[["", "ทั้งหมด"], ...Object.entries(EVENT_STATUS).map(([k, v]) => [k, v.label])].map(([k, label]) => (
-          <Link key={k} href={k ? `?status=${k}` : "?"} className={`rounded-lg border px-3 py-1.5 ${(status ?? "") === k ? "border-[#74601e] bg-[#3a321a] text-[#f2c62e]" : "border-[#343a3e] text-[#b7bec1] hover:text-white"}`}>
+          <Link key={k} href={k ? `?status=${k}` : "?"} className={`rounded-lg border px-3 py-1.5 ${(status ?? "") === k ? "border-[#23272b] bg-[#23272b] text-[#f2c62e]" : "border-[#e3e6ea] text-[#4b535c] hover:text-[#1f2328]"}`}>
             {label}
           </Link>
         ))}
@@ -48,9 +48,9 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
             </thead>
             <tbody>
               {events.map((e) => (
-                <tr key={e.id} className="transition-colors hover:bg-[#1c2023]">
+                <tr key={e.id} className="transition-colors hover:bg-[#fffbea]">
                   <td className={T.td}>
-                    <Link href={`/talent-id/manage/events/${e.id}`} className="font-semibold hover:text-[#f2c62e]">
+                    <Link href={`/talent-id/manage/events/${e.id}`} className="font-semibold hover:text-[#8a6200]">
                       {e.name}
                     </Link>
                     <span className={`block text-xs ${T.muted}`}>

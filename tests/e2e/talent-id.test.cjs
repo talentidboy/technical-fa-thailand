@@ -158,6 +158,8 @@ module.exports = {
     await shot(pl, "me");
     await staff.goto(`${BASE}/talent-id/manage`, { waitUntil: "networkidle" });
     await shot(staff, "dashboard");
+    await staff.goto(`${BASE}/talent-id/manage/events/${ev.id}?tab=entries`, { waitUntil: "networkidle" });
+    await shot(staff, "entries");
     const mob = await ctx.page(null, { width: 390, height: 844 });
     await mob.goto(`${BASE}/talent-id`, { waitUntil: "networkidle" });
     await shot(mob, "home-mobile");

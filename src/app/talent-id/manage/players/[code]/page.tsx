@@ -24,7 +24,7 @@ export default async function StaffDossier({ params }: { params: Promise<{ code:
   if (!p) notFound();
   return (
     <>
-      <Link href="/talent-id/manage/players" className="mb-4 inline-flex items-center gap-1.5 text-sm text-[#9aa2a7] hover:text-white">
+      <Link href="/talent-id/manage/players" className="mb-4 inline-flex items-center gap-1.5 text-sm text-[#5b6470] hover:text-[#1f2328]">
         <ArrowLeft className="h-4 w-4" /> ฐานข้อมูลนักกีฬา
       </Link>
       <Dossier p={p} entries={p.entries} staff />

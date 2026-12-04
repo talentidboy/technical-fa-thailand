@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireScout } from "@/lib/talent-id/data";
-import { ACTIVE_ENTRY, GENDERS, bibText, fullName, sessionLabel, thDate } from "@/lib/talent-id/constants";
+import { ON_LIST, GENDERS, bibText, fullName, sessionLabel, thDate } from "@/lib/talent-id/constants";
 import { ScoutBoard, type ScoutRow } from "@/components/talent-id/ScoutBoard";
 import { Empty, tf } from "@/components/talent-id/TidUi";
 
@@ -16,7 +16,7 @@ export default async function ScoutEvent({ params }: { params: Promise<{ id: str
   const ev = Number.isInteger(id) ? await prisma.talentEvent.findFirst({ where: { id, scouts: { some: { scoutId: scout.id } } } }) : null;
   if (!ev) notFound();
   const entries = await prisma.talentEntry.findMany({
-    where: { eventId: id, status: { in: [...ACTIVE_ENTRY] } },
+    where: { eventId: id, status: { in: [...ON_LIST] } },
     include: { player: true, evaluations: { where: { scoutId: user.id } } },
     orderBy: [{ bib: "asc" }, { id: "asc" }],
   });
@@ -40,10 +40,10 @@ export default async function ScoutEvent({ params }: { params: Promise<{ id: str
   });
   return (
     <>
-      <Link href="/talent-id/scout" className="mb-4 inline-flex items-center gap-1.5 text-sm text-[#9aa2a7] hover:text-white">
+      <Link href="/talent-id/scout" className="mb-4 inline-flex items-center gap-1.5 text-sm text-[#5b6470] hover:text-[#1f2328]">
         <ArrowLeft className="h-4 w-4" /> อีเวนต์ของฉัน
       </Link>
-      <p className={`${tf} text-[11px] font-bold tracking-[0.2em] text-[#f2c62e]`}>
+      <p className={`${tf} text-[11px] font-bold tracking-[0.2em] text-[#8a6200]`}>
         {GENDERS[ev.gender as "M" | "F"]} {ev.ageGroup} · {thDate(ev.eventDate)} · {sessionLabel(ev.session)}
       </p>
       <h1 className={`${tf} mb-5 mt-1 text-2xl font-bold sm:text-3xl`}>{ev.name}</h1>

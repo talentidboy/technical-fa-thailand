@@ -4,8 +4,7 @@ import { getPlayerUser } from "@/lib/talent-id/data";
 import { registerPlayer } from "@/app/talent-id/account-actions";
 import { ResultForm } from "@/components/ui/ResultForm";
 import { PlayerFields } from "@/components/talent-id/PlayerForm";
-import { Field, T } from "@/components/talent-id/TidUi";
-import { AuthShell } from "@/components/talent-id/AuthShell";
+import { Field, T, tf } from "@/components/talent-id/TidUi";
 
 export const metadata = { title: "สมัครบัญชีนักกีฬา — Talent ID" };
 
@@ -13,8 +12,10 @@ export const metadata = { title: "สมัครบัญชีนักกี�
 export default async function RegisterPlayer() {
   if (await getPlayerUser()) redirect("/talent-id/me");
   return (
-    <AuthShell wide eyebrow="CREATE PLAYER ACCOUNT" title="สมัครบัญชีนักกีฬา" desc="สมัครครั้งเดียว ได้ Player ID ถาวร ใช้สมัครทุกอีเวนต์และรับคำเชิญเข้าแคมป์">
-      <ResultForm action={registerPlayer} className={`${T.card} space-y-7 p-5 sm:p-7`}>
+    <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+      <h1 className={`${tf} text-3xl font-bold`}>สมัครบัญชีนักกีฬา</h1>
+      <p className={`mt-1 text-sm ${T.muted}`}>สมัครครั้งเดียว ได้ Player ID ใช้สมัครทุกอีเวนต์และรับคำเชิญเข้าแคมป์ · ผู้ปกครองสมัครให้ได้</p>
+      <ResultForm action={registerPlayer} className={`${T.card} mt-6 space-y-6 p-5 sm:p-6`}>
         <fieldset className="grid gap-4 sm:grid-cols-2">
           <legend className="mb-3 font-bold">บัญชีเข้าสู่ระบบ</legend>
           <Field label="อีเมล (ของนักกีฬาหรือผู้ปกครอง) *" className="sm:col-span-2">
@@ -31,18 +32,18 @@ export default async function RegisterPlayer() {
           <legend className="mb-3 font-bold">ข้อมูลนักกีฬา</legend>
           <PlayerFields requireGuardian />
         </fieldset>
-        <label className="flex items-start gap-3 rounded-xl border border-[#5d4c1e] bg-[#2b281d] p-4 text-sm text-[#e8dcae]">
+        <label className="flex items-start gap-3 rounded-xl border border-[#f0d77a] bg-[#fffbea] p-4 text-sm text-[#4b3a00]">
           <input type="checkbox" name="consent" required className="mt-0.5 h-4 w-4 flex-none accent-[#f2c62e]" />
           <span>ข้าพเจ้า (ผู้ปกครอง หรือนักกีฬาที่บรรลุนิติภาวะ) ยินยอมให้สมาคมกีฬาฟุตบอลแห่งประเทศไทยฯ เก็บและใช้ข้อมูลข้างต้นเพื่อการคัดเลือกและพัฒนานักกีฬาเท่านั้น</span>
         </label>
-        <button className={`${T.btn} min-h-14 w-full text-base`}>สมัครและรับ Player ID</button>
+        <button className={`${T.btn} min-h-12 w-full text-base`}>สมัครและรับ Player ID</button>
       </ResultForm>
       <p className={`mt-5 text-center text-sm ${T.muted}`}>
         มีบัญชีแล้ว?{" "}
-        <Link href="/talent-id/login" className="font-semibold text-[#f2c62e] hover:underline">
+        <Link href="/talent-id/login" className="font-semibold text-[#8a6200] hover:underline">
           เข้าสู่ระบบ
         </Link>
       </p>
-    </AuthShell>
+    </div>
   );
 }

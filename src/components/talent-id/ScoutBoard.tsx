@@ -55,14 +55,14 @@ export function ScoutBoard({ rows, teams }: { rows: ScoutRow[]; teams: number })
 
   return (
     <div>
-      <p className="mb-4 flex items-center gap-2 rounded-xl border border-[#5d4c1e] bg-[#2b281d] px-4 py-3 text-xs text-[#e8dcae]">
+      <p className="mb-4 flex items-center gap-2 rounded-xl border border-[#f0d77a] bg-[#fff6d6] px-4 py-3 text-xs text-[#6b5200]">
         <Lock className="h-4 w-4 flex-none" /> ข้อมูลประเมินเป็นข้อมูลภายใน เห็นเฉพาะเจ้าหน้าที่และสเกาต์ ไม่แสดงในหน้าของนักกีฬา
       </p>
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <input value={q} onChange={(e) => setQ(e.target.value)} inputMode="search" placeholder="เลข 3 หลัก / ชื่อ / Player ID" className="min-w-0 flex-1 rounded-lg border border-[#3c4449] bg-[#101314] px-3 py-2.5 text-sm outline-none focus:border-[#f2c62e] sm:max-w-xs" />
+        <input value={q} onChange={(e) => setQ(e.target.value)} inputMode="search" placeholder="เลข 3 หลัก / ชื่อ / Player ID" className="min-w-0 flex-1 rounded-lg border border-[#d3d8de] bg-white px-3 py-2.5 text-sm outline-none focus:border-[#f2c62e] sm:max-w-xs" />
         <div className="flex flex-wrap gap-1">
           {[0, ...Array.from({ length: teams }, (_, i) => i + 1)].map((t) => (
-            <button key={t} type="button" onClick={() => setTeam(t)} className={`rounded-lg px-3 py-2 text-xs font-bold ${team === t ? "bg-[#f2c62e] text-[#171717]" : "bg-[#202427] text-[#b7bec1]"}`}>
+            <button key={t} type="button" onClick={() => setTeam(t)} className={`rounded-lg px-3 py-2 text-xs font-bold ${team === t ? "bg-[#f2c62e] text-[#1f2328]" : "bg-[#f3f4f6] text-[#4b535c]"}`}>
               {t ? `ทีม ${t}` : "ทุกทีม"}
             </button>
           ))}
@@ -72,14 +72,14 @@ export function ScoutBoard({ rows, teams }: { rows: ScoutRow[]; teams: number })
         {list.map((r) => {
           const m = state[r.entryId];
           return (
-            <li key={r.entryId} className={`rounded-xl border bg-[#171a1c] ${m.watch ? "border-[#6b5a1e]" : "border-[#343a3e]"}`}>
+            <li key={r.entryId} className={`rounded-xl border bg-white ${m.watch ? "border-[#f0d77a]" : "border-[#e3e6ea]"}`}>
               <div className="flex flex-wrap items-center gap-3 p-3">
-                <span className={`${talentFont.className} w-14 flex-none text-center text-2xl font-bold ${r.checkedIn ? "text-[#f2c62e]" : "text-[#5f686d]"}`} title={r.checkedIn ? "มาถึงแล้ว" : "ยังไม่ลงทะเบียน"}>
+                <span className={`${talentFont.className} w-14 flex-none text-center text-2xl font-bold ${r.checkedIn ? "text-[#8a6200]" : "text-[#9aa1a9]"}`} title={r.checkedIn ? "มาถึงแล้ว" : "ยังไม่ลงทะเบียน"}>
                   {r.bib ?? "—"}
                 </span>
                 <button type="button" onClick={() => setOpenId(openId === r.entryId ? null : r.entryId)} className="min-w-0 flex-1 text-left">
                   <span className="block truncate font-semibold">{r.name}</span>
-                  <span className="block truncate text-xs text-[#9aa2a7]">
+                  <span className="block truncate text-xs text-[#5b6470]">
                     {r.code} · {posLabel(r.position)} · เกิด {r.birthYear ? r.birthYear + 543 : "—"} {r.team ? `· ทีม ${r.team}` : ""}
                     {r.scouts > 0 && ` · สเกาต์ ${r.scouts} คน เฉลี่ย ${r.avg ?? "—"}`}
                   </span>
@@ -92,7 +92,7 @@ export function ScoutBoard({ rows, teams }: { rows: ScoutRow[]; teams: number })
                       role="radio"
                       aria-checked={m.grade === g}
                       onClick={() => save(r.entryId, { grade: m.grade === g ? null : g })}
-                      className={`${talentFont.className} h-10 w-10 rounded-lg text-base font-bold transition-transform active:scale-90 ${m.grade === g ? GRADE_TONE[g] : "bg-[#202427] text-[#9aa2a7] hover:text-white"}`}
+                      className={`${talentFont.className} h-10 w-10 rounded-lg text-base font-bold transition-transform active:scale-90 ${m.grade === g ? GRADE_TONE[g] : "bg-[#f3f4f6] text-[#5b6470] hover:text-[#1f2328]"}`}
                     >
                       {g}
                     </button>
@@ -102,28 +102,28 @@ export function ScoutBoard({ rows, teams }: { rows: ScoutRow[]; teams: number })
                     aria-pressed={m.watch}
                     aria-label="น่าจับตามอง"
                     onClick={() => save(r.entryId, { watch: !m.watch })}
-                    className={`ml-1 flex h-10 w-10 items-center justify-center rounded-lg transition-transform active:scale-90 ${m.watch ? "bg-[#f2c62e] text-[#171717]" : "bg-[#202427] text-[#9aa2a7]"}`}
+                    className={`ml-1 flex h-10 w-10 items-center justify-center rounded-lg transition-transform active:scale-90 ${m.watch ? "bg-[#f2c62e] text-[#1f2328]" : "bg-[#f3f4f6] text-[#5b6470]"}`}
                   >
                     <Star className={`h-5 w-5 ${m.watch ? "fill-current" : ""}`} />
                   </button>
                 </div>
-                {savingId === r.entryId && <span className="text-[10px] text-[#9aa2a7]">กำลังบันทึก…</span>}
+                {savingId === r.entryId && <span className="text-[10px] text-[#5b6470]">กำลังบันทึก…</span>}
               </div>
               {openId === r.entryId && (
-                <div className="border-t border-[#2b3033] p-3">
-                  <label className="block text-xs text-[#9aa2a7]">
+                <div className="border-t border-[#eef0f2] p-3">
+                  <label className="block text-xs text-[#5b6470]">
                     บันทึกของสเกาต์
                     <textarea
                       defaultValue={m.note ?? ""}
                       rows={3}
                       onBlur={(e) => e.target.value !== (m.note ?? "") && save(r.entryId, { note: e.target.value })}
-                      className="mt-1 w-full rounded-lg border border-[#3c4449] bg-[#101314] px-3 py-2 text-sm text-white outline-none focus:border-[#f2c62e]"
+                      className="mt-1 w-full rounded-lg border border-[#d3d8de] bg-white px-3 py-2 text-sm text-[#1f2328] outline-none focus:border-[#f2c62e]"
                     />
                   </label>
                   <div className="mt-3 grid gap-3 md:grid-cols-3">
                     {ATTRIBUTE_GROUPS.map((g) => (
-                      <fieldset key={g.key} className="rounded-lg bg-[#1a1e20] p-3">
-                        <legend className="px-1 text-[11px] font-bold tracking-wide text-[#f2c62e]">{g.label}</legend>
+                      <fieldset key={g.key} className="rounded-lg bg-[#f6f7f8] p-3">
+                        <legend className="px-1 text-[11px] font-bold tracking-wide text-[#8a6200]">{g.label}</legend>
                         {g.items.map(([k, en, th]) => (
                           <label key={k} className="flex items-center justify-between gap-2 py-1 text-xs">
                             <span title={th}>{en}</span>
@@ -139,7 +139,7 @@ export function ScoutBoard({ rows, teams }: { rows: ScoutRow[]; teams: number })
                                 else attrs[k] = v;
                                 if (JSON.stringify(attrs) !== JSON.stringify(m.attributes ?? {})) save(r.entryId, { attributes: attrs });
                               }}
-                              className="w-14 rounded-md border border-[#3c4449] bg-[#101314] px-2 py-1 text-right text-white outline-none focus:border-[#f2c62e]"
+                              className="w-14 rounded-md border border-[#d3d8de] bg-white px-2 py-1 text-right text-[#1f2328] outline-none focus:border-[#f2c62e]"
                             />
                           </label>
                         ))}
@@ -152,7 +152,7 @@ export function ScoutBoard({ rows, teams }: { rows: ScoutRow[]; teams: number })
           );
         })}
       </ul>
-      {!list.length && <p className="py-10 text-center text-sm text-[#9aa2a7]">ไม่พบรายชื่อ</p>}
+      {!list.length && <p className="py-10 text-center text-sm text-[#5b6470]">ไม่พบรายชื่อ</p>}
     </div>
   );
 }

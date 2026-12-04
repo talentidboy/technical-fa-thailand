@@ -6,12 +6,12 @@ import { requireStaff } from "@/lib/auth";
 import { ResultForm } from "@/components/ui/ResultForm";
 import { autoTeams, callUpFromEvents, deleteEvent, invitePlayers, saveTeams, setEventScouts, setEventStatus, undoCheckIn, updateEntries } from "@/app/talent-id/manage/actions";
 import { averageGrade } from "@/lib/talent-id/data";
-import { ACTIVE_ENTRY, ENTRY_STATUS, EVENT_FLOW, EVENT_STATUS, GENDERS, GRADES, POSITIONS, REG_MODES, be, bibText, fullName, kindLabel, posLabel, sessionLabel, thDate } from "@/lib/talent-id/constants";
+import { ENTRY_STATUS, EVENT_FLOW, EVENT_STATUS, GENDERS, GRADES, ON_LIST, POSITIONS, REG_MODES, be, bibText, fullName, kindLabel, posLabel, sessionLabel, thDate } from "@/lib/talent-id/constants";
 import { EventForm } from "@/components/talent-id/EventForm";
 import { QrScanner } from "@/components/talent-id/QrScanner";
 import { ScoutBoard, type ScoutRow } from "@/components/talent-id/ScoutBoard";
 import { SelectAll } from "@/components/talent-id/ClientBits";
-import { Empty, EntryStatusPill, EventStatusPill, Field, PageHead, Pill, T, Tabs, tf } from "@/components/talent-id/TidUi";
+import { Empty, EntryStatusPill, Field, PageHead, Pill, T, Tabs, tf } from "@/components/talent-id/TidUi";
 
 // พื้นที่ทำงานของอีเวนต์: ภาพรวม/ขั้นตอน · ผู้สมัคร/เรียกตัว · จัดทีม · ลงทะเบียนหน้างาน · ประเมิน Scout
 type Search = { tab?: string; status?: string; q?: string; find?: string };
@@ -25,21 +25,26 @@ export default async function EventWorkspace({ params, searchParams }: { params:
   const tab = ["overview", "entries", "teams", "checkin", "scout"].includes(sp.tab ?? "") ? sp.tab! : "overview";
   const counts = Object.fromEntries((await prisma.talentEntry.groupBy({ by: ["status"], where: { eventId: id }, _count: true })).map((g) => [g.status, g._count]));
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
-  const active = (counts.SELECTED ?? 0) + (counts.CONFIRMED ?? 0);
+  const active = (counts.APPLIED ?? 0) + (counts.SELECTED ?? 0) + (counts.CONFIRMED ?? 0);
   const arrived = await prisma.talentEntry.count({ where: { eventId: id, checkedInAt: { not: null } } });
   const base = `/talent-id/manage/events/${id}`;
 
   return (
     <>
-      <Link href="/talent-id/manage/events" className="mb-3 inline-flex items-center gap-1.5 text-sm text-[#9aa2a7] hover:text-white">
+      <Link href="/talent-id/manage/events" className="mb-3 inline-flex items-center gap-1.5 text-sm text-[#5b6470] hover:text-[#1f2328]">
         <ArrowLeft className="h-4 w-4" /> อีเวนต์ทั้งหมด
       </Link>
       <PageHead
         eyebrow={`${ev.code} · ${kindLabel(ev.kind)} · ${GENDERS[ev.gender as "M" | "F"]}`}
         title={ev.name}
         desc={`${ev.ageGroup}${ev.birthYearFrom ? ` (เกิด พ.ศ. ${be(ev.birthYearFrom)}${ev.birthYearTo && ev.birthYearTo !== ev.birthYearFrom ? `–${be(ev.birthYearTo)}` : ""})` : ""} · ${thDate(ev.eventDate, { weekday: "short", day: "numeric", month: "long", year: "numeric" })} · ${sessionLabel(ev.session)}${ev.venue ? ` · ${ev.venue}` : ""}`}
-        action={<EventStatusPill status={ev.status} />}
+        action={
+          <Link href={`/talent-id/events/${ev.code}`} target="_blank" className={T.btn2}>
+            <ExternalLink className="h-4 w-4" /> หน้าสาธารณะ
+          </Link>
+        }
       />
+      <StatusBar ev={ev} />
       <Tabs
         base={base}
         active={tab}
@@ -62,57 +67,60 @@ export default async function EventWorkspace({ params, searchParams }: { params:
 
 type Ev = NonNullable<Awaited<ReturnType<typeof prisma.talentEvent.findUnique>>>;
 
+// สถานะอีเวนต์: กดเลือกขั้นไหนก็ได้ทันที (ย้อน/ข้ามได้)
+const STATUS_HINT: Record<string, string> = {
+  DRAFT: "นักกีฬายังไม่เห็นอีเวนต์",
+  OPEN: "นักกีฬาเห็นและกดสมัครได้",
+  CLOSED: "ปิดรับสมัคร ตรวจรายชื่อได้",
+  ANNOUNCED: "นักกีฬาเห็นผล ทีม เบอร์ และกดยืนยันได้",
+  DONE: "จบแล้ว ดูย้อนหลังได้",
+};
+function StatusBar({ ev }: { ev: Ev }) {
+  return (
+    <section className={`${T.card} mb-5 p-3`}>
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="px-2 text-xs font-semibold text-[#5b6470]">สถานะอีเวนต์</span>
+        {EVENT_FLOW.map((s, k) => (
+          <ResultForm key={s} action={setEventStatus} quiet>
+            <input type="hidden" name="id" value={ev.id} />
+            <input type="hidden" name="status" value={s} />
+            <button
+              title={STATUS_HINT[s]}
+              aria-pressed={ev.status === s}
+              className={`flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${ev.status === s ? "bg-[#23272b] text-[#f2c62e]" : "bg-[#f3f4f6] text-[#4b535c] hover:bg-[#fff4cc] hover:text-[#1f2328]"}`}
+            >
+              <span className={`${tf} text-xs opacity-70`}>{k + 1}</span>
+              {EVENT_STATUS[s].label}
+            </button>
+          </ResultForm>
+        ))}
+        <span className="ml-auto px-2 text-xs text-[#5b6470]">{STATUS_HINT[ev.status]}</span>
+      </div>
+    </section>
+  );
+}
+
 // ---------- ภาพรวม: ขั้นตอน + ตัวเลข + แก้ไขรายละเอียด ----------
 type ScoutPick = { id: number; name: string; user: { email: string; isActive: boolean }; events: { eventId: number }[] };
 function Overview({ ev, counts, total, arrived, scouts }: { ev: Ev; counts: Record<string, number>; total: number; arrived: number; scouts: ScoutPick[] }) {
-  const i = EVENT_FLOW.indexOf(ev.status as never);
-  const next = EVENT_FLOW[i + 1];
-  const prev = EVENT_FLOW[i - 1];
   return (
     <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_24rem]">
       <div className="space-y-4">
-        <section className={`${T.card} p-5`}>
-          <h2 className="font-bold">ขั้นตอนของอีเวนต์</h2>
-          <ol className="mt-4 grid gap-2 sm:grid-cols-5">
-            {EVENT_FLOW.map((s, k) => (
-              <li key={s} className={`rounded-xl border p-3 text-center text-xs ${k === i ? "border-[#f2c62e] bg-[#2c2716] text-[#f2c62e]" : k < i ? "border-[#2b3033] bg-[#1a1e20] text-[#67d39b]" : "border-[#2b3033] text-[#737d82]"}`}>
-                <span className={`${tf} block text-lg font-bold`}>{String(k + 1).padStart(2, "0")}</span>
-                {EVENT_STATUS[s].label}
-              </li>
-            ))}
-          </ol>
-          <div className="mt-4 flex flex-wrap gap-2">
-            {next && (
-              <ResultForm action={setEventStatus} quiet>
-                <input type="hidden" name="id" value={ev.id} />
-                <input type="hidden" name="status" value={next} />
-                <button className={T.btn}>ขั้นถัดไป: {EVENT_STATUS[next].label}</button>
-              </ResultForm>
-            )}
-            {prev && (
-              <ResultForm action={setEventStatus} quiet>
-                <input type="hidden" name="id" value={ev.id} />
-                <input type="hidden" name="status" value={prev} />
-                <button className={T.btn2}>ย้อนกลับ: {EVENT_STATUS[prev].label}</button>
-              </ResultForm>
-            )}
-            <Link href={`/talent-id/events/${ev.code}`} target="_blank" className={T.btnGhost}>
-              <ExternalLink className="h-4 w-4" /> หน้าสาธารณะ
-            </Link>
-          </div>
-          <p className={`mt-3 text-xs ${T.muted}`}>
-            เปิดรับสมัคร = นักกีฬาเห็นและสมัครได้ · ประกาศผู้มีสิทธิ์ = นักกีฬาที่ได้สิทธิ์เห็นทีม/เบอร์ของตัวเองและยืนยันได้ · {REG_MODES[ev.regMode as keyof typeof REG_MODES]}
-          </p>
-        </section>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-          {[["ทั้งหมด", total], ...Object.entries(ENTRY_STATUS).map(([k, v]) => [v.label, counts[k] ?? 0]), ["มาถึงแล้ว", arrived]].map(([k, v]) => (
-            <div key={k} className={`${T.card} p-4`}>
-              <p className={`text-[11px] ${T.muted}`}>{k}</p>
-              <p className={`${tf} mt-1 text-3xl font-bold`}>{v}</p>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-7">
+          {[["ทั้งหมด", total], ...Object.entries(ENTRY_STATUS).map(([k, v]) => [v.label, counts[k] ?? 0]), ["มาถึงแล้ว", arrived]].map(([k, v], i) => (
+            <div key={k} className={`${i === 0 ? "rounded-2xl bg-[#23272b] text-white" : T.card} p-4`}>
+              <p className={`text-[11px] ${i === 0 ? "text-white/70" : T.muted}`}>{k}</p>
+              <p className={`${tf} mt-1 text-3xl font-bold ${i === 0 ? "text-[#8a6200]" : ""}`}>{v}</p>
             </div>
           ))}
         </div>
-        {ev.description && <p className={`${T.card} whitespace-pre-line p-5 text-sm leading-relaxed text-[#c2c7c8]`}>{ev.description}</p>}
+        <section className={`${T.card} p-5`}>
+          <h2 className="font-bold">แก้ไขรายละเอียดอีเวนต์</h2>
+          <p className={`mt-1 text-xs ${T.muted}`}>{REG_MODES[ev.regMode as keyof typeof REG_MODES]} · แก้ได้ทุกเมื่อ</p>
+          <div className="mt-4">
+            <EventForm ev={ev} gender={ev.gender as "M" | "F"} />
+          </div>
+        </section>
       </div>
       <div className="space-y-4">
         {/* สเกาต์ประจำอีเวนต์: สเกาต์เห็นและประเมินได้เฉพาะอีเวนต์ที่ถูกเลือก */}
@@ -120,7 +128,7 @@ function Overview({ ev, counts, total, arrived, scouts }: { ev: Ev; counts: Reco
           <input type="hidden" name="eventId" value={ev.id} />
           <div className="flex items-center justify-between gap-3">
             <h2 className="font-bold">สเกาต์ประจำอีเวนต์</h2>
-            <Link href="/talent-id/manage/scouts" className="text-xs text-[#f2c62e] hover:underline">
+            <Link href="/talent-id/manage/scouts" className="text-xs text-[#8a6200] hover:underline">
               จัดการบัญชีสเกาต์
             </Link>
           </div>
@@ -143,18 +151,15 @@ function Overview({ ev, counts, total, arrived, scouts }: { ev: Ev; counts: Reco
           )}
         </ResultForm>
         <details className={`${T.card} p-5`}>
-          <summary className="cursor-pointer font-bold">แก้ไขรายละเอียดอีเวนต์</summary>
-          <div className="mt-4">
-            <EventForm ev={ev} gender={ev.gender as "M" | "F"} />
-          </div>
+          <summary className="cursor-pointer text-sm font-semibold text-[#b42318]">ลบอีเวนต์นี้</summary>
+          <form action={deleteEvent} className="mt-3">
+            <input type="hidden" name="id" value={ev.id} />
+            <p className={`text-xs ${T.muted}`}>ลบพร้อมรายชื่อและผลประเมินทั้งหมดของอีเวนต์นี้ (ข้อมูลนักกีฬาในฐานข้อมูลยังอยู่)</p>
+            <button className={`${T.btnDanger} mt-3`}>
+              <Trash2 className="h-4 w-4" /> ยืนยันลบอีเวนต์
+            </button>
+          </form>
         </details>
-        <form action={deleteEvent} className={`${T.card} p-5`}>
-          <input type="hidden" name="id" value={ev.id} />
-          <p className={`text-xs ${T.muted}`}>ลบอีเวนต์พร้อมรายชื่อและผลประเมินทั้งหมดของอีเวนต์นี้ (ข้อมูลนักกีฬาในฐานข้อมูลยังอยู่)</p>
-          <button className={`${T.btnDanger} mt-3`}>
-            <Trash2 className="h-4 w-4" /> ลบอีเวนต์
-          </button>
-        </form>
       </div>
     </div>
   );
@@ -214,24 +219,28 @@ async function Entries({ ev, sp, base }: { ev: Ev; sp: Search; base: string }) {
         </form>
         <ResultForm action={updateEntries} className="mt-4" successText="อัปเดตรายชื่อแล้ว">
           <input type="hidden" name="eventId" value={ev.id} />
-          <div className="mb-3 flex flex-wrap items-center gap-2">
-            <span className={`mr-auto text-sm ${T.muted}`}>{entries.length} รายชื่อ</span>
+          <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl bg-[#f6f7f8] p-2">
+            <span className="px-1 text-xs font-semibold text-[#5b6470]">ติ๊กรายชื่อแล้วเปลี่ยนเป็น</span>
             <button name="action" value="SELECT" className={T.btn}>
               ให้สิทธิ์ / เรียกตัว
             </button>
             <button name="action" value="CONFIRM" className={T.btn2}>
-              ยืนยันแทน
+              ยืนยันแล้ว
+            </button>
+            <button name="action" value="DECLINE" className={T.btn2}>
+              สละสิทธิ์
             </button>
             <button name="action" value="REJECT" className={T.btn2}>
               ไม่ผ่าน
             </button>
             <button name="action" value="RESET" className={T.btn2}>
-              กลับเป็นสมัครแล้ว
+              สมัครแล้ว
             </button>
-            <button name="action" value="REMOVE" className={T.btnDanger}>
-              ลบออก
+            <button name="action" value="REMOVE" className={`${T.btnDanger} ml-auto`}>
+              ลบออกจากอีเวนต์
             </button>
           </div>
+          <p className={`mb-2 text-xs ${T.muted}`}>{entries.length} รายชื่อ · เปลี่ยนสถานะได้ทุกทิศทาง กดซ้ำ/ย้อนกลับได้</p>
           {entries.length ? (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[760px]">
@@ -250,12 +259,12 @@ async function Entries({ ev, sp, base }: { ev: Ev; sp: Search; base: string }) {
                 </thead>
                 <tbody>
                   {entries.map((e) => (
-                    <tr key={e.id} className="hover:bg-[#1c2023]">
+                    <tr key={e.id} className="hover:bg-[#fffbea]">
                       <td className={T.td}>
                         <input type="checkbox" name="entry" value={e.id} aria-label={`เลือก ${fullName(e.player)}`} className="h-4 w-4 accent-[#f2c62e]" />
                       </td>
                       <td className={T.td}>
-                        <Link href={`/talent-id/manage/players/${e.player.code}`} className="font-semibold hover:text-[#f2c62e]">
+                        <Link href={`/talent-id/manage/players/${e.player.code}`} className="font-semibold hover:text-[#8a6200]">
                           {fullName(e.player)}
                         </Link>
                         <span className={`block text-xs ${T.muted}`}>{e.player.code}</span>
@@ -263,7 +272,7 @@ async function Entries({ ev, sp, base }: { ev: Ev; sp: Search; base: string }) {
                       <td className={T.td}>{be(e.player.birthYear) ?? "—"}</td>
                       <td className={T.td}>{posLabel(e.player.position)}</td>
                       <td className={`${T.td} text-xs`}>{[e.player.club, e.player.school].filter(Boolean).join(" · ") || "—"}</td>
-                      <td className={`${T.td} text-xs`}>{e.source === "INVITED" ? "เรียกตัว" : "สมัครเอง"}</td>
+                      <td className={`${T.td} text-xs`}>{e.source === "INVITED" ? "เรียกตัว" : e.source === "WALKIN" ? "ลงทะเบียนหน้างาน" : "สมัครเอง"}</td>
                       <td className={T.td}>
                         <EntryStatusPill status={e.status} />
                       </td>
@@ -292,7 +301,7 @@ async function Entries({ ev, sp, base }: { ev: Ev; sp: Search; base: string }) {
               <input type="hidden" name="eventId" value={ev.id} />
               {candidates.length ? (
                 <>
-                  <ul className="max-h-80 divide-y divide-[#2b3033] overflow-y-auto">
+                  <ul className="max-h-80 divide-y divide-[#eef0f2] overflow-y-auto">
                     {candidates.map((p) => (
                       <li key={p.id}>
                         <label className="flex cursor-pointer items-center gap-3 py-2.5 text-sm">
@@ -359,7 +368,7 @@ async function Entries({ ev, sp, base }: { ev: Ev; sp: Search; base: string }) {
 // ---------- จัดทีม ----------
 async function Teams({ ev, base }: { ev: Ev; base: string }) {
   const entries = await prisma.talentEntry.findMany({
-    where: { eventId: ev.id, status: { in: ACTIVE_ENTRY } },
+    where: { eventId: ev.id, status: { in: ON_LIST } },
     include: { player: true },
     orderBy: [{ team: "asc" }, { shirtNo: "asc" }, { id: "asc" }],
   });
@@ -387,7 +396,7 @@ async function Teams({ ev, base }: { ev: Ev; base: string }) {
           </Link>
         </div>
       </section>
-      <p className={`text-xs ${T.muted}`}>แบ่งอัตโนมัติ: กระจายตำแหน่งให้ทุกทีมใกล้เคียงกัน · เลข 3 หลัก = ทีม × 100 + เบอร์ (ทีม 3 เบอร์ 7 → 307) ใช้ให้สเกาต์จดและค้นในแท็บประเมิน</p>
+      <p className={`text-xs ${T.muted}`}>รวมทุกคนในรายชื่อ (ยกเว้นไม่ผ่าน/สละสิทธิ์) ไม่ต้องรอให้สิทธิ์ก่อน · แบ่งอัตโนมัติกระจายตำแหน่งให้ทุกทีมใกล้เคียงกัน แล้วแก้ทีม/เบอร์/ตำแหน่งเองได้ · เลข 3 หลัก = ทีม × 100 + เบอร์ (ทีม 3 เบอร์ 7 → 307)</p>
       {entries.length ? (
         <ResultForm action={saveTeams} className={`${T.card} overflow-x-auto p-2`} successText="บันทึกการจัดทีมแล้ว">
           <input type="hidden" name="eventId" value={ev.id} />
@@ -400,12 +409,13 @@ async function Teams({ ev, base }: { ev: Ev; base: string }) {
                 <th className={T.th}>เบอร์</th>
                 <th className={T.th}>ตำแหน่งวันงาน</th>
                 <th className={T.th}>ปีเกิด</th>
+                <th className={T.th}>สถานะ</th>
               </tr>
             </thead>
             <tbody>
               {entries.map((e) => (
                 <tr key={e.id}>
-                  <td className={`${T.td} ${tf} text-lg font-bold text-[#f2c62e]`}>
+                  <td className={`${T.td} ${tf} text-lg font-bold text-[#8a6200]`}>
                     <input type="hidden" name="entry" value={e.id} />
                     {bibText(e.bib)}
                   </td>
@@ -439,6 +449,9 @@ async function Teams({ ev, base }: { ev: Ev; base: string }) {
                     </select>
                   </td>
                   <td className={T.td}>{be(e.player.birthYear) ?? "—"}</td>
+                  <td className={T.td}>
+                    <EntryStatusPill status={e.status} />
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -448,7 +461,7 @@ async function Teams({ ev, base }: { ev: Ev; base: string }) {
           </div>
         </ResultForm>
       ) : (
-        <Empty>ยังไม่มีผู้มีสิทธิ์ — ให้สิทธิ์/เรียกตัวในแท็บผู้สมัครก่อน</Empty>
+        <Empty>ยังไม่มีรายชื่อในอีเวนต์นี้ — เพิ่ม/เรียกตัวในแท็บผู้สมัคร</Empty>
       )}
     </div>
   );
@@ -457,7 +470,7 @@ async function Teams({ ev, base }: { ev: Ev; base: string }) {
 // ---------- ลงทะเบียนหน้างาน ----------
 async function CheckIn({ ev }: { ev: Ev }) {
   const arrived = await prisma.talentEntry.findMany({ where: { eventId: ev.id, checkedInAt: { not: null } }, include: { player: true }, orderBy: { checkedInAt: "desc" } });
-  const expected = await prisma.talentEntry.count({ where: { eventId: ev.id, status: { in: ACTIVE_ENTRY } } });
+  const expected = await prisma.talentEntry.count({ where: { eventId: ev.id, status: { in: ON_LIST } } });
   return (
     <div className="space-y-4">
       <QrScanner eventId={ev.id} />
@@ -469,11 +482,11 @@ async function CheckIn({ ev }: { ev: Ev }) {
           </Pill>
         </div>
         {arrived.length ? (
-          <ul className="mt-3 divide-y divide-[#2b3033]">
+          <ul className="mt-3 divide-y divide-[#eef0f2]">
             {arrived.map((e) => (
               <li key={e.id} className="flex items-center justify-between gap-3 py-2.5">
                 <span className="flex min-w-0 items-center gap-3">
-                  <span className={`${tf} w-12 text-center text-lg font-bold text-[#f2c62e]`}>{bibText(e.bib)}</span>
+                  <span className={`${tf} w-12 text-center text-lg font-bold text-[#8a6200]`}>{bibText(e.bib)}</span>
                   <span className="min-w-0">
                     <span className="block truncate font-semibold">{fullName(e.player)}</span>
                     <span className={`block text-xs ${T.muted}`}>
@@ -486,7 +499,7 @@ async function CheckIn({ ev }: { ev: Ev }) {
                   <ResultForm action={undoCheckIn} quiet>
                     <input type="hidden" name="entryId" value={e.id} />
                     <input type="hidden" name="eventId" value={ev.id} />
-                    <button className="text-xs text-[#9aa2a7] hover:text-white">ยกเลิก</button>
+                    <button className="text-xs text-[#5b6470] hover:text-[#1f2328]">ยกเลิก</button>
                   </ResultForm>
                 </span>
               </li>
@@ -505,7 +518,7 @@ async function CheckIn({ ev }: { ev: Ev }) {
 // ---------- ประเมิน Scout ----------
 async function Scout({ ev, userId }: { ev: Ev; userId: number }) {
   const entries = await prisma.talentEntry.findMany({
-    where: { eventId: ev.id, status: { in: ACTIVE_ENTRY } },
+    where: { eventId: ev.id, status: { in: ON_LIST } },
     include: { player: true, evaluations: true },
     orderBy: [{ bib: "asc" }, { id: "asc" }],
   });
@@ -527,5 +540,5 @@ async function Scout({ ev, userId }: { ev: Ev; userId: number }) {
       watchers: e.evaluations.filter((x) => x.watch).length,
     };
   });
-  return rows.length ? <ScoutBoard rows={rows} teams={Math.max(ev.teamCount, ...entries.map((e) => e.team ?? 0))} /> : <Empty>ยังไม่มีผู้มีสิทธิ์ในอีเวนต์นี้</Empty>;
+  return rows.length ? <ScoutBoard rows={rows} teams={Math.max(ev.teamCount, ...entries.map((e) => e.team ?? 0))} /> : <Empty>ยังไม่มีรายชื่อในอีเวนต์นี้</Empty>;
 }
