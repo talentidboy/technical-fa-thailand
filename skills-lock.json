@@ -1,0 +1,19 @@
+{
+  "skills": {
+    "design-motion-principles": {
+      "commit": "741547f75f6bdc36ba57c6b68f0c97a5bfc6fd63",
+      "computedHash": "1c7eae6d060532d5a0f1cffeea519856d22bf260b37a2d46a9a69dcb8d888076",
+      "skillPath": "skills/design-motion-principles/SKILL.md",
+      "source": "reason-machines/design-skills",
+      "sourceType": "github"
+    },
+    "strategic-compact": {
+      "commit": "4adeee6732a12d1540f49a4d50a38ce8c97f9a53",
+      "computedHash": "950b2cc0b53ee680b762af6af1a02e056d4f08e9ae8efe24b78d32532c9b1b9b",
+      "skillPath": "skills/strategic-compact/SKILL.md",
+      "source": "affaan-m/ECC",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

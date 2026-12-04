@@ -35,6 +35,7 @@ try {
           if (out.some((f) => f.size > UPLOAD_LIMIT_BYTES)) {
             alert("ไฟล์ใหญ่เกิน 4MB แม้ย่อแล้ว — กรุณาเลือกไฟล์ที่เล็กกว่านี้");
             input.value = "";
+            
             return;
           }
           const dt = new DataTransfer();
@@ -103,3 +104,4 @@ if (currentDeployment) {
   setInterval(checkDeployment, 60_000);
   document.addEventListener("visibilitychange", () => void checkDeployment());
 }
+
