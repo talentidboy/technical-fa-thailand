@@ -1,4 +1,2 @@
-import { Chakra_Petch } from "next/font/google";
-
-// ตัวหัวข้อ/ตัวเลขของ Talent ID — ทรงเหลี่ยมแบบห้องวิเคราะห์ข้อมูล (แยกไฟล์ให้โหลดเฉพาะหน้า Talent ID)
-export const talentFont = Chakra_Petch({ subsets: ["thai", "latin"], weight: ["500", "600", "700"], display: "swap" });
+// ตัวหัวข้อ/ตัวเลขของ Talent ID — ใช้ฟอนต์เดียวกับทั้งเว็บ (ดู site.ts)
+export { siteFont as talentFont } from "./site";

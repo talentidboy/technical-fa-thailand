@@ -328,7 +328,7 @@ export function FaHero({ slides, brand, interval = 7000 }: { slides: FaSlide[]; 
             <span className="rounded-full bg-[#E3C46B] px-3 py-1 text-xs font-bold text-[#041627]">{s.tag}</span>
             <span className="text-white/75">{s.date}</span>
           </p>
-          <h2 className={`${h} ${fx.titleIn} mt-4 max-w-5xl text-[2.1rem] font-bold leading-[1.12] sm:text-5xl lg:text-6xl xl:text-[4.1rem]`} style={{ "--d": "120ms" } as React.CSSProperties}>
+          <h2 className={`${h} ${fx.titleIn} mt-4 max-w-5xl text-[2.1rem] font-bold leading-[1.4] sm:text-5xl lg:text-6xl xl:text-[4.1rem]`} style={{ "--d": "120ms" } as React.CSSProperties}>
             <Link href={s.href} className="hover:text-[#F5DD8F]">
               {s.title}
             </Link>

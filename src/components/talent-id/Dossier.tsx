@@ -73,7 +73,7 @@ export async function Dossier({ p, entries, mode, editHref }: { p: Player; entri
             <PlayerArt photo={p.photoUrl} name={fullName(p)} />
             <div className="relative z-[1] min-w-0">
               <p className="text-[10px] font-extrabold tracking-[0.2em] text-[#f2c62e]">THAILAND · PLAYER DOSSIER</p>
-              <h2 className="my-2 text-[clamp(25px,3vw,38px)] font-bold leading-[1.1]">{fullName(p)}</h2>
+              <h2 className="my-2 text-[clamp(25px,3vw,38px)] font-bold leading-[1.3]">{fullName(p)}</h2>
               {(p.nickname || p.nameEn) && <p className="-mt-1 mb-1.5 text-sm text-[#c2c7c8]">{[p.nickname && `“${p.nickname}”`, p.nameEn].filter(Boolean).join(" · ")}</p>}
               <p className="text-xs text-[#c2c7c8]">
                 {posLabel(p.position)} · {GENDERS[p.gender as "M" | "F"]} · รุ่นเกิด {be(p.birthYear) ?? "—"}

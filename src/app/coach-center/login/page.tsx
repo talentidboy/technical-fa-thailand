@@ -57,7 +57,7 @@ export default async function CoachLoginPage({
           </div>
 
           <div className="hidden max-w-lg lg:block">
-            <h1 className={`${display.className} text-5xl font-semibold leading-[1.08]`}>
+            <h1 className={`${display.className} text-5xl font-semibold leading-[1.3]`}>
               ใบอนุญาต ใบประกาศ
               <br />
               และการต่ออายุ

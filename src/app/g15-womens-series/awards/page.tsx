@@ -385,7 +385,7 @@ function MvpFeature({ mvps }: { mvps: Winner[] }) {
                 <Crown className="h-3.5 w-3.5" />
                 Most Valuable Player
               </span>
-              <WinnerName w={single} className="mt-5 block text-4xl font-black leading-[1.1] text-white sm:text-5xl" />
+              <WinnerName w={single} className="mt-5 block text-4xl font-black leading-[1.3] text-white sm:text-5xl" />
               {single.nameEn && <p className="mt-2 text-sm font-semibold uppercase tracking-[0.2em] text-white/40">{single.nameEn}</p>}
               <div className="mt-7 flex flex-wrap items-center justify-center gap-2 md:justify-start">
                 {single.team && <TeamChip team={single.team} className="text-sm" />}

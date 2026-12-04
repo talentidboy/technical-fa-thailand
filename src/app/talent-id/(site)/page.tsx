@@ -34,7 +34,7 @@ export default async function TalentHome() {
       >
         <div className="relative z-[1]">
           <p className="text-[10px] font-extrabold tracking-[0.2em] text-[#f2c62e]">FA THAILAND · TALENT IDENTIFICATION</p>
-          <h1 className="my-2 text-[clamp(28px,3.6vw,42px)] font-bold leading-[1.1]">Talent ID คัดเลือกนักฟุตบอลเยาวชน</h1>
+          <h1 className="my-2 text-[clamp(28px,3.6vw,42px)] font-bold leading-[1.3]">Talent ID คัดเลือกนักฟุตบอลเยาวชน</h1>
           <p className="max-w-xl text-sm leading-relaxed text-[#c2c7c8]">สมัครบัญชีครั้งเดียว ได้ Player ID ใช้สมัครทุกอีเวนต์ รับคำเชิญเข้าแคมป์ และดูทีม เบอร์เสื้อ ได้ในหน้าของฉัน</p>
           <div className="mt-5 flex flex-wrap gap-2">
             {loggedIn ? (

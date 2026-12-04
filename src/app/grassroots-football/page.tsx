@@ -570,7 +570,7 @@ export default async function GrassrootsFootballPage({ searchParams }: { searchP
               <Ball className="h-5 w-5 text-[#ff6b1a]" />
               {t.heroKicker(year)}
             </p>
-            <h1 className={`${g} mt-4 font-semibold leading-[0.95] ${en ? "text-[3.6rem] sm:text-[7rem]" : "text-[4.5rem] sm:text-[8.5rem]"}`}>
+            <h1 className={`${g} mt-4 font-semibold leading-[1.3] ${en ? "text-[3.6rem] sm:text-[7rem]" : "text-[4.5rem] sm:text-[8.5rem]"}`}>
               <span className="block" style={{ color: C.green }}>
                 {t.heroTitle[0]}
               </span>

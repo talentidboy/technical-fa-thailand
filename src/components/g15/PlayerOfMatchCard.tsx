@@ -58,7 +58,7 @@ export function PlayerOfMatchCard({
             <Star className="h-3 w-3 fill-amber-950" />
             Player of the Match
           </p>
-          <h3 className={`${display.className} mt-3 text-4xl uppercase leading-[0.9] text-white drop-shadow sm:text-6xl`}>
+          <h3 className={`${display.className} mt-3 text-4xl uppercase leading-[1.2] text-white drop-shadow sm:text-6xl`}>
             {nameEn || `${player.firstNameTh} ${player.lastNameTh}`}
           </h3>
           {nameEn && (

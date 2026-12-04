@@ -1,4 +1,2 @@
-import { Mitr } from "next/font/google";
-
-// ตัวหัวข้อของ Grassroots Football — ทรงมนเป็นมิตร สนุกแบบงานเทศกาลฟุตบอลเด็ก (แยกไฟล์ให้โหลดเฉพาะหน้านี้)
-export const grassrootsFont = Mitr({ subsets: ["thai", "latin"], weight: ["400", "500", "600"], display: "swap" });
+// ตัวหัวข้อของ Grassroots Football — ใช้ฟอนต์เดียวกับทั้งเว็บ (ดู site.ts)
+export { siteFont as grassrootsFont } from "./site";
