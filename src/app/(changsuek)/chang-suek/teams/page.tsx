@@ -1,79 +1,39 @@
-import Link from "next/link";
-import Image from "next/image";
-import { ArrowRight } from "lucide-react";
-import { Crumbs, CsShell, h, headCoach } from "@/components/changsuek/CsUi";
-import { CS_TEAMS, CS_UPDATED, type CsTeam } from "@/lib/changsuek";
-import { FA_ARTICLES } from "@/lib/fa-articles";
+import { CrestMark, PitchLines } from "@/components/changsuek/CsTeamArt";
+import { CsTeamCard } from "@/components/changsuek/CsTeamCard";
+import { CsTeamsFilter } from "@/components/changsuek/CsTeamsFilter";
+import { CsShell, h } from "@/components/changsuek/CsUi";
+import { CS_TEAMS, CS_UPDATED } from "@/lib/changsuek";
+import { CS_CATS, csCat } from "@/lib/changsuek-media";
 import { faMeta } from "@/lib/fa-home";
 
 export const metadata = faMeta({ title: "เลือกทีมชาติ — ช้างศึก", description: "เลือกดูทีมชาติไทยทุกชุด ฟุตบอลชาย ฟุตบอลหญิง ฟุตซอล และฟุตบอลชายหาด: รายชื่อนักเตะ ทีมงาน โปรแกรมและผลการแข่งขัน", path: "/chang-suek/teams", image: "/changsuek/crest.webp" });
+export const revalidate = 3600;
 
-// ภาพของชุดใหญ่ (ภาพปกข่าวทางการของสมาคมฯ)
-const SENIORS = [
-  { key: "men", title: "ทีมชาติชาย ชุดใหญ่", article: "dimKH" },
-  { key: "women", title: "ทีมชาติหญิง ชุดใหญ่", article: "WkLHn" },
-];
-
-const detail = (t: CsTeam) => headCoach(t)?.name ?? (t.players.length ? `${t.players.length} นักเตะ` : "ข้อมูลทีม");
-
-// หน้าเลือกทีม (เมนู "ทีมชาติ"): ชุดใหญ่สองทีมเป็นภาพ (ข้อความใต้ภาพ) · ชุดอื่นเป็นรายการแยกตามประเภท · เรียบ ไม่มีโมชัน
+// หน้าเลือกทีม (เมนู "ทีมชาติ"): หัวหน้ากราฟิกสนาม · เลือกประเภท · การ์ดทีมทุกชุด (ไม่มีโมชันตกแต่ง)
 export default function TeamsPage() {
-  const groups = [
-    { title: "ฟุตบอลชาย ชุดเยาวชน", teams: CS_TEAMS.filter((t) => t.group === "ฟุตบอลชาย" && t.key !== "men") },
-    { title: "ฟุตบอลหญิง ชุดเยาวชน", teams: CS_TEAMS.filter((t) => t.group === "ฟุตบอลหญิง" && t.key !== "women") },
-    { title: "ฟุตซอล", teams: CS_TEAMS.filter((t) => t.group === "ฟุตซอล") },
-    { title: "ฟุตบอลชายหาด", teams: CS_TEAMS.filter((t) => t.group === "ฟุตบอลชายหาด") },
-  ];
+  const today = new Date().toISOString().slice(0, 10);
+  const items = CS_TEAMS.map((t) => ({ key: t.slug, cat: csCat(t), senior: t.key === "men" || t.key === "women", node: <CsTeamCard t={t} today={today} /> }));
   return (
     <CsShell>
-      <div className="mx-auto max-w-6xl px-4 pt-28 sm:px-6">
-        <Crumbs items={[{ href: "/chang-suek", label: "ช้างศึก" }, { label: "ทีมชาติ" }]} />
-        <h1 className={`${h} mt-6 text-3xl font-semibold leading-snug sm:text-4xl`}>เลือกทีมชาติ</h1>
+      <div className="relative isolate">
+        <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-[46rem] overflow-hidden [mask-image:linear-gradient(to_bottom,black_55%,transparent)]">
+          <span className="absolute inset-0 bg-[radial-gradient(90%_70%_at_50%_0%,#173766_0%,#050E1A_75%)]" />
+          <PitchLines className="absolute inset-x-0 bottom-0 h-[85%] w-full text-white/[0.13] [transform:perspective(900px)_rotateX(52deg)_scale(1.25)]" />
+        </div>
 
-        <ul className="mt-8 grid gap-10 sm:grid-cols-2 sm:gap-8">
-          {SENIORS.map((s, i) => {
-            const t = CS_TEAMS.find((x) => x.key === s.key)!;
-            const photo = FA_ARTICLES.find((a) => a.id === s.article)?.cover?.src;
-            return (
-              <li key={s.key}>
-                <Link href={`/chang-suek/${t.slug}`} className="group block">
-                  <span className="relative block aspect-16/9 overflow-hidden rounded-2xl bg-white/[0.06]">
-                    {photo && <Image src={photo} alt="" fill priority={i === 0} sizes="(min-width: 640px) 36rem, 100vw" className="object-cover" />}
-                  </span>
-                  <span className="mt-4 flex items-center justify-between gap-4">
-                    <span className="min-w-0">
-                      <span className="block text-xl font-semibold group-hover:text-[#CDBB7E]">{s.title}</span>
-                      <span className="mt-1 block text-sm text-white/55">{detail(t)}</span>
-                    </span>
-                    <ArrowRight aria-hidden className="h-5 w-5 flex-none text-white/50" />
-                  </span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+        <header className="mx-auto max-w-7xl px-4 pt-24 text-center sm:px-6">
+          <CrestMark className="mx-auto w-24" />
+          <p className={`${h} mt-3 text-sm font-semibold uppercase tracking-[0.3em] text-[#CDBB7E]`}>Select your team</p>
+          <h1 className={`${h} mt-2 text-4xl font-semibold leading-snug sm:text-5xl`}>เลือกทีมชาติ</h1>
+          <p className="mx-auto mt-2 max-w-xl text-white/65">ทีมชาติไทยทั้งหมด {CS_TEAMS.length} ชุด — เลือกประเภท แล้วแตะการ์ดของทีมที่ต้องการ</p>
+        </header>
 
-        {groups.map((g) => (
-          <section key={g.title} className="mt-16 grid gap-4 border-t border-white/15 pt-10 lg:grid-cols-[18rem_minmax(0,1fr)] lg:gap-10">
-            <h2 className={`${h} text-xl font-semibold leading-relaxed`}>{g.title}</h2>
-            <ul className="divide-y divide-white/10">
-              {g.teams.map((t) => (
-                <li key={t.slug}>
-                  <Link href={`/chang-suek/${t.slug}`} className="group flex items-center justify-between gap-4 py-5 first:pt-0">
-                    <span className="min-w-0">
-                      <span className={`${h} block text-2xl font-semibold leading-snug group-hover:text-[#CDBB7E]`}>{t.short}</span>
-                      <span className="mt-1 block truncate text-sm text-white/55">{detail(t)}</span>
-                    </span>
-                    <ArrowRight aria-hidden className="h-5 w-5 flex-none text-white/50" />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
-
-        <p className="mt-16 text-xs leading-relaxed text-white/45">ข้อมูล ณ {CS_UPDATED} · ภาพจากข่าวทางการของสมาคมฯ</p>
+        <div className="mx-auto max-w-7xl px-4 pt-7 sm:px-6">
+          <CsTeamsFilter cats={CS_CATS.map((c) => ({ key: c.key, label: c.label }))} items={items} />
+        </div>
       </div>
+
+      <p className="mx-auto mt-16 max-w-7xl px-4 text-xs leading-relaxed text-white/45 sm:px-6">ข้อมูล ณ {CS_UPDATED} · ภาพจากข่าวทางการของสมาคมฯ · ชุดที่ยังไม่มีภาพทีมแสดงเป็นกราฟิกสนาม</p>
     </CsShell>
   );
 }
