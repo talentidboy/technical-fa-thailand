@@ -1,4 +1,3 @@
-import Link from "next/link";
 import Image from "next/image";
 import { ChevronDown, Trophy } from "lucide-react";
 import { CountUp } from "@/components/changsuek/CsMotion";
@@ -229,10 +228,7 @@ export default function CoachesPage() {
         })}
 
         <p className="text-xs leading-relaxed text-white/45">
-          ข้อมูล ณ {CS_UPDATED} · ช่วงเวลา สถิติ และผลงานอ้างอิง Wikipedia ภาษาไทย (ยุคแรกๆ ไม่มีบันทึกสถิติในต้นฉบับ) · ภาพบางส่วนจาก Wikimedia Commons:{" "}
-          <Link href="/chang-suek/credits" className="font-semibold text-white/80 hover:text-white hover:underline">
-            เครดิตภาพ
-          </Link>
+          ข้อมูล ณ {CS_UPDATED} · ช่วงเวลา สถิติ และผลงานอ้างอิง Wikipedia ภาษาไทย (ยุคแรกๆ ไม่มีบันทึกสถิติในต้นฉบับ) · ภาพบางส่วนจาก Wikimedia Commons
         </p>
       </div>
     </CsShell>

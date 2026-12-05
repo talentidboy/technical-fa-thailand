@@ -89,11 +89,6 @@ export function CsFooter() {
                   ไทยลีก <ArrowUpRight className="h-3.5 w-3.5" />
                 </a>
               </li>
-              <li>
-                <Link href="/chang-suek/credits" className="transition-colors hover:text-white">
-                  เครดิตภาพและข้อมูล
-                </Link>
-              </li>
             </ul>
           </div>
         </div>

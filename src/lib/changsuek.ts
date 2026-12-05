@@ -1,5 +1,5 @@
 // ทีมชาติไทย "ช้างศึก" ทุกชุด — รายชื่อนักเตะชุดล่าสุด สตาฟ ตารางและผลการแข่งขัน ทำเนียบโค้ช (สร้างจากสคริปต์ · ข้อมูล ณ 3 ธ.ค. 2569)
-// แหล่งข้อมูล: Wikipedia ภาษาอังกฤษ/ไทย (CC BY-SA) + ข่าวทางการของสมาคมฯ · ภาพบุคคลเฉพาะภาพสัญญาอนุญาตเสรีจาก Wikimedia Commons (เครดิตอยู่ใน CS_CREDITS)
+// แหล่งข้อมูล: Wikipedia ภาษาอังกฤษ/ไทย (CC BY-SA) + ข่าวทางการของสมาคมฯ · ภาพบุคคลเฉพาะภาพสัญญาอนุญาตเสรีจาก Wikimedia Commons (รายการภาพและสัญญาอนุญาตอยู่ใน CS_CREDITS)
 // ภาพโค้ชที่สมาคมฯ ส่งมาเองอยู่ที่ public/changsuek/coaches/ (credit: null) · คนที่ยังไม่มีภาพ: วางไฟล์ภาพทางการที่ public/changsuek/people/ แล้วใส่ photo ให้คนนั้น
 // cut = ภาพไดคัดพื้นโปร่ง (ภาพทางการจากสมาคมฯ) → การ์ดนักเตะแบบโผล่ออกนอกกรอบ
 export type CsPhoto = { src: string; credit: CsCredit | null; cut?: boolean; size?: [number, number] };
@@ -4336,7 +4336,7 @@ export const CS_TEAMS: CsTeam[] = [
                 file: "Choketawee Promrut 20191001.jpg",
                 artist: "El Loko Foto",
                 license: "CC BY 4.0",
-                page: "โชคทวี พรหมรัตน์",
+                page: "https://commons.wikimedia.org/wiki/File:Choketawee_Promrut_20191001.jpg",
               },
             },
           },
@@ -11078,7 +11078,7 @@ export const CS_TEAMS: CsTeam[] = [
                 file: "Nuengruethai Sathongwien 7.jpg",
                 artist: "B20180",
                 license: "CC BY-SA 4.0",
-                page: "หนึ่งฤทัย สระทองเวียน",
+                page: "https://commons.wikimedia.org/wiki/File:Nuengruethai_Sathongwien_7.jpg",
               },
             },
           },
@@ -12468,7 +12468,7 @@ export const CS_CREDITS: (CsCredit & { src: string })[] = [
     file: "Choketawee Promrut 20191001.jpg",
     artist: "El Loko Foto",
     license: "CC BY 4.0",
-    page: "โชคทวี พรหมรัตน์",
+    page: "https://commons.wikimedia.org/wiki/File:Choketawee_Promrut_20191001.jpg",
   },
   {
     src: "/changsuek/people/jukkapant-punpee.webp",
@@ -12489,7 +12489,7 @@ export const CS_CREDITS: (CsCredit & { src: string })[] = [
     file: "Nuengruethai Sathongwien 7.jpg",
     artist: "B20180",
     license: "CC BY-SA 4.0",
-    page: "หนึ่งฤทัย สระทองเวียน",
+    page: "https://commons.wikimedia.org/wiki/File:Nuengruethai_Sathongwien_7.jpg",
   },
   {
     src: "/changsuek/people/victor-hermans.webp",

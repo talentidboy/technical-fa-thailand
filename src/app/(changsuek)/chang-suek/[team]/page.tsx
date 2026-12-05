@@ -347,10 +347,7 @@ export default async function TeamPage({ params }: { params: Promise<{ team: str
         )}
 
         <p className="text-xs leading-relaxed text-white/45">
-          ข้อมูล ณ {CS_UPDATED} · {t.source === "fa" ? "รายชื่อนักเตะจากไฟล์รายชื่อนักกีฬาทีมชาติไทยของสมาคมฯ · วันเกิด/จำนวนนัด/ตารางแข่งอ้างอิง Wikipedia" : "ข้อมูลอ้างอิง Wikipedia และข่าวทางการของสมาคมฯ"} · ภาพบุคคลบางส่วนจาก Wikimedia Commons —{" "}
-          <Link href="/chang-suek/credits" className="font-semibold text-white/80 hover:text-white hover:underline">
-            เครดิตภาพและแหล่งข้อมูล
-          </Link>
+          ข้อมูล ณ {CS_UPDATED} · {t.source === "fa" ? "รายชื่อนักเตะจากไฟล์รายชื่อนักกีฬาทีมชาติไทยของสมาคมฯ · วันเกิด/จำนวนนัด/ตารางแข่งอ้างอิง Wikipedia" : "ข้อมูลอ้างอิง Wikipedia และข่าวทางการของสมาคมฯ"} · ภาพบุคคลบางส่วนจาก Wikimedia Commons
         </p>
       </div>
     </CsShell>

@@ -188,274 +188,275 @@ export default async function G15MatchReportPage({ params }: { params: Promise<{
         <p className="w-full text-xs text-slate-500">กดปุ่มแล้วเลือกเครื่องพิมพ์เป็น &quot;บันทึกเป็น PDF / Save as PDF&quot; · ขนาด A4</p>
       </div>
 
-      <article className="mx-auto max-w-[210mm] bg-white px-[12mm] py-[10mm] text-slate-900 shadow-xl print:max-w-none print:p-0 print:shadow-none">
-        {/* หัวรายงาน */}
-        <header className="flex items-center gap-4 border-b-4 border-g15-700 pb-3">
-          <BrandLogo tone="navy" className="h-14" priority />
-          <div className="min-w-0 flex-1 text-center">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-g15-700">FA Thailand G15 Women&apos;s Football Series 2026</p>
-            <h1 className="text-xl font-extrabold leading-tight">รายงานการแข่งขัน / MATCH REPORT</h1>
-            <p className="text-[11px] text-slate-600">
-              {stageInfo(match.stage as G15Stage).label}
-              {matchday != null && ` · นัดที่ ${matchday}`} · {match.round}
-              {match.matchNo != null && ` · คู่ที่ ${match.matchNo}`}
+      {/* จอโทรศัพท์: กระดาษ A4 เลื่อนในกรอบของตัวเอง หน้าไม่เลื่อนซ้ายขวา */}
+      <div className="overflow-x-auto print:overflow-visible">
+        <article className="mx-auto max-w-[210mm] bg-white px-4 py-6 text-slate-900 shadow-xl sm:px-[12mm] sm:py-[10mm] print:max-w-none print:p-0 print:shadow-none">
+          {/* หัวรายงาน */}
+          <header className="flex items-center gap-4 border-b-4 border-g15-700 pb-3">
+            <BrandLogo tone="navy" className="h-14" priority />
+            <div className="min-w-0 flex-1 text-center">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-g15-700">FA Thailand G15 Women&apos;s Football Series 2026</p>
+              <h1 className="text-xl font-extrabold leading-tight">รายงานการแข่งขัน / MATCH REPORT</h1>
+              <p className="text-[11px] text-slate-600">
+                {stageInfo(match.stage as G15Stage).label}
+                {matchday != null && ` · นัดที่ ${matchday}`} · {match.round}
+                {match.matchNo != null && ` · คู่ที่ ${match.matchNo}`}
+              </p>
+            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={G15_IMAGE_URL} alt="G15" className="h-14 w-14 object-contain" />
+          </header>
+
+          <div className="mt-2 grid grid-cols-2 gap-x-6 text-[11px]">
+            <p>
+              <span className="font-semibold">วันเวลา / Date: </span>
+              {formatMatchDateTime(match.matchDate)}
+            </p>
+            <p>
+              <span className="font-semibold">สนาม / Venue: </span>
+              {match.venue ?? "-"}
             </p>
           </div>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={G15_IMAGE_URL} alt="G15" className="h-14 w-14 object-contain" />
-        </header>
 
-        <div className="mt-2 grid grid-cols-2 gap-x-6 text-[11px]">
-          <p>
-            <span className="font-semibold">วันเวลา / Date: </span>
-            {formatMatchDateTime(match.matchDate)}
-          </p>
-          <p>
-            <span className="font-semibold">สนาม / Venue: </span>
-            {match.venue ?? "-"}
-          </p>
-        </div>
+          {/* สกอร์ */}
+          <section className="mt-3 flex items-center justify-center gap-4 rounded-lg border-2 border-slate-300 px-4 py-3">
+            <div className="flex min-w-0 flex-1 items-center justify-end gap-2 text-right">
+              <span className="text-[15px] font-bold leading-tight">{match.homeTeam.name}</span>
+              {match.homeTeam.logoUrl && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={match.homeTeam.logoUrl} alt="" className="h-12 w-12 flex-none object-contain" />
+              )}
+            </div>
+            <div className="flex-none text-center">
+              <p className="text-4xl font-black tabular-nums leading-none">{finished ? `${match.homeScore} - ${match.awayScore}` : "- : -"}</p>
+              <p className="mt-1 text-[10px] text-slate-600">
+                {match.firstHalfHomeScore != null && match.firstHalfAwayScore != null && `ครึ่งแรก ${match.firstHalfHomeScore}-${match.firstHalfAwayScore}`}
+                {hasPenalties(match) && ` · จุดโทษ ${match.homePenalty}-${match.awayPenalty}`}
+                {!finished && "ยังไม่มีผล"}
+              </p>
+            </div>
+            <div className="flex min-w-0 flex-1 items-center gap-2">
+              {match.awayTeam.logoUrl && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={match.awayTeam.logoUrl} alt="" className="h-12 w-12 flex-none object-contain" />
+              )}
+              <span className="text-[15px] font-bold leading-tight">{match.awayTeam.name}</span>
+            </div>
+          </section>
 
-        {/* สกอร์ */}
-        <section className="mt-3 flex items-center justify-center gap-4 rounded-lg border-2 border-slate-300 px-4 py-3">
-          <div className="flex min-w-0 flex-1 items-center justify-end gap-2 text-right">
-            <span className="text-[15px] font-bold leading-tight">{match.homeTeam.name}</span>
-            {match.homeTeam.logoUrl && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={match.homeTeam.logoUrl} alt="" className="h-12 w-12 flex-none object-contain" />
-            )}
-          </div>
-          <div className="flex-none text-center">
-            <p className="text-4xl font-black tabular-nums leading-none">
-              {finished ? `${match.homeScore} - ${match.awayScore}` : "- : -"}
-            </p>
-            <p className="mt-1 text-[10px] text-slate-600">
-              {match.firstHalfHomeScore != null && match.firstHalfAwayScore != null && `ครึ่งแรก ${match.firstHalfHomeScore}-${match.firstHalfAwayScore}`}
-              {hasPenalties(match) && ` · จุดโทษ ${match.homePenalty}-${match.awayPenalty}`}
-              {!finished && "ยังไม่มีผล"}
-            </p>
-          </div>
-          <div className="flex min-w-0 flex-1 items-center gap-2">
-            {match.awayTeam.logoUrl && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={match.awayTeam.logoUrl} alt="" className="h-12 w-12 flex-none object-contain" />
-            )}
-            <span className="text-[15px] font-bold leading-tight">{match.awayTeam.name}</span>
-          </div>
-        </section>
-
-        {/* ทีมงานผู้ตัดสิน */}
-        <h2 className={sectionTitle}>ทีมงานผู้ตัดสินและเจ้าหน้าที่การแข่งขัน / Match Officials</h2>
-        <table className="w-full border-collapse text-[11px]">
-          <tbody>
-            {Array.from({ length: Math.ceil(OFFICIAL_ROLES.length / 2) }, (_, i) => OFFICIAL_ROLES.slice(i * 2, i * 2 + 2)).map((pair, i) => (
-              <tr key={i}>
-                {pair.map((r) => (
-                  <Fragment key={r.key}>
-                    <td className={`${td} w-[22%] bg-slate-50 font-semibold`}>{r.label}</td>
-                    <td className={`${td} w-[28%]`}>{match[r.key] ?? "-"}</td>
-                  </Fragment>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-
-        {/* ประตู */}
-        <h2 className={sectionTitle}>ผู้ทำประตู / Goals</h2>
-        {goals.length === 0 ? (
-          <p className="text-[11px] text-slate-500">ไม่มีประตู</p>
-        ) : (
+          {/* ทีมงานผู้ตัดสิน */}
+          <h2 className={sectionTitle}>ทีมงานผู้ตัดสินและเจ้าหน้าที่การแข่งขัน / Match Officials</h2>
           <table className="w-full border-collapse text-[11px]">
-            <thead>
-              <tr>
-                <th className={`${th} w-14 text-center`}>นาที</th>
-                <th className={th}>ทีม</th>
-                <th className={`${th} w-10 text-center`}>#</th>
-                <th className={th}>ผู้ทำประตู</th>
-                <th className={th}>แอสซิสต์</th>
-              </tr>
-            </thead>
             <tbody>
-              {goals.map((g) => (
-                <tr key={g.id}>
-                  <td className={`${td} text-center font-bold`}>{min(g)}</td>
-                  <td className={td}>
-                    {/* OG: ทีมของผู้เล่นที่ทำเข้าประตูตัวเอง + ระบุทีมที่ได้ประตู */}
-                    {g.isOwnGoal ? (
-                      <>
-                        {teamName(g.teamId === match.homeTeamId ? match.awayTeamId : match.homeTeamId)}
-                        <span className="block text-[10px] text-slate-500">ประตูให้ {teamName(g.teamId)}</span>
-                      </>
-                    ) : (
-                      teamName(g.teamId)
-                    )}
-                  </td>
-                  <td className={`${td} text-center`}>{g.jerseyNumber ?? "-"}</td>
-                  <td className={td}>
-                    {g.playerName}
-                    {g.isOwnGoal && <span className="ml-1 font-bold">(OG)</span>}
-                  </td>
-                  <td className={td}>{g.assistName ?? "-"}</td>
+              {Array.from({ length: Math.ceil(OFFICIAL_ROLES.length / 2) }, (_, i) => OFFICIAL_ROLES.slice(i * 2, i * 2 + 2)).map((pair, i) => (
+                <tr key={i}>
+                  {pair.map((r) => (
+                    <Fragment key={r.key}>
+                      <td className={`${td} w-[22%] bg-slate-50 font-semibold`}>{r.label}</td>
+                      <td className={`${td} w-[28%]`}>{match[r.key] ?? "-"}</td>
+                    </Fragment>
+                  ))}
                 </tr>
               ))}
             </tbody>
           </table>
-        )}
 
-        {/* ดวลจุดโทษ (ลำดับการยิงจริง) */}
-        {match.penaltyKicks.length > 0 && (
-          <>
-            <h2 className={sectionTitle}>
-              ดวลจุดโทษ / Penalty Shoot-out — {match.homePenalty ?? 0}-{match.awayPenalty ?? 0}
-            </h2>
+          {/* ประตู */}
+          <h2 className={sectionTitle}>ผู้ทำประตู / Goals</h2>
+          {goals.length === 0 ? (
+            <p className="text-[11px] text-slate-500">ไม่มีประตู</p>
+          ) : (
             <table className="w-full border-collapse text-[11px]">
               <thead>
                 <tr>
-                  <th className={`${th} w-14 text-center`}>ลูกที่</th>
+                  <th className={`${th} w-14 text-center`}>นาที</th>
                   <th className={th}>ทีม</th>
-                  <th className={th}>ผู้ยิง</th>
-                  <th className={`${th} w-20 text-center`}>ผล</th>
+                  <th className={`${th} w-10 text-center`}>#</th>
+                  <th className={th}>ผู้ทำประตู</th>
+                  <th className={th}>แอสซิสต์</th>
                 </tr>
               </thead>
               <tbody>
-                {match.penaltyKicks.map((k, i) => (
-                  <tr key={k.id}>
-                    <td className={`${td} text-center font-bold`}>{i + 1}</td>
-                    <td className={td}>{teamName(k.teamId)}</td>
-                    <td className={td}>{k.playerName ?? "-"}</td>
-                    <td className={`${td} text-center font-bold`}>{k.scored ? "เข้า" : "พลาด"}</td>
+                {goals.map((g) => (
+                  <tr key={g.id}>
+                    <td className={`${td} text-center font-bold`}>{min(g)}</td>
+                    <td className={td}>
+                      {/* OG: ทีมของผู้เล่นที่ทำเข้าประตูตัวเอง + ระบุทีมที่ได้ประตู */}
+                      {g.isOwnGoal ? (
+                        <>
+                          {teamName(g.teamId === match.homeTeamId ? match.awayTeamId : match.homeTeamId)}
+                          <span className="block text-[10px] text-slate-500">ประตูให้ {teamName(g.teamId)}</span>
+                        </>
+                      ) : (
+                        teamName(g.teamId)
+                      )}
+                    </td>
+                    <td className={`${td} text-center`}>{g.jerseyNumber ?? "-"}</td>
+                    <td className={td}>
+                      {g.playerName}
+                      {g.isOwnGoal && <span className="ml-1 font-bold">(OG)</span>}
+                    </td>
+                    <td className={td}>{g.assistName ?? "-"}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
-          </>
-        )}
+          )}
 
-        {/* ใบเหลือง/ใบแดง */}
-        <h2 className={sectionTitle}>ใบเหลือง / ใบแดง — Cautions &amp; Send-offs</h2>
-        {cards.length === 0 ? (
-          <p className="text-[11px] text-slate-500">ไม่มี</p>
-        ) : (
-          <table className="w-full border-collapse text-[11px]">
-            <thead>
-              <tr>
-                <th className={`${th} w-14 text-center`}>นาที</th>
-                <th className={`${th} w-20`}>ใบ</th>
-                <th className={th}>ทีม</th>
-                <th className={`${th} w-10 text-center`}>#</th>
-                <th className={th}>ชื่อ</th>
-                <th className={th}>เหตุผล</th>
-              </tr>
-            </thead>
-            <tbody>
-              {cards.map((c) => (
-                <tr key={c.id}>
-                  <td className={`${td} text-center font-bold`}>{min(c)}</td>
-                  <td className={td}>
-                    <span className={`mr-1 inline-block h-3 w-2 rounded-[1px] align-middle ${c.cardType === "RED" ? "bg-red-600" : "bg-amber-400"}`} />
-                    {c.cardType === "RED" ? "แดง" : "เหลือง"}
-                  </td>
-                  <td className={td}>{teamName(c.teamId)}</td>
-                  <td className={`${td} text-center`}>{c.holderNumber ?? "-"}</td>
-                  <td className={td}>
-                    {c.holderName}
-                    {c.holderRole === "OFFICIAL" && " (เจ้าหน้าที่)"}
-                  </td>
-                  <td className={td}>{c.reason ?? "-"}</td>
+          {/* ดวลจุดโทษ (ลำดับการยิงจริง) */}
+          {match.penaltyKicks.length > 0 && (
+            <>
+              <h2 className={sectionTitle}>
+                ดวลจุดโทษ / Penalty Shoot-out — {match.homePenalty ?? 0}-{match.awayPenalty ?? 0}
+              </h2>
+              <table className="w-full border-collapse text-[11px]">
+                <thead>
+                  <tr>
+                    <th className={`${th} w-14 text-center`}>ลูกที่</th>
+                    <th className={th}>ทีม</th>
+                    <th className={th}>ผู้ยิง</th>
+                    <th className={`${th} w-20 text-center`}>ผล</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {match.penaltyKicks.map((k, i) => (
+                    <tr key={k.id}>
+                      <td className={`${td} text-center font-bold`}>{i + 1}</td>
+                      <td className={td}>{teamName(k.teamId)}</td>
+                      <td className={td}>{k.playerName ?? "-"}</td>
+                      <td className={`${td} text-center font-bold`}>{k.scored ? "เข้า" : "พลาด"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </>
+          )}
+
+          {/* ใบเหลือง/ใบแดง */}
+          <h2 className={sectionTitle}>ใบเหลือง / ใบแดง — Cautions &amp; Send-offs</h2>
+          {cards.length === 0 ? (
+            <p className="text-[11px] text-slate-500">ไม่มี</p>
+          ) : (
+            <table className="w-full border-collapse text-[11px]">
+              <thead>
+                <tr>
+                  <th className={`${th} w-14 text-center`}>นาที</th>
+                  <th className={`${th} w-20`}>ใบ</th>
+                  <th className={th}>ทีม</th>
+                  <th className={`${th} w-10 text-center`}>#</th>
+                  <th className={th}>ชื่อ</th>
+                  <th className={th}>เหตุผล</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
+              </thead>
+              <tbody>
+                {cards.map((c) => (
+                  <tr key={c.id}>
+                    <td className={`${td} text-center font-bold`}>{min(c)}</td>
+                    <td className={td}>
+                      <span className={`mr-1 inline-block h-3 w-2 rounded-[1px] align-middle ${c.cardType === "RED" ? "bg-red-600" : "bg-amber-400"}`} />
+                      {c.cardType === "RED" ? "แดง" : "เหลือง"}
+                    </td>
+                    <td className={td}>{teamName(c.teamId)}</td>
+                    <td className={`${td} text-center`}>{c.holderNumber ?? "-"}</td>
+                    <td className={td}>
+                      {c.holderName}
+                      {c.holderRole === "OFFICIAL" && " (เจ้าหน้าที่)"}
+                    </td>
+                    <td className={td}>{c.reason ?? "-"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
 
-        {/* เปลี่ยนตัว */}
-        <h2 className={sectionTitle}>การเปลี่ยนตัว / Substitutions</h2>
-        {subs.length === 0 ? (
-          <p className="text-[11px] text-slate-500">ไม่มี</p>
-        ) : (
-          <table className="w-full border-collapse text-[11px]">
-            <thead>
-              <tr>
-                <th className={`${th} w-14 text-center`}>นาที</th>
-                <th className={th}>ทีม</th>
-                <th className={th}>▼ ออก / Out</th>
-                <th className={th}>▲ เข้า / In</th>
-              </tr>
-            </thead>
-            <tbody>
-              {subs.map((s) => (
-                <tr key={s.id}>
-                  <td className={`${td} text-center font-bold`}>{min(s)}</td>
-                  <td className={td}>{teamName(s.teamId)}</td>
-                  <td className={td}>
-                    {s.playerOutNumber != null && <b className="mr-1">#{s.playerOutNumber}</b>}
-                    {s.playerOutName}
-                  </td>
-                  <td className={td}>
-                    {s.playerInNumber != null && <b className="mr-1">#{s.playerInNumber}</b>}
-                    {s.playerInName}
-                  </td>
+          {/* เปลี่ยนตัว */}
+          <h2 className={sectionTitle}>การเปลี่ยนตัว / Substitutions</h2>
+          {subs.length === 0 ? (
+            <p className="text-[11px] text-slate-500">ไม่มี</p>
+          ) : (
+            <table className="w-full border-collapse text-[11px]">
+              <thead>
+                <tr>
+                  <th className={`${th} w-14 text-center`}>นาที</th>
+                  <th className={th}>ทีม</th>
+                  <th className={th}>▼ ออก / Out</th>
+                  <th className={th}>▲ เข้า / In</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
+              </thead>
+              <tbody>
+                {subs.map((s) => (
+                  <tr key={s.id}>
+                    <td className={`${td} text-center font-bold`}>{min(s)}</td>
+                    <td className={td}>{teamName(s.teamId)}</td>
+                    <td className={td}>
+                      {s.playerOutNumber != null && <b className="mr-1">#{s.playerOutNumber}</b>}
+                      {s.playerOutName}
+                    </td>
+                    <td className={td}>
+                      {s.playerInNumber != null && <b className="mr-1">#{s.playerInNumber}</b>}
+                      {s.playerInName}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
 
-        {/* ไลน์อัพ */}
-        <section className="break-inside-avoid">
-          <h2 className={sectionTitle}>รายชื่อผู้เล่น / Line-ups</h2>
-          <div className="flex gap-4">
-            {lineupTable(match.homeTeamId, match.homeTeam.name)}
-            {lineupTable(match.awayTeamId, match.awayTeam.name)}
-          </div>
-          <p className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[9px] text-slate-500">
-            {(
-              [
-                ["goal", "ประตู"],
-                ["og", "ทำเข้าประตูตัวเอง"],
-                ["assist", "แอสซิสต์"],
-                ["yellow", "ใบเหลือง"],
-                ["red", "ใบแดง"],
-                ["out", "เปลี่ยนตัวออก"],
-                ["in", "เปลี่ยนตัวเข้า"],
-              ] as const
-            ).map(([k, label]) => (
-              <span key={k} className="inline-flex items-center gap-1">
-                {noteMark(k)} {label}
-              </span>
-            ))}
-            <span>(C) กัปตัน</span>
-          </p>
-        </section>
-
-        {match.playerOfMatch && (
-          <p className="mt-4 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-[12px]">
-            <span className="font-bold">ผู้เล่นยอดเยี่ยมประจำนัด / Player of the Match: </span>
-            {match.playerOfMatch.jerseyNumber != null && `#${match.playerOfMatch.jerseyNumber} `}
-            {match.playerOfMatch.firstNameTh} {match.playerOfMatch.lastNameTh} ({teamName(match.playerOfMatch.teamId)})
-          </p>
-        )}
-
-        {/* ลงนาม */}
-        <section className="mt-7 grid grid-cols-3 gap-6 break-inside-avoid text-center text-[11px]">
-          {[
-            { role: "ผู้ตัดสิน / Referee", name: match.referee },
-            { role: "Match Commissioner", name: match.matchCommissioner },
-            { role: "ผู้ประสานงานกลาง / General Coordinator", name: match.generalCoordinator },
-          ].map((s) => (
-            <div key={s.role}>
-              <div className="mx-auto h-10 w-full border-b border-dotted border-slate-500" />
-              <p className="mt-1">({s.name ?? "........................................"})</p>
-              <p className="font-semibold">{s.role}</p>
+          {/* ไลน์อัพ */}
+          <section className="break-inside-avoid">
+            <h2 className={sectionTitle}>รายชื่อผู้เล่น / Line-ups</h2>
+            <div className="flex gap-4">
+              {lineupTable(match.homeTeamId, match.homeTeam.name)}
+              {lineupTable(match.awayTeamId, match.awayTeam.name)}
             </div>
-          ))}
-        </section>
+            <p className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[9px] text-slate-500">
+              {(
+                [
+                  ["goal", "ประตู"],
+                  ["og", "ทำเข้าประตูตัวเอง"],
+                  ["assist", "แอสซิสต์"],
+                  ["yellow", "ใบเหลือง"],
+                  ["red", "ใบแดง"],
+                  ["out", "เปลี่ยนตัวออก"],
+                  ["in", "เปลี่ยนตัวเข้า"],
+                ] as const
+              ).map(([k, label]) => (
+                <span key={k} className="inline-flex items-center gap-1">
+                  {noteMark(k)} {label}
+                </span>
+              ))}
+              <span>(C) กัปตัน</span>
+            </p>
+          </section>
 
-        <footer className="mt-3 border-t border-slate-200 pt-1 text-[9px] text-slate-400">
-          ออกรายงานเมื่อ {printedAt} · FA Thailand Technical · {new URL(PRODUCTION_URL).host}/g15-womens-series/matches/{match.id}
-        </footer>
-      </article>
+          {match.playerOfMatch && (
+            <p className="mt-4 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-[12px]">
+              <span className="font-bold">ผู้เล่นยอดเยี่ยมประจำนัด / Player of the Match: </span>
+              {match.playerOfMatch.jerseyNumber != null && `#${match.playerOfMatch.jerseyNumber} `}
+              {match.playerOfMatch.firstNameTh} {match.playerOfMatch.lastNameTh} ({teamName(match.playerOfMatch.teamId)})
+            </p>
+          )}
+
+          {/* ลงนาม */}
+          <section className="mt-7 grid grid-cols-3 gap-6 break-inside-avoid text-center text-[11px]">
+            {[
+              { role: "ผู้ตัดสิน / Referee", name: match.referee },
+              { role: "Match Commissioner", name: match.matchCommissioner },
+              { role: "ผู้ประสานงานกลาง / General Coordinator", name: match.generalCoordinator },
+            ].map((s) => (
+              <div key={s.role}>
+                <div className="mx-auto h-10 w-full border-b border-dotted border-slate-500" />
+                <p className="mt-1">({s.name ?? "........................................"})</p>
+                <p className="font-semibold">{s.role}</p>
+              </div>
+            ))}
+          </section>
+
+          <footer className="mt-3 border-t border-slate-200 pt-1 text-[9px] text-slate-400">
+            ออกรายงานเมื่อ {printedAt} · FA Thailand Technical · {new URL(PRODUCTION_URL).host}/g15-womens-series/matches/{match.id}
+          </footer>
+        </article>
+      </div>
     </div>
   );
 }

@@ -377,10 +377,7 @@ export default function ChangsuekPage() {
       </div>
 
       <p className="mx-auto mt-24 max-w-7xl px-4 text-xs leading-relaxed text-white/45 sm:px-6">
-        ข้อมูล ณ {CS_UPDATED} · รายชื่อทีมชาติชายจากไฟล์รายชื่อนักกีฬาทีมชาติไทยของสมาคมฯ · ข้อมูลทีมอื่นและทำเนียบโค้ชอ้างอิง Wikipedia · ภาพบุคคลบางส่วนจาก Wikimedia Commons —{" "}
-        <Link href="/chang-suek/credits" className="font-semibold text-white/80 hover:text-white hover:underline">
-          เครดิตภาพและแหล่งข้อมูล
-        </Link>
+        ข้อมูล ณ {CS_UPDATED} · รายชื่อทีมชาติชายจากไฟล์รายชื่อนักกีฬาทีมชาติไทยของสมาคมฯ · ข้อมูลทีมอื่นและทำเนียบโค้ชอ้างอิง Wikipedia · ภาพบุคคลบางส่วนจาก Wikimedia Commons
       </p>
     </CsShell>
   );
