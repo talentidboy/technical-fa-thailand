@@ -334,9 +334,6 @@ export default function ChangsuekPage() {
               <Link href="/chang-suek/matches" className="inline-flex min-h-12 items-center gap-2 rounded-full px-6 text-sm font-semibold ring-1 ring-white/25 transition-colors hover:bg-white hover:text-[#050E1A]">
                 โปรแกรม-ผลทั้งหมด <ArrowRight className="h-4 w-4" />
               </Link>
-              <Link href="/chang-suek/stats" className="inline-flex min-h-12 items-center gap-2 rounded-full px-6 text-sm font-semibold ring-1 ring-white/25 transition-colors hover:bg-white hover:text-[#050E1A]">
-                สถิติทั้งหมด <ArrowRight className="h-4 w-4" />
-              </Link>
             </div>
           </Reveal>
         </section>

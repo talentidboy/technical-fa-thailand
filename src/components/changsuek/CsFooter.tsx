@@ -61,7 +61,6 @@ export function CsFooter() {
               {[
                 ["/chang-suek/matches", "โปรแกรม-ผล"],
                 ["/chang-suek/news", "ข่าว"],
-                ["/chang-suek/stats", "สถิติ"],
                 ["/chang-suek/coaches", "ทำเนียบโค้ช"],
               ].map(([href, l]) => (
                 <li key={href}>

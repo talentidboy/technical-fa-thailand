@@ -32,7 +32,6 @@ export default function ChangsuekLayout({ children }: { children: React.ReactNod
       ["/chang-suek/teams", "เลือกทีมชาติ"],
       ["/chang-suek/matches", "โปรแกรมและผลการแข่งขัน"],
       ["/chang-suek/news", "ข่าวช้างศึก"],
-      ["/chang-suek/stats", "สถิติการเรียกตัว"],
       ["/chang-suek/coaches", "ทำเนียบหัวหน้าผู้ฝึกสอน"],
     ].map(([href, title]) => ({ title, sub: "หน้า", href, kind: "หน้า" })),
     ...CS_TEAMS.map((t) => ({ title: t.name, sub: `${t.short} · ${t.group}`, href: `/chang-suek/${t.slug}`, kind: "ทีม" })),

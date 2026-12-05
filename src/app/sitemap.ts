@@ -21,7 +21,6 @@ const STATIC: { path: string; priority: number; changeFrequency: MetadataRoute.S
   { path: "/chang-suek/coaches", priority: 0.6, changeFrequency: "monthly" },
   { path: "/chang-suek/matches", priority: 0.7, changeFrequency: "weekly" },
   { path: "/chang-suek/news", priority: 0.7, changeFrequency: "weekly" },
-  { path: "/chang-suek/stats", priority: 0.6, changeFrequency: "monthly" },
   { path: "/jersey", priority: 0.6, changeFrequency: "monthly" },
   { path: "/fifa-congress", priority: 0.6, changeFrequency: "monthly" },
   { path: "/about", priority: 0.6, changeFrequency: "monthly" },

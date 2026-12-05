@@ -41,6 +41,10 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  // หน้าสถิติช้างศึกเอาออกแล้ว (2026-12-05) — ลิงก์เก่าพาไปหน้าหลักช้างศึก
+  async redirects() {
+    return [{ source: "/chang-suek/stats", destination: "/chang-suek", permanent: false }];
+  },
   images: {
     remotePatterns: [
       {

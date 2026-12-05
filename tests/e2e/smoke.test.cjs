@@ -58,7 +58,6 @@ module.exports = {
           "/chang-suek/coaches",
           "/chang-suek/matches",
           "/chang-suek/news",
-          "/chang-suek/stats",
           "/jersey",
           "/fifa-congress",
           "/about",

@@ -20,7 +20,6 @@ const NAV = [
   { href: "/chang-suek/teams", label: "ทีมชาติ" },
   { href: "/chang-suek/matches", label: "โปรแกรม-ผล" },
   { href: "/chang-suek/news", label: "ข่าว" },
-  { href: "/chang-suek/stats", label: "สถิติ" },
   { href: "/chang-suek/coaches", label: "ทำเนียบโค้ช" },
 ];
 
