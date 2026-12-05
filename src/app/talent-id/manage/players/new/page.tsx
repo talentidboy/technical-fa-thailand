@@ -8,8 +8,8 @@ import { PageHead, T } from "@/components/talent-id/TidUi";
 export default async function NewPlayerPage() {
   return (
     <>
-      <PageHead eyebrow="NEW PLAYER" title="เพิ่มนักกีฬา" desc="ระบบออก Player ID ให้อัตโนมัติ (TID-xxxxx)" />
-      <ResultForm action={savePlayer} className={`${T.card} max-w-3xl space-y-5 p-[17px] sm:p-6`}>
+      <PageHead title="เพิ่มนักกีฬา" desc="ระบบออก Player ID ให้อัตโนมัติ (TID-xxxxx)" />
+      <ResultForm action={savePlayer} className={`${T.card} max-w-3xl space-y-5 p-5 sm:p-6`}>
         <PlayerFields p={{ gender: await adminGender() }} staff />
         <button className={T.btn}>เพิ่มนักกีฬา</button>
       </ResultForm>

@@ -29,29 +29,33 @@ export async function workspaceEvent(raw?: string) {
 
 export type WorkEvent = NonNullable<Awaited<ReturnType<typeof workspaceEvent>>["ev"]>;
 
-// แถบเลือกอีเวนต์ + ข้อมูลย่อของอีเวนต์ + ช่องเพิ่มเติมของแต่ละหน้า
+// แถบเลือกอีเวนต์ (ไม่มีกรอบ — เส้นใต้แบ่งจากเนื้อหา) + ข้อมูลย่อของอีเวนต์ + ช่องเพิ่มเติมของแต่ละหน้า
 export function EventBar({ ev, options, children }: { ev: WorkEvent | null; options: { id: number; label: string }[]; children?: React.ReactNode }) {
   return (
-    <Card className="mb-[15px]">
-      <div className="flex flex-wrap items-end gap-2.5">
-        <Field label="เลือกอีเวนต์" className="min-w-[min(100%,15rem)] flex-[2]">
+    <div className="mb-6 border-b border-[#23282b] pb-5">
+      <div className="flex flex-wrap items-end gap-3">
+        <Field label="อีเวนต์ที่กำลังทำงาน" className="w-full max-w-xl">
           <EventPicker events={options} value={ev?.id} className={T.input} />
         </Field>
         {children}
       </div>
       {ev && (
-        <div className="mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[11px] text-[#9aa2a7]">
+        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-[#9aa2a7]">
           <EventStatusPill status={ev.status} />
           <span>
-            {kindLabel(ev.kind)} · {GENDERS[ev.gender as "M" | "F"]} {ev.ageGroup} · {thDate(ev.eventDate, { weekday: "short", day: "numeric", month: "short", year: "numeric" })} · {sessionLabel(ev.session)}
+            {kindLabel(ev.kind)} · {GENDERS[ev.gender as "M" | "F"]} {ev.ageGroup} · {thDate(ev.eventDate, { weekday: "short", day: "numeric", month: "short", year: "numeric" })} ·{" "}
+            {sessionLabel(ev.session)}
             {ev.venue ? ` · ${ev.venue}` : ""}
           </span>
-          <Link href={`/talent-id/manage/events/${ev.id}`} className="ml-auto inline-flex items-center gap-1 font-semibold text-[#f2c62e] hover:underline">
+          <Link
+            href={`/talent-id/manage/events/${ev.id}`}
+            className="inline-flex min-h-10 items-center gap-1 font-semibold text-[#f5f5f1] underline decoration-[#4a5156] underline-offset-4 hover:decoration-[#f2c62e]"
+          >
             ตั้งค่าอีเวนต์ <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
       )}
-    </Card>
+    </div>
   );
 }
 

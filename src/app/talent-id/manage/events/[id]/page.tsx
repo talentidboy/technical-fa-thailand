@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { ArrowLeft, ClipboardList, ExternalLink, Flag, Mail, ScanLine, Star, Trash2 } from "lucide-react";
+import { ArrowLeft, ExternalLink, Trash2 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { ResultForm } from "@/components/ui/ResultForm";
 import { deleteEvent, setEventScouts } from "@/app/talent-id/manage/actions";
 import { ENTRY_STATUS, GENDERS, REG_MODES, be, kindLabel, sessionLabel, thDate } from "@/lib/talent-id/constants";
 import { EventForm } from "@/components/talent-id/EventForm";
 import { StatusBar } from "@/components/talent-id/StatusBar";
-import { Card, PageHead, Pill, T, tf } from "@/components/talent-id/TidUi";
+import { Card, Figures, PageHead, Pill, T, tf } from "@/components/talent-id/TidUi";
 
 // ตั้งค่าอีเวนต์: สถานะ (กดขั้นไหนก็ได้) · ตัวเลขรายชื่อ · ทางลัดไปหน้าทำงานของอีเวนต์นี้ · แก้ไขรายละเอียด · สเกาต์ประจำอีเวนต์ · ลบ
 // ลิงก์เดิมแบบแท็บ (?tab=entries|teams|checkin|scout) พาไปหน้าทำงานใหม่
@@ -30,22 +30,21 @@ export default async function EventSettings({ params, searchParams }: { params: 
   const onList = (counts.APPLIED ?? 0) + (counts.SELECTED ?? 0) + (counts.CONFIRMED ?? 0);
   const q = `?event=${id}`;
   const work = [
-    { href: `/talent-id/manage/applicants${q}`, label: "ผู้สมัคร", value: total, note: `รอตรวจ ${counts.APPLIED ?? 0}`, icon: ClipboardList },
-    { href: `/talent-id/manage/invites${q}`, label: "เรียกตัว / คำเชิญ", value: (counts.SELECTED ?? 0) + (counts.CONFIRMED ?? 0), note: `รอตอบรับ ${counts.SELECTED ?? 0}`, icon: Mail },
-    { href: `/talent-id/manage/teams${q}`, label: "จัดทีม · พิมพ์", value: onList, note: `${ev.teamCount} ทีม`, icon: Flag },
-    { href: `/talent-id/manage/checkin${q}`, label: "ลงทะเบียนหน้างาน", value: arrived, note: `จาก ${onList} คน`, icon: ScanLine },
-    { href: `/talent-id/manage/scout${q}`, label: "ประเมิน Scout", value: evaluated, note: "ข้อมูลลับ", icon: Star },
+    { href: `/talent-id/manage/applicants${q}`, label: "ผู้สมัคร", value: total, note: `รอตรวจ ${counts.APPLIED ?? 0}` },
+    { href: `/talent-id/manage/invites${q}`, label: "เรียกตัว / คำเชิญ", value: (counts.SELECTED ?? 0) + (counts.CONFIRMED ?? 0), note: `รอตอบรับ ${counts.SELECTED ?? 0}` },
+    { href: `/talent-id/manage/teams${q}`, label: "จัดทีม · พิมพ์", value: onList, note: `${ev.teamCount} ทีม` },
+    { href: `/talent-id/manage/checkin${q}`, label: "ลงทะเบียนหน้างาน", value: arrived, note: `จาก ${onList} คน` },
+    { href: `/talent-id/manage/scout${q}`, label: "ประเมิน Scout", value: evaluated, note: "ข้อมูลลับ" },
   ];
 
   return (
     <>
-      <Link href="/talent-id/manage/events" className="mb-3 inline-flex items-center gap-1.5 text-xs text-[#9aa2a7] hover:text-[#f2c62e]">
+      <Link href="/talent-id/manage/events" className="mb-3 inline-flex min-h-10 items-center gap-1.5 text-sm text-[#9aa2a7] hover:text-[#f5f5f1]">
         <ArrowLeft className="h-4 w-4" /> อีเวนต์ทั้งหมด
       </Link>
       <PageHead
-        eyebrow={`${ev.code} · ${kindLabel(ev.kind).toUpperCase()} · ${GENDERS[ev.gender as "M" | "F"]}`}
         title={ev.name}
-        desc={`${ev.ageGroup}${ev.birthYearFrom ? ` (เกิด พ.ศ. ${be(ev.birthYearFrom)}${ev.birthYearTo && ev.birthYearTo !== ev.birthYearFrom ? `–${be(ev.birthYearTo)}` : ""})` : ""} · ${thDate(ev.eventDate, { weekday: "short", day: "numeric", month: "long", year: "numeric" })} · ${sessionLabel(ev.session)}${ev.venue ? ` · ${ev.venue}` : ""}`}
+        desc={`${ev.code} · ${kindLabel(ev.kind)} · ${GENDERS[ev.gender as "M" | "F"]} ${ev.ageGroup}${ev.birthYearFrom ? ` (เกิด พ.ศ. ${be(ev.birthYearFrom)}${ev.birthYearTo && ev.birthYearTo !== ev.birthYearFrom ? `–${be(ev.birthYearTo)}` : ""})` : ""} · ${thDate(ev.eventDate, { weekday: "short", day: "numeric", month: "long", year: "numeric" })} · ${sessionLabel(ev.session)}${ev.venue ? ` · ${ev.venue}` : ""}`}
         action={
           <Link href={`/talent-id/events/${ev.code}`} target="_blank" className={T.btn2}>
             <ExternalLink className="h-4 w-4" /> หน้าสาธารณะ
@@ -54,30 +53,18 @@ export default async function EventSettings({ params, searchParams }: { params: 
       />
       <StatusBar ev={ev} />
 
-      <div className="mt-[15px] grid grid-cols-2 gap-[13px] md:grid-cols-3 xl:grid-cols-5">
-        {work.map((w) => (
-          <Link key={w.href} href={w.href} className={`${T.card} group block p-[17px] transition-colors hover:border-[#6b5a1e]`}>
-            <span className="flex items-center justify-between gap-2 text-[11px] text-[#9aa2a7]">
-              {w.label}
-              <w.icon className="h-4 w-4 text-[#f2c62e]" />
-            </span>
-            <span className={`${tf} my-[5px] block text-[29px] font-bold leading-tight group-hover:text-[#f2c62e]`}>{w.value}</span>
-            <span className="text-[10px] text-[#f2c62e]">{w.note}</span>
-          </Link>
-        ))}
-      </div>
+      <Figures className="mt-6" items={work.map((w) => ({ label: w.label, value: w.value, sub: w.note, href: w.href }))} />
 
-      <div className="mt-[15px] grid gap-[15px] xl:grid-cols-[minmax(0,1fr)_24rem]">
+      <div className="mt-8 grid gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div>
-          <p className="mb-2 text-xs text-[#9aa2a7]">
-            แก้ไขรายละเอียดอีเวนต์ · {REG_MODES[ev.regMode as keyof typeof REG_MODES]} · แก้ได้ทุกเมื่อ
-          </p>
+          <h3 className="text-base font-semibold">รายละเอียดอีเวนต์</h3>
+          <p className="mb-4 mt-1 text-sm text-[#9aa2a7]">{REG_MODES[ev.regMode as keyof typeof REG_MODES]} · แก้ได้ทุกเมื่อ</p>
           <EventForm ev={ev} gender={ev.gender as "M" | "F"} />
         </div>
-        <div className="space-y-[15px]">
+        <div className="space-y-6">
           <Card title="สรุปรายชื่อ">
             {Object.entries(ENTRY_STATUS).map(([k, v]) => (
-              <div key={k} className="flex items-center justify-between border-b border-[#2b3033] py-1.5 text-xs last:border-0">
+              <div key={k} className="flex items-center justify-between border-b border-[#23282b] py-2 text-sm last:border-0">
                 <span className="text-[#c2c7c8]">{v.label}</span>
                 <b className={tf}>{counts[k] ?? 0}</b>
               </div>
@@ -87,7 +74,7 @@ export default async function EventSettings({ params, searchParams }: { params: 
           <Card
             title="สเกาต์ประจำอีเวนต์"
             action={
-              <Link href="/talent-id/manage/scouts" className="text-xs text-[#f2c62e] hover:underline">
+              <Link href="/talent-id/manage/scouts" className="inline-flex min-h-10 items-center text-sm text-[#9aa2a7] underline decoration-[#4a5156] underline-offset-4 hover:text-[#f5f5f1]">
                 จัดการบัญชีสเกาต์
               </Link>
             }
@@ -100,7 +87,7 @@ export default async function EventSettings({ params, searchParams }: { params: 
                     <label key={s.id} className="flex items-center gap-2 text-sm">
                       <input type="checkbox" name="scout" value={s.id} defaultChecked={s.events.length > 0} className={T.check} />
                       <span className="truncate">{s.name}</span>
-                      <span className="truncate text-[11px] text-[#9aa2a7]">{s.user.email}</span>
+                      <span className="truncate text-xs text-[#8b9499]">{s.user.email}</span>
                       {!s.user.isActive && <Pill tone="red">ระงับ</Pill>}
                     </label>
                   ))}
@@ -108,14 +95,14 @@ export default async function EventSettings({ params, searchParams }: { params: 
                 <button className={`${T.btn} mt-3`}>บันทึกสเกาต์</button>
               </ResultForm>
             ) : (
-              <p className="text-xs text-[#9aa2a7]">ยังไม่มีบัญชีสเกาต์ — สร้างในเมนูบัญชีสเกาต์</p>
+              <p className="text-sm text-[#9aa2a7]">ยังไม่มีบัญชีสเกาต์ — สร้างในเมนูบัญชีสเกาต์</p>
             )}
           </Card>
-          <details className={`${T.card} p-[17px]`}>
+          <details className="rounded-xl border border-[#3a2a2c] p-5">
             <summary className="cursor-pointer text-sm font-semibold text-[#ffaaaa]">ลบอีเวนต์นี้</summary>
             <form action={deleteEvent} className="mt-3">
               <input type="hidden" name="id" value={ev.id} />
-              <p className="text-xs text-[#9aa2a7]">ลบพร้อมรายชื่อและผลประเมินทั้งหมดของอีเวนต์นี้ (ข้อมูลนักกีฬาในฐานข้อมูลยังอยู่)</p>
+              <p className="text-sm text-[#9aa2a7]">ลบพร้อมรายชื่อและผลประเมินทั้งหมดของอีเวนต์นี้ (ข้อมูลนักกีฬาในฐานข้อมูลยังอยู่)</p>
               <button className={`${T.btnDanger} mt-3`}>
                 <Trash2 className="h-4 w-4" /> ยืนยันลบอีเวนต์
               </button>

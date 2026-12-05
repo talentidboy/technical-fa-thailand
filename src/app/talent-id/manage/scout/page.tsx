@@ -10,8 +10,8 @@ import { Callout, Card, Empty, PageHead, Pill } from "@/components/talent-id/Tid
 export default async function ScoutPage({ searchParams }: { searchParams: Promise<{ event?: string }> }) {
   const user = await requireStaff();
   const { ev, options } = await workspaceEvent((await searchParams).event);
-  const head = <PageHead eyebrow="SCOUT ONLY · PRIVATE DATA" title="ประเมินนักกีฬา" desc="คะแนนและหมายเหตุส่วนนี้เป็นข้อมูลภายใน ไม่แสดงใน Player Portal" action={<Pill tone="red">ข้อมูลลับ</Pill>} />;
-  const note = <Callout className="mb-[15px]">ผลประเมินแยกจากโปรไฟล์นักกีฬา และระบบตรวจสิทธิ์ฝั่งเซิร์ฟเวอร์ — บัญชีนักกีฬาเปิดข้อมูลส่วนนี้ไม่ได้ · สเกาต์เห็นและประเมินได้เฉพาะอีเวนต์ที่ได้รับมอบหมาย</Callout>;
+  const head = <PageHead title="ประเมินนักกีฬา" desc="คะแนนและหมายเหตุส่วนนี้เป็นข้อมูลภายใน ไม่แสดงใน Player Portal" action={<Pill tone="red">ข้อมูลลับ</Pill>} />;
+  const note = <Callout className="mb-6">ผลประเมินแยกจากโปรไฟล์นักกีฬา และระบบตรวจสิทธิ์ฝั่งเซิร์ฟเวอร์ — บัญชีนักกีฬาเปิดข้อมูลส่วนนี้ไม่ได้ · สเกาต์เห็นและประเมินได้เฉพาะอีเวนต์ที่ได้รับมอบหมาย</Callout>;
   if (!ev)
     return (
       <>
@@ -21,11 +21,7 @@ export default async function ScoutPage({ searchParams }: { searchParams: Promis
       </>
     );
 
-  const entries = await prisma.talentEntry.findMany({
-    where: { eventId: ev.id, status: { in: ON_LIST } },
-    include: { player: true, evaluations: true },
-    orderBy: [{ bib: "asc" }, { id: "asc" }],
-  });
+  const entries = await prisma.talentEntry.findMany({ where: { eventId: ev.id, status: { in: ON_LIST } }, include: { player: true, evaluations: true }, orderBy: [{ bib: "asc" }, { id: "asc" }] });
   const rows: ScoutRow[] = entries.map((e) => {
     const mine = e.evaluations.find((x) => x.scoutId === user.id);
     return {

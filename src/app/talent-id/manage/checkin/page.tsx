@@ -9,7 +9,7 @@ import { Card, Empty, PageHead, Pill, tf } from "@/components/talent-id/TidUi";
 // ลงทะเบียนหน้างาน (EVENT DAY / CHECK-IN): สแกน QR หรือพิมพ์ Player ID / เลข 3 หลัก → ตรวจตัวจริง → ยืนยันการมาถึง · สรุปการมาถึง
 export default async function CheckInPage({ searchParams }: { searchParams: Promise<{ event?: string }> }) {
   const { ev, options } = await workspaceEvent((await searchParams).event);
-  const head = <PageHead eyebrow="EVENT DAY / CHECK-IN" title="ลงทะเบียนหน้างาน" desc="สแกน QR ตรวจสอบตัวบุคคลและสิทธิ์ก่อนบันทึกการมาถึง" action={<Pill tone="green">CHECK-IN</Pill>} />;
+  const head = <PageHead title="ลงทะเบียนหน้างาน" desc="สแกน QR ตรวจสอบตัวบุคคลและสิทธิ์ก่อนบันทึกการมาถึง" />;
   if (!ev)
     return (
       <>
@@ -28,7 +28,7 @@ export default async function CheckInPage({ searchParams }: { searchParams: Prom
       {head}
       <EventBar ev={ev} options={options} />
       <QrScanner eventId={ev.id} />
-      <Card title="สรุปการมาถึง" action={<Pill tone="green">{`${arrived.length} / ${expected} คนมาถึง`}</Pill>} className="mt-[15px]">
+      <Card title="สรุปการมาถึง" action={<Pill tone="green">{`${arrived.length} / ${expected} คนมาถึง`}</Pill>} className="mt-6">
         {arrived.length ? (
           <ul>
             {arrived.map((e) => (

@@ -25,8 +25,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
   return (
     <>
       <PageHead
-        eyebrow="EVENT MANAGEMENT"
-        title="จัดการอีเวนต์"
+        title="อีเวนต์"
         desc={`สร้างได้ทั้ง Talent ID, คัดเลือกพิเศษ และกิจกรรมเข้าแคมป์ · ฐานข้อมูล${GENDERS[gender]}`}
         action={
           <Link href="/talent-id/manage/events/new" className={T.btn}>
@@ -62,7 +61,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
                   return (
                     <tr key={e.id} className={T.tr}>
                       <td className={T.td}>
-                        <Link href={`/talent-id/manage/events/${e.id}`} className={`${T.link} text-[13px]`}>
+                        <Link href={`/talent-id/manage/events/${e.id}`} className={`${T.link} text-sm`}>
                           {e.name}
                         </Link>
                         <small className="block text-[#9aa2a7]">

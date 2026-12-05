@@ -45,7 +45,6 @@ export default async function PlayersPage({ searchParams }: { searchParams: Prom
   return (
     <>
       <PageHead
-        eyebrow="PLAYER DATABASE"
         title="ฐานข้อมูลนักกีฬา"
         desc={`Player ID กลางหนึ่งคนต่อหนึ่งบัญชี ใช้สมัครได้ทุกอีเวนต์ · ฐานข้อมูล${GENDERS[gender]} ${total} คน`}
         action={
@@ -92,7 +91,7 @@ export default async function PlayersPage({ searchParams }: { searchParams: Prom
                 {players.map((p) => (
                   <tr key={p.id} className={T.tr}>
                     <td className={T.td}>
-                      <Link href={`/talent-id/manage/players/${p.code}`} className={`${T.link} text-[13px]`}>
+                      <Link href={`/talent-id/manage/players/${p.code}`} className={`${T.link} text-sm`}>
                         {fullName(p)}
                       </Link>
                       {p.entries.length > 0 && (

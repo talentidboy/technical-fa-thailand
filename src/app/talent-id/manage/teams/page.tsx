@@ -13,7 +13,6 @@ export default async function TeamsPage({ searchParams }: { searchParams: Promis
   const print = ev ? `/talent-id/manage/events/${ev.id}/print` : "";
   const head = (
     <PageHead
-      eyebrow="EVENT DAY PREPARATION"
       title="จัดทีมและพิมพ์ใบรายชื่อ"
       desc="กำหนดจำนวนทีม จัดผู้เล่น ใส่เบอร์เสื้อและตำแหน่ง แล้วพิมพ์ได้ทันที"
       action={
@@ -33,18 +32,14 @@ export default async function TeamsPage({ searchParams }: { searchParams: Promis
       </>
     );
 
-  const entries = await prisma.talentEntry.findMany({
-    where: { eventId: ev.id, status: { in: ON_LIST } },
-    include: { player: true },
-    orderBy: [{ team: "asc" }, { shirtNo: "asc" }, { id: "asc" }],
-  });
+  const entries = await prisma.talentEntry.findMany({ where: { eventId: ev.id, status: { in: ON_LIST } }, include: { player: true }, orderBy: [{ team: "asc" }, { shirtNo: "asc" }, { id: "asc" }] });
   const teamCount = Math.max(ev.teamCount, ...entries.map((e) => e.team ?? 0));
 
   return (
     <>
       {head}
       <EventBar ev={ev} options={options} />
-      <Card>
+      <div>
         <div className="flex flex-wrap items-end justify-between gap-3">
           <ResultForm action={autoTeams} successText="แบ่งทีมแล้ว" className="flex flex-wrap items-end gap-2.5">
             <input type="hidden" name="eventId" value={ev.id} />
@@ -56,18 +51,20 @@ export default async function TeamsPage({ searchParams }: { searchParams: Promis
             </button>
           </ResultForm>
           <div className="flex flex-wrap gap-2">
-            <Link href={`${print}?doc=slips`} target="_blank" className={`${T.btn2} text-xs`}>
+            <Link href={`${print}?doc=slips`} target="_blank" className={T.btn2}>
               <Printer className="h-4 w-4" /> ใบแจ้งทีม/เบอร์รายคน
             </Link>
-            <Link href={`${print}?doc=scout`} target="_blank" className={`${T.btn2} text-xs`}>
+            <Link href={`${print}?doc=scout`} target="_blank" className={T.btn2}>
               <Printer className="h-4 w-4" /> ใบให้คะแนนสเกาต์
             </Link>
           </div>
         </div>
-        <p className="mt-3 text-[11px] leading-relaxed text-[#9aa2a7]">รวมทุกคนในรายชื่อ (ยกเว้นไม่ผ่าน/สละสิทธิ์) ไม่ต้องรอให้สิทธิ์ก่อน · แบ่งอัตโนมัติกระจายตำแหน่งให้ทุกทีมใกล้เคียงกัน แล้วแก้ทีม/เบอร์/ตำแหน่งเองได้ · เลข 3 หลัก = ทีม × 100 + เบอร์ (ทีม 3 เบอร์ 7 → 307)</p>
-      </Card>
+        <p className="mt-3 max-w-4xl text-sm leading-relaxed text-[#8b9499]">
+          รวมทุกคนในรายชื่อ (ยกเว้นไม่ผ่าน/สละสิทธิ์) ไม่ต้องรอให้สิทธิ์ก่อน · แบ่งอัตโนมัติกระจายตำแหน่งให้ทุกทีมใกล้เคียงกัน แล้วแก้ทีม/เบอร์/ตำแหน่งเองได้ · เลข 3 หลัก = ทีม × 100 + เบอร์ (ทีม 3 เบอร์ 7 → 307)
+        </p>
+      </div>
 
-      <Card title={`รายชื่อจัดทีม (${entries.length} คน)`} action={<span className="text-xs text-[#9aa2a7]">แก้ไขทีม / เบอร์ / ตำแหน่งได้ในตาราง</span>} className="mt-[15px]">
+      <Card title={`รายชื่อจัดทีม (${entries.length} คน)`} action={<span className="text-sm text-[#8b9499]">แก้ทีม / เบอร์ / ตำแหน่งได้ในตาราง</span>} className="mt-6">
         {entries.length ? (
           <ResultForm action={saveTeams} successText="บันทึกการจัดทีมแล้ว">
             <input type="hidden" name="eventId" value={ev.id} />
@@ -93,7 +90,7 @@ export default async function TeamsPage({ searchParams }: { searchParams: Promis
                         {bibText(e.bib)}
                       </td>
                       <td className={T.td}>
-                        <b className="text-[13px]">{fullName(e.player)}</b>
+                        <b className="text-sm">{fullName(e.player)}</b>
                         <small className="block text-[#9aa2a7]">ตำแหน่งหลัก {posLabel(e.player.position)}</small>
                       </td>
                       <td className={T.td}>{e.player.code}</td>
@@ -108,7 +105,15 @@ export default async function TeamsPage({ searchParams }: { searchParams: Promis
                         </select>
                       </td>
                       <td className={T.td}>
-                        <input name={`shirt_${e.id}`} type="number" min={1} max={99} defaultValue={e.shirtNo ?? ""} aria-label={`เบอร์เสื้อของ ${fullName(e.player)}`} className={`${T.input} w-[75px] py-2`} />
+                        <input
+                          name={`shirt_${e.id}`}
+                          type="number"
+                          min={1}
+                          max={99}
+                          defaultValue={e.shirtNo ?? ""}
+                          aria-label={`เบอร์เสื้อของ ${fullName(e.player)}`}
+                          className={`${T.input} w-[75px] py-2`}
+                        />
                       </td>
                       <td className={T.td}>
                         <select name={`pos_${e.id}`} defaultValue={e.dayPosition ?? e.player.position ?? ""} aria-label={`ตำแหน่งของ ${fullName(e.player)}`} className={`${T.input} w-36 py-2`}>

@@ -14,7 +14,7 @@ const when = (d: Date | null) => (d ? d.toLocaleDateString("th-TH", { timeZone: 
 export default async function InvitesPage({ searchParams }: { searchParams: Promise<Search> }) {
   const sp = await searchParams;
   const { ev, options } = await workspaceEvent(sp.event);
-  const head = <PageHead eyebrow="CALL-UP & INVITATIONS" title="เรียกตัว / คำเชิญ" desc="ส่งคำเชิญให้นักกีฬา และติดตามการยืนยันสิทธิ์จากหน้า Player Portal" />;
+  const head = <PageHead title="เรียกตัว / คำเชิญ" desc="ส่งคำเชิญให้นักกีฬา และติดตามการยืนยันสิทธิ์จากหน้า Player Portal" />;
   if (!ev)
     return (
       <>
@@ -25,17 +25,19 @@ export default async function InvitesPage({ searchParams }: { searchParams: Prom
 
   const find = (sp.find ?? "").trim();
   const [invites, candidates, sources] = await Promise.all([
-    prisma.talentEntry.findMany({
-      where: { eventId: ev.id, status: { in: ["SELECTED", "CONFIRMED", "DECLINED"] } },
-      include: { player: true },
-      orderBy: [{ selectedAt: "desc" }, { id: "desc" }],
-    }),
+    prisma.talentEntry.findMany({ where: { eventId: ev.id, status: { in: ["SELECTED", "CONFIRMED", "DECLINED"] } }, include: { player: true }, orderBy: [{ selectedAt: "desc" }, { id: "desc" }] }),
     find
       ? prisma.talentPlayer.findMany({
           where: {
             gender: ev.gender,
             entries: { none: { eventId: ev.id } },
-            OR: [{ firstName: { contains: find, mode: "insensitive" } }, { lastName: { contains: find, mode: "insensitive" } }, { code: { contains: find.toUpperCase() } }, { club: { contains: find, mode: "insensitive" } }, { school: { contains: find, mode: "insensitive" } }],
+            OR: [
+              { firstName: { contains: find, mode: "insensitive" } },
+              { lastName: { contains: find, mode: "insensitive" } },
+              { code: { contains: find.toUpperCase() } },
+              { club: { contains: find, mode: "insensitive" } },
+              { school: { contains: find, mode: "insensitive" } },
+            ],
           },
           take: 30,
           orderBy: { code: "asc" },
@@ -57,10 +59,8 @@ export default async function InvitesPage({ searchParams }: { searchParams: Prom
       <EventBar ev={ev} options={options} />
 
       {hidden && (
-        <Callout className="mb-[15px] flex flex-wrap items-center justify-between gap-3">
-          <span>
-            {ev.regMode === "INVITE" ? "อีเวนต์ยังเป็นฉบับร่าง — นักกีฬาจะเห็นคำเชิญเมื่อเปลี่ยนสถานะออกจากเตรียมการ" : "นักกีฬายังไม่เห็นคำเชิญ — คำเชิญและผลจะแสดงในหน้าของนักกีฬาเมื่อเปลี่ยนสถานะเป็น “ประกาศผู้มีสิทธิ์”"}
-          </span>
+        <Callout className="mb-6 flex flex-wrap items-center justify-between gap-3">
+          <span>{ev.regMode === "INVITE" ? "อีเวนต์ยังเป็นฉบับร่าง — นักกีฬาจะเห็นคำเชิญเมื่อเปลี่ยนสถานะออกจากเตรียมการ" : "นักกีฬายังไม่เห็นคำเชิญ — คำเชิญและผลจะแสดงในหน้าของนักกีฬาเมื่อเปลี่ยนสถานะเป็น “ประกาศผู้มีสิทธิ์”"}</span>
           <ResultForm action={setEventStatus} quiet>
             <input type="hidden" name="id" value={ev.id} />
             <input type="hidden" name="status" value={ev.regMode === "INVITE" ? "OPEN" : "ANNOUNCED"} />
@@ -99,7 +99,7 @@ export default async function InvitesPage({ searchParams }: { searchParams: Prom
                   return (
                     <tr key={e.id} className={T.tr}>
                       <td className={T.td}>
-                        <Link href={`/talent-id/manage/players/${e.player.code}`} className={`${T.link} text-[13px]`}>
+                        <Link href={`/talent-id/manage/players/${e.player.code}`} className={`${T.link} text-sm`}>
                           {fullName(e.player)}
                         </Link>
                         <small className="block text-[#9aa2a7]">{e.source === "INVITED" ? "เรียกตัว" : e.source === "WALKIN" ? "ลงทะเบียนหน้างาน" : "สมัครเอง · ได้สิทธิ์"}</small>
@@ -132,9 +132,9 @@ export default async function InvitesPage({ searchParams }: { searchParams: Prom
         )}
       </Card>
 
-      <div className="mt-[15px] grid gap-[15px] lg:grid-cols-2">
+      <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <Card title="เรียกตัวจากฐานข้อมูลนักกีฬา">
-          <p className="-mt-1.5 mb-3 text-[11px] text-[#9aa2a7]">ค้นหานักกีฬา{GENDERS[ev.gender as "M" | "F"]} แล้วติ๊กเลือก → ได้สิทธิ์ทันที นักกีฬายืนยัน/สละสิทธิ์ในหน้าของตัวเอง</p>
+          <p className="-mt-1.5 mb-3 text-xs text-[#9aa2a7]">ค้นหานักกีฬา{GENDERS[ev.gender as "M" | "F"]} แล้วติ๊กเลือก → ได้สิทธิ์ทันที นักกีฬายืนยัน/สละสิทธิ์ในหน้าของตัวเอง</p>
           <form className="flex gap-2">
             <input type="hidden" name="event" value={ev.id} />
             <input name="find" defaultValue={find} placeholder="ชื่อ / Player ID / สโมสร / โรงเรียน" className={T.input} />
@@ -152,7 +152,7 @@ export default async function InvitesPage({ searchParams }: { searchParams: Prom
                           <input type="checkbox" name="player" value={p.id} className={T.check} />
                           <span className="min-w-0 flex-1">
                             <b className="block">{fullName(p)}</b>
-                            <span className="block text-[11px] text-[#9aa2a7]">
+                            <span className="block text-xs text-[#9aa2a7]">
                               {p.code} · เกิด {be(p.birthYear) ?? "—"} · {posLabel(p.position)} · {p.club ?? "—"}
                             </span>
                           </span>
@@ -169,7 +169,7 @@ export default async function InvitesPage({ searchParams }: { searchParams: Prom
           )}
         </Card>
         <Card title="เรียกจากผลคัดเลือก (เข้าแคมป์)">
-          <p className="-mt-1.5 mb-3 text-[11px] text-[#9aa2a7]">ดึงนักกีฬาที่สเกาต์ติดดาว “น่าจับตามอง” หรือได้เกรดตามที่กำหนด จากอีเวนต์ที่เลือก</p>
+          <p className="-mt-1.5 mb-3 text-xs text-[#9aa2a7]">ดึงนักกีฬาที่สเกาต์ติดดาว “น่าจับตามอง” หรือได้เกรดตามที่กำหนด จากอีเวนต์ที่เลือก</p>
           {sources.length ? (
             <ResultForm action={callUpFromEvents} successText="เรียกตัวแล้ว" className="space-y-3">
               <input type="hidden" name="eventId" value={ev.id} />
@@ -177,7 +177,7 @@ export default async function InvitesPage({ searchParams }: { searchParams: Prom
                 {sources.map((s) => (
                   <label key={s.id} className="flex items-center gap-2 text-sm">
                     <input type="checkbox" name="source" value={s.id} className={T.check} /> {s.name}
-                    <span className="text-[11px] text-[#9aa2a7]">
+                    <span className="text-xs text-[#9aa2a7]">
                       {s.code} · {thDate(s.eventDate)}
                     </span>
                   </label>

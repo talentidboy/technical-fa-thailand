@@ -14,13 +14,7 @@ export default async function StaffDossier({ params, searchParams }: { params: P
   const edit = (await searchParams).edit === "1";
   const p = await prisma.talentPlayer.findUnique({
     where: { code },
-    include: {
-      user: { select: { email: true } },
-      entries: {
-        include: { event: true, evaluations: { include: { scout: { select: { email: true } } } } },
-        orderBy: { createdAt: "desc" },
-      },
-    },
+    include: { user: { select: { email: true } }, entries: { include: { event: true, evaluations: { include: { scout: { select: { email: true } } } } }, orderBy: { createdAt: "desc" } } },
   });
   if (!p) notFound();
   return (
@@ -29,7 +23,7 @@ export default async function StaffDossier({ params, searchParams }: { params: P
         <ArrowLeft className="h-4 w-4" /> ฐานข้อมูลนักกีฬา
       </Link>
       <Dossier p={p} entries={p.entries} mode="staff" editHref="?edit=1#edit" />
-      <details id="edit" open={edit} className={`${T.card} mt-[14px] scroll-mt-24 p-[17px]`}>
+      <details id="edit" open={edit} className={`${T.card} mt-[14px] scroll-mt-24 p-5`}>
         <summary className="cursor-pointer text-[15px] font-bold">แก้ไขข้อมูลนักกีฬา</summary>
         <p className="mt-1 text-xs text-[#9aa2a7]">
           {p.user ? `บัญชีนักกีฬา: ${p.user.email}` : "ยังไม่มีบัญชีนักกีฬา (เพิ่มโดยเจ้าหน้าที่)"} · ผู้ปกครอง: {p.guardianName ?? "—"} {p.guardianPhone ?? ""}

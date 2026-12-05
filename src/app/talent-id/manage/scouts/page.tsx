@@ -7,7 +7,10 @@ import { Card, Empty, Field, PageHead, Pill, T } from "@/components/talent-id/Ti
 // สเกาต์: สร้างบัญชี (แยกจากบัญชีเจ้าหน้าที่ · เข้าที่ /talent-id/scout/login) · เลือกอีเวนต์ที่แต่ละคนประเมินได้ · ระงับ/ตั้งรหัสผ่านใหม่
 export default async function ScoutsPage() {
   const [scouts, events] = await Promise.all([
-    prisma.talentScout.findMany({ include: { user: { select: { email: true, isActive: true, lastLoginAt: true } }, events: { select: { eventId: true } }, _count: { select: { events: true } } }, orderBy: { name: "asc" } }),
+    prisma.talentScout.findMany({
+      include: { user: { select: { email: true, isActive: true, lastLoginAt: true } }, events: { select: { eventId: true } }, _count: { select: { events: true } } },
+      orderBy: { name: "asc" },
+    }),
     prisma.talentEvent.findMany({ where: { status: { not: "DONE" } }, orderBy: [{ eventDate: "asc" }, { id: "asc" }], select: { id: true, name: true, code: true, gender: true, eventDate: true } }),
   ]);
   const evaluated = Object.fromEntries((await prisma.talentEvaluation.groupBy({ by: ["scoutId"], _count: true })).map((g) => [g.scoutId, g._count]));
@@ -18,7 +21,7 @@ export default async function ScoutsPage() {
           <label key={e.id} className="flex items-center gap-2 text-sm">
             <input type="checkbox" name="event" value={e.id} defaultChecked={picked.includes(e.id)} className={T.check} />
             <span className="truncate">{e.name}</span>
-            <span className="flex-none text-[11px] text-[#9aa2a7]">
+            <span className="flex-none text-xs text-[#9aa2a7]">
               {GENDERS[e.gender as "M" | "F"]} · {thDate(e.eventDate)}
             </span>
           </label>
@@ -30,12 +33,12 @@ export default async function ScoutsPage() {
 
   return (
     <>
-      <PageHead eyebrow="SCOUT ACCOUNTS" title="บัญชีสเกาต์" desc="บัญชีสเกาต์แยกจากเจ้าหน้าที่ · สเกาต์เห็นและประเมินได้เฉพาะอีเวนต์ที่เลือกให้ · ลิงก์เข้าสู่ระบบ: /talent-id/scout/login" />
-      <div className="grid gap-[15px] xl:grid-cols-[minmax(0,1fr)_24rem]">
+      <PageHead title="บัญชีสเกาต์" desc="บัญชีสเกาต์แยกจากเจ้าหน้าที่ · สเกาต์เห็นและประเมินได้เฉพาะอีเวนต์ที่เลือกให้ · ลิงก์เข้าสู่ระบบ: /talent-id/scout/login" />
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
         <section className="space-y-3">
           {scouts.length ? (
             scouts.map((s) => (
-              <details key={s.id} className={`${T.card} p-[17px]`}>
+              <details key={s.id} className={`${T.card} p-5`}>
                 <summary className="flex cursor-pointer flex-wrap items-center justify-between gap-3">
                   <span className="min-w-0">
                     <span className="block font-bold">{s.name}</span>
@@ -73,7 +76,7 @@ export default async function ScoutsPage() {
                 </ResultForm>
                 <ResultForm action={deleteScout} quiet className="mt-3 border-t border-[#343a3e] pt-3">
                   <input type="hidden" name="id" value={s.id} />
-                  <p className="mb-2 text-[11px] text-[#9aa2a7]">ลบบัญชีแล้วผลประเมินของสเกาต์คนนี้จะถูกลบด้วย — ถ้าต้องการเก็บผลไว้ให้ระงับบัญชีแทน</p>
+                  <p className="mb-2 text-xs text-[#9aa2a7]">ลบบัญชีแล้วผลประเมินของสเกาต์คนนี้จะถูกลบด้วย — ถ้าต้องการเก็บผลไว้ให้ระงับบัญชีแทน</p>
                   <button className={T.btnDanger}>ลบบัญชีสเกาต์</button>
                 </ResultForm>
               </details>
@@ -84,7 +87,7 @@ export default async function ScoutsPage() {
             </Card>
           )}
         </section>
-        <ResultForm action={createScout} resetOnSuccess successText="สร้างบัญชีสเกาต์แล้ว" className={`${T.card} h-fit space-y-3 p-[17px]`}>
+        <ResultForm action={createScout} resetOnSuccess successText="สร้างบัญชีสเกาต์แล้ว" className={`${T.card} h-fit space-y-3 p-5`}>
           <h3 className="text-[15px] font-bold">เพิ่มสเกาต์</h3>
           <Field label="ชื่อ - นามสกุล *">
             <input name="name" required className={T.input} />

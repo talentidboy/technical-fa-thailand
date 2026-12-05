@@ -8,20 +8,20 @@ export const tf = talentFont.className;
 
 export const T = {
   page: "bg-[#0d0f10] text-[#f5f5f1]",
-  card: "rounded-[14px] border border-[#343a3e] bg-[#171a1c]",
+  card: "rounded-xl border border-[#2a2f33] bg-[#151819]",
   card2: "rounded-[10px] border border-[#30363a] bg-[#202427]",
   muted: "text-[#9aa2a7]",
   gold: "text-[#f2c62e]",
   btn: "inline-flex min-h-10 items-center justify-center gap-2 rounded-[9px] bg-[#f2c62e] px-[15px] text-sm font-extrabold text-[#171717] transition-[background-color,transform] hover:bg-[#ffda4e] active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40",
   btn2: "inline-flex min-h-10 items-center justify-center gap-2 rounded-[9px] border border-[#42494e] bg-[#292f33] px-[15px] text-sm font-semibold text-[#edf0ef] transition-colors hover:bg-[#323a3f] active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40",
-  btnGhost: "inline-flex min-h-10 items-center justify-center gap-2 rounded-[9px] border border-[#6b5a1e] bg-transparent px-[15px] text-sm font-semibold text-[#f2c62e] transition-colors hover:bg-[#2b281d]",
+  btnGhost:
+    "inline-flex min-h-10 items-center justify-center gap-2 rounded-[9px] border border-[#6b5a1e] bg-transparent px-[15px] text-sm font-semibold text-[#f2c62e] transition-colors hover:bg-[#2b281d]",
   btnDanger: "inline-flex min-h-10 items-center justify-center gap-2 rounded-[9px] bg-[#47282b] px-[15px] text-sm font-semibold text-[#ffc0c0] transition-colors hover:bg-[#5a3034]",
-  input:
-    "w-full rounded-lg border border-[#3c4449] bg-[#101314] px-[11px] py-2.5 text-sm text-[#f5f5f1] outline-none transition-colors placeholder:text-[#6b7479] focus:border-[#f2c62e]",
-  label: "mb-[5px] block text-[11px] text-[#9aa2a7]",
-  th: "border-b border-[#343a3e] px-2.5 py-3 text-left text-[10px] font-bold text-[#9aa2a7]",
-  td: "border-b border-[#343a3e] px-2.5 py-3 align-middle text-xs",
-  tr: "transition-colors hover:bg-[#1c2023]",
+  input: "w-full rounded-lg border border-[#3c4449] bg-[#101314] px-[11px] py-2.5 text-sm text-[#f5f5f1] outline-none transition-colors placeholder:text-[#6b7479] focus:border-[#f2c62e]",
+  label: "mb-1.5 block text-xs text-[#9aa2a7]",
+  th: "border-b border-[#2a2f33] px-3 py-2.5 text-left text-xs font-medium text-[#8b9499]",
+  td: "border-b border-[#23282b] px-3 py-3 align-middle text-sm",
+  tr: "transition-colors hover:bg-[#1a1d1f]",
   link: "font-bold text-[#f5f5f1] transition-colors hover:text-[#f2c62e]",
   check: "h-4 w-4 accent-[#f2c62e]",
 };
@@ -34,7 +34,7 @@ const TONES: Record<string, string> = {
   slate: "bg-[#292e32] text-[#b9c0c3]",
 };
 export function Pill({ tone = "gold", children, className = "" }: { tone?: string; children: React.ReactNode; className?: string }) {
-  return <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-1 text-[10px] font-semibold ${TONES[tone] ?? TONES.gold} ${className}`}>{children}</span>;
+  return <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium ${TONES[tone] ?? TONES.gold} ${className}`}>{children}</span>;
 }
 export const EventStatusPill = ({ status }: { status: string }) => {
   const s = EVENT_STATUS[status as keyof typeof EVENT_STATUS];
@@ -45,14 +45,14 @@ export const EntryStatusPill = ({ status }: { status: string }) => {
   return <Pill tone={s?.tone ?? "slate"}>{s?.label ?? status}</Pill>;
 };
 
-// หัวหน้า: ป้ายเล็กสีทอง (อังกฤษตัวใหญ่) · หัวข้อ · คำอธิบาย · ปุ่มด้านขวา
-export function PageHead({ eyebrow, title, desc, action }: { eyebrow: string; title: React.ReactNode; desc?: string; action?: React.ReactNode }) {
+// หัวหน้า: (ป้ายเล็ก ถ้ามี) · หัวข้อ · คำอธิบายบรรทัดเดียว · ปุ่มด้านขวา — ฝั่งจัดการไม่ใช้ป้ายอังกฤษ
+export function PageHead({ eyebrow, title, desc, action }: { eyebrow?: string; title: React.ReactNode; desc?: string; action?: React.ReactNode }) {
   return (
-    <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
-        <p className={`text-[10px] font-semibold ${thaiTrack(eyebrow, "tracking-[0.16em]")} text-[#f2c62e]`}>{eyebrow}</p>
-        <h2 className="mt-[3px] text-[25px] font-bold leading-tight">{title}</h2>
-        {desc && <p className="mt-[3px] text-sm text-[#9aa2a7]">{desc}</p>}
+        {eyebrow && <p className={`mb-1 text-[10px] font-semibold ${thaiTrack(eyebrow, "tracking-[0.16em]")} text-[#f2c62e]`}>{eyebrow}</p>}
+        <h2 className="text-2xl font-bold leading-tight">{title}</h2>
+        {desc && <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-[#9aa2a7]">{desc}</p>}
       </div>
       {action && <div className="flex flex-wrap items-center gap-2">{action}</div>}
     </div>
@@ -62,10 +62,10 @@ export function PageHead({ eyebrow, title, desc, action }: { eyebrow: string; ti
 // การ์ดเนื้อหา (หัวข้อ + ปุ่มด้านขวา)
 export function Card({ title, action, children, className = "", id }: { title?: React.ReactNode; action?: React.ReactNode; children: React.ReactNode; className?: string; id?: string }) {
   return (
-    <section id={id} className={`${T.card} p-[17px] ${className}`}>
+    <section id={id} className={`${T.card} p-5 ${className}`}>
       {(title || action) && (
-        <div className="mb-[13px] flex flex-wrap items-center justify-between gap-2.5">
-          {title && <h3 className="text-[15px] font-bold">{title}</h3>}
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2.5">
+          {title && <h3 className="text-base font-semibold">{title}</h3>}
           {action}
         </div>
       )}
@@ -91,13 +91,40 @@ export function Stat({ label, value, note, href }: { label: string; value: React
   );
 }
 
+// ตัวเลขสรุปเรียงในกรอบเดียว แบ่งช่องด้วยเส้นบาง (แทนการ์ดตัวเลขแยกกันหลายใบ) · ช่องที่มีลิงก์กดไปหน้านั้นได้
+export function Figures({ items, className = "" }: { items: { label: string; value: React.ReactNode; sub?: string; href?: string }[]; className?: string }) {
+  const cols = items.length >= 5 ? "lg:grid-cols-5" : items.length === 3 ? "sm:grid-cols-3" : "lg:grid-cols-4";
+  return (
+    <dl className={`grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-[#2a2f33] bg-[#2a2f33] ${cols} ${className}`}>
+      {items.map((f) => {
+        const body = (
+          <>
+            <dt className="text-[13px] text-[#9aa2a7]">{f.label}</dt>
+            <dd className={`${tf} mt-1 text-[28px] font-bold leading-tight`}>{f.value}</dd>
+            {f.sub && <dd className="mt-0.5 text-xs text-[#8b9499]">{f.sub}</dd>}
+          </>
+        );
+        return f.href ? (
+          <Link key={f.label} href={f.href} className="block bg-[#151819] px-5 py-4 transition-colors hover:bg-[#1b1f21]">
+            {body}
+          </Link>
+        ) : (
+          <div key={f.label} className="bg-[#151819] px-5 py-4">
+            {body}
+          </div>
+        );
+      })}
+    </dl>
+  );
+}
+
 export function Empty({ children }: { children: React.ReactNode }) {
-  return <div className="px-4 py-[25px] text-center text-sm text-[#9aa2a7]">{children}</div>;
+  return <div className="px-4 py-8 text-center text-sm text-[#9aa2a7]">{children}</div>;
 }
 
 // กล่องหมายเหตุสีทอง
 export function Callout({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return <div className={`rounded-[10px] border border-[#5d4c1e] bg-[#2b281d] p-[13px] text-xs leading-relaxed text-[#e8dcae] ${className}`}>{children}</div>;
+  return <div className={`rounded-lg border border-[#4a3f1f] bg-[#1f1d16] px-4 py-3 text-sm leading-relaxed text-[#e8dcae] ${className}`}>{children}</div>;
 }
 
 export function Field({ label, children, className = "" }: { label: string; children: React.ReactNode; className?: string }) {
@@ -112,16 +139,16 @@ export function Field({ label, children, className = "" }: { label: string; chil
 // ปุ่มกรอง/แท็บแบบลิงก์ (ต้นแบบ .tabs)
 export function FilterTabs({ items }: { items: { href: string; label: string; active: boolean; count?: number }[] }) {
   return (
-    <nav aria-label="ตัวกรอง" className="mb-[15px] flex flex-wrap gap-1.5">
+    <nav aria-label="ตัวกรอง" className="mb-5 flex flex-wrap gap-x-6 border-b border-[#2a2f33]">
       {items.map((t) => (
         <Link
           key={t.href}
           href={t.href}
           aria-current={t.active ? "page" : undefined}
-          className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs transition-colors ${t.active ? "border-[#74601e] bg-[#3a321a] text-[#f2c62e]" : "border-[#343a3e] bg-[#1a1e20] text-[#b7bec1] hover:text-[#f5f5f1]"}`}
+          className={`-mb-px inline-flex min-h-11 items-center gap-1.5 border-b-2 text-sm transition-colors ${t.active ? "border-[#f2c62e] font-semibold text-[#f5f5f1]" : "border-transparent text-[#9aa2a7] hover:text-[#f5f5f1]"}`}
         >
           {t.label}
-          {t.count != null && <span className="rounded-full bg-black/30 px-1.5 text-[10px]">{t.count}</span>}
+          {t.count != null && <span className="text-xs text-[#8b9499]">{t.count}</span>}
         </Link>
       ))}
     </nav>

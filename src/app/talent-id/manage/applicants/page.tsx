@@ -14,7 +14,7 @@ type Search = { event?: string; q?: string; status?: string };
 export default async function ApplicantsPage({ searchParams }: { searchParams: Promise<Search> }) {
   const sp = await searchParams;
   const { ev, options } = await workspaceEvent(sp.event);
-  const head = <PageHead eyebrow="APPLICATIONS" title="ผู้สมัครอีเวนต์" desc="ตรวจรายชื่อ กรองตามรุ่น ตำแหน่ง และสถานะก่อนประกาศสิทธิ์" />;
+  const head = <PageHead title="ผู้สมัครอีเวนต์" desc="ตรวจรายชื่อ กรองตามรุ่น ตำแหน่ง และสถานะก่อนประกาศสิทธิ์" />;
   if (!ev)
     return (
       <>
@@ -29,7 +29,19 @@ export default async function ApplicantsPage({ searchParams }: { searchParams: P
     where: {
       eventId: ev.id,
       ...(status ? { status } : {}),
-      ...(q ? { player: { OR: [{ firstName: { contains: q, mode: "insensitive" } }, { lastName: { contains: q, mode: "insensitive" } }, { code: { contains: q.toUpperCase() } }, { club: { contains: q, mode: "insensitive" } }, { school: { contains: q, mode: "insensitive" } }] } } : {}),
+      ...(q
+        ? {
+            player: {
+              OR: [
+                { firstName: { contains: q, mode: "insensitive" } },
+                { lastName: { contains: q, mode: "insensitive" } },
+                { code: { contains: q.toUpperCase() } },
+                { club: { contains: q, mode: "insensitive" } },
+                { school: { contains: q, mode: "insensitive" } },
+              ],
+            },
+          }
+        : {}),
     },
     include: { player: true },
     orderBy: [{ status: "asc" }, { createdAt: "asc" }],
@@ -40,49 +52,51 @@ export default async function ApplicantsPage({ searchParams }: { searchParams: P
       {head}
       <EventBar ev={ev} options={options} />
       <StatusBar ev={ev} />
-      <Card className="mt-[15px]">
-        <form className="flex flex-wrap items-end gap-2.5">
-          <input type="hidden" name="event" value={ev.id} />
-          <Field label="ค้นหาชื่อ / Player ID / สโมสร" className="min-w-[min(100%,13rem)] flex-[2]">
-            <input name="q" defaultValue={q} placeholder="ค้นหา..." className={T.input} />
-          </Field>
-          <Field label="สถานะ" className="min-w-[10rem] flex-1">
-            <select name="status" defaultValue={status ?? ""} className={T.input}>
-              <option value="">ทั้งหมด</option>
-              {Object.entries(ENTRY_STATUS).map(([k, v]) => (
-                <option key={k} value={k}>
-                  {v.label}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <button className={T.btn2}>กรอง</button>
-        </form>
+      <form className="mt-6 flex flex-wrap items-end gap-3">
+        <input type="hidden" name="event" value={ev.id} />
+        <Field label="ค้นหาชื่อ / Player ID / สโมสร" className="min-w-[min(100%,13rem)] flex-[2]">
+          <input name="q" defaultValue={q} placeholder="ค้นหา..." className={T.input} />
+        </Field>
+        <Field label="สถานะ" className="min-w-[10rem] flex-1">
+          <select name="status" defaultValue={status ?? ""} className={T.input}>
+            <option value="">ทั้งหมด</option>
+            {Object.entries(ENTRY_STATUS).map(([k, v]) => (
+              <option key={k} value={k}>
+                {v.label}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <button className={T.btn2}>กรอง</button>
+      </form>
 
-        <ResultForm action={updateEntries} successText="อัปเดตรายชื่อแล้ว" className="mt-[15px]">
+      <Card className="mt-4">
+        {/* ติ๊กรายชื่อแล้วกดปุ่ม: ปุ่มหลักคือให้สิทธิ์ · ปุ่มอื่นเปลี่ยนสถานะเป็นแบบนั้น · ลบอยู่ท้ายสุด */}
+        <ResultForm action={updateEntries} successText="อัปเดตรายชื่อแล้ว">
           <input type="hidden" name="eventId" value={ev.id} />
-          <div className="mb-[15px] flex flex-wrap items-center justify-between gap-2.5">
-            <span className="text-sm text-[#9aa2a7]">{entries.length} รายชื่อ</span>
-            <div className="flex flex-wrap items-center gap-1.5">
-              <button name="action" value="SELECT" className={T.btn}>
-                ให้สิทธิ์ผู้ที่เลือก
-              </button>
-              <button name="action" value="CONFIRM" className={`${T.btn2} px-3 text-xs`}>
+          <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-3">
+            <span className="text-sm font-semibold">{entries.length} รายชื่อ</span>
+            <button name="action" value="SELECT" className={T.btn}>
+              ให้สิทธิ์ผู้ที่เลือก
+            </button>
+            <span className="flex flex-wrap items-center gap-1.5">
+              <span className="mr-1 text-sm text-[#8b9499]">หรือเปลี่ยนเป็น</span>
+              <button name="action" value="CONFIRM" className={T.btn2}>
                 ยืนยันแล้ว
               </button>
-              <button name="action" value="DECLINE" className={`${T.btn2} px-3 text-xs`}>
+              <button name="action" value="DECLINE" className={T.btn2}>
                 สละสิทธิ์
               </button>
-              <button name="action" value="REJECT" className={`${T.btn2} px-3 text-xs`}>
+              <button name="action" value="REJECT" className={T.btn2}>
                 ไม่ผ่าน
               </button>
-              <button name="action" value="RESET" className={`${T.btn2} px-3 text-xs`}>
+              <button name="action" value="RESET" className={T.btn2}>
                 กลับเป็นสมัครแล้ว
               </button>
-              <button name="action" value="REMOVE" className={`${T.btnDanger} px-3 text-xs`}>
-                ลบออกจากอีเวนต์
-              </button>
-            </div>
+            </span>
+            <button name="action" value="REMOVE" className="ml-auto inline-flex min-h-10 items-center px-2 text-sm text-[#ff9b9b] underline-offset-4 hover:underline">
+              ลบออกจากอีเวนต์
+            </button>
           </div>
           {entries.length ? (
             <div className="overflow-x-auto">
@@ -108,7 +122,7 @@ export default async function ApplicantsPage({ searchParams }: { searchParams: P
                         <input type="checkbox" name="entry" value={e.id} aria-label={`เลือก ${fullName(e.player)}`} className={T.check} />
                       </td>
                       <td className={T.td}>
-                        <Link href={`/talent-id/manage/players/${e.player.code}`} className={`${T.link} text-[13px]`}>
+                        <Link href={`/talent-id/manage/players/${e.player.code}`} className={`${T.link} text-sm`}>
                           {fullName(e.player)}
                         </Link>
                       </td>
@@ -126,9 +140,7 @@ export default async function ApplicantsPage({ searchParams }: { searchParams: P
               </table>
             </div>
           ) : (
-            <Empty>
-              {ev.regMode === "APPLY" && ev.status === "DRAFT" ? "อีเวนต์ยังเป็นฉบับร่าง — กด “เปิดรับสมัคร” ในแถบสถานะด้านบน หรือเรียกตัวนักกีฬาในหน้าเรียกตัว / คำเชิญ" : "ยังไม่มีผู้สมัครในอีเวนต์นี้"}
-            </Empty>
+            <Empty>{ev.regMode === "APPLY" && ev.status === "DRAFT" ? "อีเวนต์ยังเป็นฉบับร่าง — กด “เปิดรับสมัคร” ในแถบสถานะด้านบน หรือเรียกตัวนักกีฬาในหน้าเรียกตัว / คำเชิญ" : "ยังไม่มีผู้สมัครในอีเวนต์นี้"}</Empty>
           )}
         </ResultForm>
       </Card>
