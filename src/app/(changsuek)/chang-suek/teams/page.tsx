@@ -1,17 +1,19 @@
-import { CrestMark, PitchLines } from "@/components/changsuek/CsTeamArt";
+import { CsLineup } from "@/components/changsuek/CsLineup";
+import { PitchLines } from "@/components/changsuek/CsTeamArt";
 import { CsTeamCard } from "@/components/changsuek/CsTeamCard";
 import { CsTeamsFilter } from "@/components/changsuek/CsTeamsFilter";
 import { CsShell, h } from "@/components/changsuek/CsUi";
 import { CS_TEAMS, CS_UPDATED } from "@/lib/changsuek";
-import { CS_CATS, csCat } from "@/lib/changsuek-media";
+import { CS_CATS, csCat, lineupOf } from "@/lib/changsuek-media";
 import { faMeta } from "@/lib/fa-home";
 
 export const metadata = faMeta({ title: "เลือกทีมชาติ — ช้างศึก", description: "เลือกดูทีมชาติไทยทุกชุด ฟุตบอลชาย ฟุตบอลหญิง ฟุตซอล และฟุตบอลชายหาด: รายชื่อนักเตะ ทีมงาน โปรแกรมและผลการแข่งขัน", path: "/chang-suek/teams", image: "/changsuek/crest.webp" });
 export const revalidate = 3600;
 
-// หน้าเลือกทีม (เมนู "ทีมชาติ"): หัวหน้ากราฟิกสนาม · เลือกประเภท · การ์ดทีมทุกชุด (ไม่มีโมชันตกแต่ง)
+// หน้าเลือกทีม (เมนู "ทีมชาติ"): บนสุดแถวนักเตะชุดใหญ่ (ภาพไดคัด) บนกราฟิกสนาม · เลือกประเภท · การ์ดทีมทุกชุด (ไม่มีโมชันตกแต่ง)
 export default function TeamsPage() {
   const today = new Date().toISOString().slice(0, 10);
+  const lineup = lineupOf(CS_TEAMS.find((t) => t.key === "men")!);
   const items = CS_TEAMS.map((t) => ({ key: t.slug, cat: csCat(t), senior: t.key === "men" || t.key === "women", node: <CsTeamCard t={t} today={today} /> }));
   return (
     <CsShell>
@@ -21,14 +23,19 @@ export default function TeamsPage() {
           <PitchLines className="absolute inset-x-0 bottom-0 h-[85%] w-full text-white/[0.13] [transform:perspective(900px)_rotateX(52deg)_scale(1.25)]" />
         </div>
 
-        <header className="mx-auto max-w-7xl px-4 pt-24 text-center sm:px-6">
-          <CrestMark className="mx-auto w-24" />
-          <p className={`${h} mt-3 text-sm font-semibold uppercase tracking-[0.3em] text-[#CDBB7E]`}>Select your team</p>
-          <h1 className={`${h} mt-2 text-4xl font-semibold leading-snug sm:text-5xl`}>เลือกทีมชาติ</h1>
-          <p className="mx-auto mt-2 max-w-xl text-white/65">ทีมชาติไทยทั้งหมด {CS_TEAMS.length} ชุด — เลือกประเภท แล้วแตะการ์ดของทีมที่ต้องการ</p>
+        {lineup.length >= 5 && (
+          <div className="mx-auto max-w-7xl px-4 pt-24 sm:px-6 sm:pt-28">
+            <CsLineup players={lineup} href="/chang-suek/men" priority />
+          </div>
+        )}
+
+        <header className={`mx-auto max-w-7xl px-4 text-center sm:px-6 ${lineup.length >= 5 ? "pt-4" : "pt-28"}`}>
+          <p className={`${h} text-sm font-semibold uppercase tracking-[0.3em] text-[#CDBB7E]`}>Select your team</p>
+          <h1 className={`${h} mt-3 text-4xl font-semibold leading-snug sm:text-6xl`}>เลือกทีมชาติ</h1>
+          <p className="mx-auto mt-3 max-w-xl leading-relaxed text-white/65">ทีมชาติไทยทั้งหมด {CS_TEAMS.length} ชุด — เลือกประเภท แล้วแตะการ์ดของทีมที่ต้องการ</p>
         </header>
 
-        <div className="mx-auto max-w-7xl px-4 pt-7 sm:px-6">
+        <div className="mx-auto max-w-7xl px-4 pt-10 sm:px-6">
           <CsTeamsFilter cats={CS_CATS.map((c) => ({ key: c.key, label: c.label }))} items={items} />
         </div>
       </div>

@@ -9,7 +9,7 @@ import { CrestMark, PitchLines } from "@/components/changsuek/CsTeamArt";
 import { CREST, Crumbs, CsShell, CsTitle, FixtureRow, MatchCard, POS_LABEL, PlayerCard, StaffCard, csNewsHref, formOf, h, headCoach, nextOf, resultsOf } from "@/components/changsuek/CsUi";
 import fx from "@/components/changsuek/cs.module.css";
 import { CS_TEAMS, CS_UPDATED, csTeam } from "@/lib/changsuek";
-import { csBadge, csCat, csTeamPhoto, lineupOf } from "@/lib/changsuek-media";
+import { csBadge, csCat, csTeamPhoto, csTitle, lineupOf } from "@/lib/changsuek-media";
 import { FA_ARTICLES } from "@/lib/fa-articles";
 import { faMeta, faNewsDate } from "@/lib/fa-home";
 
@@ -34,7 +34,9 @@ const HERO_BG = {
   beach: "bg-[radial-gradient(110%_80%_at_75%_0%,#73491f_0%,#050E1A_70%)]",
 } as const;
 
-// หน้าทีมชาติแต่ละชุด — หัวหน้ากราฟิกสนาม + ป้ายชุดตัวโต + ภาพทีม (หรือตราช้างศึก) · ไม่มีโมชันตกแต่ง · แถวนักเตะตัวใหญ่ (ชุดที่มีภาพไดคัด) · นัดถัดไป/ผลล่าสุด · ตัวเลขนับขึ้น · นักเตะกรองตามตำแหน่ง · ทีมงาน · โปรแกรม/ผล (แท็บ) · ประวัติการเรียกตัว · ทำเนียบโค้ช · ข่าว
+// หน้าทีมชาติแต่ละชุด — ไม่มีโมชันตกแต่ง
+// ส่วนบน: ชุดที่มีภาพไดคัด = แถวนักเตะตัวใหญ่หลังป้ายชุดตัวโต (ภาพทีมย้ายไปคู่กับตัวเลขสรุป) · ชุดอื่น = ป้ายชุดตัวโต + ภาพทีม (หรือตราช้างศึก)
+// · นัดถัดไป/ผลล่าสุด · ตัวเลขนับขึ้น · นักเตะกรองตามตำแหน่ง · ทีมงาน · โปรแกรม/ผล (แท็บ) · ประวัติการเรียกตัว · ทำเนียบโค้ช · ข่าว
 export default async function TeamPage({ params }: { params: Promise<{ team: string }> }) {
   const t = csTeam((await params).team);
   if (!t) notFound();
@@ -57,6 +59,7 @@ export default async function TeamPage({ params }: { params: Promise<{ team: str
   const badge = csBadge(t);
   const photo = csTeamPhoto(t);
   const lineup = lineupOf(t);
+  const poster = lineup.length >= 5;
   const line1 = cat === "women" || t.key === "wfutsal" ? "ทีมชาติไทย · หญิง" : "ทีมชาติไทย";
   const stats = [
     { k: "นักเตะชุดล่าสุด", v: t.players.length, show: t.players.length > 0 },
@@ -68,82 +71,96 @@ export default async function TeamPage({ params }: { params: Promise<{ team: str
     .filter((s) => s.show)
     .slice(0, 4);
 
+  // โค้ช · ฟอร์ม · ปุ่มไปรายชื่อ (ใช้ทั้งสองแบบของส่วนบน)
+  const meta = (
+    <>
+      {coach && (
+        <span className="flex items-center gap-3 rounded-full bg-white/[0.07] py-1.5 pl-1.5 pr-5 ring-1 ring-white/10">
+          <span className="relative h-11 w-11 overflow-hidden rounded-full bg-[#12294A]">
+            {coach.photo ? <Image src={coach.photo.src} alt={coach.name} fill sizes="44px" className="object-cover object-top" /> : <Image src={CREST} alt="" width={30} height={40} className="absolute left-1/2 top-1/2 w-6 -translate-x-1/2 -translate-y-1/2 opacity-60" />}
+          </span>
+          <span>
+            <span className="block text-[11px] text-white/55">หัวหน้าผู้ฝึกสอน</span>
+            <span className="block text-sm font-semibold">{coach.name}</span>
+          </span>
+        </span>
+      )}
+      {form.length > 0 && (
+        <span className="flex min-h-14 items-center gap-3 rounded-full bg-white/[0.07] py-1.5 pl-4 pr-1.5 ring-1 ring-white/10">
+          <span className="text-[11px] text-white/55">ฟอร์ม</span>
+          <FormGuide results={form} />
+        </span>
+      )}
+      {t.players.length > 0 && (
+        <a href="#squad" className="inline-flex min-h-14 items-center gap-2 rounded-full bg-[#D21F3C] px-7 text-sm font-semibold transition-colors hover:bg-[#B5172F]">
+          ดูรายชื่อนักเตะ <ArrowDown className="h-4 w-4" />
+        </a>
+      )}
+    </>
+  );
+
   return (
     <CsShell>
-      {/* ===== ส่วนบน: กราฟิกสนาม + ป้ายชุดตัวโต + ภาพทีม ===== */}
+      {/* ===== ส่วนบน ===== */}
       <section className="relative isolate overflow-hidden">
         <div aria-hidden className={`absolute inset-0 -z-10 ${HERO_BG[cat]} [mask-image:linear-gradient(to_bottom,black_70%,transparent)]`}>
           <PitchLines kind={cat} className="absolute inset-x-0 bottom-0 h-[80%] w-full text-white/[0.12] [transform:perspective(900px)_rotateX(50deg)_scale(1.3)]" />
         </div>
-        <div className="mx-auto max-w-7xl px-4 pb-14 pt-28 sm:px-6 sm:pb-20">
+        <div className="mx-auto max-w-7xl px-4 pt-28 sm:px-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <Crumbs items={[{ href: "/chang-suek", label: "ช้างศึก" }, { href: "/chang-suek/teams", label: "ทีมชาติ" }, { label: t.short }]} />
-            <Link href={`/chang-suek/teams#${cat}`} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white/10 px-5 text-sm font-semibold ring-1 ring-white/20 backdrop-blur-md transition-colors hover:bg-white hover:text-[#050E1A]">
+            <Link href={`/chang-suek/teams#${cat}`} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white/10 px-5 text-sm font-semibold ring-1 ring-white/20 transition-colors hover:bg-white hover:text-[#050E1A]">
               <Repeat2 className="h-4 w-4" /> เปลี่ยนทีม
             </Link>
           </div>
-          <div className="mt-12 grid gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,34rem)] lg:items-center">
-            <div>
-              <p className="flex items-center gap-3 text-sm font-semibold text-[#CDBB7E]">
-                <span aria-hidden className="h-1.5 w-10 -skew-x-[24deg] bg-[#D21F3C]" />
-                ช้างศึก · {t.group}
-              </p>
-              <h1 className={`${h} mt-6 font-semibold uppercase`}>
-                <span className="block text-2xl leading-relaxed text-white/90 sm:text-4xl">{line1}</span>
-                <span className="mt-3 block text-6xl leading-[1.05] sm:text-8xl lg:text-[6.5rem]">
-                  <span className="bg-[linear-gradient(100deg,#b79f5a,#f4e7b5_35%,#cdbb7e_65%,#f4e7b5)] bg-clip-text text-transparent">{badge}</span>
-                </span>
-              </h1>
-              {t.squadNote && (
-                <p className="mt-6 max-w-xl leading-relaxed text-white/70">
-                  ชุดล่าสุด: {t.squadNote}
+
+          {poster ? (
+            /* แบบโปสเตอร์: ชื่อทีม · นักเตะตัวใหญ่หลังป้ายชุด · โค้ช/ฟอร์ม/ปุ่ม เรียงกลาง */
+            <div className="pb-16 sm:pb-24">
+              <div className="mt-8 text-center">
+                <p className="flex items-center justify-center gap-3 text-sm font-semibold text-[#CDBB7E]">
+                  <span aria-hidden className="h-1.5 w-8 -skew-x-[24deg] bg-[#D21F3C]" />
+                  ช้างศึก · {t.group}
+                  <span aria-hidden className="h-1.5 w-8 -skew-x-[24deg] bg-[#D21F3C]" />
                 </p>
-              )}
-              <div className="mt-8 flex flex-wrap items-center gap-3">
-                {coach && (
-                  <span className="flex items-center gap-3 rounded-full bg-white/[0.07] py-1.5 pl-1.5 pr-5 ring-1 ring-white/10 backdrop-blur-md">
-                    <span className="relative h-11 w-11 overflow-hidden rounded-full bg-[#12294A]">
-                      {coach.photo ? <Image src={coach.photo.src} alt={coach.name} fill sizes="44px" className="object-cover object-top" /> : <Image src={CREST} alt="" width={30} height={40} className="absolute left-1/2 top-1/2 w-6 -translate-x-1/2 -translate-y-1/2 opacity-60" />}
-                    </span>
-                    <span>
-                      <span className="block text-[11px] text-white/55">หัวหน้าผู้ฝึกสอน</span>
-                      <span className="block text-sm font-semibold">{coach.name}</span>
-                    </span>
-                  </span>
-                )}
-                {form.length > 0 && (
-                  <span className="flex items-center gap-3 rounded-full bg-white/[0.07] py-1.5 pl-4 pr-1.5 ring-1 ring-white/10">
-                    <span className="text-[11px] text-white/55">ฟอร์ม</span>
-                    <FormGuide results={form} />
-                  </span>
-                )}
+                <h1 className={`${h} mt-4 text-4xl font-semibold leading-snug sm:text-6xl`}>{csTitle(t)}</h1>
+                {t.squadNote && <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-white/60 sm:text-base">ชุดล่าสุด: {t.squadNote}</p>}
               </div>
-              {t.players.length > 0 && (
-                <a href="#squad" className="mt-8 inline-flex min-h-12 items-center gap-2 rounded-full bg-[#D21F3C] px-7 text-sm font-semibold transition-colors hover:bg-[#B5172F]">
-                  ดูรายชื่อนักเตะ <ArrowDown className="h-4 w-4" />
-                </a>
+              <div className="mt-6 sm:mt-8">
+                <CsLineup players={lineup} href="#squad" word={badge} priority />
+              </div>
+              <div className="flex flex-wrap items-center justify-center gap-3">{meta}</div>
+            </div>
+          ) : (
+            <div className="grid gap-14 pb-14 pt-12 sm:pb-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,34rem)] lg:items-center">
+              <div>
+                <p className="flex items-center gap-3 text-sm font-semibold text-[#CDBB7E]">
+                  <span aria-hidden className="h-1.5 w-10 -skew-x-[24deg] bg-[#D21F3C]" />
+                  ช้างศึก · {t.group}
+                </p>
+                <h1 className={`${h} mt-6 font-semibold uppercase`}>
+                  <span className="block text-2xl leading-relaxed text-white/90 sm:text-4xl">{line1}</span>
+                  <span className="mt-3 block text-6xl leading-[1.05] sm:text-8xl lg:text-[6.5rem]">
+                    <span className="bg-[linear-gradient(100deg,#b79f5a,#f4e7b5_35%,#cdbb7e_65%,#f4e7b5)] bg-clip-text text-transparent">{badge}</span>
+                  </span>
+                </h1>
+                {t.squadNote && <p className="mt-6 max-w-xl leading-relaxed text-white/70">ชุดล่าสุด: {t.squadNote}</p>}
+                <div className="mt-8 flex flex-wrap items-center gap-3">{meta}</div>
+              </div>
+              {photo ? (
+                <div className="relative pb-3 pr-3 sm:pb-4 sm:pr-4">
+                  <span aria-hidden className="absolute inset-0 left-6 top-6 rounded-[2rem] bg-[#D21F3C]" />
+                  <div className="relative aspect-4/3 overflow-hidden rounded-[2rem] ring-1 ring-white/15">
+                    <Image src={photo} alt={`ภาพ${t.name}`} fill priority sizes="(min-width: 1024px) 34rem, 100vw" className="object-cover object-[50%_25%]" />
+                  </div>
+                </div>
+              ) : (
+                <CrestMark className="mx-auto w-full max-w-[18rem] sm:max-w-[26rem]" />
               )}
             </div>
-            {photo ? (
-              <div className="relative">
-                <span aria-hidden className="absolute inset-0 translate-x-3 translate-y-3 -rotate-2 rounded-[2rem] bg-[#D21F3C] sm:translate-x-5 sm:translate-y-5" />
-                <span aria-hidden className="absolute inset-0 -translate-x-3 -translate-y-3 rotate-1 rounded-[2rem] border border-[#CDBB7E]/50 sm:-translate-x-5 sm:-translate-y-5" />
-                <div className="relative aspect-4/3 overflow-hidden rounded-[2rem] ring-1 ring-white/20">
-                  <Image src={photo} alt={`ภาพ${t.name}`} fill priority sizes="(min-width: 1024px) 34rem, 100vw" className="object-cover object-[50%_25%]" />
-                </div>
-              </div>
-            ) : (
-              <CrestMark className="mx-auto w-full max-w-[18rem] sm:max-w-[26rem]" />
-            )}
-          </div>
+          )}
         </div>
       </section>
-
-      {lineup.length >= 5 && (
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <CsLineup players={lineup} href={`/chang-suek/${t.slug}#squad`} />
-        </div>
-      )}
 
       <div className="mx-auto max-w-7xl space-y-24 px-4 pt-14 sm:space-y-32 sm:px-6 sm:pt-16">
         {/* ===== นัดถัดไป / ผลล่าสุด ===== */}
@@ -158,17 +175,19 @@ export default async function TeamPage({ params }: { params: Promise<{ team: str
           </div>
         )}
 
-        {/* ===== ตัวเลขสรุป ===== */}
-        {stats.length > 0 && (
-          <dl className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-4">
-            {stats.map((s) => (
-              <div key={s.k} className="flex flex-col-reverse">
-                <dt className="mt-3 text-sm text-white/55">{s.k}</dt>
-                <dd className={`${h} text-6xl font-semibold leading-none sm:text-7xl ${s.c ?? ""}`}>{s.v != null ? <CountUp to={s.v} /> : s.d}</dd>
-                <span aria-hidden className="mb-5 h-1 bg-linear-to-r from-[#D21F3C] to-transparent" />
+        {/* ===== ตัวเลขสรุป (แบบโปสเตอร์: คู่กับภาพทีม) ===== */}
+        {poster && photo ? (
+          <div className="grid gap-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-center lg:gap-16">
+            <figure>
+              <div className="relative aspect-16/10 overflow-hidden rounded-[1.75rem] ring-1 ring-white/10">
+                <Image src={photo} alt={`ภาพ${t.name}`} fill sizes="(min-width: 1024px) 44rem, 100vw" className="object-cover object-[50%_25%]" />
               </div>
-            ))}
-          </dl>
+              <figcaption className="mt-3 text-xs text-white/45">ภาพจากข่าวทางการของสมาคมฯ</figcaption>
+            </figure>
+            {stats.length > 0 && <StatList stats={stats} cols="grid-cols-2" />}
+          </div>
+        ) : (
+          stats.length > 0 && <StatList stats={stats} cols="grid-cols-2 sm:grid-cols-4" />
         )}
 
         {/* ===== นักเตะ ===== */}
@@ -335,5 +354,19 @@ export default async function TeamPage({ params }: { params: Promise<{ team: str
         </p>
       </div>
     </CsShell>
+  );
+}
+
+function StatList({ stats, cols }: { stats: { k: string; v: number | null; c?: string; d?: string }[]; cols: string }) {
+  return (
+    <dl className={`grid gap-x-6 gap-y-10 ${cols}`}>
+      {stats.map((s) => (
+        <div key={s.k} className="flex flex-col-reverse">
+          <dt className="mt-3 text-sm text-white/55">{s.k}</dt>
+          <dd className={`${h} text-6xl font-semibold leading-none sm:text-7xl ${s.c ?? ""}`}>{s.v != null ? <CountUp to={s.v} /> : s.d}</dd>
+          <span aria-hidden className="mb-5 h-1 bg-linear-to-r from-[#D21F3C] to-transparent" />
+        </div>
+      ))}
+    </dl>
   );
 }
