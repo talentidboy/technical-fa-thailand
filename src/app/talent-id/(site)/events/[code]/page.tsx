@@ -6,7 +6,7 @@ import { getPlayerUser } from "@/lib/talent-id/data";
 import { applyToEvent } from "@/app/talent-id/account-actions";
 import { ResultForm } from "@/components/ui/ResultForm";
 import { ACTIVE_ENTRY, GENDERS, be, bibText, kindLabel, fullName, playerStatus, resultVisible, sessionLabel, thDate } from "@/lib/talent-id/constants";
-import { EntryStatusPill, EventStatusPill, Pill, T, tf } from "@/components/talent-id/TidUi";
+import { EntryStatusPill, EventStatusPill, T, tf } from "@/components/talent-id/TidUi";
 
 export const dynamic = "force-dynamic";
 
@@ -27,7 +27,8 @@ export default async function EventPage({ params }: { params: Promise<{ code: st
       })
     : [];
   const canApply = ev.status === "OPEN" && ev.regMode === "APPLY" && (!ev.regCloseAt || ev.regCloseAt > new Date());
-  const eligible = me?.player && me.player.gender === ev.gender && (!ev.birthYearFrom || (me.player.birthYear ?? 0) >= ev.birthYearFrom) && (!ev.birthYearTo || (me.player.birthYear ?? 9999) <= ev.birthYearTo);
+  const eligible =
+    me?.player && me.player.gender === ev.gender && (!ev.birthYearFrom || (me.player.birthYear ?? 0) >= ev.birthYearFrom) && (!ev.birthYearTo || (me.player.birthYear ?? 9999) <= ev.birthYearTo);
   const teams = [...new Set(listed.map((e) => e.team))];
   const facts = [
     ["วันคัดเลือก", thDate(ev.eventDate, { weekday: "long", day: "numeric", month: "long", year: "numeric" })],
@@ -38,36 +39,33 @@ export default async function EventPage({ params }: { params: Promise<{ code: st
   ];
 
   return (
-    <div className="mx-auto max-w-6xl space-y-[15px] px-4 py-7 sm:px-6">
-      <Link href="/talent-id" className="inline-flex items-center gap-1.5 text-xs text-[#9aa2a7] hover:text-[#f2c62e]">
+    <div className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6">
+      <Link href="/talent-id" className="inline-flex min-h-10 items-center gap-1.5 text-sm text-[#9aa2a7] hover:text-[#f5f5f1]">
         <ArrowLeft className="h-4 w-4" /> อีเวนต์ทั้งหมด
       </Link>
 
-      <section className="overflow-hidden rounded-[18px] border border-[#51451e] bg-[#171a1c]">
-        <div className="flex flex-wrap items-center gap-4 p-5 sm:p-6" style={{ background: "radial-gradient(circle at 82% 25%, rgba(242,198,46,.18), transparent 30%), linear-gradient(115deg, #25251f, #171a1c 62%, #111315)" }}>
-          <span className={`${tf} text-4xl font-bold text-[#f2c62e]`}>{ev.ageGroup}</span>
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap gap-1.5">
-              <Pill tone={ev.gender === "F" ? "red" : "blue"}>{GENDERS[ev.gender as "M" | "F"]}</Pill>
-              <Pill tone="slate">{kindLabel(ev.kind)}</Pill>
-              <EventStatusPill status={ev.status} />
-            </div>
-            <h1 className="mt-1.5 text-2xl font-bold leading-tight sm:text-3xl">{ev.name}</h1>
-          </div>
+      <section>
+        <div className="flex flex-wrap items-center gap-2 text-sm text-[#9aa2a7]">
+          <b className="text-[#f5f5f1]">
+            {GENDERS[ev.gender as "M" | "F"]} {ev.ageGroup}
+          </b>
+          · {kindLabel(ev.kind)}
+          <EventStatusPill status={ev.status} />
         </div>
-        <dl className="grid gap-2 border-t border-[#343a3e] p-3 sm:grid-cols-2 lg:grid-cols-4">
+        <h1 className="mt-2 text-2xl font-bold leading-tight sm:text-3xl">{ev.name}</h1>
+        <dl className="mt-5 grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-[#2a2f33] bg-[#2a2f33] sm:grid-cols-2 lg:grid-cols-4">
           {facts.map(([k, v]) => (
-            <div key={k} className="rounded-[10px] border border-[#30363a] bg-[#202427] p-[11px]">
-              <dt className="text-[10px] text-[#90999d]">{k}</dt>
-              <dd className="text-[13px] font-bold">{v}</dd>
+            <div key={k} className="bg-[#151819] px-4 py-3">
+              <dt className="text-xs text-[#9aa2a7]">{k}</dt>
+              <dd className="mt-0.5 text-sm font-semibold">{v}</dd>
             </div>
           ))}
         </dl>
-        {ev.description && <p className="whitespace-pre-line border-t border-[#343a3e] px-5 py-4 text-sm leading-relaxed text-[#c2c7c8]">{ev.description}</p>}
+        {ev.description && <p className="mt-5 max-w-3xl whitespace-pre-line leading-relaxed text-[#c2c7c8]">{ev.description}</p>}
       </section>
 
       {/* สมัคร / สถานะของฉัน */}
-      <section className="rounded-[14px] border border-[#5b4b1e] p-5" style={{ background: "linear-gradient(110deg, #2c281a, #191d1f 65%)" }}>
+      <section className="rounded-xl border border-[#4a3f1f] bg-[#17160f] p-5">
         {mine ? (
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -95,7 +93,7 @@ export default async function EventPage({ params }: { params: Promise<{ code: st
                 <p className="font-bold">
                   สมัครด้วย Player ID <span className={tf}>{me.player?.code}</span>
                 </p>
-                <button className={`${T.btn} min-h-11 px-6`}>สมัครเข้าร่วม</button>
+                <button className={`${T.btn} min-h-12 w-full px-6 sm:w-auto`}>สมัครเข้าร่วม</button>
               </ResultForm>
             ) : (
               <p className="text-sm font-semibold text-[#ffaaaa]">โปรไฟล์ของคุณไม่ตรงกับเงื่อนไขของอีเวนต์นี้ (เพศ หรือ ปีเกิด)</p>
@@ -103,7 +101,7 @@ export default async function EventPage({ params }: { params: Promise<{ code: st
           ) : (
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="font-bold">เข้าสู่ระบบบัญชีนักกีฬาเพื่อสมัคร</p>
-              <div className="flex gap-2">
+              <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
                 <Link href="/talent-id/login" className={T.btn2}>
                   เข้าสู่ระบบ
                 </Link>
@@ -121,13 +119,13 @@ export default async function EventPage({ params }: { params: Promise<{ code: st
       {/* ประกาศรายชื่อผู้มีสิทธิ์ */}
       {listed.length > 0 && (
         <section id="list" className="scroll-mt-20">
-          <h2 className="mb-3 text-[15px] font-bold">ประกาศรายชื่อผู้มีสิทธิ์ ({listed.length} คน)</h2>
+          <h2 className="mb-3 text-lg font-bold">ประกาศรายชื่อผู้มีสิทธิ์ ({listed.length} คน)</h2>
           <div className="grid gap-4 md:grid-cols-2">
             {teams.map((t) => {
               const rows = listed.filter((e) => e.team === t);
               return (
                 <div key={t ?? "none"} className={`${T.card} overflow-hidden`}>
-                  <p className="flex items-center justify-between border-b border-[#343a3e] bg-[#202427] px-4 py-2.5 font-bold">
+                  <p className="flex items-center justify-between border-b border-[#2a2f33] px-4 py-3 font-bold">
                     {t != null ? `ทีม ${t}` : "รายชื่อ"} <span className="text-xs font-medium text-[#9aa2a7]">{rows.length} คน</span>
                   </p>
                   <table className="w-full">

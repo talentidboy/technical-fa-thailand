@@ -2,49 +2,46 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarRange, House, IdCard, LogOut, UserPen } from "lucide-react";
+import { CalendarRange, House, IdCard, LogOut, QrCode, UserPen } from "lucide-react";
 import { playerLogout } from "@/app/talent-id/account-actions";
-import { Shell, pickActive, seg } from "./Shell";
+import { Shell, pickActive } from "./Shell";
 
-// โครงหน้าของนักกีฬา (PLAYER PORTAL) ตามต้นแบบ: หน้าของนักกีฬา · โปรไฟล์และ Player ID · แก้ไขข้อมูล
+// โครงหน้าของนักกีฬา: หน้าของนักกีฬา · โปรไฟล์และ Player ID · แก้ไขข้อมูล
 const NAV = [
   { href: "/talent-id/me", label: "หน้าของนักกีฬา", icon: House, exact: true },
   { href: "/talent-id/me/profile", label: "โปรไฟล์และ Player ID", icon: IdCard },
   { href: "/talent-id/me/edit", label: "แก้ไขข้อมูลส่วนตัว", icon: UserPen },
 ];
 
-export function PlayerChrome({ name, code, gender, children }: { name: string; code: string | null; gender: string | null; children: React.ReactNode }) {
+export function PlayerChrome({ name, code, children }: { name: string; code: string | null; gender: string | null; children: React.ReactNode }) {
   const path = usePathname();
   const active = pickActive(NAV, path);
   return (
     <Shell
       sections={[
-        { label: "PLAYER PORTAL", items: NAV.map((n) => ({ href: n.href, label: n.label, icon: n.icon, active: n === active })) },
-        { label: "TALENT ID", items: [{ href: "/talent-id#events", label: "อีเวนต์ทั้งหมด", icon: CalendarRange }] },
+        { label: "", items: NAV.map((n) => ({ href: n.href, label: n.label, icon: n.icon, active: n === active })) },
+        { label: "Talent ID", items: [{ href: "/talent-id#events", label: "อีเวนต์ทั้งหมด", icon: CalendarRange }] },
       ]}
       title={active?.label ?? "หน้าของนักกีฬา"}
+      tabs={[
+        { href: "/talent-id/me", label: "หน้าของฉัน", icon: House, active: active?.href === "/talent-id/me" },
+        { href: "/talent-id/me/profile#qr", label: "QR วันงาน", icon: QrCode },
+        { href: "/talent-id/me/profile", label: "โปรไฟล์", icon: IdCard, active: active?.href === "/talent-id/me/profile" },
+        { href: "/talent-id#events", label: "อีเวนต์", icon: CalendarRange },
+      ]}
       tools={
         <>
-          <div className={seg.wrap} aria-label="บัญชี">
-            <span className={seg.item(true)}>PLAYER</span>
-          </div>
-          {gender && (
-            <div className={seg.wrap} aria-label="เพศในโปรไฟล์">
-              <span className={seg.item(true)}>{gender === "F" ? "♀ หญิง" : "♂ ชาย"}</span>
-            </div>
-          )}
           <form action={playerLogout}>
-            <button aria-label="ออกจากระบบ" title="ออกจากระบบ" className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-[#252a2d] text-[#aeb6b9] transition-colors hover:text-[#f2c62e]">
-              <LogOut className="h-4 w-4" />
+            <button className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-3 text-sm text-[#9aa2a7] transition-colors hover:bg-[#181b1d] hover:text-[#f5f5f1]">
+              <LogOut className="h-4 w-4" /> ออกจากระบบ
             </button>
           </form>
         </>
       }
       foot={
         <>
-          <p className="tracking-[0.08em]">TALENT ID · PLAYER PORTAL</p>
-          <p className="mt-1 truncate text-[#d9dfdd]">{name}</p>
-          {code && <p className="text-[#f2c62e]">{code}</p>}
+          <p className="truncate text-[#d9dfdd]">{name}</p>
+          {code && <p>Player ID {code}</p>}
           <p className="mt-2">
             <Link href="/talent-id" className="hover:text-[#f2c62e]">
               หน้าแรก Talent ID

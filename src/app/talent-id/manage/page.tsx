@@ -56,13 +56,13 @@ export default async function TalentDashboard() {
         >
           {events.length ? (
             <div className="-mx-5 -mb-5 overflow-x-auto">
-              <table className="w-full min-w-[560px] border-collapse">
+              <table className="w-full border-collapse md:min-w-[560px]">
                 <thead>
                   <tr>
                     <th className={`${T.th} pl-5`}>อีเวนต์</th>
-                    <th className={T.th}>รุ่น</th>
-                    <th className={T.th}>วันคัดเลือก</th>
-                    <th className={`${T.th} text-right`}>รายชื่อ</th>
+                    <th className={`${T.th} ${T.wide}`}>รุ่น</th>
+                    <th className={`${T.th} ${T.wide}`}>วันคัดเลือก</th>
+                    <th className={`${T.th} ${T.wide} text-right`}>รายชื่อ</th>
                     <th className={`${T.th} pr-5`}>สถานะ</th>
                   </tr>
                 </thead>
@@ -73,12 +73,15 @@ export default async function TalentDashboard() {
                         <Link href={`/talent-id/manage/events/${e.id}`} className={T.link}>
                           {e.name}
                         </Link>
+                        <span className={T.onPhone}>
+                          {e.ageGroup} · {thDate(e.eventDate)} · {e._count.entries} รายชื่อ
+                        </span>
                       </td>
-                      <td className={T.td}>{e.ageGroup}</td>
-                      <td className={`${T.td} text-[#c2c7c8]`}>
+                      <td className={`${T.td} ${T.wide}`}>{e.ageGroup}</td>
+                      <td className={`${T.td} ${T.wide} text-[#c2c7c8]`}>
                         {thDate(e.eventDate)} · {sessionLabel(e.session)}
                       </td>
-                      <td className={`${T.td} text-right`}>{e._count.entries}</td>
+                      <td className={`${T.td} ${T.wide} text-right`}>{e._count.entries}</td>
                       <td className={`${T.td} pr-5`}>
                         <EventStatusPill status={e.status} />
                       </td>

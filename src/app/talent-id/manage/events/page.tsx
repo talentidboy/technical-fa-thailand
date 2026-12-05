@@ -42,17 +42,17 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
       <Card>
         {events.length ? (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[820px] border-collapse">
+            <table className="w-full border-collapse md:min-w-[820px]">
               <thead>
                 <tr>
                   <th className={T.th}>อีเวนต์</th>
-                  <th className={T.th}>ประเภท</th>
-                  <th className={T.th}>รุ่น</th>
-                  <th className={T.th}>วันคัดเลือก</th>
-                  <th className={T.th}>รอบ</th>
-                  <th className={`${T.th} text-right`}>รายชื่อ</th>
+                  <th className={`${T.th} ${T.wide}`}>ประเภท</th>
+                  <th className={`${T.th} ${T.wide}`}>รุ่น</th>
+                  <th className={`${T.th} ${T.wide}`}>วันคัดเลือก</th>
+                  <th className={`${T.th} ${T.wide}`}>รอบ</th>
+                  <th className={`${T.th} ${T.wide} text-right`}>รายชื่อ</th>
                   <th className={T.th}>สถานะ</th>
-                  <th className={T.th}>การจัดการ</th>
+                  <th className={`${T.th} ${T.wide}`}>การจัดการ</th>
                 </tr>
               </thead>
               <tbody>
@@ -64,22 +64,25 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
                         <Link href={`/talent-id/manage/events/${e.id}`} className={`${T.link} text-sm`}>
                           {e.name}
                         </Link>
-                        <small className="block text-[#9aa2a7]">
+                        <small className="hidden text-[#9aa2a7] md:block">
                           {e.code} · {REG_MODES[e.regMode as keyof typeof REG_MODES]}
                         </small>
+                        <span className={T.onPhone}>
+                          {e.ageGroup} · {thDate(e.eventDate)} · {e._count.entries} รายชื่อ
+                        </span>
                       </td>
-                      <td className={T.td}>{kindLabel(e.kind)}</td>
-                      <td className={T.td}>{e.ageGroup}</td>
-                      <td className={T.td}>{thDate(e.eventDate)}</td>
-                      <td className={T.td}>{sessionLabel(e.session)}</td>
-                      <td className={`${T.td} text-right`}>
+                      <td className={`${T.td} ${T.wide}`}>{kindLabel(e.kind)}</td>
+                      <td className={`${T.td} ${T.wide}`}>{e.ageGroup}</td>
+                      <td className={`${T.td} ${T.wide}`}>{thDate(e.eventDate)}</td>
+                      <td className={`${T.td} ${T.wide}`}>{sessionLabel(e.session)}</td>
+                      <td className={`${T.td} ${T.wide} text-right`}>
                         {e._count.entries}
                         <small className="block text-[#9aa2a7]">มีสิทธิ์ {e.entries.length}</small>
                       </td>
                       <td className={T.td}>
                         <EventStatusPill status={e.status} />
                       </td>
-                      <td className={T.td}>
+                      <td className={`${T.td} ${T.wide}`}>
                         <div className="flex flex-wrap items-center gap-1.5">
                           {next && (
                             <ResultForm action={setEventStatus} quiet>

@@ -38,10 +38,18 @@ export function AdminChrome({ gender, email, children }: { gender: "M" | "F"; em
     badge: "secret" in n && n.secret ? <span className="text-xs text-[#ff9b9b]">ลับ</span> : undefined,
   });
   const sections = ["", "อีเวนต์", "ข้อมูล"].map((g) => ({ label: g, items: NAV.filter((n) => n.group === g).map(item) }));
+  // แถบล่างบนโทรศัพท์: งานที่ทำบนมือถือบ่อย (สแกนลงทะเบียนวันงาน · ผู้สมัคร · ค้นนักกีฬา) — ที่เหลืออยู่ในปุ่มเมนู
+  const SHORT: Record<string, string> = { "/talent-id/manage/checkin": "สแกนวันงาน", "/talent-id/manage/players": "นักกีฬา" };
+  const tabs = ["/talent-id/manage", "/talent-id/manage/applicants", "/talent-id/manage/checkin", "/talent-id/manage/players"].map((h) => {
+    const n = NAV.find((x) => x.href === h)!;
+    const { href, icon, active: on } = item(n);
+    return { href, icon, active: on, label: SHORT[h] ?? n.label };
+  });
 
   return (
     <Shell
       sections={sections}
+      tabs={tabs}
       title={(active && (TITLES[active.href] ?? active.label)) ?? "Talent ID"}
       tools={
         <>

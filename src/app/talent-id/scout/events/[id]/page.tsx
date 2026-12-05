@@ -40,16 +40,17 @@ export default async function ScoutEvent({ params }: { params: Promise<{ id: str
   });
   return (
     <>
-      <Link href="/talent-id/scout" className="mb-3 inline-flex items-center gap-1.5 text-xs text-[#9aa2a7] hover:text-[#f2c62e]">
+      <Link href="/talent-id/scout" className="mb-3 inline-flex min-h-10 items-center gap-1.5 text-sm text-[#9aa2a7] hover:text-[#f5f5f1]">
         <ArrowLeft className="h-4 w-4" /> อีเวนต์ของฉัน
       </Link>
       <PageHead
-        eyebrow="SCOUT ONLY · PRIVATE DATA"
         title={ev.name}
         desc={`${kindLabel(ev.kind)} · ${GENDERS[ev.gender as "M" | "F"]} ${ev.ageGroup} · ${thDate(ev.eventDate)} · ${sessionLabel(ev.session)}`}
         action={<Pill tone="red">ข้อมูลลับ</Pill>}
       />
-      <Callout className="mb-[15px]">คะแนนและหมายเหตุเป็นข้อมูลภายใน ไม่แสดงใน Player Portal · ค้นด้วยเลข 3 หลักที่จดจากสนาม แล้วกดเกรด A–D หรือติดดาวน่าจับตามอง (บันทึกอัตโนมัติ) · กดชื่อเพื่อจดบันทึกและให้ค่าสเตตัส 1–20</Callout>
+      <Callout className="mb-[15px]">
+        คะแนนและหมายเหตุเป็นข้อมูลภายใน ไม่แสดงใน Player Portal · ค้นด้วยเลข 3 หลักที่จดจากสนาม แล้วกดเกรด A–D หรือติดดาวน่าจับตามอง (บันทึกอัตโนมัติ) · กดชื่อเพื่อจดบันทึกและให้ค่าสเตตัส 1–20
+      </Callout>
       <Card>{rows.length ? <ScoutBoard rows={rows} teams={Math.max(ev.teamCount, ...entries.map((e) => e.team ?? 0))} /> : <Empty>ยังไม่มีรายชื่อผู้มีสิทธิ์ในอีเวนต์นี้</Empty>}</Card>
     </>
   );

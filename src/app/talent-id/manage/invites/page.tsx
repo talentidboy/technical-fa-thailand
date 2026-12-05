@@ -81,14 +81,14 @@ export default async function InvitesPage({ searchParams }: { searchParams: Prom
       >
         {invites.length ? (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[720px] border-collapse">
+            <table className="w-full border-collapse md:min-w-[720px]">
               <thead>
                 <tr>
                   <th className={T.th}>นักกีฬา</th>
-                  <th className={T.th}>Player ID</th>
-                  <th className={T.th}>วันที่ส่ง</th>
+                  <th className={`${T.th} ${T.wide}`}>Player ID</th>
+                  <th className={`${T.th} ${T.wide}`}>วันที่ส่ง</th>
                   <th className={T.th}>การตอบรับ</th>
-                  <th className={T.th}>ตอบเมื่อ</th>
+                  <th className={`${T.th} ${T.wide}`}>ตอบเมื่อ</th>
                   <th className={T.th}>การจัดการ</th>
                 </tr>
               </thead>
@@ -104,12 +104,12 @@ export default async function InvitesPage({ searchParams }: { searchParams: Prom
                         </Link>
                         <small className="block text-[#9aa2a7]">{e.source === "INVITED" ? "เรียกตัว" : e.source === "WALKIN" ? "ลงทะเบียนหน้างาน" : "สมัครเอง · ได้สิทธิ์"}</small>
                       </td>
-                      <td className={T.td}>{e.player.code}</td>
-                      <td className={T.td}>{when(e.selectedAt)}</td>
+                      <td className={`${T.td} ${T.wide}`}>{e.player.code}</td>
+                      <td className={`${T.td} ${T.wide}`}>{when(e.selectedAt)}</td>
                       <td className={T.td}>
                         <Pill tone={tone}>{label}</Pill>
                       </td>
-                      <td className={T.td}>{e.status === "SELECTED" ? "—" : when(e.respondedAt)}</td>
+                      <td className={`${T.td} ${T.wide}`}>{e.status === "SELECTED" ? "—" : when(e.respondedAt)}</td>
                       <td className={T.td}>
                         {act && (
                           <ResultForm action={updateEntries} quiet>

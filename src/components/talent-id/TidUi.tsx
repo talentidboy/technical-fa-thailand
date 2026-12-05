@@ -12,16 +12,19 @@ export const T = {
   card2: "rounded-[10px] border border-[#30363a] bg-[#202427]",
   muted: "text-[#9aa2a7]",
   gold: "text-[#f2c62e]",
-  btn: "inline-flex min-h-10 items-center justify-center gap-2 rounded-[9px] bg-[#f2c62e] px-[15px] text-sm font-extrabold text-[#171717] transition-[background-color,transform] hover:bg-[#ffda4e] active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40",
-  btn2: "inline-flex min-h-10 items-center justify-center gap-2 rounded-[9px] border border-[#42494e] bg-[#292f33] px-[15px] text-sm font-semibold text-[#edf0ef] transition-colors hover:bg-[#323a3f] active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40",
+  btn: "inline-flex min-h-11 sm:min-h-10 items-center justify-center gap-2 rounded-[9px] bg-[#f2c62e] px-[15px] text-sm font-extrabold text-[#171717] transition-[background-color,transform] hover:bg-[#ffda4e] active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40",
+  btn2: "inline-flex min-h-11 sm:min-h-10 items-center justify-center gap-2 rounded-[9px] border border-[#42494e] bg-[#292f33] px-[15px] text-sm font-semibold text-[#edf0ef] transition-colors hover:bg-[#323a3f] active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40",
   btnGhost:
-    "inline-flex min-h-10 items-center justify-center gap-2 rounded-[9px] border border-[#6b5a1e] bg-transparent px-[15px] text-sm font-semibold text-[#f2c62e] transition-colors hover:bg-[#2b281d]",
-  btnDanger: "inline-flex min-h-10 items-center justify-center gap-2 rounded-[9px] bg-[#47282b] px-[15px] text-sm font-semibold text-[#ffc0c0] transition-colors hover:bg-[#5a3034]",
+    "inline-flex min-h-11 sm:min-h-10 items-center justify-center gap-2 rounded-[9px] border border-[#6b5a1e] bg-transparent px-[15px] text-sm font-semibold text-[#f2c62e] transition-colors hover:bg-[#2b281d]",
+  btnDanger: "inline-flex min-h-11 sm:min-h-10 items-center justify-center gap-2 rounded-[9px] bg-[#47282b] px-[15px] text-sm font-semibold text-[#ffc0c0] transition-colors hover:bg-[#5a3034]",
   input: "w-full rounded-lg border border-[#3c4449] bg-[#101314] px-[11px] py-2.5 text-sm text-[#f5f5f1] outline-none transition-colors placeholder:text-[#6b7479] focus:border-[#f2c62e]",
   label: "mb-1.5 block text-xs text-[#9aa2a7]",
   th: "border-b border-[#2a2f33] px-3 py-2.5 text-left text-xs font-medium text-[#8b9499]",
   td: "border-b border-[#23282b] px-3 py-3 align-middle text-sm",
   tr: "transition-colors hover:bg-[#1a1d1f]",
+  // คอลัมน์รองของตาราง: ซ่อนบนโทรศัพท์ (ข้อมูลเดียวกันโชว์ใต้ชื่อแทน ด้วย T.onPhone)
+  wide: "hidden md:table-cell",
+  onPhone: "mt-0.5 block text-xs text-[#9aa2a7] md:hidden",
   link: "font-bold text-[#f5f5f1] transition-colors hover:text-[#f2c62e]",
   check: "h-4 w-4 accent-[#f2c62e]",
 };

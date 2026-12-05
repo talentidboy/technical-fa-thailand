@@ -14,7 +14,7 @@ export default async function PlayerLogin({ searchParams }: { searchParams: Prom
   const { error } = await searchParams;
   return (
     <div className="mx-auto max-w-md px-4 py-12">
-      <PageHead eyebrow="PLAYER LOGIN" title="เข้าสู่ระบบนักกีฬา" desc="ดูสิทธิ์ คำเชิญ ทีม เบอร์ และ QR ประจำตัวของคุณ" />
+      <PageHead title="เข้าสู่ระบบนักกีฬา" desc="ดูสิทธิ์ คำเชิญ ทีม เบอร์ และ QR ประจำตัวของคุณ" />
       <form action={playerLogin} className={`${T.card} space-y-4 p-6`}>
         {error && <p className="rounded-lg bg-[#422629] px-3 py-2 text-sm text-[#ffaaaa]">{ERR[error] ?? "เข้าสู่ระบบไม่สำเร็จ"}</p>}
         <Field label="อีเมล">

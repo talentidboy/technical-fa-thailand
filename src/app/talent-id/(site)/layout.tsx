@@ -12,30 +12,29 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   const me = await getPlayerUser();
   return (
     <div className="tid-dark flex min-h-svh flex-col bg-[#0d0f10] text-[#f5f5f1]">
-      <header className="sticky top-0 z-40 border-b border-[#343a3e] bg-[#121516]">
+      <header className="sticky top-0 z-40 border-b border-[#23282b] bg-[#0d0f10]">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6">
           <Link href="/talent-id" className="flex-none leading-none">
-            <span className={`${tf} block text-xl font-bold tracking-[0.08em] text-[#f2c62e]`}>TALENT ID</span>
-            <span className="mt-1 hidden text-[9px] tracking-[0.15em] text-[#9aa2a7] sm:block">PLAYER DEVELOPMENT PLATFORM</span>
+            <span className={`${tf} block text-xl font-bold tracking-[0.06em] text-[#f2c62e]`}>TALENT ID</span>
           </Link>
           <nav className="ml-auto flex items-center gap-1.5 text-sm">
             {me?.player ? (
               <>
-                <Link href="/talent-id/me" className="whitespace-nowrap rounded-[9px] bg-[#f2c62e] px-3.5 py-2 font-extrabold text-[#171717] hover:bg-[#ffda4e]">
+                <Link href="/talent-id/me" className="inline-flex min-h-10 items-center whitespace-nowrap rounded-lg bg-[#f2c62e] px-4 font-bold text-[#171717] hover:bg-[#ffda4e]">
                   หน้าของฉัน
                 </Link>
                 <form action={playerLogout}>
-                  <button aria-label="ออกจากระบบ" className="flex h-9 w-9 items-center justify-center rounded-lg text-[#9aa2a7] hover:bg-[#202427] hover:text-[#f2c62e]">
+                  <button aria-label="ออกจากระบบ" title="ออกจากระบบ" className="flex h-10 w-10 items-center justify-center rounded-lg text-[#9aa2a7] hover:bg-[#181b1d] hover:text-[#f5f5f1]">
                     <LogOut className="h-4 w-4" />
                   </button>
                 </form>
               </>
             ) : (
               <>
-                <Link href="/talent-id/login" className="whitespace-nowrap rounded-[9px] px-3 py-2 text-[#b9c0c3] hover:text-[#f2c62e]">
+                <Link href="/talent-id/login" className="inline-flex min-h-10 items-center whitespace-nowrap rounded-lg px-3 text-[#c2c7c8] hover:text-[#f5f5f1]">
                   เข้าสู่ระบบ
                 </Link>
-                <Link href="/talent-id/register" className="whitespace-nowrap rounded-[9px] bg-[#f2c62e] px-3.5 py-2 font-extrabold text-[#171717] hover:bg-[#ffda4e]">
+                <Link href="/talent-id/register" className="inline-flex min-h-10 items-center whitespace-nowrap rounded-lg bg-[#f2c62e] px-4 font-bold text-[#171717] hover:bg-[#ffda4e]">
                   สมัครนักกีฬา
                 </Link>
               </>
@@ -44,7 +43,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         </div>
       </header>
       <main className="flex-1">{children}</main>
-      <footer className="border-t border-[#343a3e] px-4 py-6 text-center text-[11px] text-[#9aa2a7]">
+      <footer className="border-t border-[#23282b] px-4 py-6 text-center text-xs text-[#8b9499]">
         Talent ID · ฝ่ายเทคนิค สมาคมกีฬาฟุตบอลแห่งประเทศไทย ในพระบรมราชูปถัมภ์ ·{" "}
         <Link href="/technical" className="hover:text-[#f2c62e]">
           FA Thailand Technical

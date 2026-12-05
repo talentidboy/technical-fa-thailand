@@ -13,10 +13,10 @@ export default async function RegisterPlayer() {
   if (await getPlayerUser()) redirect("/talent-id/me");
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
-      <PageHead eyebrow="PLAYER REGISTRATION" title="สมัครบัญชีนักกีฬา" desc="สมัครครั้งเดียว ได้ Player ID ใช้สมัครทุกอีเวนต์และรับคำเชิญเข้าแคมป์ · ผู้ปกครองสมัครให้ได้" />
+      <PageHead title="สมัครบัญชีนักกีฬา" desc="สมัครครั้งเดียว ได้ Player ID ใช้สมัครทุกอีเวนต์และรับคำเชิญเข้าแคมป์ · ผู้ปกครองสมัครให้ได้" />
       <ResultForm action={registerPlayer} className={`${T.card} space-y-6 p-5 sm:p-6`}>
         <fieldset className="grid gap-4 sm:grid-cols-2">
-          <legend className="mb-3 text-[15px] font-bold">บัญชีเข้าสู่ระบบ</legend>
+          <legend className="mb-3 text-base font-semibold">บัญชีเข้าสู่ระบบ</legend>
           <Field label="อีเมล (ของนักกีฬาหรือผู้ปกครอง) *" className="sm:col-span-2">
             <input name="email" type="email" required autoComplete="email" className={T.input} />
           </Field>
@@ -28,7 +28,7 @@ export default async function RegisterPlayer() {
           </Field>
         </fieldset>
         <fieldset>
-          <legend className="mb-3 text-[15px] font-bold">ข้อมูลนักกีฬา</legend>
+          <legend className="mb-3 text-base font-semibold">ข้อมูลนักกีฬา</legend>
           <PlayerFields requireGuardian />
         </fieldset>
         <label className="flex items-start gap-3 rounded-[10px] border border-[#5d4c1e] bg-[#2b281d] p-4 text-sm text-[#e8dcae]">

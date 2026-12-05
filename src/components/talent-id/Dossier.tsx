@@ -63,48 +63,36 @@ export async function Dossier({ p, entries, mode, editHref }: { p: Player; entri
       <div className="grid gap-[14px] xl:grid-cols-[minmax(0,1.55fr)_minmax(260px,0.8fr)]">
         <div className="min-w-0">
           {/* หัวแฟ้ม */}
-          <div
-            className="relative grid min-h-[260px] items-center gap-[22px] overflow-hidden rounded-[18px] border border-[#51451e] p-[25px] sm:grid-cols-[150px_1fr]"
-            style={{ background: "radial-gradient(circle at 82% 25%, rgba(242,198,46,.18), transparent 30%), linear-gradient(115deg, #25251f, #171a1c 62%, #111315)" }}
-          >
-            <span aria-hidden className="pointer-events-none absolute -bottom-[52px] right-[18px] select-none text-[230px] font-black leading-none text-white/[0.035]">
-              {number}
-            </span>
-            <PlayerArt photo={p.photoUrl} name={fullName(p)} />
-            <div className="relative z-[1] min-w-0">
-              <p className="text-[10px] font-extrabold tracking-[0.2em] text-[#f2c62e]">THAILAND · PLAYER DOSSIER</p>
-              <h2 className="my-2 text-[clamp(25px,3vw,38px)] font-bold leading-[1.1]">{fullName(p)}</h2>
+          <div className="grid items-center gap-6 rounded-xl border border-[#2a2f33] bg-[#151819] p-6 sm:grid-cols-[140px_1fr]">
+            <PlayerArt photo={p.photoUrl} name={fullName(p)} number={number} />
+            <div className="min-w-0">
+              <p className="text-sm text-[#9aa2a7]">
+                Player ID <b className={`${tf} text-[#f2c62e]`}>{p.code}</b>
+              </p>
+              <h2 className="my-1.5 text-[clamp(24px,3vw,34px)] font-bold leading-tight">{fullName(p)}</h2>
               {(p.nickname || p.nameEn) && <p className="-mt-1 mb-1.5 text-sm text-[#c2c7c8]">{[p.nickname && `“${p.nickname}”`, p.nameEn].filter(Boolean).join(" · ")}</p>}
-              <p className="text-xs text-[#c2c7c8]">
+              <p className="text-sm text-[#c2c7c8]">
                 {posLabel(p.position)} · {GENDERS[p.gender as "M" | "F"]} · รุ่นเกิด {be(p.birthYear) ?? "—"}
                 {age != null ? ` · อายุ ${age} ปี` : ""}
               </p>
-              <span className={`${tf} mt-[13px] inline-flex rounded-[7px] border border-[#66551e] px-2.5 py-1.5 text-[11px] tracking-[0.13em] text-[#f2c62e]`}>OFFICIAL PLAYER ID · {p.code}</span>
-              <div className="mt-[14px] flex flex-wrap gap-1.5">
-                {staff ? (
-                  <>
-                    <Pill tone={p.userId ? "green" : "slate"}>{p.userId ? "มีบัญชีนักกีฬา" : "เพิ่มโดยเจ้าหน้าที่"}</Pill>
-                    {watch > 0 && <Pill tone="gold">★ น่าจับตามอง</Pill>}
-                  </>
-                ) : (
-                  <>
-                    <Pill tone="green">PROFILE ACTIVE</Pill>
-                    <Pill tone="gold">PLAYER ACCESS</Pill>
-                  </>
-                )}
-              </div>
+              {staff && (
+                <div className="mt-4 flex flex-wrap gap-1.5">
+                  <Pill tone={p.userId ? "green" : "slate"}>{p.userId ? "มีบัญชีนักกีฬา" : "เพิ่มโดยเจ้าหน้าที่"}</Pill>
+                  {watch > 0 && <Pill tone="gold">★ น่าจับตามอง</Pill>}
+                </div>
+              )}
             </div>
           </div>
-          <dl className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <dl className="mt-3 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-[#2a2f33] bg-[#2a2f33] sm:grid-cols-4">
             {[
               ["สโมสร", p.club ?? "—"],
               ["โรงเรียน", p.school ?? "—"],
               ["ส่วนสูง", p.heightCm ? `${p.heightCm} ซม.` : "—"],
               ["เท้าถนัด", footLabel(p.foot)],
             ].map(([k, v]) => (
-              <div key={k} className="min-w-0 rounded-[10px] border border-[#30363a] bg-[#202427] p-[11px]">
-                <dt className="text-[10px] text-[#90999d]">{k}</dt>
-                <dd className="truncate text-[13px] font-bold">{v}</dd>
+              <div key={k} className="min-w-0 bg-[#151819] px-4 py-3">
+                <dt className="text-xs text-[#9aa2a7]">{k}</dt>
+                <dd className="mt-0.5 truncate text-sm font-semibold">{v}</dd>
               </div>
             ))}
           </dl>
@@ -112,8 +100,8 @@ export async function Dossier({ p, entries, mode, editHref }: { p: Player; entri
 
         <div className="grid content-start gap-3">
           {/* ดัชนีพัฒนาการ */}
-          <div className="rounded-2xl border border-[#51451e] p-[18px]" style={{ background: "linear-gradient(145deg, #282719, #1a1e20)" }}>
-            <p className="text-[10px] tracking-[0.16em] text-[#f2c62e]">PLAYER DEVELOPMENT INDEX</p>
+          <div className={`${T.card} p-5`}>
+            <p className="text-sm text-[#9aa2a7]">ดัชนีพัฒนาการ</p>
             {staff ? (
               <>
                 <div className="mt-1 flex items-end justify-between gap-3">
@@ -122,8 +110,8 @@ export async function Dossier({ p, entries, mode, editHref }: { p: Player; entri
                     {index != null ? "★★★★★".slice(0, Math.round(index / 20)) + "☆☆☆☆☆".slice(0, 5 - Math.round(index / 20)) : "☆☆☆☆☆"}
                   </span>
                 </div>
-                <p className="mt-1.5 text-[11px] text-[#aeb5b7]">{index != null ? "คำนวณจากค่าสเตตัสเฉลี่ยของสเกาต์ · ข้อมูลภายใน" : "ยังไม่มีค่าสเตตัสจากการประเมิน"}</p>
-                <div className="mt-3 flex flex-wrap gap-1.5 border-t border-[#3a3622] pt-3">
+                <p className="mt-1.5 text-xs text-[#9aa2a7]">{index != null ? "คำนวณจากค่าสเตตัสเฉลี่ยของสเกาต์ · ข้อมูลภายใน" : "ยังไม่มีค่าสเตตัสจากการประเมิน"}</p>
+                <div className="mt-3 flex flex-wrap gap-1.5 border-t border-[#23282b] pt-3">
                   <Pill tone="slate">เกรดเฉลี่ย {grade ?? "—"}</Pill>
                   <Pill tone="gold">★ {watch} ดาว</Pill>
                   <Pill tone="slate">{graded} การประเมิน</Pill>
@@ -132,18 +120,17 @@ export async function Dossier({ p, entries, mode, editHref }: { p: Player; entri
             ) : (
               <>
                 <div className="mt-1 flex items-end justify-between gap-3">
-                  <span className="flex h-14 items-center gap-2 text-[#f2c62e]">
-                    <Lock className="h-8 w-8" />
+                  <span className="flex h-12 items-center gap-2 text-[#c2c7c8]">
+                    <Lock className="h-6 w-6" />
                     <span className="text-lg font-bold">ข้อมูลภายใน</span>
                   </span>
-                  <span className="text-[15px] tracking-[3px] text-[#5d564a]">☆☆☆☆☆</span>
                 </div>
-                <p className="mt-1.5 text-[11px] text-[#aeb5b7]">ผลประเมินและค่าสเตตัสเห็นเฉพาะเจ้าหน้าที่</p>
+                <p className="mt-1.5 text-xs text-[#9aa2a7]">ผลประเมินและค่าสเตตัสเห็นเฉพาะเจ้าหน้าที่</p>
               </>
             )}
           </div>
-          <div className={`${T.card} p-[17px]`}>
-            <h3 className="mb-[13px] text-[15px] font-bold">ข้อมูลส่วนตัว</h3>
+          <div className={`${T.card} p-5`}>
+            <h3 className="mb-3 text-base font-semibold">ข้อมูลส่วนตัว</h3>
             <InfoLine label="วันเกิด / ปีเกิด">{p.dob ? thDate(p.dob, { day: "numeric", month: "short", year: "numeric" }) : `พ.ศ. ${be(p.birthYear) ?? "—"}`}</InfoLine>
             <InfoLine label="ตำแหน่ง">{[posLabel(p.position), p.position2 && posLabel(p.position2)].filter(Boolean).join(" / ")}</InfoLine>
             <InfoLine label="น้ำหนัก">{p.weightKg ? `${p.weightKg} กก.` : "—"}</InfoLine>
@@ -187,25 +174,24 @@ export async function Dossier({ p, entries, mode, editHref }: { p: Player; entri
             </section>
           ))}
         </div>
-        <section className="min-h-[300px] rounded-xl border border-[#343a3e] bg-[#1a1e20] p-[14px]">
+        <section className="min-h-[300px] rounded-xl border border-[#2a2f33] bg-[#151819] p-4">
           <div className="flex items-center justify-between gap-2">
-            <b className="text-sm">ATTRIBUTE ANALYSIS</b>
+            <b className="text-sm">แผนภาพค่าสเตตัส</b>
             {staff ? <Pill tone={values.length ? "green" : "slate"}>{values.length ? "จากผลประเมิน" : "ยังไม่มีข้อมูล"}</Pill> : <Pill tone="red">ข้อมูลภายใน</Pill>}
           </div>
           <Radar attrs={staff ? attrs : null} />
-          <p className="text-center text-[10px] text-[#9aa2a7]">{staff ? "ค่าเฉลี่ยจากสเกาต์ทุกคน (1–20) · เห็นเฉพาะเจ้าหน้าที่" : "แผนภาพค่าสเตตัสจากการประเมินเป็นข้อมูลภายในของเจ้าหน้าที่"}</p>
+          <p className="text-center text-xs text-[#9aa2a7]">{staff ? "ค่าเฉลี่ยจากสเกาต์ทุกคน (1–20) · เห็นเฉพาะเจ้าหน้าที่" : "แผนภาพค่าสเตตัสจากการประเมินเป็นข้อมูลภายในของเจ้าหน้าที่"}</p>
         </section>
       </div>
 
       {/* ประวัติอีเวนต์ + QR */}
-      <div id="history" className="mt-[14px] grid scroll-mt-24 gap-[14px] lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
-        <section className={`${T.card} p-[17px]`}>
-          <h3 className="mb-[13px] text-[15px] font-bold">{staff ? "ประวัติอีเวนต์" : "ประวัติอีเวนต์ของฉัน"}</h3>
+      <div id="history" className="mt-4 grid scroll-mt-24 gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
+        <section className={`${T.card} p-5`}>
+          <h3 className="mb-3 text-base font-semibold">{staff ? "ประวัติอีเวนต์" : "ประวัติอีเวนต์ของฉัน"}</h3>
           {entries.length ? (
             <ol className="grid gap-2.5">
               {entries.map((e) => (
-                <li key={e.id} className="grid grid-cols-[12px_minmax(0,1fr)_auto] items-start gap-2.5 rounded-[10px] bg-[#1b2022] p-3">
-                  <span aria-hidden className="mt-[5px] h-[9px] w-[9px] rounded-full bg-[#f2c62e] shadow-[0_0_0_4px_#453a18]" />
+                <li key={e.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 border-b border-[#23282b] pb-2.5 last:border-0 last:pb-0">
                   <div className="min-w-0">
                     {staff ? (
                       <Link href={`/talent-id/manage/events/${e.event.id}`} className="font-bold hover:text-[#f2c62e]">
@@ -214,14 +200,14 @@ export async function Dossier({ p, entries, mode, editHref }: { p: Player; entri
                     ) : (
                       <b>{e.event.name}</b>
                     )}
-                    <small className="block text-[10px] text-[#9aa2a7]">
+                    <small className="block text-xs text-[#9aa2a7]">
                       {e.event.ageGroup} · {thDate(e.event.eventDate)}
                       {e.team ? ` · ทีม ${e.team} เบอร์ ${e.shirtNo ?? "—"} · เลข ${bibText(e.bib)}` : ""}
                       {e.checkedInAt ? " · มาถึงแล้ว" : ""}
                     </small>
                     {staff &&
                       e.evaluations?.map((x, k) => (
-                        <p key={k} className="mt-1.5 rounded-lg border border-[#5d4c1e] bg-[#2b281d] px-2.5 py-1.5 text-[11px] text-[#e8dcae]">
+                        <p key={k} className="mt-1.5 rounded-lg border border-[#4a3f1f] bg-[#1f1d16] px-2.5 py-1.5 text-xs text-[#e8dcae]">
                           <Lock className="mr-1 inline h-3 w-3" />
                           <b className="text-[#f2c62e]">{x.grade ?? "–"}</b>
                           {x.watch ? " ★" : ""} {x.note ? `· ${x.note}` : ""} <span className="text-[#9aa2a7]">({x.scout?.email ?? "สเกาต์"})</span>
@@ -236,13 +222,13 @@ export async function Dossier({ p, entries, mode, editHref }: { p: Player; entri
             <p className="py-6 text-center text-sm text-[#9aa2a7]">ยังไม่มีประวัติการเข้าร่วมอีเวนต์</p>
           )}
         </section>
-        <section id="qr" className={`${T.card} scroll-mt-24 p-[17px]`}>
-          <h3 className="text-[15px] font-bold">PLAYER ID · QR CODE</h3>
-          <p className="mb-3 mt-1 text-[11px] text-[#9aa2a7]">ใช้แสดงตัวตนที่จุดลงทะเบียน เจ้าหน้าที่จะตรวจสอบสิทธิ์กับอีเวนต์ก่อนเช็กอิน</p>
+        <section id="qr" className={`${T.card} scroll-mt-24 p-5`}>
+          <h3 className="text-base font-semibold">QR ประจำตัว</h3>
+          <p className="mb-3 mt-1 text-sm text-[#9aa2a7]">ใช้แสดงตัวตนที่จุดลงทะเบียน เจ้าหน้าที่จะตรวจสอบสิทธิ์กับอีเวนต์ก่อนเช็กอิน</p>
           <div className="grid min-h-[220px] place-items-center rounded-xl bg-white p-[13px] text-center text-[#111]">
             <div>
               <div className="mx-auto w-[170px] [&>svg]:h-auto [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: qr }} />
-              <small className={`${tf} mt-1 block text-sm font-extrabold tracking-[0.1em]`}>{p.code}</small>
+              <small className={`${tf} mt-1 block text-sm font-extrabold`}>{p.code}</small>
             </div>
           </div>
         </section>
@@ -251,19 +237,11 @@ export async function Dossier({ p, entries, mode, editHref }: { p: Player; entri
   );
 }
 
-// รูปนักกีฬา (ไม่มีรูป = ภาพเงาแบบต้นแบบ)
-function PlayerArt({ photo, name }: { photo: string | null; name: string }) {
+// รูปนักกีฬา (ไม่มีรูป = กรอบเรียบ + เบอร์เสื้อ แทนภาพคนวาด)
+function PlayerArt({ photo, name, number }: { photo: string | null; name: string; number: number }) {
   return (
-    <div className="relative z-[1] mx-auto flex h-[190px] w-[145px] items-end justify-center overflow-hidden rounded-[13px]" style={{ background: "linear-gradient(155deg, #e7c33b, #7c6216 52%, #25251f)" }}>
-      {photo ? (
-        <Image src={photo} alt={name} fill sizes="145px" className="object-cover object-top" />
-      ) : (
-        <>
-          <span aria-hidden className="absolute top-[23px] h-[78px] w-[78px] rounded-full" style={{ background: "linear-gradient(135deg, #d9a77b, #70472e)", boxShadow: "inset -10px -5px 0 rgba(0,0,0,.12)" }} />
-          <span aria-hidden className="absolute -bottom-[18px] h-[120px] w-[130px] rounded-t-[55%]" style={{ background: "linear-gradient(110deg, #303f38, #101b17)" }} />
-          <span className="relative z-[2] mb-[13px] text-xs font-black tracking-[0.17em] text-[#f4d34d]">PLAYER</span>
-        </>
-      )}
+    <div className="relative mx-auto grid h-[175px] w-[140px] place-items-center overflow-hidden rounded-lg bg-[#202427]">
+      {photo ? <Image src={photo} alt={name} fill sizes="140px" className="object-cover object-top" /> : <span className={`${tf} text-6xl font-bold text-[#4a5156]`}>{number}</span>}
     </div>
   );
 }

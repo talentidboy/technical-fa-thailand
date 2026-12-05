@@ -12,7 +12,7 @@ export default async function ScoutLogin({ searchParams }: { searchParams: Promi
   const { error } = await searchParams;
   return (
     <div className="mx-auto max-w-md py-8">
-      <PageHead eyebrow="SCOUT LOGIN" title="เข้าสู่ระบบสเกาต์" desc="บัญชีสเกาต์สร้างโดยเจ้าหน้าที่ Talent ID" />
+      <PageHead title="เข้าสู่ระบบสเกาต์" desc="บัญชีสเกาต์สร้างโดยเจ้าหน้าที่ Talent ID" />
       <form action={scoutLogin} className={`${T.card} space-y-4 p-6`}>
         {error && <p className="rounded-lg bg-[#422629] px-3 py-2 text-sm text-[#ffaaaa]">{ERR[error] ?? "เข้าสู่ระบบไม่สำเร็จ"}</p>}
         <Field label="อีเมล">

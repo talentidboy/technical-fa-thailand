@@ -75,15 +75,15 @@ export default async function PlayersPage({ searchParams }: { searchParams: Prom
         </form>
         <div className="mt-[14px] overflow-x-auto">
           {players.length ? (
-            <table className="w-full min-w-[760px] border-collapse">
+            <table className="w-full border-collapse md:min-w-[760px]">
               <thead>
                 <tr>
                   <th className={T.th}>นักกีฬา</th>
-                  <th className={T.th}>Player ID</th>
-                  <th className={T.th}>เพศ</th>
-                  <th className={T.th}>ปีเกิด</th>
-                  <th className={T.th}>ตำแหน่ง</th>
-                  <th className={T.th}>สโมสร / โรงเรียน</th>
+                  <th className={`${T.th} ${T.wide}`}>Player ID</th>
+                  <th className={`${T.th} ${T.wide}`}>เพศ</th>
+                  <th className={`${T.th} ${T.wide}`}>ปีเกิด</th>
+                  <th className={`${T.th} ${T.wide}`}>ตำแหน่ง</th>
+                  <th className={`${T.th} ${T.wide}`}>สโมสร / โรงเรียน</th>
                   <th className={`${T.th} text-right`}>อีเวนต์</th>
                 </tr>
               </thead>
@@ -99,13 +99,16 @@ export default async function PlayersPage({ searchParams }: { searchParams: Prom
                           ★ น่าจับตามอง
                         </Pill>
                       )}
+                      <span className={T.onPhone}>
+                        {p.code} · เกิด {be(p.birthYear) ?? "—"} · {posLabel(p.position)}
+                      </span>
                       {!p.userId && <small className="block text-[#9aa2a7]">เพิ่มโดยเจ้าหน้าที่ (ยังไม่มีบัญชี)</small>}
                     </td>
-                    <td className={T.td}>{p.code}</td>
-                    <td className={T.td}>{GENDERS[p.gender as "M" | "F"]}</td>
-                    <td className={T.td}>{be(p.birthYear) ?? "—"}</td>
-                    <td className={T.td}>{posLabel(p.position)}</td>
-                    <td className={T.td}>{[p.club, p.school].filter(Boolean).join(" · ") || "—"}</td>
+                    <td className={`${T.td} ${T.wide}`}>{p.code}</td>
+                    <td className={`${T.td} ${T.wide}`}>{GENDERS[p.gender as "M" | "F"]}</td>
+                    <td className={`${T.td} ${T.wide}`}>{be(p.birthYear) ?? "—"}</td>
+                    <td className={`${T.td} ${T.wide}`}>{posLabel(p.position)}</td>
+                    <td className={`${T.td} ${T.wide}`}>{[p.club, p.school].filter(Boolean).join(" · ") || "—"}</td>
                     <td className={`${T.td} text-right`}>{p._count.entries}</td>
                   </tr>
                 ))}

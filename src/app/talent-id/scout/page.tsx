@@ -16,7 +16,7 @@ export default async function ScoutHome() {
   });
   return (
     <>
-      <PageHead eyebrow={`SCOUT · ${scout.name.toUpperCase()}`} title="อีเวนต์ที่ต้องประเมิน" desc="เลือกอีเวนต์เพื่อเปิดกระดานประเมิน · ผลประเมินเป็นข้อมูลภายใน ไม่แสดงในหน้าของนักกีฬา" action={<Pill tone="red">ข้อมูลลับ</Pill>} />
+      <PageHead title="อีเวนต์ที่ต้องประเมิน" desc="เลือกอีเวนต์เพื่อเปิดกระดานประเมิน · ผลประเมินเป็นข้อมูลภายใน ไม่แสดงในหน้าของนักกีฬา" action={<Pill tone="red">ข้อมูลลับ</Pill>} />
       {events.length ? (
         <div className="grid gap-[13px] md:grid-cols-2">
           {events.map((e) => {
@@ -26,14 +26,14 @@ export default async function ScoutHome() {
                 <span className="flex items-start justify-between gap-3">
                   <span className="min-w-0">
                     <b className="block truncate group-hover:text-[#f2c62e]">{e.name}</b>
-                    <span className="block text-[11px] text-[#9aa2a7]">
+                    <span className="block text-xs text-[#9aa2a7]">
                       {kindLabel(e.kind)} · {GENDERS[e.gender as "M" | "F"]} {e.ageGroup} · {thDate(e.eventDate)} · {sessionLabel(e.session)}
                     </span>
                   </span>
                   <EventStatusPill status={e.status} />
                 </span>
                 <span className="mt-3 flex items-end justify-between gap-3">
-                  <span className="text-[11px] text-[#9aa2a7]">ประเมินแล้ว</span>
+                  <span className="text-xs text-[#9aa2a7]">ประเมินแล้ว</span>
                   <span className={`${tf} text-[29px] font-bold leading-none`}>
                     <span className="text-[#f2c62e]">{done}</span>
                     <span className="text-base text-[#9aa2a7]"> / {e.entries.length}</span>

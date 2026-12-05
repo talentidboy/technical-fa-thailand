@@ -14,7 +14,16 @@ export default async function MyProfile() {
   if (!player) return <Empty>ไม่พบโปรไฟล์นักกีฬาของบัญชี {user.email} — ติดต่อสมาคมฯ</Empty>;
   const entries = await prisma.talentEntry.findMany({
     where: { playerId: player.id },
-    select: { id: true, status: true, source: true, bib: true, team: true, shirtNo: true, checkedInAt: true, event: { select: { id: true, code: true, name: true, kind: true, ageGroup: true, eventDate: true, status: true, regMode: true } } },
+    select: {
+      id: true,
+      status: true,
+      source: true,
+      bib: true,
+      team: true,
+      shirtNo: true,
+      checkedInAt: true,
+      event: { select: { id: true, code: true, name: true, kind: true, ageGroup: true, eventDate: true, status: true, regMode: true } },
+    },
     orderBy: { createdAt: "desc" },
   });
   const visible = entries.flatMap((e) => {
@@ -27,7 +36,6 @@ export default async function MyProfile() {
   return (
     <>
       <PageHead
-        eyebrow="MY PLAYER PROFILE"
         title="โปรไฟล์นักกีฬา"
         desc="ข้อมูลส่วนตัวและ QR Code ประจำตัวของคุณ"
         action={

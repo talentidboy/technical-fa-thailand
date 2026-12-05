@@ -24,3 +24,12 @@ body:has(.tid-dark) {
   background: #422629;
   color: #ffaaaa;
 }
+
+/* โทรศัพท์: ช่องกรอกตัวอักษร 16px — iPhone ไม่ซูมหน้าเองตอนแตะช่อง */
+@media (max-width: 639px) {
+  .tid-dark input:not([type="checkbox"]):not([type="radio"]),
+  .tid-dark select,
+  .tid-dark textarea {
+    font-size: 16px;
+  }
+}

@@ -74,7 +74,7 @@ export default async function ApplicantsPage({ searchParams }: { searchParams: P
         {/* ติ๊กรายชื่อแล้วกดปุ่ม: ปุ่มหลักคือให้สิทธิ์ · ปุ่มอื่นเปลี่ยนสถานะเป็นแบบนั้น · ลบอยู่ท้ายสุด */}
         <ResultForm action={updateEntries} successText="อัปเดตรายชื่อแล้ว">
           <input type="hidden" name="eventId" value={ev.id} />
-          <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-3">
+          <div className="sticky top-16 z-20 -mx-5 mb-2 flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-[#23282b] bg-[#151819] px-5 py-3">
             <span className="text-sm font-semibold">{entries.length} รายชื่อ</span>
             <button name="action" value="SELECT" className={T.btn}>
               ให้สิทธิ์ผู้ที่เลือก
@@ -100,18 +100,18 @@ export default async function ApplicantsPage({ searchParams }: { searchParams: P
           </div>
           {entries.length ? (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[760px] border-collapse">
+              <table className="w-full border-collapse md:min-w-[760px]">
                 <thead>
                   <tr>
                     <th className={`${T.th} w-10`}>
                       <SelectAll name="entry" />
                     </th>
                     <th className={T.th}>นักกีฬา</th>
-                    <th className={T.th}>Player ID</th>
-                    <th className={T.th}>ปีเกิด</th>
-                    <th className={T.th}>ตำแหน่ง</th>
-                    <th className={T.th}>สโมสร / โรงเรียน</th>
-                    <th className={T.th}>ที่มา</th>
+                    <th className={`${T.th} ${T.wide}`}>Player ID</th>
+                    <th className={`${T.th} ${T.wide}`}>ปีเกิด</th>
+                    <th className={`${T.th} ${T.wide}`}>ตำแหน่ง</th>
+                    <th className={`${T.th} ${T.wide}`}>สโมสร / โรงเรียน</th>
+                    <th className={`${T.th} ${T.wide}`}>ที่มา</th>
                     <th className={T.th}>สถานะ</th>
                   </tr>
                 </thead>
@@ -125,12 +125,15 @@ export default async function ApplicantsPage({ searchParams }: { searchParams: P
                         <Link href={`/talent-id/manage/players/${e.player.code}`} className={`${T.link} text-sm`}>
                           {fullName(e.player)}
                         </Link>
+                        <span className={T.onPhone}>
+                          {e.player.code} · เกิด {be(e.player.birthYear) ?? "—"} · {posLabel(e.player.position)}
+                        </span>
                       </td>
-                      <td className={T.td}>{e.player.code}</td>
-                      <td className={T.td}>{be(e.player.birthYear) ?? "—"}</td>
-                      <td className={T.td}>{posLabel(e.player.position)}</td>
-                      <td className={T.td}>{[e.player.club, e.player.school].filter(Boolean).join(" · ") || "—"}</td>
-                      <td className={T.td}>{e.source === "INVITED" ? "เรียกตัว" : e.source === "WALKIN" ? "ลงทะเบียนหน้างาน" : "สมัครเอง"}</td>
+                      <td className={`${T.td} ${T.wide}`}>{e.player.code}</td>
+                      <td className={`${T.td} ${T.wide}`}>{be(e.player.birthYear) ?? "—"}</td>
+                      <td className={`${T.td} ${T.wide}`}>{posLabel(e.player.position)}</td>
+                      <td className={`${T.td} ${T.wide}`}>{[e.player.club, e.player.school].filter(Boolean).join(" · ") || "—"}</td>
+                      <td className={`${T.td} ${T.wide}`}>{e.source === "INVITED" ? "เรียกตัว" : e.source === "WALKIN" ? "ลงทะเบียนหน้างาน" : "สมัครเอง"}</td>
                       <td className={T.td}>
                         <EntryStatusPill status={e.status} />
                       </td>

@@ -11,8 +11,24 @@ import { thaiTrack } from "@/lib/thai-tracking";
 // ใช้ร่วมกันทั้งฝั่งเจ้าหน้าที่ (ADMIN WORKSPACE) · นักกีฬา (PLAYER PORTAL) · สเกาต์ (SCOUT WORKSPACE) · จอเล็กใช้ลิ้นชักเมนู
 export type NavItem = { href: string; label: string; icon: LucideIcon; badge?: React.ReactNode; active?: boolean };
 export type NavSection = { label: string; items: NavItem[] };
+export type Tab = { href: string; label: string; icon: LucideIcon; active?: boolean };
 
-export function Shell({ sections, title, tools, foot, children }: { sections: NavSection[]; title: string; tools?: React.ReactNode; foot?: React.ReactNode; children: React.ReactNode }) {
+// tabs = แถบล่างบนโทรศัพท์ (เมนูที่ใช้บ่อย + ปุ่มเปิดเมนูทั้งหมด) — นิ้วโป้งกดถึงง่ายกว่าเมนูมุมบน
+export function Shell({
+  sections,
+  title,
+  tools,
+  foot,
+  tabs,
+  children,
+}: {
+  sections: NavSection[];
+  title: string;
+  tools?: React.ReactNode;
+  foot?: React.ReactNode;
+  tabs?: Tab[];
+  children: React.ReactNode;
+}) {
   const [open, setOpen] = useState(false);
 
   const nav = (
@@ -57,7 +73,7 @@ export function Shell({ sections, title, tools, foot, children }: { sections: Na
               type="button"
               onClick={() => setOpen(true)}
               aria-label="เมนู"
-              className="flex h-11 w-11 flex-none items-center justify-center rounded-lg border border-[#2a2f33] text-[#f5f5f1] lg:hidden"
+              className={`h-11 w-11 flex-none items-center justify-center rounded-lg border border-[#2a2f33] text-[#f5f5f1] lg:hidden ${tabs ? "hidden" : "flex"}`}
             >
               <Menu className="h-5 w-5" />
             </button>
@@ -65,8 +81,31 @@ export function Shell({ sections, title, tools, foot, children }: { sections: Na
           </div>
           {tools && <div className="ml-auto flex flex-wrap items-center gap-3">{tools}</div>}
         </header>
-        <main className="mx-auto max-w-[1400px] px-4 py-6 print:max-w-none print:p-0 sm:px-8 sm:py-8">{children}</main>
+        <main className={`mx-auto max-w-[1400px] px-4 py-6 print:max-w-none print:p-0 sm:px-8 sm:py-8 ${tabs ? "pb-28 lg:pb-8" : ""}`}>{children}</main>
       </div>
+      {tabs && (
+        <nav
+          aria-label="เมนูลัด"
+          className="fixed inset-x-0 bottom-0 z-40 grid border-t border-[#23282b] bg-[#0d0f10] pb-[env(safe-area-inset-bottom)] print:hidden lg:hidden"
+          style={{ gridTemplateColumns: `repeat(${tabs.length + 1}, minmax(0, 1fr))` }}
+        >
+          {tabs.map((t) => (
+            <Link
+              key={t.href}
+              href={t.href}
+              aria-current={t.active ? "page" : undefined}
+              className={`flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-xs ${t.active ? "font-semibold text-[#f5f5f1]" : "text-[#8b9499]"}`}
+            >
+              <t.icon aria-hidden className={`h-5 w-5 ${t.active ? "text-[#f2c62e]" : ""}`} />
+              <span className="max-w-full truncate">{t.label}</span>
+            </Link>
+          ))}
+          <button type="button" onClick={() => setOpen(true)} className="flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-xs text-[#8b9499]">
+            <Menu aria-hidden className="h-5 w-5" />
+            เมนู
+          </button>
+        </nav>
+      )}
       {open && (
         <div className="fixed inset-0 z-50 bg-black/60 lg:hidden" onClick={() => setOpen(false)}>
           <div className="flex h-full w-72 flex-col gap-7 overflow-y-auto border-r border-[#23282b] bg-[#111415] px-3 py-6" onClick={(e) => e.stopPropagation()}>
@@ -88,7 +127,7 @@ export function Shell({ sections, title, tools, foot, children }: { sections: Na
 // สวิตช์แบบปุ่มคู่ (ต้นแบบ .role-switch / .gender-switch)
 export const seg = {
   wrap: "flex rounded-lg border border-[#2a2f33] p-0.5",
-  item: (on: boolean) => `inline-flex min-h-9 items-center rounded-md px-3.5 text-sm transition-colors ${on ? "bg-[#f5f5f1] font-semibold text-[#111]" : "text-[#9aa2a7] hover:text-[#f5f5f1]"}`,
+  item: (on: boolean) => `inline-flex min-h-10 items-center rounded-md px-3.5 text-sm transition-colors ${on ? "bg-[#f5f5f1] font-semibold text-[#111]" : "text-[#9aa2a7] hover:text-[#f5f5f1]"}`,
 };
 
 // เลือกเมนูที่ตรงกับ path ยาวที่สุด (หน้าย่อยที่ไม่มีในเมนู เช่น /events/12 → เมนูอีเวนต์)
