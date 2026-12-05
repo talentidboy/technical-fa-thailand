@@ -51,7 +51,8 @@ async function waitForServer(child, log) {
   console.log(`▶ สร้าง schema ทดสอบ "${h.SCHEMA}"`);
   execSync("npx prisma db push", { cwd: h.ROOT, stdio: "ignore", env: { ...process.env, DIRECT_URL: h.schemaUrl() } });
 
-  if (!devMode) {
+  if (!devMode && args.includes("--no-build")) console.log("▶ ใช้ build เดิม (--no-build)");
+  else if (!devMode) {
     console.log("▶ build เว็บแบบ production");
     try {
       execSync("npx next build", { cwd: h.ROOT, stdio: "pipe", env: { ...process.env, NEXT_TELEMETRY_DISABLED: "1" } });
