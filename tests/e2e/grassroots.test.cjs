@@ -35,10 +35,11 @@ module.exports = {
     await pub.getByRole("navigation", { name: "Language / ภาษา" }).getByRole("link", { name: "EN" }).click();
     await pub.waitForURL(/lang=en/);
     await pub.getByText("Grassroots Football in 2026").waitFor({ timeout: 30_000 });
+    // หัวข้อภาษาอังกฤษแสดงเป็นตัวใหญ่ทั้งหมด (ฟอนต์สมาคมฯ) — innerText ได้ตามที่แสดง จึงเทียบหัวข้อแบบไม่สนตัวเล็ก/ใหญ่
     const enStats = await pub.locator("#stats").innerText();
-    check("EN: สถิติภาษาอังกฤษ", enStats.includes("Grassroots Football in 2026") && enStats.includes("Male 556 · Female 562"));
+    check("EN: สถิติภาษาอังกฤษ", enStats.toUpperCase().includes("GRASSROOTS FOOTBALL IN 2026") && enStats.includes("Male 556 · Female 562"));
     check("EN: ชื่อจังหวัด/ช่วงอายุเป็นอังกฤษ", (await pub.locator("#map").innerText()).includes("Nakhon Phanom") && (await pub.locator("#players").innerText()).includes("11–12 yrs"));
-    check("EN: ไทม์ไลน์เดือนภาษาอังกฤษ", (await pub.locator("#events").innerText()).includes("January"));
+    check("EN: ไทม์ไลน์เดือนภาษาอังกฤษ", (await pub.locator("#events").innerText()).toUpperCase().includes("JANUARY"));
     for (const id of ["stats", "coaches", "map"]) {
       await pub.locator(`#${id}`).scrollIntoViewIfNeeded();
       await pub.waitForTimeout(800);

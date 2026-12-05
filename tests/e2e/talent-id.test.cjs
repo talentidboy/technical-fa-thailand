@@ -141,7 +141,8 @@ module.exports = {
     await shot(staff, "dossier-staff");
     await pl.goto(`${BASE}/talent-id/me/profile`, { waitUntil: "networkidle" });
     const plText = await pl.locator("body").innerText();
-    check("แฟ้มนักกีฬา (นักกีฬา): ไม่มีผลประเมิน/ชื่อสเกาต์", !plText.includes("เกรดเฉลี่ย") && !plText.includes("เห็นเฉพาะเจ้าหน้าที่") && !plText.includes("scout1@") && plText.includes("TID-00001"));
+    // หน้านักกีฬามีข้อความบอกว่า "ผลประเมิน...เห็นเฉพาะเจ้าหน้าที่" ได้ — สิ่งที่ห้ามคือเกรด/ค่าเฉลี่ยจากสเกาต์/ชื่อสเกาต์
+    check("แฟ้มนักกีฬา (นักกีฬา): ไม่มีผลประเมิน/ชื่อสเกาต์", !plText.includes("เกรดเฉลี่ย") && !plText.includes("ค่าเฉลี่ยจากสเกาต์ทุกคน") && !plText.includes("scout1@") && plText.includes("ข้อมูลภายใน") && plText.includes("TID-00001"));
     await shot(pl, "dossier-player");
     const plManage = await pl.goto(`${BASE}/talent-id/manage`);
     check("นักกีฬาเข้าหน้าจัดการไม่ได้", !pl.url().includes("/talent-id/manage"), `${plManage.status()} ${pl.url()}`);

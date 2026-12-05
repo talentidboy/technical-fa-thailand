@@ -116,8 +116,9 @@ module.exports = {
 
     const alphaId = (await sql("select id from academies where name_en='ALPHA ACADEMY'"))[0].id;
     await pub.goto(`${BASE}/academies/${alphaId}`, { waitUntil: "networkidle" });
+    // หัวข้อภาษาอังกฤษแสดงเป็นตัวใหญ่ทั้งหมด (ฟอนต์สมาคมฯ มีแค่ A–Z ตัวใหญ่) — innerText ได้ตามที่แสดง จึงเทียบแบบไม่สนตัวเล็ก/ใหญ่
     const profile = await pub.locator("main").innerText();
-    check("หน้าโปรไฟล์: ระดับ + ไทยลีก + ประวัติ", profile.includes("FAT Gold Level Academy") && profile.includes("ประวัติการรับรอง") && (await pub.getByText("ไทยลีก 1").count()) > 0);
+    check("หน้าโปรไฟล์: ระดับ + ไทยลีก + ประวัติ", profile.toUpperCase().includes("FAT GOLD LEVEL ACADEMY") && profile.includes("ประวัติการรับรอง") && (await pub.getByText("ไทยลีก 1").count()) > 0);
     check("หน้าโปรไฟล์ไม่มีเบอร์โทร", !(await pub.content()).includes("0811111111"));
 
     // ===== 3) สิทธิ์ =====
