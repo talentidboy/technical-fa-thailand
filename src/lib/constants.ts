@@ -53,10 +53,11 @@ export const COURSE_TYPES = [
   { value: "GENERAL", label: "อบรมทั่วไป" },
 ];
 
+// หมวดบทความของ Data Knowledge Centre — ชื่อตรงกับ AREAS ใน lib/data-centre/catalog.ts (value เก็บในฐานข้อมูล ห้ามเปลี่ยน)
 export const TRAINING_CENTRE_AREAS = [
-  { value: "THE_GAME", label: "The Game" },
+  { value: "THE_GAME", label: "Game Library" },
   { value: "PRACTICE", label: "Practice" },
-  { value: "ENVIRONMENT", label: "Environment" },
+  { value: "ENVIRONMENT", label: "High Performance Environment" },
 ];
 
 export function labelFor(

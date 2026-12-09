@@ -118,7 +118,7 @@ export const DEPARTMENTS: Department[] = [
   },
   {
     key: "data",
-    title: "Technical Data & Articles Centre",
+    title: "Data Knowledge Centre",
     subtitle: "ศูนย์ข้อมูลและบทความด้านเทคนิค ของฝ่ายเทคนิค สมาคมฯ",
     href: "/training-centre",
     public: true,

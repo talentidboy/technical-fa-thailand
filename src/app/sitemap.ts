@@ -4,6 +4,7 @@ import { SITE_URL } from "@/lib/seo";
 import { FA_ARTICLES, faArticleHref } from "@/lib/fa-articles";
 import { CS_TEAMS } from "@/lib/changsuek";
 import { currentLicence, licenceState, showPublicly } from "@/lib/academy";
+import { COURSES, TOPICS, topicHref } from "@/lib/data-centre/catalog";
 
 // sitemap.xml — หน้าสาธารณะทั้งหมด + อคาเดมีที่แสดงบนทำเนียบ + ข่าว + บทความ + ทีม / นัดแข่ง G15
 // (หน้านักเตะ G15 ซึ่งเป็นเยาวชน และหน้าตรวจสอบใบอนุญาตรายบุคคล ไม่ใส่)
@@ -66,6 +67,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...FA_ARTICLES.filter((a) => a.tag).map((a) => ({ url: url(`/chang-suek/news/${a.id}`), lastModified: new Date(`${a.date}T12:00:00+07:00`), priority: 0.6 })),
     ...FA_ARTICLES.map((a) => ({ url: url(faArticleHref(a.id)), lastModified: new Date(`${a.date}T12:00:00+07:00`), priority: 0.6 })),
     ...articles.map((a) => ({ url: url(`/training-centre/${a.id}`), lastModified: a.createdAt, priority: 0.6 })),
+    ...[...TOPICS.map((t) => t.slug), ...COURSES.filter((c) => c.playlist).map((c) => c.slug)].map((slug) => ({ url: url(topicHref(slug)), changeFrequency: "monthly" as const, priority: 0.6 })),
     ...teams.map((t) => ({ url: url(`/g15-womens-series/teams/${t.id}`), changeFrequency: "weekly" as const, priority: 0.5 })),
     ...matches.map((m) => ({ url: url(`/g15-womens-series/matches/${m.id}`), changeFrequency: "daily" as const, priority: 0.5 })),
   ];

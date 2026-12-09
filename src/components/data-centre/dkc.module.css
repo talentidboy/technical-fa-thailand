@@ -1,0 +1,407 @@
+/* Data Knowledge Centre — การเคลื่อนไหวทั้งหมดของหน้า /training-centre
+   ทุกอย่างผูกกับเนื้อหา: หัวข้อเลื่อนขึ้น · ปากกามิ้นต์ขีดใต้คำ · เส้นสนามถูกวาด · ผู้เล่นลงตำแหน่ง · บอลวิ่งตามรูปแบบการเล่น
+   ไม่มีแสงเรือง ไม่มีแถบตัวหนังสือวิ่ง · ผู้ที่ตั้งค่าลดการเคลื่อนไหวเห็นทุกอย่างนิ่งทันที (ท้ายไฟล์)
+   ส่วนที่เล่นตอนเลื่อนมาถึง ห่อด้วย <InView> (ใส่ data-inview="true") · ลำดับใช้ --i (ทีละ 90ms) หรือ animation-delay ตรงๆ */
+
+.root {
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --mint: #00e7c4;
+  --ink: #2d302f;
+}
+
+/* ===== หัวข้อ: แต่ละบรรทัดซ่อนล้น เว้นบน/ล่างให้สระและวรรณยุกต์ไทย แล้วหักคืน ===== */
+.line {
+  display: block;
+  overflow: hidden;
+  padding: 0.12em 0 0.16em;
+  margin: -0.12em 0 -0.16em;
+}
+.line > span {
+  display: block;
+  animation: rise 1000ms var(--ease) both;
+}
+[data-inview] .line > span {
+  animation-play-state: paused;
+}
+[data-inview="true"] .line > span {
+  animation-play-state: running;
+}
+
+/* ปากกามิ้นต์ขีดเน้นใต้คำ (ไม่ใช่แสง เป็นแถบสีทึบ) */
+.mark {
+  background-image: linear-gradient(var(--mint), var(--mint));
+  background-repeat: no-repeat;
+  background-position: 0 94%;
+  background-size: 0% 0.32em;
+  animation: mark 900ms var(--ease) 700ms forwards;
+  padding: 0 0.06em;
+  margin: 0 -0.06em;
+}
+[data-inview] .mark {
+  animation-play-state: paused;
+}
+[data-inview="true"] .mark {
+  animation-play-state: running;
+}
+
+/* ===== ขึ้นตอนเปิดหน้า ===== */
+.up {
+  animation: up 800ms var(--ease) both;
+}
+
+/* ===== ขึ้นตอนเลื่อนมาถึง ===== */
+.rv {
+  opacity: 0;
+}
+[data-inview="true"] .rv {
+  animation: up 850ms var(--ease) both;
+  animation-delay: calc(var(--i, 0) * 90ms);
+}
+.rvLeft {
+  opacity: 0;
+}
+[data-inview="true"] .rvLeft {
+  animation: from-left 900ms var(--ease) both;
+  animation-delay: calc(var(--i, 0) * 90ms);
+}
+
+/* ===== ภาพ: เปิดจากซ้ายไปขวา ภาพข้างในหดเข้าที่ แล้วซูมเข้า-ออกช้ามาก ===== */
+.photo {
+  overflow: hidden;
+  clip-path: inset(0 100% 0 0);
+}
+[data-inview="true"] .photo,
+.photo.now {
+  animation: wipe 1200ms var(--ease) both;
+  animation-delay: calc(var(--i, 0) * 120ms);
+}
+.photo img {
+  transform: scale(1.18);
+}
+[data-inview="true"] .photo img,
+.photo.now img {
+  transform-origin: 60% 40%;
+  animation:
+    settle 1700ms var(--ease) both,
+    drift 20s ease-in-out 1700ms infinite alternate;
+  animation-delay: calc(var(--i, 0) * 120ms), calc(var(--i, 0) * 120ms + 1700ms);
+}
+
+/* ===== เส้น SVG ถูกวาด (ใส่ pathLength=1 ที่เส้น) ===== */
+.draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw 1100ms var(--ease) both;
+}
+[data-inview] .draw {
+  animation-play-state: paused;
+}
+[data-inview="true"] .draw {
+  animation-play-state: running;
+}
+
+/* ผู้เล่น/จุดบนกระดานโผล่ลงตำแหน่ง (ต้องห่อด้วย <g> อีกชั้น ชั้นนอกให้สคริปต์ขยับ) */
+.pop {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pop 520ms cubic-bezier(0.2, 0.9, 0.25, 1.25) both;
+}
+.fadeIn {
+  animation: fade 700ms ease both;
+}
+
+/* ===== การ์ดหมวด: ยกขึ้น แถบมิ้นต์วิ่งเต็ม ลูกศรขยับ ===== */
+.card {
+  transition: transform 450ms var(--ease);
+}
+.card:hover,
+.card:focus-within {
+  transform: translateY(-8px);
+}
+.bar {
+  transform: scaleX(0.18);
+  transform-origin: left;
+  transition: transform 600ms var(--ease);
+}
+.card:hover .bar,
+.card:focus-within .bar {
+  transform: scaleX(1);
+}
+.nudge {
+  transition: transform 300ms var(--ease);
+}
+.card:hover .nudge,
+a:hover > .nudge,
+a:focus-visible > .nudge,
+a:hover .nudge {
+  transform: translateX(5px);
+}
+
+/* ปุ่มหัวข้อ: สีมิ้นต์เทจากซ้าย */
+.chip {
+  background-image: linear-gradient(var(--mint), var(--mint));
+  background-repeat: no-repeat;
+  background-size: 0% 100%;
+  transition:
+    background-size 420ms var(--ease),
+    color 200ms ease,
+    border-color 200ms ease;
+}
+.chip:hover,
+.chip:focus-visible {
+  background-size: 100% 100%;
+  color: var(--ink);
+  border-color: var(--mint);
+}
+
+/* ปุ่มหลัก: พื้นมิ้นต์ไหลเข้ามาแทนพื้นเทา */
+.cta {
+  background-image: linear-gradient(var(--mint), var(--mint));
+  background-repeat: no-repeat;
+  background-size: 0% 100%;
+  transition:
+    background-size 450ms var(--ease),
+    color 250ms ease;
+}
+.cta:hover,
+.cta:focus-visible {
+  background-size: 100% 100%;
+  color: var(--ink);
+}
+
+/* บัตรบทความ: ภาพซูม ชื่อมีปากกามิ้นต์ขีด */
+.story img {
+  transition: transform 900ms var(--ease);
+}
+.story:hover img {
+  transform: scale(1.05);
+}
+.ink {
+  background-image: linear-gradient(var(--mint), var(--mint));
+  background-repeat: no-repeat;
+  background-position: 0 92%;
+  background-size: 0% 0.32em;
+  transition: background-size 500ms var(--ease);
+}
+.story:hover .ink,
+.story:focus-visible .ink {
+  background-size: 100% 0.32em;
+}
+
+/* ===== แถบความคืบหน้าการอ่านใต้แถบบน (เฉพาะเบราว์เซอร์ที่รองรับ scroll timeline) ===== */
+.progress {
+  display: none;
+}
+@supports (animation-timeline: scroll()) {
+  .progress {
+    display: block;
+    transform-origin: left;
+    transform: scaleX(0);
+    animation: grow linear both;
+    animation-timeline: scroll(root block);
+  }
+}
+
+/* ===== แบบทดสอบ ===== */
+.option {
+  transition:
+    border-color 200ms ease,
+    background-color 200ms ease,
+    transform 200ms var(--ease);
+}
+.option:active {
+  transform: scale(0.985);
+}
+.wrong {
+  animation: shake 420ms ease both;
+}
+.right {
+  animation: pulse 520ms var(--ease) both;
+}
+.ring {
+  animation: ring 1400ms var(--ease) 150ms both;
+}
+.reveal {
+  animation: up 700ms var(--ease) both;
+}
+.fill {
+  transition: width 900ms var(--ease);
+}
+
+/* ===== ลูกศรชี้ลงตอนท้ายหน้าแรก ===== */
+.scrollCue {
+  animation: cue 1800ms ease-in-out infinite;
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(110%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes mark {
+  to {
+    background-size: 100% 0.32em;
+  }
+}
+@keyframes up {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes from-left {
+  from {
+    opacity: 0;
+    transform: translateX(-36px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes wipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes settle {
+  from {
+    transform: scale(1.18);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes drift {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.08);
+  }
+}
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes grow {
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes shake {
+  0%,
+  100% {
+    transform: none;
+  }
+  20% {
+    transform: translateX(-7px);
+  }
+  40% {
+    transform: translateX(6px);
+  }
+  60% {
+    transform: translateX(-4px);
+  }
+  80% {
+    transform: translateX(2px);
+  }
+}
+@keyframes pulse {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.025);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes ring {
+  from {
+    stroke-dashoffset: var(--from);
+  }
+}
+@keyframes cue {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .line > span,
+  .mark,
+  .up,
+  .rv,
+  .rvLeft,
+  .photo,
+  .photo img,
+  .draw,
+  .pop,
+  .fadeIn,
+  .wrong,
+  .right,
+  .reveal,
+  .scrollCue,
+  .ring,
+  [data-inview="true"] .rv,
+  [data-inview="true"] .rvLeft,
+  [data-inview="true"] .photo,
+  [data-inview="true"] .photo img {
+    animation: none !important;
+    opacity: 1;
+    transform: none;
+    clip-path: none;
+    stroke-dashoffset: 0;
+  }
+  .mark {
+    background-size: 100% 0.32em;
+  }
+  .card,
+  .bar,
+  .nudge,
+  .chip,
+  .cta,
+  .story img,
+  .ink,
+  .fill {
+    transition: none;
+  }
+  .progress {
+    display: none;
+  }
+}
