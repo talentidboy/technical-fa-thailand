@@ -45,15 +45,15 @@ export type SortKey =
   | "expireDate";
 
 const SORT_COLUMNS: Record<SortKey, Prisma.Sql> = {
-  afcId: Prisma.sql`f.afc_id`,
-  name: Prisma.sql`f.name_th`,
-  gender: Prisma.sql`f.gender`,
-  nationality: Prisma.sql`f.nationality`,
-  club: Prisma.sql`f.club_name`,
-  division: Prisma.sql`f.division`,
-  position: Prisma.sql`f.position`,
-  currentLicenseLabel: Prisma.sql`f.current_license_type`,
-  expireDate: Prisma.sql`f.current_expire_date`,
+  afcId: Prisma.sql`b.afc_id`,
+  name: Prisma.sql`b.name_th`,
+  gender: Prisma.sql`b.gender`,
+  nationality: Prisma.sql`b.nationality`,
+  club: Prisma.sql`b.club_name`,
+  division: Prisma.sql`b.division`,
+  position: Prisma.sql`b.position`,
+  currentLicenseLabel: Prisma.sql`b.current_license_type`,
+  expireDate: Prisma.sql`b.current_expire_date`,
 };
 
 export const PAGE_SIZE = 50;
@@ -173,17 +173,40 @@ function joinConds(conds: Prisma.Sql[]): Prisma.Sql {
   return Prisma.sql`WHERE ${Prisma.join(conds, " AND ")}`;
 }
 
-function buildWhere(filters: CoachFilters): Prisma.Sql {
-  return joinConds(getConds(filters));
+// ต่อจาก BASE_CTE: "base" = ผู้ฝึกสอนที่ผ่านตัวกรองแล้ว คำนวณครั้งเดียวต่อคำสั่ง แล้วทุกตัวเลข/กราฟอ่านต่อจากตรงนี้
+// เดิมแต่ละกราฟเป็นคำสั่งแยก (~24 คำสั่งต่อการเปิดหน้ารายงาน) และทุกคำสั่งคำนวณใบอนุญาตปัจจุบันของทุกคนใหม่หมด
+// ช่องเชื่อมต่อฐานข้อมูลมีแค่ 5 ช่อง จึงต้องต่อคิวหลายรอบ · ตอนนี้เหลือ 3 คำสั่ง
+// residence/created_at อยู่ในตาราง coaches (ไม่ได้อยู่ใน filtered) จึง join กลับมาเป็น c2 ตามชื่อที่ getConds ใช้
+function withBase(filters: CoachFilters): Prisma.Sql {
+  return Prisma.sql`
+    ${BASE_CTE},
+    base AS MATERIALIZED (
+      SELECT f.*, c2.residence, c2.created_at
+      FROM filtered f JOIN coaches c2 ON c2.id = f.id
+      ${joinConds(getConds(filters))}
+    )
+  `;
 }
 
-// เหมือน buildWhere แต่ผนวกเงื่อนไขเพิ่ม (ใช้กับ groupCount ที่ต้องกรอง column IS NOT NULL ด้วย)
-function buildWhereWith(filters: CoachFilters, extra: Prisma.Sql): Prisma.Sql {
-  return joinConds([...getConds(filters), extra]);
-}
-
-// residence ต้อง join กลับไปที่ตาราง coaches เพราะไม่ได้เก็บใน filtered CTE (ประหยัด payload)
+// ภาพรวมทั้งระบบ (getHeroSummary) ไม่มีตัวกรอง อ่านจาก filtered ตรงๆ
 const FROM_FILTERED = Prisma.sql`FROM filtered f JOIN coaches c2 ON c2.id = f.id`;
+
+type Counts = { name: string | null; value: number }[];
+
+// นับจำนวนต่อค่าใน base เป็น JSON แถวเดียว: [{ name, value }] เรียงจากมากไปน้อย (ไม่นับค่าว่าง)
+function countsJson(column: Prisma.Sql, limit?: number): Prisma.Sql {
+  return Prisma.sql`(
+    SELECT COALESCE(json_agg(json_build_object('name', t.name, 'value', t.value) ORDER BY t.value DESC, t.name), '[]'::json)
+    FROM (
+      SELECT ${column} AS name, COUNT(*) AS value
+      FROM base
+      WHERE ${column} IS NOT NULL
+      GROUP BY 1
+      ORDER BY 2 DESC, 1
+      ${limit ? Prisma.sql`LIMIT ${limit}` : Prisma.sql``}
+    ) t
+  )`;
+}
 
 export type CoachTableRow = {
   id: number;
@@ -206,46 +229,50 @@ export async function getCoachPage(
   sortAsc: boolean,
   page: number,
 ): Promise<{ rows: CoachTableRow[]; total: number; pageCount: number }> {
-  const where = buildWhere(filters);
   const sortCol = SORT_COLUMNS[sortKey] ?? SORT_COLUMNS.name;
   const dir = sortAsc ? Prisma.sql`ASC` : Prisma.sql`DESC`;
   const offset = page * PAGE_SIZE;
 
-  const [rows, countRows] = await Promise.all([
-    prisma.$queryRaw<
-      {
-        id: number;
-        afc_id: string | null;
-        name_th: string;
-        surname_th: string;
-        name_en: string | null;
-        family_name_en: string | null;
-        gender: string | null;
-        nationality: string | null;
-        club_name: string | null;
-        division: string | null;
-        position: string | null;
-        current_license_type: string | null;
-        current_expire_date: Date | null;
-        exp_status: "active" | "expiring" | "expired" | "unknown";
-      }[]
-    >(Prisma.sql`
-      ${BASE_CTE}
-      SELECT f.id, f.afc_id, f.name_th, f.surname_th, f.name_en, f.family_name_en,
-             f.gender, f.nationality, f.club_name, f.division, f.position,
-             f.current_license_type, f.current_expire_date, f.exp_status
-      ${FROM_FILTERED}
-      ${where}
-      ORDER BY ${sortCol} ${dir} NULLS LAST
-      LIMIT ${PAGE_SIZE} OFFSET ${offset}
-    `),
-    prisma.$queryRaw<{ count: bigint }[]>(Prisma.sql`
-      ${BASE_CTE}
-      SELECT COUNT(*)::bigint AS count ${FROM_FILTERED} ${where}
-    `),
-  ]);
+  // ยอดรวมทั้งหมดมากับทุกแถว (COUNT(*) OVER () นับก่อนตัดหน้า) ไม่ต้องยิงคำสั่งนับแยก
+  const rows = await prisma.$queryRaw<
+    {
+      id: number;
+      afc_id: string | null;
+      name_th: string;
+      surname_th: string;
+      name_en: string | null;
+      family_name_en: string | null;
+      gender: string | null;
+      nationality: string | null;
+      club_name: string | null;
+      division: string | null;
+      position: string | null;
+      current_license_type: string | null;
+      current_expire_date: Date | null;
+      exp_status: "active" | "expiring" | "expired" | "unknown";
+      total: bigint;
+    }[]
+  >(Prisma.sql`
+    ${withBase(filters)}
+    SELECT b.id, b.afc_id, b.name_th, b.surname_th, b.name_en, b.family_name_en,
+           b.gender, b.nationality, b.club_name, b.division, b.position,
+           b.current_license_type, b.current_expire_date, b.exp_status,
+           COUNT(*) OVER () AS total
+    FROM base b
+    ORDER BY ${sortCol} ${dir} NULLS LAST
+    LIMIT ${PAGE_SIZE} OFFSET ${offset}
+  `);
 
-  const total = Number(countRows[0]?.count ?? 0);
+  let total = Number(rows[0]?.total ?? 0);
+  // เลยหน้าสุดท้าย (เช่น ลิงก์เก่าหลังกรองแคบลง) ไม่มีแถวให้อ่านยอดรวม → นับแยก
+  if (rows.length === 0 && offset > 0) {
+    const countRows = await prisma.$queryRaw<{ count: bigint }[]>(Prisma.sql`
+      ${withBase(filters)}
+      SELECT COUNT(*)::bigint AS count FROM base
+    `);
+    total = Number(countRows[0]?.count ?? 0);
+  }
+
   return {
     rows: rows.map((r) => ({
       id: r.id,
@@ -298,155 +325,127 @@ export type CoachAggregates = {
   registrationTrend: Bucket;
 };
 
-async function groupCount(
-  filters: CoachFilters,
-  column: Prisma.Sql,
-  limit?: number,
-): Promise<Bucket> {
-  const where = buildWhereWith(filters, Prisma.sql`${column} IS NOT NULL`);
-  const rows = await prisma.$queryRaw<{ name: string | null; value: bigint }[]>(
-    Prisma.sql`
-      ${BASE_CTE}
-      SELECT ${column} AS name, COUNT(*)::bigint AS value
-      ${FROM_FILTERED}
-      ${where}
-      GROUP BY ${column}
-      ORDER BY value DESC
-      ${limit ? Prisma.sql`LIMIT ${limit}` : Prisma.sql``}
-    `,
-  );
-  return rows.map((r) => ({ name: r.name ?? "", value: Number(r.value) }));
-}
+const toBucket = (rows: Counts): Bucket => rows.map((r) => ({ name: r.name ?? "", value: Number(r.value) }));
 
 export async function getCoachAggregates(
   filters: CoachFilters,
 ): Promise<CoachAggregates> {
-  const where = buildWhere(filters);
-  const conds = getConds(filters);
-  const levelUpWhere = joinConds([
-    ...conds,
-    Prisma.sql`lr.is_level_up = true`,
-    Prisma.sql`lr.issue_date IS NOT NULL`,
-  ]);
-  const trendWhere = joinConds([
-    ...conds,
-    Prisma.sql`lr.issue_date IS NOT NULL`,
-    ...(filters.licenseHeld.length
-      ? [Prisma.sql`lr.license_type IN (${Prisma.join(filters.licenseHeld)})`]
-      : []),
-  ]);
+  // แนวโน้มรายปี: ถ้าเลือก "เคยถือใบอนุญาต" ไว้ นับเฉพาะใบประเภทที่เลือก
+  const heldOnly = filters.licenseHeld.length
+    ? Prisma.sql`AND lr.license_type IN (${Prisma.join(filters.licenseHeld)})`
+    : Prisma.sql``;
 
-  const [
-    kpiRows,
-    genderRaw,
-    nationalityRaw,
-    divisionChart,
-    positionRaw,
-    clubRaw,
-    residenceRaw,
-    licenseDistRaw,
-    expiryRaw,
-    ageRaw,
-    levelUpRaw,
-    trendRaw,
-    expiryForecastRaw,
-    genderLicenseRaw,
-    registrationRaw,
-  ] = await Promise.all([
-    prisma.$queryRaw<
-      {
-        total: bigint;
-        with_afc: bigint;
-        thai: bigint;
-        male: bigint;
-        female: bigint;
+  // ทุกตัวเลขและกราฟในคำสั่งเดียว — แต่ละคอลัมน์เป็น JSON ของกราฟหนึ่งตัว
+  const [agg] = await prisma.$queryRaw<
+    {
+      kpi: {
+        total: number;
+        with_afc: number;
+        thai: number;
+        male: number;
+        female: number;
         avg_age: number | null;
-        no_license: bigint;
-      }[]
-    >(Prisma.sql`
-      ${BASE_CTE}
-      SELECT
-        COUNT(*)::bigint AS total,
-        COUNT(*) FILTER (WHERE f.afc_id IS NOT NULL)::bigint AS with_afc,
-        COUNT(*) FILTER (WHERE f.nationality = 'ไทย')::bigint AS thai,
-        COUNT(*) FILTER (WHERE f.gender = 'MALE')::bigint AS male,
-        COUNT(*) FILTER (WHERE f.gender = 'FEMALE')::bigint AS female,
-        AVG(f.age)::numeric(10,1) AS avg_age,
-        COUNT(*) FILTER (
-          WHERE NOT EXISTS (SELECT 1 FROM license_records lr3 WHERE lr3.coach_id = f.id)
-        )::bigint AS no_license
-      ${FROM_FILTERED} ${where}
-    `),
-    groupCount(filters, Prisma.sql`f.gender`),
-    groupCount(filters, Prisma.sql`f.nationality`),
-    groupCount(filters, Prisma.sql`f.division`),
-    groupCount(filters, Prisma.sql`f.position`, 10),
-    groupCount(filters, Prisma.sql`f.club_name`, 10),
-    groupCount(filters, Prisma.sql`c2.residence`, 10),
-    groupCount(filters, Prisma.sql`f.current_license_type`),
-    prisma.$queryRaw<{ name: string; value: bigint }[]>(Prisma.sql`
-      ${BASE_CTE}
-      SELECT f.exp_status AS name, COUNT(*)::bigint AS value
-      ${FROM_FILTERED} ${where}
-      GROUP BY f.exp_status
-    `),
-    prisma.$queryRaw<{ name: string | null; value: bigint }[]>(Prisma.sql`
-      ${BASE_CTE}
-      SELECT ${ageBucketCase(Prisma.sql`f.age`)} AS name, COUNT(*)::bigint AS value
-      ${FROM_FILTERED} ${where}
-      GROUP BY 1
-    `),
-    prisma.$queryRaw<{ year: number; value: bigint }[]>(Prisma.sql`
-      ${BASE_CTE}
-      SELECT EXTRACT(YEAR FROM lr.issue_date)::int AS year, COUNT(*)::bigint AS value
-      FROM license_records lr
-      JOIN filtered f ON f.id = lr.coach_id
-      JOIN coaches c2 ON c2.id = f.id
-      ${levelUpWhere}
-      GROUP BY 1
-      ORDER BY 1
-    `),
-    prisma.$queryRaw<{ year: number; type: string; value: bigint }[]>(Prisma.sql`
-      ${BASE_CTE}
-      SELECT EXTRACT(YEAR FROM lr.issue_date)::int AS year, lr.license_type AS type, COUNT(*)::bigint AS value
-      FROM license_records lr
-      JOIN filtered f ON f.id = lr.coach_id
-      JOIN coaches c2 ON c2.id = f.id
-      ${trendWhere}
-      GROUP BY 1, 2
-      ORDER BY 1
-    `),
-    // ใบอนุญาตปัจจุบันที่จะหมดอายุใน 12 เดือนข้างหน้า แยกตามเดือน (สำหรับวางแผนต่ออายุ)
-    prisma.$queryRaw<{ ym: string; value: bigint }[]>(Prisma.sql`
-      ${BASE_CTE}
-      SELECT to_char(date_trunc('month', f.current_expire_date), 'YYYY-MM') AS ym,
-             COUNT(*)::bigint AS value
-      ${FROM_FILTERED}
-      ${buildWhereWith(filters, Prisma.sql`f.current_expire_date BETWEEN now() AND now() + interval '12 months'`)}
-      GROUP BY 1
-      ORDER BY 1
-    `),
-    // สัดส่วนระดับใบอนุญาตปัจจุบัน แยกตามเพศ
-    prisma.$queryRaw<{ type: string; gender: string; value: bigint }[]>(Prisma.sql`
-      ${BASE_CTE}
-      SELECT f.current_license_type AS type, f.gender AS gender, COUNT(*)::bigint AS value
-      ${FROM_FILTERED}
-      ${buildWhereWith(filters, Prisma.sql`f.current_license_type IS NOT NULL AND f.gender IS NOT NULL`)}
-      GROUP BY 1, 2
-    `),
-    // จำนวนผู้ฝึกสอนใหม่ที่ถูกเพิ่มเข้าระบบต่อปี
-    prisma.$queryRaw<{ year: number; value: bigint }[]>(Prisma.sql`
-      ${BASE_CTE}
-      SELECT EXTRACT(YEAR FROM c2.created_at)::int AS year, COUNT(*)::bigint AS value
-      ${FROM_FILTERED} ${where}
-      GROUP BY 1
-      ORDER BY 1
-    `),
-  ]);
+        no_license: number;
+      } | null;
+      gender: Counts;
+      nationality: Counts;
+      division: Counts;
+      position: Counts;
+      club: Counts;
+      residence: Counts;
+      license_dist: Counts;
+      expiry: Counts;
+      age: Counts;
+      level_up: { year: number; value: number }[];
+      trend: { year: number; type: string; value: number }[];
+      expiry_forecast: { ym: string; value: number }[];
+      gender_license: { type: string; gender: string; value: number }[];
+      registration: { year: number; value: number }[];
+    }[]
+  >(Prisma.sql`
+    ${withBase(filters)}
+    SELECT
+      (SELECT json_build_object(
+        'total', COUNT(*),
+        'with_afc', COUNT(*) FILTER (WHERE b.afc_id IS NOT NULL),
+        'thai', COUNT(*) FILTER (WHERE b.nationality = 'ไทย'),
+        'male', COUNT(*) FILTER (WHERE b.gender = 'MALE'),
+        'female', COUNT(*) FILTER (WHERE b.gender = 'FEMALE'),
+        'avg_age', AVG(b.age)::numeric(10,1),
+        -- NOT IN (ค้นตารางใบอนุญาตครั้งเดียวแล้วเทียบ) แทน NOT EXISTS ที่ค้นทั้งตารางซ้ำทีละคน
+        -- (ไม่มี index ที่ coach_id → 8,000+ รอบ ใช้ ~3.2 วินาที เป็นตัวการหลักที่หน้ารายงานค้าง) · coach_id ไม่มีค่าว่าง ผลจึงเท่าเดิม
+        'no_license', COUNT(*) FILTER (
+          WHERE b.id NOT IN (SELECT lr3.coach_id FROM license_records lr3)
+        )
+      ) FROM base b) AS kpi,
+      ${countsJson(Prisma.sql`gender`)} AS gender,
+      ${countsJson(Prisma.sql`nationality`)} AS nationality,
+      ${countsJson(Prisma.sql`division`)} AS division,
+      ${countsJson(Prisma.sql`position`, 10)} AS position,
+      ${countsJson(Prisma.sql`club_name`, 10)} AS club,
+      ${countsJson(Prisma.sql`residence`, 10)} AS residence,
+      ${countsJson(Prisma.sql`current_license_type`)} AS license_dist,
+      (SELECT COALESCE(json_agg(json_build_object('name', t.name, 'value', t.value)), '[]'::json)
+        FROM (SELECT exp_status AS name, COUNT(*) AS value FROM base GROUP BY 1) t) AS expiry,
+      (SELECT COALESCE(json_agg(json_build_object('name', t.name, 'value', t.value)), '[]'::json)
+        FROM (SELECT ${ageBucketCase(Prisma.sql`age`)} AS name, COUNT(*) AS value FROM base GROUP BY 1) t) AS age,
+      (SELECT COALESCE(json_agg(json_build_object('year', t.year, 'value', t.value) ORDER BY t.year), '[]'::json)
+        FROM (
+          SELECT EXTRACT(YEAR FROM lr.issue_date)::int AS year, COUNT(*) AS value
+          FROM license_records lr JOIN base b ON b.id = lr.coach_id
+          WHERE lr.is_level_up = true AND lr.issue_date IS NOT NULL
+          GROUP BY 1
+        ) t) AS level_up,
+      (SELECT COALESCE(json_agg(json_build_object('year', t.year, 'type', t.type, 'value', t.value) ORDER BY t.year, t.type), '[]'::json)
+        FROM (
+          SELECT EXTRACT(YEAR FROM lr.issue_date)::int AS year, lr.license_type AS type, COUNT(*) AS value
+          FROM license_records lr JOIN base b ON b.id = lr.coach_id
+          WHERE lr.issue_date IS NOT NULL ${heldOnly}
+          GROUP BY 1, 2
+        ) t) AS trend,
+      -- ใบอนุญาตปัจจุบันที่จะหมดอายุใน 12 เดือนข้างหน้า แยกตามเดือน (สำหรับวางแผนต่ออายุ)
+      (SELECT COALESCE(json_agg(json_build_object('ym', t.ym, 'value', t.value) ORDER BY t.ym), '[]'::json)
+        FROM (
+          SELECT to_char(date_trunc('month', current_expire_date), 'YYYY-MM') AS ym, COUNT(*) AS value
+          FROM base
+          WHERE current_expire_date BETWEEN now() AND now() + interval '12 months'
+          GROUP BY 1
+        ) t) AS expiry_forecast,
+      -- สัดส่วนระดับใบอนุญาตปัจจุบัน แยกตามเพศ
+      (SELECT COALESCE(json_agg(json_build_object('type', t.type, 'gender', t.gender, 'value', t.value)), '[]'::json)
+        FROM (
+          SELECT current_license_type AS type, gender, COUNT(*) AS value
+          FROM base
+          WHERE current_license_type IS NOT NULL AND gender IS NOT NULL
+          GROUP BY 1, 2
+        ) t) AS gender_license,
+      -- จำนวนผู้ฝึกสอนใหม่ที่ถูกเพิ่มเข้าระบบต่อปี
+      (SELECT COALESCE(json_agg(json_build_object('year', t.year, 'value', t.value) ORDER BY t.year), '[]'::json)
+        FROM (
+          SELECT EXTRACT(YEAR FROM created_at)::int AS year, COUNT(*) AS value
+          FROM base
+          GROUP BY 1
+        ) t) AS registration
+  `);
 
-  const kpi = kpiRows[0];
+  const kpi = agg?.kpi;
   const total = Number(kpi?.total ?? 0);
   const withAfc = Number(kpi?.with_afc ?? 0);
+
+  const genderRaw = toBucket(agg?.gender ?? []);
+  const nationalityRaw = toBucket(agg?.nationality ?? []);
+  const divisionChart = toBucket(agg?.division ?? []);
+  const positionRaw = toBucket(agg?.position ?? []);
+  const clubRaw = toBucket(agg?.club ?? []);
+  const residenceRaw = toBucket(agg?.residence ?? []);
+  const licenseDistRaw = toBucket(agg?.license_dist ?? []);
+  const expiryRaw = agg?.expiry ?? [];
+  const ageRaw = agg?.age ?? [];
+  const levelUpRaw = agg?.level_up ?? [];
+  const trendRaw = agg?.trend ?? [];
+  const expiryForecastRaw = agg?.expiry_forecast ?? [];
+  const genderLicenseRaw = agg?.gender_license ?? [];
+  const registrationRaw = agg?.registration ?? [];
 
   const nationalityChart = (() => {
     const top = nationalityRaw.slice(0, 8);
@@ -586,30 +585,43 @@ export type FilterOptions = {
   years: number[];
 };
 
-// ตัวเลือกใน dropdown คำนวณจากข้อมูลทั้งหมด (ไม่ขึ้นกับตัวกรองปัจจุบัน) เหมือนพฤติกรรมเดิม
+// ตัวเลือกใน dropdown คำนวณจากข้อมูลทั้งหมด (ไม่ขึ้นกับตัวกรองปัจจุบัน) เหมือนพฤติกรรมเดิม — คำสั่งเดียว
 export async function getFilterOptions(): Promise<FilterOptions> {
-  const [gender, nationality, residence, division, position, currentLicense, years] =
-    await Promise.all([
-      groupCount(EMPTY_FILTERS, Prisma.sql`f.gender`),
-      groupCount(EMPTY_FILTERS, Prisma.sql`f.nationality`),
-      groupCount(EMPTY_FILTERS, Prisma.sql`c2.residence`),
-      groupCount(EMPTY_FILTERS, Prisma.sql`f.division`),
-      groupCount(EMPTY_FILTERS, Prisma.sql`f.position`),
-      groupCount(EMPTY_FILTERS, Prisma.sql`f.current_license_type`),
-      prisma.$queryRaw<{ year: number }[]>(Prisma.sql`
-        SELECT DISTINCT EXTRACT(YEAR FROM issue_date)::int AS year
-        FROM license_records WHERE issue_date IS NOT NULL ORDER BY 1 DESC
-      `),
-    ]);
-  const toPairs = (b: Bucket): [string, number][] => b.map((d) => [d.name, d.value]);
+  const [row] = await prisma.$queryRaw<
+    {
+      gender: Counts;
+      nationality: Counts;
+      residence: Counts;
+      division: Counts;
+      position: Counts;
+      current_license: Counts;
+      years: number[];
+    }[]
+  >(Prisma.sql`
+    ${withBase(EMPTY_FILTERS)}
+    SELECT
+      ${countsJson(Prisma.sql`gender`)} AS gender,
+      ${countsJson(Prisma.sql`nationality`)} AS nationality,
+      ${countsJson(Prisma.sql`residence`)} AS residence,
+      ${countsJson(Prisma.sql`division`)} AS division,
+      ${countsJson(Prisma.sql`position`)} AS position,
+      ${countsJson(Prisma.sql`current_license_type`)} AS current_license,
+      (SELECT COALESCE(json_agg(y.year ORDER BY y.year DESC), '[]'::json)
+        FROM (
+          SELECT DISTINCT EXTRACT(YEAR FROM issue_date)::int AS year
+          FROM license_records WHERE issue_date IS NOT NULL
+        ) y) AS years
+  `);
+  const toPairs = (rows: Counts | undefined): [string, number][] =>
+    toBucket(rows ?? []).map((d) => [d.name, d.value]);
   return {
-    gender: toPairs(gender),
-    nationality: toPairs(nationality),
-    residence: toPairs(residence),
-    division: toPairs(division),
-    position: toPairs(position),
-    currentLicense: toPairs(currentLicense),
-    years: years.map((r) => r.year),
+    gender: toPairs(row?.gender),
+    nationality: toPairs(row?.nationality),
+    residence: toPairs(row?.residence),
+    division: toPairs(row?.division),
+    position: toPairs(row?.position),
+    currentLicense: toPairs(row?.current_license),
+    years: (row?.years ?? []).map(Number),
   };
 }
 
