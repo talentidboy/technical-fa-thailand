@@ -4,17 +4,15 @@ import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { coachCentreBg } from "@/lib/section-images";
 import { LIVE_APPLICATION_STATUSES } from "@/lib/course/workflow";
-import { coreProgramSteps } from "@/lib/coach/program";
-import { Reveal } from "@/components/g15/Reveal";
+import { coreProgramSteps, specialistPrograms } from "@/lib/coach/program";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { CoachCentreLogo } from "@/components/brand/SectionLogos";
-import { CountUp } from "@/components/play-and-learn/CountUp";
 import { CoachHeader } from "@/components/coach/CoachHeader";
-import { LicenceFan } from "@/components/coach/LicenceFan";
-import { CoursesSection } from "@/components/course/CoursesSection";
+import { OpenLevelFromHash } from "@/components/course/OpenLevelFromHash";
 import { display, levelTone } from "@/components/coach/CoachUi";
-import styles from "@/components/coach/coach.module.css";
-import { ArrowRight, CalendarDays, Clock, LogIn, MapPin, Settings, ShieldCheck, UserPlus, UserRound, Users } from "lucide-react";
+import { CountUp } from "@/components/play-and-learn/CountUp";
+import { ArrowDown, ArrowRight, ChevronDown, LogIn, Search, Settings, UserRound } from "lucide-react";
+import hero from "./hero.module.css";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({
@@ -26,7 +24,8 @@ export const metadata = pageMeta({
 
 const h = display.className;
 const TZ = { timeZone: "Asia/Bangkok" } as const;
-const GOLD = "#e3bb63";
+const NAVY = "#031a2c";
+const WRAP = "mx-auto max-w-6xl px-5 sm:px-8";
 
 function formatDate(date: Date | null) {
   if (!date) return null;
@@ -34,14 +33,14 @@ function formatDate(date: Date | null) {
 }
 
 const STEPS = [
-  { title: "สมัครออนไลน์", text: "เลือกรุ่นที่เปิดรับ กรอกใบสมัครครั้งเดียว ระบบสร้างบัญชีผู้ฝึกสอนให้ทันที — ไม่ต้องมีบัญชีมาก่อน" },
-  { title: "เข้ารับการอบรม", text: "เจ้าหน้าที่ตรวจสอบและอนุมัติ ติดตามสถานะใบสมัครได้ในหน้าของคุณ" },
-  { title: "รับใบอนุญาตออนไลน์", text: "ผ่านการอบรมแล้ว ดาวน์โหลด Diploma / Licence ได้เอง และยื่นต่ออายุออนไลน์เมื่อใกล้หมดอายุ" },
+  { title: "สมัครออนไลน์", text: "เลือกรุ่นที่เปิดรับแล้วกรอกใบสมัคร ระบบสร้างบัญชีผู้ฝึกสอนให้พร้อมกัน ไม่ต้องมีบัญชีมาก่อน" },
+  { title: "เข้ารับการอบรม", text: "เจ้าหน้าที่ตรวจคุณสมบัติและอนุมัติ ติดตามสถานะใบสมัครได้ในหน้าของคุณ" },
+  { title: "รับใบอนุญาต", text: "ผ่านการอบรมแล้วดาวน์โหลด Diploma และ Licence ได้เอง ใกล้หมดอายุก็ยื่นต่ออายุออนไลน์ได้" },
 ];
 
-// ศูนย์อบรมผู้ฝึกสอน — หน้าเดียวของงานอบรมผู้ฝึกสอน (รวมหน้า /courses เดิมเข้ามาแล้ว): รุ่นที่เปิดรับสมัคร → หลักสูตรทั้ง 3 สาย → ขั้นตอนการสมัคร
-// ดูได้โดยไม่ต้องล็อกอิน (สมัครจริงต้องมีบัญชี) · ผู้ฝึกสอนที่ล็อกอินแล้วดูหลักสูตรได้ด้วย มีปุ่มกลับหน้าของฉัน
-// แอดมิน/เจ้าหน้าที่มีปุ่ม "จัดการข้อมูล" เข้าหลังบ้าน (/dashboard) เหมือนหน้าเว็บทุกหมวด
+// ศูนย์อบรมผู้ฝึกสอน — หน้าเดียวของงานอบรมผู้ฝึกสอน: ส่วนบน (หัวข้อ ภาพ บันไดใบอนุญาต ค้นใบอนุญาต) → รุ่นที่เปิดรับสมัคร → หลักสูตร → ขั้นตอนการสมัคร
+// พื้นสว่าง เส้นคั่นแทนการ์ด ภาพสีเต็มไม่มีตัวหนังสือทับ · การเคลื่อนไหวอยู่ที่ส่วนบนเท่านั้น (hero.module.css) ไม่มีแสงเรือง
+// ดูได้โดยไม่ต้องล็อกอิน · แอดมิน/เจ้าหน้าที่มีปุ่ม "จัดการข้อมูล" เข้าหลังบ้าน
 export default async function CoachCenterPage() {
   const currentUser = await getCurrentUser();
   const isCoach = currentUser?.role === "COACH";
@@ -60,19 +59,14 @@ export default async function CoachCenterPage() {
     prisma.licenseRecord.count(),
   ]);
   const now = new Date();
-  const totalHours = coreProgramSteps.reduce((s, c) => s + c.totalHours, 0);
   const hasOpen = openSessions.length > 0;
 
-  // ตัวเลขใต้ฮีโร่: ข้อมูลจริงจากระบบ + ภาพรวมหลักสูตร · "รุ่นที่เปิดรับสมัคร" แสดงเฉพาะตอนมีรุ่นเปิด
   const stats = [
     { value: coachCount.toLocaleString("en-US"), label: "ผู้ฝึกสอนที่มีใบอนุญาต" },
     { value: licenseCount.toLocaleString("en-US"), label: "ใบอนุญาตที่ออกแล้ว" },
-    { value: String(coreProgramSteps.length), label: "ระดับใบอนุญาต G → PRO" },
-    { value: totalHours.toLocaleString("en-US"), label: "ชั่วโมงเรียนรวม G → PRO" },
-    ...(hasOpen ? [{ value: String(openSessions.length), label: "รุ่นที่เปิดรับสมัคร" }] : []),
   ];
 
-  // ปุ่มหลัก/รองตามสถานะผู้ชม — ใช้ทั้งในฮีโร่และแถบขั้นตอนการสมัครท้ายหน้า
+  // ปุ่มหลัก/รองตามสถานะผู้ชม — ใช้ทั้งส่วนบนและท้ายหน้า
   const primary = hasOpen
     ? { href: "#open", label: `ดูรุ่นที่เปิดรับสมัคร (${openSessions.length})` }
     : currentUser
@@ -82,31 +76,33 @@ export default async function CoachCenterPage() {
     ? { href: "/me", label: "ไปหน้าของฉัน" }
     : currentUser
       ? null
-      : { href: "/coach-center/login", label: "มีบัญชีแล้ว — เข้าสู่ระบบ" };
+      : { href: "/coach-center/login", label: "มีบัญชีแล้ว เข้าสู่ระบบ" };
+
+  const headerBtn = "inline-flex h-10 items-center gap-1.5 rounded-md bg-[#e3bb63] px-3 text-sm font-semibold text-[#031a2c] hover:bg-[#ecc97b] sm:px-4";
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-[#f6f4ef] text-slate-900" style={{ "--paper": "#f6f4ef" } as React.CSSProperties}>
+    <div className="min-h-screen overflow-x-clip bg-white text-slate-900">
+      <OpenLevelFromHash />
       <CoachHeader
         links={[
           { href: "#open", label: "รุ่นที่เปิดรับสมัคร" },
-          { href: "#courses", label: "หลักสูตรอบรม" },
-          { href: "#specialist", label: "หลักสูตรเฉพาะทาง" },
+          { href: "#courses", label: "หลักสูตร" },
           { href: "#how", label: "ขั้นตอนการสมัคร" },
           { href: "/verify", label: "ตรวจสอบใบอนุญาต" },
         ]}
         cta={
           canManage ? (
-            <Link href="/dashboard" className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-[#e3bb63] px-3 text-sm font-semibold text-[#031a2c] hover:bg-[#ecc97b] sm:px-4">
+            <Link href="/dashboard" className={headerBtn}>
               <Settings className="h-4 w-4" />
               <span className="hidden sm:inline">จัดการข้อมูล</span>
             </Link>
           ) : isCoach ? (
-            <Link href="/me" className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-[#e3bb63] px-3 text-sm font-semibold text-[#031a2c] hover:bg-[#ecc97b] sm:px-4">
+            <Link href="/me" className={headerBtn}>
               <UserRound className="h-4 w-4" />
               <span className="hidden sm:inline">หน้าของฉัน</span>
             </Link>
           ) : (
-            <Link href="/coach-center/login" className="hidden h-10 items-center gap-1.5 rounded-lg bg-[#e3bb63] px-4 text-sm font-semibold text-[#031a2c] hover:bg-[#ecc97b] sm:inline-flex">
+            <Link href="/coach-center/login" className={`${headerBtn} hidden sm:inline-flex`}>
               <LogIn className="h-4 w-4" />
               เข้าสู่ระบบ
             </Link>
@@ -114,222 +110,306 @@ export default async function CoachCenterPage() {
         }
       />
 
-      {/* ===== ฮีโร่: พื้นกรมท่า + ภาพการอบรมจางๆ + บัตรใบอนุญาต 5 ระดับ (กดบัตรแล้วเลื่อนไปที่ระดับนั้น) ===== */}
-      <section className="relative isolate overflow-hidden bg-[#031a2c] text-white">
-        <Image src={coachCentreBg} alt="" fill priority placeholder="blur" sizes="100vw" className="-z-20 object-cover object-[60%_30%] opacity-20 grayscale" />
-        <div className="absolute -left-40 -top-40 -z-10 h-136 w-136 rounded-full bg-[#e3bb63]/10 blur-3xl" />
-        <div className="mx-auto grid max-w-7xl grid-cols-1 items-end gap-12 px-4 pb-14 pt-14 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,34rem)] lg:pb-20 lg:pt-24">
+      {/* ===== ส่วนบน: หัวข้อ + ภาพการอบรม (สีเต็ม ไม่มีอะไรทับ) → บันไดใบอนุญาต G → PRO → ตัวเลข + ค้นใบอนุญาต ===== */}
+      <section className={hero.ease}>
+        <div className={`${WRAP} grid gap-7 pt-5 sm:pt-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,29rem)] lg:items-center lg:gap-14`}>
+          <figure className={`${hero.photo} lg:order-last`}>
+            <Image
+              src={coachCentreBg}
+              alt="วิทยากรอธิบายแผนการฝึกให้ผู้เข้าอบรมหลักสูตรผู้ฝึกสอนในสนามฝึก"
+              priority
+              placeholder="blur"
+              sizes="(min-width: 1024px) 29rem, 100vw"
+              className="aspect-3/2 w-full object-cover"
+            />
+          </figure>
           <div>
-            <p className="flex items-center gap-3 text-sm font-medium text-white/70">
-              <span className="h-px w-10 flex-none" style={{ background: GOLD }} />
-              Coach Education · มาตรฐาน AFC
-            </p>
-            <h1 className={`${h} mt-5 text-5xl font-semibold leading-[1.05] sm:text-7xl`}>
-              ศูนย์อบรม
-              <br />
-              ผู้ฝึกสอน<span style={{ color: GOLD }}>ฟุตบอล</span>
+            <h1 className="text-5xl font-semibold leading-[1.04] sm:text-6xl lg:text-7xl" style={{ color: NAVY }}>
+              <span className={hero.line}>
+                <span style={{ animationDelay: "60ms" }}>ศูนย์อบรม</span>
+              </span>
+              <span className={hero.line}>
+                <span style={{ animationDelay: "170ms" }}>ผู้ฝึกสอนฟุตบอล</span>
+              </span>
             </h1>
-            <p className="mt-6 max-w-xl text-base leading-relaxed text-white/70 sm:text-lg">
-              พัฒนาผู้ฝึกสอนฟุตบอลไทยตามมาตรฐานสมาพันธ์ฟุตบอลเอเชีย ตั้งแต่ระดับพื้นฐาน G จนถึง PRO — ดูหลักสูตร สมัครอบรม ติดตามผล รับใบอนุญาต และต่ออายุได้ในที่เดียว
+            <p className={`${hero.fade} mt-5 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg`} style={{ animationDelay: "380ms" }}>
+              อบรมและออกใบอนุญาตผู้ฝึกสอนตามหลักสูตรของสมาพันธ์ฟุตบอลเอเชีย (AFC) ตั้งแต่ระดับ G ถึง PRO รวมทั้งหลักสูตรผู้ฝึกสอนผู้รักษาประตูและผู้ฝึกสอนฟิตเนส
             </p>
-            <CtaButtons primary={primary} secondary={secondary} />
-            {/* ตรวจสอบใบอนุญาต — เดิมมีแค่ในเมนูด้านบน (ซ่อนบนมือถือ) */}
-            <Link
-              href="/verify"
-              className="group mt-3 flex min-h-11 w-full items-center justify-center gap-2.5 rounded-lg bg-white/10 px-4 text-sm font-semibold text-white ring-1 ring-white/20 backdrop-blur-sm transition-colors hover:bg-white/15 sm:mt-4 sm:inline-flex sm:w-auto"
-            >
-              <ShieldCheck className="h-4 w-4 flex-none" style={{ color: GOLD }} />
-              ตรวจสอบใบอนุญาตผู้ฝึกสอน
-              <ArrowRight className="h-4 w-4 flex-none text-white/60 transition-transform group-hover:translate-x-0.5" />
-            </Link>
-          </div>
-          <div>
-            <LicenceFan />
+            <div className={hero.fade} style={{ animationDelay: "480ms" }}>
+              <Actions primary={primary} secondary={secondary} />
+            </div>
           </div>
         </div>
 
-        {/* ตัวเลขสรุป — เส้นคั่นจากช่องว่าง 1px บนพื้นโปร่ง (ตัดบรรทัดได้ทุกจำนวนช่อง) */}
-        <div className="border-t border-white/10 bg-[#021424]/80">
-          <dl className={`mx-auto grid max-w-7xl grid-cols-2 gap-px bg-white/10 ${stats.length === 5 ? "lg:grid-cols-5" : "lg:grid-cols-4"}`}>
-            {stats.map((s) => (
-              <div key={s.label} className="flex flex-col-reverse bg-[#021424] px-4 py-6 sm:px-6">
-                <dt className="mt-1 text-xs text-white/55">{s.label}</dt>
-                <dd className={`${h} text-3xl font-semibold tabular-nums sm:text-4xl`} style={{ color: GOLD }}>
+        {/* บันไดใบอนุญาต: เต็มความกว้างจอ สูงขึ้นทีละขั้น · กดขั้นไหนก็เลื่อนไปเปิดรายละเอียดระดับนั้น */}
+        <div className="mt-9 sm:mt-5">
+          <div className={`${WRAP} ${hero.fade} mb-3 flex flex-wrap items-baseline justify-between gap-x-4 text-sm`} style={{ animationDelay: "560ms" }}>
+            <p className="font-semibold text-slate-900">เส้นทางใบอนุญาตผู้ฝึกสอน 5 ระดับ</p>
+            <p className="hidden text-slate-500 sm:block">กดที่ระดับเพื่อดูชั่วโมงเรียนและรายวิชา</p>
+          </div>
+          <ol className="flex items-end">
+            {coreProgramSteps.map((s, i) => (
+              <li key={s.level} className="min-w-0 flex-1">
+                <a
+                  href={`#level-${s.level}`}
+                  aria-label={`${s.title} — ${s.totalHours} ชั่วโมง ${s.days} วัน`}
+                  className={hero.step}
+                  style={
+                    {
+                      background: levelTone(s.level).hex,
+                      "--hs": `${4.75 + i * 1}rem`,
+                      "--hl": `${7.5 + i * 1.3}rem`,
+                      animationDelay: `${620 + i * 120}ms`,
+                    } as React.CSSProperties
+                  }
+                >
+                  <span className="flex items-start justify-between gap-2">
+                    <span className={`${h} ${hero.stepInner} text-3xl font-semibold leading-none sm:text-5xl`} style={{ animationDelay: `${780 + i * 120}ms` }}>
+                      {s.level}
+                    </span>
+                    <ArrowDown className={`${hero.arrow} hidden h-5 w-5 flex-none sm:block`} aria-hidden />
+                  </span>
+                  <span className={`${hero.stepInner} block min-w-0 leading-tight`} style={{ animationDelay: `${860 + i * 120}ms` }}>
+                    <span className="hidden truncate text-sm font-semibold lg:block">{s.title}</span>
+                    <span className="block text-[11px] text-white/85 sm:text-xs">
+                      {s.totalHours} ชม.<span className="hidden sm:inline"> · {s.days} วัน</span>
+                    </span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        {/* ตัวเลขจริงจากระบบ (นับขึ้นตอนเลื่อนมาถึง) + ค้นใบอนุญาต */}
+        <div className="border-b border-slate-200">
+          <div className={`${WRAP} grid grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,2.2fr)]`}>
+            {stats.map((s, i) => (
+              <div key={s.label} className={`flex flex-col-reverse py-5 sm:py-6 ${i > 0 ? "border-l border-slate-200 pl-5 sm:pl-8" : ""}`}>
+                <p className="mt-1 text-xs leading-snug text-slate-500 sm:text-sm">{s.label}</p>
+                <p className={`${h} text-3xl font-semibold sm:text-4xl`} style={{ color: NAVY }}>
                   <CountUp value={s.value} />
-                </dd>
+                </p>
               </div>
             ))}
-          </dl>
+            <form action="/verify" method="get" className="col-span-2 border-t border-slate-200 py-5 lg:col-span-1 lg:border-l lg:border-t-0 lg:py-6 lg:pl-8">
+              <label htmlFor="verify-q" className="block text-sm font-semibold text-slate-900">
+                ตรวจสอบใบอนุญาตผู้ฝึกสอน
+              </label>
+              <div className="mt-2 flex gap-2">
+                <input
+                  id="verify-q"
+                  name="q"
+                  type="search"
+                  required
+                  maxLength={80}
+                  placeholder="ชื่อ-นามสกุล, เลขที่ใบอนุญาต หรือ AFC ID"
+                  className="h-11 min-w-0 flex-1 rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#031a2c] focus:outline-none focus:ring-2 focus:ring-[#031a2c]/15"
+                />
+                <button
+                  type="submit"
+                  className="inline-flex h-11 flex-none items-center gap-1.5 rounded-md border border-[#031a2c] px-4 text-sm font-semibold text-[#031a2c] hover:bg-[#031a2c] hover:text-white"
+                >
+                  <Search className="h-4 w-4" />
+                  ค้นหา
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
       </section>
 
-      {/* ===== รุ่นที่เปิดรับสมัคร: ตั๋วเข้าอบรม ===== */}
-      <section id="open" className="scroll-mt-16 px-4 py-20 sm:px-6 sm:py-24">
-        <div className="mx-auto max-w-7xl">
-          <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <h2 className={`${h} text-4xl font-semibold text-[#031a2c] sm:text-5xl`}>รุ่นอบรมที่เปิดรับสมัคร</h2>
-              <p className="mt-2 text-sm text-slate-500">ยังไม่มีบัญชีก็สมัครได้ — ระบบสร้างบัญชีให้พร้อมกับใบสมัคร</p>
-            </div>
-            <a href="#courses" className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-[#031a2c] hover:underline">
-              รายละเอียดหลักสูตรทุกระดับ <ArrowRight className="h-4 w-4" />
-            </a>
-          </div>
+      {/* ===== รุ่นที่เปิดรับสมัคร: รายการแบบตารางเวลา ===== */}
+      <section id="open" className="scroll-mt-16 bg-[#f6f4ef] py-16 sm:py-20">
+        <div className={WRAP}>
+          <Heading title="รุ่นที่เปิดรับสมัคร" sub="ยังไม่มีบัญชีก็สมัครได้ ระบบสร้างบัญชีให้พร้อมกับใบสมัคร" />
 
           {!hasOpen ? (
-            <div className="flex overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200">
-              <div className="hidden w-40 flex-none flex-col items-center justify-center bg-[#031a2c] text-white sm:flex">
-                <CalendarDays className="h-8 w-8" style={{ color: GOLD }} />
-                <span className="mt-2 text-xs text-white/60">รุ่นถัดไป</span>
+            <div className="mt-8 flex flex-col items-start justify-between gap-5 border border-slate-200 bg-white px-6 py-7 sm:flex-row sm:items-center">
+              <div>
+                <p className="text-lg font-semibold text-slate-900">ยังไม่มีรุ่นที่เปิดรับสมัครในขณะนี้</p>
+                <p className="mt-1 text-sm text-slate-600">
+                  {isCoach ? "เมื่อเปิดรุ่นใหม่ จะสมัครได้จากหน้าของคุณทันที" : "สร้างบัญชีไว้ก่อน เมื่อเปิดรุ่นใหม่จะสมัครได้ทันที"}
+                </p>
               </div>
-              <div className={`${styles.notch} relative flex flex-1 flex-col items-start justify-between gap-5 border-l-2 border-dashed border-slate-200 p-7 sm:flex-row sm:items-center`}>
-                <div>
-                  <p className={`${h} text-2xl font-semibold text-slate-900`}>ยังไม่มีรุ่นที่เปิดรับสมัครในขณะนี้</p>
-                  <p className="mt-1 text-sm text-slate-500">
-                    {isCoach ? "เมื่อเปิดรุ่นใหม่ จะสมัครได้ทันทีจากหน้าของคุณ" : "สร้างบัญชีไว้ก่อน เมื่อเปิดรุ่นใหม่จะสมัครได้ทันทีจากหน้าของคุณ"}
-                  </p>
-                </div>
-                {isCoach ? (
-                  <Link href="/me" className="inline-flex h-11 flex-none items-center gap-2 rounded-lg bg-[#031a2c] px-5 text-sm font-semibold text-white hover:bg-[#073c5e]">
-                    <UserRound className="h-4 w-4" />
-                    ไปหน้าของฉัน
-                  </Link>
-                ) : !currentUser ? (
-                  <Link href="/register" className="inline-flex h-11 flex-none items-center gap-2 rounded-lg bg-[#031a2c] px-5 text-sm font-semibold text-white hover:bg-[#073c5e]">
-                    <UserPlus className="h-4 w-4" />
-                    สมัครบัญชีผู้ฝึกสอน
-                  </Link>
-                ) : null}
-              </div>
+              {isCoach ? (
+                <PrimaryLink href="/me" label="ไปหน้าของฉัน" />
+              ) : !currentUser ? (
+                <PrimaryLink href="/register" label="สมัครบัญชีผู้ฝึกสอน" />
+              ) : null}
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-              {openSessions.map((s, i) => {
+            <ul className="mt-8 divide-y divide-slate-200 border border-slate-200 bg-white">
+              {openSessions.map((s) => {
                 const isGeneral = s.course.courseType === "GENERAL";
                 const color = isGeneral ? "#475569" : levelTone(s.course.licenseType).hex;
                 const daysLeft = s.applicationDeadline ? Math.ceil((s.applicationDeadline.getTime() - now.getTime()) / 86_400_000) : null;
                 const full = s.capacity != null && s._count.applications >= s.capacity;
                 return (
-                  <Reveal key={s.id} delay={i * 90}>
-                    <article className="flex overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200">
-                      {/* ต้นขั้วตั๋ว: วันเริ่มอบรม */}
-                      <div className="flex w-28 flex-none flex-col items-center justify-center px-3 py-6 text-white sm:w-36" style={{ background: color }}>
-                        {s.startDate ? (
-                          <>
-                            <span className="text-xs font-semibold text-white/70">เริ่มอบรม</span>
-                            <span className={`${h} mt-1 text-5xl font-semibold leading-none`}>{s.startDate.toLocaleDateString("th-TH", { ...TZ, day: "numeric" })}</span>
-                            <span className="mt-1 text-sm font-medium">{s.startDate.toLocaleDateString("th-TH", { ...TZ, month: "short", year: "2-digit" })}</span>
-                          </>
-                        ) : (
-                          <CalendarDays className="h-8 w-8" />
+                  <li key={s.id} className="grid gap-4 px-5 py-6 sm:grid-cols-[8.5rem_minmax(0,1fr)_auto] sm:items-center sm:gap-8 sm:px-7">
+                    <div className="flex items-baseline gap-2 sm:block">
+                      <p className="text-xs text-slate-500">เริ่มอบรม</p>
+                      <p className="font-semibold text-slate-900 sm:mt-0.5 sm:text-lg">{formatDate(s.startDate) ?? "รอกำหนด"}</p>
+                    </div>
+                    <div className="min-w-0">
+                      <p className="flex items-center gap-2 text-xs font-semibold text-slate-500">
+                        <span className={`${h} inline-flex h-6 min-w-6 items-center justify-center rounded-sm px-1 text-xs text-white`} style={{ background: color }}>
+                          {isGeneral ? "GEN" : s.course.licenseType}
+                        </span>
+                        {isGeneral ? "อบรมทั่วไป" : `License ${s.course.licenseType}`}
+                      </p>
+                      <h3 className="mt-1.5 text-lg font-semibold leading-snug text-slate-900">
+                        {s.course.title} <span className="font-normal text-slate-500">· {s.name}</span>
+                      </h3>
+                      <p className="mt-1 text-sm text-slate-600">
+                        {(s.startDate || s.endDate) && `${formatDate(s.startDate) ?? "?"} – ${formatDate(s.endDate) ?? "?"}`}
+                        {s.venue && ` · ${s.venue}`}
+                      </p>
+                      <p className="mt-1 text-xs text-slate-500">
+                        {s.applicationDeadline ? `ปิดรับสมัคร ${formatDate(s.applicationDeadline)}` : "รับสมัครไม่กำหนดวันปิด"}
+                        {daysLeft != null && daysLeft >= 0 && (
+                          <span className={daysLeft <= 7 ? "font-semibold text-red-700" : ""}>{daysLeft === 0 ? " · ปิดวันนี้" : ` · อีก ${daysLeft} วัน`}</span>
                         )}
-                        <span className={`${h} mt-4 rounded-md bg-white/15 px-2 py-0.5 text-sm font-semibold`}>{isGeneral ? "GEN" : s.course.licenseType}</span>
-                      </div>
-                      {/* ตัวตั๋ว */}
-                      <div className={`${styles.notch} relative flex min-w-0 flex-1 flex-col border-l-2 border-dashed border-slate-200 p-5 sm:p-6`}>
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="min-w-0">
-                            <p className="text-xs font-semibold" style={{ color }}>
-                              {isGeneral ? "อบรมทั่วไป" : `License ${s.course.licenseType}`}
-                            </p>
-                            <h3 className={`${h} mt-0.5 text-xl font-semibold leading-snug text-slate-900 sm:text-2xl`}>{s.course.title}</h3>
-                            <p className="text-sm text-slate-500">{s.name}</p>
-                          </div>
-                          {daysLeft != null && daysLeft >= 0 && (
-                            <span className={`flex-none rounded-md px-2 py-1 text-[11px] font-semibold ${daysLeft <= 7 ? "bg-red-50 text-red-700" : "bg-amber-50 text-amber-800"}`}>
-                              {daysLeft === 0 ? "ปิดรับวันนี้" : `ปิดรับใน ${daysLeft} วัน`}
-                            </span>
-                          )}
-                        </div>
-                        <div className="mt-4 grid grid-cols-1 gap-2 text-sm text-slate-600 sm:grid-cols-2">
-                          {(s.startDate || s.endDate) && (
-                            <p className="flex items-center gap-2">
-                              <CalendarDays className="h-4 w-4 flex-none text-slate-400" />
-                              {formatDate(s.startDate)} – {formatDate(s.endDate)}
-                            </p>
-                          )}
-                          {s.venue && (
-                            <p className="flex min-w-0 items-center gap-2">
-                              <MapPin className="h-4 w-4 flex-none text-slate-400" />
-                              <span className="truncate">{s.venue}</span>
-                            </p>
-                          )}
-                          {(s.applicationOpenDate || s.applicationDeadline) && (
-                            <p className="flex items-center gap-2 text-xs text-slate-400 sm:col-span-2">
-                              <Clock className="h-3.5 w-3.5 flex-none" />
-                              รับสมัคร {formatDate(s.applicationOpenDate) ?? "ตั้งแต่วันนี้"} – {formatDate(s.applicationDeadline) ?? "ไม่กำหนด"}
-                            </p>
-                          )}
-                        </div>
-                        <div className="mt-auto flex items-end justify-between gap-4 pt-5">
-                          {s.capacity != null ? (
-                            <div className="min-w-0 flex-1">
-                              <p className="flex items-center gap-1.5 text-xs text-slate-500">
-                                <Users className="h-3.5 w-3.5" />
-                                สมัครแล้ว {s._count.applications}/{s.capacity} คน
-                              </p>
-                              <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-100">
-                                <div className="h-full rounded-full" style={{ width: `${Math.min(100, (s._count.applications / s.capacity) * 100)}%`, background: color }} />
-                              </div>
-                            </div>
-                          ) : (
-                            <span />
-                          )}
-                          {full ? (
-                            <span className="inline-flex h-10 flex-none items-center rounded-lg bg-slate-100 px-4 text-sm font-semibold text-slate-500">เต็มแล้ว</span>
-                          ) : (
-                            <Link
-                              href={`/apply/${s.id}`}
-                              className="group inline-flex h-10 flex-none items-center gap-1.5 rounded-lg bg-[#031a2c] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#073c5e]"
-                            >
-                              สมัครรุ่นนี้
-                              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-                            </Link>
-                          )}
-                        </div>
-                      </div>
-                    </article>
-                  </Reveal>
+                        {s.capacity != null && ` · สมัครแล้ว ${s._count.applications}/${s.capacity} คน`}
+                      </p>
+                    </div>
+                    <div>
+                      {full ? (
+                        <span className="inline-flex h-11 items-center rounded-md bg-slate-100 px-5 text-sm font-semibold text-slate-500">เต็มแล้ว</span>
+                      ) : (
+                        <PrimaryLink href={`/apply/${s.id}`} label="สมัครรุ่นนี้" />
+                      )}
+                    </div>
+                  </li>
                 );
               })}
-            </div>
+            </ul>
           )}
         </div>
       </section>
 
-      {/* ===== หลักสูตรทั้ง 3 สาย (เดิมอยู่หน้า /courses) ===== */}
-      <CoursesSection />
+      {/* ===== หลักสูตร: หลัก 5 ระดับ (กดแถวเพื่อดูรายวิชา) + เฉพาะทาง 2 สาย ===== */}
+      <section id="courses" className="scroll-mt-16 py-16 sm:py-20">
+        <div className={WRAP}>
+          <Heading
+            title="หลักสูตรอบรม"
+            sub="หลักสูตรของสมาคมฯ ผ่านข้อกำหนดขั้นต่ำของ AFC Coaching Convention แบ่งเป็นหลักสูตรหลัก 5 ระดับ และหลักสูตรเฉพาะทางอีก 2 สาย"
+          />
 
-      {/* ===== ขั้นตอนการสมัคร + ปุ่มเริ่มต้น ===== */}
-      <section id="how" className="relative isolate scroll-mt-16 overflow-hidden bg-[#031a2c] px-4 py-20 text-white sm:px-6 sm:py-24">
-        <div className="absolute -bottom-48 -right-40 -z-10 h-136 w-136 rounded-full bg-[#e3bb63]/10 blur-3xl" />
-        <div className="mx-auto max-w-7xl">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <h2 className={`${h} text-4xl font-semibold sm:text-5xl`}>
-              สมัครอบรม <span style={{ color: GOLD }}>3 ขั้นตอน</span>
-            </h2>
-            <p className="max-w-md text-sm leading-relaxed text-white/60">ทุกขั้นตอนทำออนไลน์ — ตั้งแต่สมัคร ติดตามผล จนถึงรับใบอนุญาต</p>
+          <div className="mt-12 flex flex-wrap items-end justify-between gap-2 border-b-2 pb-3" style={{ borderColor: NAVY }}>
+            <h3 className="text-xl font-semibold text-slate-900">หลักสูตรหลัก 5 ระดับ</h3>
+            <p className="text-sm text-slate-500">AFC Core Program · ต้องผ่านระดับก่อนหน้าก่อน จึงสมัครระดับถัดไปได้</p>
           </div>
-          <ol className="relative mt-12 grid grid-cols-1 gap-10 md:grid-cols-3 md:gap-8">
-            <span aria-hidden className="absolute left-7 right-[16%] top-7 hidden h-px bg-white/15 md:block" />
-            {STEPS.map((s, i) => (
-              <li key={s.title} className="relative">
-                <Reveal delay={i * 110}>
-                  <span className={`${h} relative flex h-14 w-14 items-center justify-center rounded-full border-2 bg-[#031a2c] text-xl font-semibold`} style={{ borderColor: GOLD, color: GOLD }}>
-                    {i + 1}
+          <div className="hidden grid-cols-[4.5rem_minmax(0,1fr)_minmax(0,15rem)_5rem_4rem_1.25rem] gap-4 border-b border-slate-200 py-2 text-xs text-slate-500 md:grid">
+            <span>ระดับ</span>
+            <span>หลักสูตร</span>
+            <span>สำหรับ</span>
+            <span className="text-right">ชั่วโมง</span>
+            <span className="text-right">วัน</span>
+            <span />
+          </div>
+          {coreProgramSteps.map((s) => {
+            const tone = levelTone(s.level);
+            const parts = [
+              { label: "ทฤษฎี", hours: s.theoryHours },
+              { label: "ปฏิบัติ", hours: s.practicalHours },
+              { label: "ประสบการณ์ / ดูงาน", hours: s.experienceHours },
+            ];
+            return (
+              <details key={s.level} id={`level-${s.level}`} className="group scroll-mt-20 border-b border-slate-200">
+                <summary className="grid cursor-pointer list-none grid-cols-[3.5rem_minmax(0,1fr)_1.25rem] items-center gap-4 py-5 hover:bg-slate-50 md:grid-cols-[4.5rem_minmax(0,1fr)_minmax(0,15rem)_5rem_4rem_1.25rem] [&::-webkit-details-marker]:hidden">
+                  <span className={`${h} text-3xl font-semibold leading-none sm:text-4xl`} style={{ color: tone.hex }}>
+                    {s.level}
                   </span>
-                  <p className={`${h} mt-5 text-2xl font-semibold`}>{s.title}</p>
-                  <p className="mt-2 max-w-sm text-sm leading-relaxed text-white/65">{s.text}</p>
-                </Reveal>
-              </li>
-            ))}
-          </ol>
-          <CtaButtons primary={primary} secondary={secondary} className="mt-14 border-t border-white/10 pt-10" />
+                  <span className="min-w-0">
+                    <span className="block font-semibold text-slate-900">{s.title}</span>
+                    <span className="mt-0.5 block text-sm text-slate-500 md:hidden">
+                      {s.ageGroup} · {s.totalHours} ชม. · {s.days} วัน
+                    </span>
+                  </span>
+                  <span className="hidden text-sm text-slate-600 md:block">{s.ageGroup}</span>
+                  <span className="hidden text-right text-sm font-semibold tabular-nums text-slate-900 md:block">{s.totalHours}</span>
+                  <span className="hidden text-right text-sm tabular-nums text-slate-700 md:block">{s.days}</span>
+                  <ChevronDown className="h-5 w-5 text-slate-400 group-open:rotate-180" aria-hidden />
+                </summary>
+                <div className="grid gap-8 pb-8 md:pl-22 lg:grid-cols-2 lg:gap-12">
+                  <div>
+                    <p className="text-sm leading-relaxed text-slate-600">{s.description}</p>
+                    <dl className="mt-5 grid grid-cols-3 divide-x divide-slate-200 border-y border-slate-200">
+                      {parts.map((p) => (
+                        <div key={p.label} className="flex flex-col-reverse py-3 pl-3 first:pl-0">
+                          <dt className="text-xs text-slate-500">{p.label}</dt>
+                          <dd className="text-lg font-semibold tabular-nums text-slate-900">
+                            {p.hours} <span className="text-xs font-normal text-slate-500">ชม.</span>
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </div>
+                  <div>
+                    <p className="text-xs font-semibold text-slate-500">รายวิชา {s.subjects.length} วิชา</p>
+                    <ol className="mt-2 grid gap-x-8 text-sm text-slate-800 sm:grid-cols-2">
+                      {s.subjects.map((subject, i) => (
+                        <li key={subject} className="flex gap-3 border-b border-slate-100 py-2">
+                          <span className="w-5 flex-none text-right tabular-nums text-slate-400">{i + 1}.</span>
+                          {subject}
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                </div>
+              </details>
+            );
+          })}
+
+          <div id="specialist" className="scroll-mt-20 pt-16">
+            <div className="flex flex-wrap items-end justify-between gap-2 border-b-2 pb-3" style={{ borderColor: NAVY }}>
+              <h3 className="text-xl font-semibold text-slate-900">หลักสูตรเฉพาะทาง</h3>
+              <p className="text-sm text-slate-500">หลักสูตรของ AFC สำหรับผู้ฝึกสอนเฉพาะด้าน แบ่งเป็น 3 ระดับ C · B · A</p>
+            </div>
+            <div className="grid gap-x-12 md:grid-cols-2">
+              {specialistPrograms.map((g) => (
+                <div key={g.code} className="pt-6">
+                  <p className="text-lg font-semibold text-slate-900">{g.titleTh}</p>
+                  <p className="text-sm text-slate-500">{g.title}</p>
+                  <ul className="mt-4 divide-y divide-slate-200 border-y border-slate-200">
+                    {g.levels.map((l) => (
+                      <li key={l.level} className="flex items-center gap-4 py-3">
+                        <span className={`${h} w-6 text-xl font-semibold`} style={{ color: g.hex }}>
+                          {l.level}
+                        </span>
+                        <span className="text-sm font-medium text-slate-800">{l.title}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
 
-      <footer className="border-t border-white/10 bg-[#021424] px-4 py-10 text-white/60 sm:px-6">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 text-xs">
+      {/* ===== ขั้นตอนการสมัคร ===== */}
+      <section id="how" className="scroll-mt-16 bg-[#f6f4ef] py-16 sm:py-20">
+        <div className={WRAP}>
+          <Heading title="ขั้นตอนการสมัคร" sub="ทุกขั้นตอนทำออนไลน์ ตั้งแต่สมัคร ติดตามผล จนถึงรับใบอนุญาต" />
+          <ol className="mt-8 grid gap-8 border-t border-slate-300 pt-8 md:grid-cols-3 md:gap-12">
+            {STEPS.map((s, i) => (
+              <li key={s.title}>
+                <p className="text-sm font-semibold text-slate-500">ขั้นที่ {i + 1}</p>
+                <h3 className="mt-1 text-lg font-semibold text-slate-900">{s.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">{s.text}</p>
+              </li>
+            ))}
+          </ol>
+          <div className="mt-12 border-t border-slate-300 pt-8">
+            <Actions primary={primary} secondary={secondary} className="" />
+          </div>
+        </div>
+      </section>
+
+      <footer className="bg-[#031a2c] py-10 text-white/60">
+        <div className={`${WRAP} flex flex-wrap items-center justify-between gap-4 text-xs`}>
           <span className="flex items-center gap-3">
             <BrandLogo tone="white" className="h-9" />
             <span className="h-7 w-px bg-white/20" />
@@ -343,20 +423,34 @@ export default async function CoachCenterPage() {
   );
 }
 
+function Heading({ title, sub }: { title: string; sub?: string }) {
+  return (
+    <div className="max-w-2xl">
+      <h2 className="text-3xl font-semibold leading-tight sm:text-4xl" style={{ color: NAVY }}>
+        {title}
+      </h2>
+      {sub && <p className="mt-2 text-sm leading-relaxed text-slate-600 sm:text-base">{sub}</p>}
+    </div>
+  );
+}
+
+function PrimaryLink({ href, label }: { href: string; label: string }) {
+  return (
+    <Link href={href} className="inline-flex h-11 flex-none items-center gap-2 rounded-md bg-[#031a2c] px-5 text-sm font-semibold text-white hover:bg-[#0a3350]">
+      {label}
+      <ArrowRight className="h-4 w-4" />
+    </Link>
+  );
+}
+
 type Cta = { href: string; label: string };
 
-function CtaButtons({ primary, secondary, className = "mt-9" }: { primary: Cta; secondary: Cta | null; className?: string }) {
+function Actions({ primary, secondary, className = "mt-7" }: { primary: Cta; secondary: Cta | null; className?: string }) {
   return (
-    <div className={`flex flex-col gap-3 sm:flex-row ${className}`}>
-      <Link
-        href={primary.href}
-        className="group inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-[#e3bb63] px-6 text-sm font-semibold text-[#031a2c] transition-colors hover:bg-[#ecc97b]"
-      >
-        {primary.label}
-        <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-      </Link>
+    <div className={`flex flex-wrap items-center gap-x-6 gap-y-3 ${className}`}>
+      <PrimaryLink href={primary.href} label={primary.label} />
       {secondary && (
-        <Link href={secondary.href} className="inline-flex h-12 items-center justify-center gap-2 rounded-lg border border-white/30 px-6 text-sm font-semibold hover:bg-white/10">
+        <Link href={secondary.href} className="text-sm font-semibold text-[#031a2c] underline decoration-slate-300 underline-offset-4 hover:decoration-[#031a2c]">
           {secondary.label}
         </Link>
       )}

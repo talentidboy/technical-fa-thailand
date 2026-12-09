@@ -144,3 +144,31 @@ export const coreProgramSteps: CoreStep[] = [
     ],
   },
 ];
+
+// หลักสูตรเฉพาะทาง (สายที่ 2–3) — 3 ระดับ C · B · A อ้างอิงจาก fathailand.org
+export type SpecialistProgram = { code: string; title: string; titleTh: string; hex: string; levels: { level: string; title: string }[] };
+
+export const specialistPrograms: SpecialistProgram[] = [
+  {
+    code: "GK",
+    title: "AFC Goalkeeper Coaching",
+    titleTh: "ผู้ฝึกสอนผู้รักษาประตู",
+    hex: "#047857",
+    levels: [
+      { level: "C", title: 'FA Thailand Goalkeeper "C" Diploma' },
+      { level: "B", title: 'AFC Goalkeeper "B" Diploma' },
+      { level: "A", title: 'AFC Goalkeeper "A" Diploma' },
+    ],
+  },
+  {
+    code: "FIT",
+    title: "AFC Fitness Coaching",
+    titleTh: "ผู้ฝึกสอนฟิตเนส",
+    hex: "#be123c",
+    levels: [
+      { level: "C", title: 'FA Thailand Fitness "C" Diploma' },
+      { level: "B", title: 'AFC Fitness "B" Diploma' },
+      { level: "A", title: 'AFC Fitness "A" Diploma' },
+    ],
+  },
+];

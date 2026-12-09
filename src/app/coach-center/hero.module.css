@@ -1,0 +1,139 @@
+/* ส่วนบนของศูนย์อบรมผู้ฝึกสอน: หัวข้อเลื่อนขึ้นทีละบรรทัด · ภาพเปิดออกแล้วซูมช้าๆ · บันไดใบอนุญาต G → PRO ไต่ขึ้นทีละขั้น
+   เล่นครั้งเดียวตอนเปิดหน้า (ยกเว้นภาพที่ขยับช้ามาก) · ผู้ที่ตั้งค่าลดการเคลื่อนไหวเห็นทุกอย่างนิ่งทันที */
+
+.ease {
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* หัวข้อ: แต่ละบรรทัดอยู่ในกรอบซ่อนล้น — เว้นบน/ล่างไว้ให้สระและวรรณยุกต์ไทยไม่ถูกตัด แล้วหักคืนด้วย margin ติดลบ */
+.line {
+  display: block;
+  overflow: hidden;
+  padding: 0.14em 0 0.2em;
+  margin: -0.14em 0 -0.2em;
+}
+.line > span {
+  display: block;
+  animation: rise 900ms var(--ease) both;
+}
+
+.fade {
+  animation: fade-up 800ms var(--ease) both;
+}
+
+/* ภาพ: เปิดจากซ้ายไปขวา ภาพข้างในค่อยๆ หดเข้าที่ แล้วซูมเข้า-ออกช้ามากต่อไป */
+.photo {
+  overflow: hidden;
+  border-radius: 0.375rem;
+  animation: wipe 1100ms var(--ease) 150ms both;
+}
+.photo img {
+  transform-origin: 60% 40%;
+  animation:
+    settle 1600ms var(--ease) 150ms both,
+    drift 18s ease-in-out 1750ms infinite alternate;
+}
+
+/* บันได: ความสูงต่อขั้นมาจาก --hs (มือถือ) / --hl (จอใหญ่) · ไต่ขึ้นจากพื้นทีละขั้น */
+.step {
+  position: relative;
+  display: flex;
+  height: var(--hs);
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 0.625rem 0.625rem 0.75rem;
+  color: #fff;
+  animation: climb 900ms var(--ease) both;
+  transition: filter 200ms ease;
+}
+@media (min-width: 640px) {
+  .step {
+    height: var(--hl);
+    padding: 0.875rem 1.25rem 1rem;
+  }
+}
+.step:hover,
+.step:focus-visible {
+  filter: brightness(1.1);
+}
+.step:focus-visible {
+  outline: 3px solid #031a2c;
+  outline-offset: 3px;
+}
+.stepInner {
+  animation: fade-up 700ms var(--ease) both;
+}
+.arrow {
+  opacity: 0;
+  transform: translateY(4px);
+  transition:
+    opacity 200ms ease,
+    transform 200ms ease;
+}
+.step:hover .arrow,
+.step:focus-visible .arrow {
+  opacity: 1;
+  transform: none;
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(105%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes wipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes settle {
+  from {
+    transform: scale(1.18);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes drift {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.07);
+  }
+}
+@keyframes climb {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .line > span,
+  .fade,
+  .photo,
+  .photo img,
+  .step,
+  .stepInner {
+    animation: none;
+  }
+}
