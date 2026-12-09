@@ -1,7 +1,7 @@
 import { PassLoop } from "./PassLoop";
 import s from "./dkc.module.css";
 
-// กระดานสองแผ่นของหน้า Data Knowledge Centre
+// กระดานสองแผ่นของหน้า Data Knowledge Center
 // - HeroBoard: สนามเต็ม 4-3-3 เปิดเกมจากแนวหลังจนจบสกอร์ (7 จังหวะ) บนพื้นเทาถ่าน เส้นสนามมิ้นต์
 // - RondoBoard: Rondo 5 ต่อ 2 จากเกมที่ 1 ของหลักสูตร U12 บนพื้นมิ้นต์
 

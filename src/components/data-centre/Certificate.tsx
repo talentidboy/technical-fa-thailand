@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Download } from "lucide-react";
-import dataCentreLogo from "@/assets/sections/data-centre-logo.png";
+import dataCentreLogo from "@/assets/sections/knowledge-centre-logo.png";
 import { store } from "@/lib/data-centre/catalog";
 import { useLocal, writeLocal } from "./local";
 import s from "./dkc.module.css";
@@ -68,15 +68,15 @@ async function drawCertificate(canvas: HTMLCanvasElement, o: { name: string; top
   // หัว: โลโก้ + ชื่อศูนย์
   let x = 130;
   if (logo) {
-    const h = 132;
+    const h = 172;
     const w = (logo.width / logo.height) * h;
-    c.drawImage(logo, x, 92, w, h);
+    c.drawImage(logo, x, 72, w, h);
     x += w + 32;
   }
   c.textAlign = "left";
   c.fillStyle = INK;
   c.font = `700 46px ${fat}`;
-  c.fillText("DATA KNOWLEDGE CENTRE", x, 160);
+  c.fillText("DATA KNOWLEDGE CENTER", x, 160);
   c.font = `400 26px ${thai}`;
   c.fillStyle = "#5b605e";
   c.fillText("ศูนย์ข้อมูลและบทความด้านเทคนิค · ฝ่ายเทคนิค สมาคมกีฬาฟุตบอลแห่งประเทศไทย", x, 204);
@@ -161,7 +161,7 @@ export function Certificate({ slug, topic, area, score, total }: { slug: string;
 
   return (
     <section className={`${s.reveal} mt-10 rounded-[1.5rem] border-2 border-dkc-ink p-5 sm:p-8`} aria-labelledby="cert-title">
-      <h3 id="cert-title" className="text-2xl font-bold text-dkc-ink">
+      <h3 id="cert-title" className="scroll-mt-24 text-2xl font-bold text-dkc-ink">
         เกียรติบัตรของคุณ
       </h3>
       <p className="mt-1 text-sm text-dkc-ink/65">พิมพ์ชื่อ-นามสกุลที่ต้องการให้ปรากฏบนเกียรติบัตร แล้วกดดาวน์โหลด</p>

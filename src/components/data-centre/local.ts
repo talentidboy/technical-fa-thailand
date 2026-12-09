@@ -43,6 +43,17 @@ export function useLocal(key: string): string | null {
   );
 }
 
+/** อ่านหลาย key พร้อมกัน (สแนปช็อตเป็นข้อความเดียว จึงเทียบค่าได้คงที่) */
+export function useLocalMany(keys: string[]): (string | null)[] {
+  const joined = useSyncExternalStore(
+    subscribe,
+    () => JSON.stringify(keys.map(readLocal)),
+    () => "",
+  );
+  if (!joined) return keys.map(() => null);
+  return JSON.parse(joined) as (string | null)[];
+}
+
 /** แปลงค่าที่เก็บเป็นรายการข้อความ (เช่นรหัสคลิปที่ดูจบแล้ว) */
 export function parseList(raw: string | null): string[] {
   if (!raw) return [];

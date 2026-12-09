@@ -4,21 +4,21 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { dataCenterBg } from "@/lib/section-images";
 import boardPhoto from "@/assets/sections/data-centre-board.jpg";
-import { AREAS, COURSES, FEATURED_COURSE, TOPICS, areaOf, topicHref, topicsIn } from "@/lib/data-centre/catalog";
+import { AREAS, COURSES, FEATURED_COURSE, TOPICS, areaOf, coursesOf, topicHref, topicsIn } from "@/lib/data-centre/catalog";
 import { DataCentreLogo } from "@/components/brand/SectionLogos";
 import { InView } from "@/components/academy/InView";
-import { CountUp } from "@/components/play-and-learn/CountUp";
 import { DkcFooter, DkcHeader } from "@/components/data-centre/DkcChrome";
 import { HeroBoard, RondoBoard } from "@/components/data-centre/Boards";
 import { AreaArt } from "@/components/data-centre/AreaArt";
 import { CourseProgress } from "@/components/data-centre/CourseProgress";
+import { ResumeStrip, TopicStatus, type ResumeItem } from "@/components/data-centre/Progress";
 import s from "@/components/data-centre/dkc.module.css";
-import { ArrowDown, ArrowRight, Plus, Settings } from "lucide-react";
+import { ArrowDown, ArrowRight, Award, ListChecks, PlayCircle, Plus, Settings } from "lucide-react";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({
-  title: "Data Knowledge Centre · ศูนย์ข้อมูลและบทความด้านเทคนิค",
-  description: "คลิป บทความ และแบบทดสอบพร้อมเกียรติบัตร ด้านเทคนิคฟุตบอลสำหรับผู้ฝึกสอนไทย 3 หมวด Game Library · Practice · High Performance Environment ของฝ่ายเทคนิค สมาคมกีฬาฟุตบอลแห่งประเทศไทย",
+  title: "Data Knowledge Center · ศูนย์ข้อมูลและบทความด้านเทคนิค",
+  description: "เรียนรู้ด้านเทคนิคฟุตบอลฟรี ดูคลิป ทำแบบทดสอบ และรับเกียรติบัตร 9 หัวข้อใน 3 หมวด Game Library · Practice · High Performance Environment ของฝ่ายเทคนิค สมาคมกีฬาฟุตบอลแห่งประเทศไทย",
   path: "/training-centre",
 });
 
@@ -40,26 +40,29 @@ export default async function DataKnowledgeCentrePage({ searchParams }: { search
     prisma.trainingArticle.findMany({ where: activeArea ? { area: activeArea } : undefined, orderBy: { createdAt: "desc" } }),
     prisma.trainingArticle.groupBy({ by: ["area"], _count: { _all: true } }),
   ]);
-  const areaCount = (key: string) => byArea.find((a) => a.area === key)?._count._all ?? 0;
   const totalCount = byArea.reduce((n, a) => n + a._count._all, 0);
   const [lead, ...rest] = articles;
   const canManage = user?.role === "ADMIN" || user?.role === "STAFF";
   const course = FEATURED_COURSE;
+  const lessonsTotal = COURSES.reduce((n, c) => n + c.lessons.length, 0);
 
-  // แบบทดสอบ = หัวข้อที่ไม่แยกรุ่น + หลักสูตรที่เปิดแล้ว · ยังไม่มีบทความ → แสดงจำนวนหมวดแทน (ไม่โชว์เลข 0)
-  const quizCount = TOPICS.filter((t) => !COURSES.some((c) => c.topic === t.slug)).length + COURSES.filter((c) => c.playlist).length;
-  const stats = [
-    totalCount > 0 ? { v: totalCount, l: "บทความทั้งหมด" } : { v: AREAS.length, l: "หมวด Area" },
-    { v: TOPICS.length, l: "หัวข้อเรียนรู้" },
-    { v: COURSES.reduce((n, c) => n + c.lessons.length, 0), l: "วิดีโอหลักสูตร" },
-    { v: quizCount, l: "แบบทดสอบพร้อมเกียรติบัตร" },
+  // เรียนต่อ: หลักสูตรที่เปิดแล้ว + หัวข้อทั่วไป (ความคืบหน้าอ่านจากเบราว์เซอร์ของผู้เรียน)
+  const resumeItems: ResumeItem[] = [
+    ...COURSES.filter((c) => c.playlist).map((c) => ({ slug: c.slug, href: topicHref(c.slug), name: `Coach Education ${c.level}`, th: c.title, lessons: c.lessons.length })),
+    ...TOPICS.filter((t) => coursesOf(t.slug).length === 0).map((t) => ({ slug: t.slug, href: topicHref(t.slug), name: t.name, th: t.th })),
+  ];
+
+  const steps = [
+    { t: "เลือกหัวข้อ", d: `${TOPICS.length} หัวข้อใน ${AREAS.length} หมวด เลือกเรื่องที่สนใจได้เลย ไม่ต้องสมัครสมาชิก` },
+    { t: "ดูคลิป", d: `คลิปจากฝ่ายเทคนิค หลักสูตร U12 มี ${course.lessons.length} คลิป ดูให้ครบตามลำดับ` },
+    { t: "ทำแบบทดสอบ รับเกียรติบัตร", d: "ตอบถูก 2 ใน 3 ข้อขึ้นไป พิมพ์ชื่อแล้วดาวน์โหลดเกียรติบัตรได้ทันที" },
   ];
 
   return (
     <div className={`${s.root} face-body min-h-screen overflow-x-clip bg-white text-dkc-ink`}>
       <DkcHeader
         links={[
-          { href: "#areas", label: "หมวด Area" },
+          { href: "#topics", label: "หัวข้อเรียน" },
           { href: "#course", label: "หลักสูตร U12" },
           { href: "#articles", label: "บทความ" },
         ]}
@@ -73,12 +76,12 @@ export default async function DataKnowledgeCentrePage({ searchParams }: { search
         }
       />
 
-      {/* ===== ส่วนบน: ชื่อศูนย์ + กระดานรูปแบบการเล่นที่ขยับได้ ===== */}
-      <section className={`${WRAP} pb-10 pt-8 lg:pt-10`}>
+      {/* ===== ส่วนบน: ชื่อศูนย์ + สิ่งที่ทำได้ + กระดานรูปแบบการเล่นที่ขยับได้ ===== */}
+      <section className={`${WRAP} pb-6 pt-8 lg:pt-10`}>
         <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:gap-14">
           <div>
             <div className={`${s.up} flex items-center gap-4`} style={delay(0)}>
-              <DataCentreLogo className="h-12 sm:h-14" />
+              <DataCentreLogo className="h-14 sm:h-16" />
               <p className="text-sm leading-snug text-dkc-ink/70">
                 ฝ่ายเทคนิค
                 <br />
@@ -95,23 +98,23 @@ export default async function DataKnowledgeCentrePage({ searchParams }: { search
                 </span>
               </span>
               <span className={s.line}>
-                <span style={delay(0.34)}>Centre</span>
+                <span style={delay(0.34)}>Center</span>
               </span>
             </h1>
             <p className={`${s.up} mt-5 text-2xl font-semibold sm:text-[1.6rem]`} style={delay(0.55)}>
               ศูนย์ข้อมูลและบทความด้านเทคนิค
             </p>
-            <p className={`${s.up} mt-3 max-w-xl text-base leading-relaxed text-dkc-ink/70`} style={delay(0.65)}>
-              ศูนย์รวบรวมข้อมูลและบทความวิเคราะห์ด้านเทคนิคและการฝึกอบรมของ ฝ่ายเทคนิค สมาคมกีฬาฟุตบอลแห่งประเทศไทย ดูคลิป ทำแบบทดสอบ และรับเกียรติบัตรได้ทันที
+            <p className={`${s.up} mt-3 max-w-xl text-base leading-relaxed text-dkc-ink/75 sm:text-lg`} style={delay(0.65)}>
+              เรียนรู้ด้านเทคนิคฟุตบอลฟรี ดูคลิป ทำแบบทดสอบ แล้วรับเกียรติบัตร ไม่ต้องสมัครสมาชิก
             </p>
             <div className={`${s.up} mt-7 flex flex-wrap gap-3`} style={delay(0.78)}>
-              <Link href={topicHref(course.slug)} className={`${s.cta} group inline-flex h-13 items-center gap-2 rounded-full bg-dkc-ink px-7 font-semibold text-white`}>
-                เริ่มเรียน U12 {course.title}
-                <ArrowRight className={`${s.nudge} h-4 w-4`} />
-              </Link>
-              <Link href="#areas" className="inline-flex h-13 items-center gap-2 rounded-full border-2 border-dkc-ink/20 px-7 font-semibold text-dkc-ink transition-colors hover:border-dkc-ink">
-                ดูหมวด Area
+              <Link href="#topics" className={`${s.cta} group inline-flex h-13 items-center gap-2 rounded-full bg-dkc-ink px-7 text-base font-semibold text-white`}>
+                เลือกหัวข้อเรียน
                 <ArrowDown className="h-4 w-4" />
+              </Link>
+              <Link href={topicHref(course.slug)} className="group inline-flex h-13 items-center gap-2 rounded-full border-2 border-dkc-ink/20 px-7 font-semibold text-dkc-ink transition-colors hover:border-dkc-ink">
+                เริ่มหลักสูตร U12
+                <ArrowRight className={`${s.nudge} h-4 w-4`} />
               </Link>
             </div>
           </div>
@@ -120,106 +123,93 @@ export default async function DataKnowledgeCentrePage({ searchParams }: { search
           </div>
         </div>
 
-        {/* ตัวเลขเรียงในแถบเดียว */}
-        <dl className="mt-14 grid grid-cols-2 border-y-2 border-dkc-ink sm:grid-cols-4">
-          {stats.map((st, n) => (
-            <div key={st.l} className={`${s.up} flex flex-col-reverse gap-1 px-1 py-5 sm:px-6 ${n > 0 ? "sm:border-l-2 sm:border-dkc-ink/10" : ""} ${n % 2 ? "border-l-2 border-dkc-ink/10 pl-5 sm:pl-6" : ""} ${n > 1 ? "border-t-2 border-dkc-ink/10 sm:border-t-0" : ""}`} style={delay(0.9 + n * 0.08)}>
-              <dt className="text-sm text-dkc-ink/65">{st.l}</dt>
-              <dd className="face-display text-5xl font-bold leading-none text-dkc-ink sm:text-6xl">
-                <CountUp value={String(st.v)} />
-              </dd>
-            </div>
+        {/* วิธีใช้งาน 3 ขั้น */}
+        <ol className="mt-14 grid border-y-2 border-dkc-ink md:grid-cols-3" aria-label="วิธีใช้งาน">
+          {steps.map((st, n) => (
+            <li key={st.t} className={`${s.up} flex gap-4 py-6 md:px-6 ${n > 0 ? "border-t-2 border-dkc-ink/10 md:border-l-2 md:border-t-0" : "md:pl-0"}`} style={delay(0.9 + n * 0.1)}>
+              <span className="face-display flex h-11 w-11 flex-none items-center justify-center rounded-full bg-dkc-mint text-lg font-bold text-dkc-ink">{n + 1}</span>
+              <span>
+                <span className="block text-lg font-bold">{st.t}</span>
+                <span className="mt-1 block text-sm leading-relaxed text-dkc-ink/65">{st.d}</span>
+              </span>
+            </li>
           ))}
-        </dl>
+        </ol>
+
+        <ResumeStrip items={resumeItems} />
       </section>
 
-      {/* ===== ภาพจากสนามจริง ===== */}
-      <section className={`${WRAP} pt-16`}>
-        <InView className="grid gap-8 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] md:gap-10">
-          <figure>
-            <div className={`${s.photo} relative aspect-4/3 rounded-[1.5rem]`} style={i(0)}>
-              <Image src={dataCenterBg} alt="ผู้ฝึกสอนอธิบายแผนการฝึกบนไวท์บอร์ดข้างสนาม" fill placeholder="blur" sizes="(min-width: 1280px) 42rem, (min-width: 768px) 56vw, 100vw" className="object-cover object-[45%_40%]" />
-            </div>
-            <figcaption className={`${s.rv} mt-3 text-sm text-dkc-ink/60`} style={i(3)}>
-              การอบรมผู้ฝึกสอนข้างสนาม · อธิบายหัวข้อแบ็กขึ้นเกมรุกด้านข้างบนไวท์บอร์ด
-            </figcaption>
-          </figure>
-          <div className="flex flex-col justify-between gap-8">
-            <div>
-              <h2 className="text-[clamp(2rem,3.6vw,3rem)] font-bold leading-[1.15] tracking-tight normal-case">
-                <span className={s.line}>
-                  <span style={delay(0.1)}>จากกระดานข้างสนาม</span>
-                </span>
-                <span className={s.line}>
-                  <span style={delay(0.22)}>
-                    สู่ความรู้ที่<span className={s.mark}>เปิดดูได้ทุกคน</span>
-                  </span>
-                </span>
-              </h2>
-              <p className={`${s.rv} mt-5 max-w-md leading-relaxed text-dkc-ink/70`} style={i(4)}>
-                บทความ คลิปวิดีโอ และแบบทดสอบพร้อมเกียรติบัตร จัดไว้เป็น 3 หมวด เลือกเรียนได้ตามหัวข้อที่สนใจ ไม่ต้องสมัครสมาชิก
-              </p>
-            </div>
-            <figure>
-              <div className={`${s.photo} relative aspect-16/9 rounded-[1.5rem]`} style={i(2)}>
-                <Image src={boardPhoto} alt="กระดานแทคติกพร้อมหมุดผู้เล่นสองทีม" fill placeholder="blur" sizes="(min-width: 1280px) 32rem, (min-width: 768px) 40vw, 100vw" className="object-cover" />
-              </div>
-              <figcaption className={`${s.rv} mt-3 text-sm text-dkc-ink/60`} style={i(5)}>
-                กระดานแทคติกในคลิปของหมวด Game Library
-              </figcaption>
-            </figure>
-          </div>
-        </InView>
-      </section>
-
-      {/* ===== หมวด Area ===== */}
-      <section id="areas" className={`${WRAP} scroll-mt-20 pt-28`}>
+      {/* ===== หัวข้อเรียนทั้งหมด แยกตามหมวด ===== */}
+      <section id="topics" className={`${WRAP} scroll-mt-20 pt-24`}>
+        <span id="areas" aria-hidden className="block scroll-mt-20" />
         <InView className="flex flex-wrap items-end justify-between gap-4">
-          <h2 className="text-[clamp(2.6rem,5vw,4rem)] font-bold leading-none">
+          <h2 className="text-[clamp(2.4rem,4.6vw,3.6rem)] font-bold leading-none normal-case">
             <span className={s.line}>
-              <span>หมวด Area</span>
+              <span>เลือกหัวข้อเรียน</span>
             </span>
           </h2>
-          <p className={`${s.rv} max-w-sm text-dkc-ink/70`} style={i(2)}>
-            เลือกหัวข้อเพื่อดูคลิป ทำแบบทดสอบ และรับเกียรติบัตร
+          <p className={`${s.rv} max-w-md text-dkc-ink/70`} style={i(2)}>
+            {TOPICS.length} หัวข้อ ใน {AREAS.length} หมวด · ทุกหัวข้อมีแบบทดสอบและเกียรติบัตร
           </p>
         </InView>
-        <InView as="ol" className="mt-12 grid gap-6 lg:grid-cols-3">
-          {AREAS.map((a, n) => {
-            const topics = topicsIn(a.key);
-            return (
-              <li key={a.key} className={`${s.rv} ${s.card}`} style={i(n * 1.5)}>
-                <div className="relative flex h-full flex-col overflow-hidden rounded-[1.75rem] bg-dkc-ink p-7 text-white sm:p-8">
-                  <span aria-hidden className={`${s.bar} absolute inset-x-0 top-0 h-2 bg-dkc-mint`} />
-                  <div className="flex items-start justify-between gap-4">
-                    <span className="face-display text-6xl font-bold leading-none text-dkc-mint">{a.no}</span>
-                    <AreaArt area={a.key} className="h-16 w-auto sm:h-20" />
-                  </div>
-                  <h3 className="face-display mt-8 text-[1.9rem] font-bold uppercase leading-[1.05] text-dkc-mint">{a.name}</h3>
-                  <p className="mt-2 font-semibold text-white/90">{a.th}</p>
-                  <p className="mt-3 text-sm leading-relaxed text-white/65">{a.text}</p>
-                  <ul className="mt-7 flex flex-wrap gap-2">
-                    {topics.map((t) => (
-                      <li key={t.slug}>
-                        <Link href={topicHref(t.slug)} className={`${s.chip} inline-flex items-center gap-1.5 rounded-full border-2 border-white/25 px-4 py-1.5 text-sm font-semibold text-white`}>
-                          {t.name}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                  {areaCount(a.key) > 0 ? (
-                    <Link href={`/training-centre?area=${a.key}#articles`} className="mt-auto inline-flex items-center gap-2 pt-8 text-sm font-semibold text-dkc-mint">
-                      {areaCount(a.key)} บทความในหมวดนี้
-                      <ArrowRight className={`${s.nudge} h-4 w-4`} />
-                    </Link>
-                  ) : (
-                    <p className="mt-auto pt-8 text-sm text-white/50">บทความในหมวดนี้ เร็วๆ นี้</p>
-                  )}
+
+        <div className="mt-10 space-y-14">
+          {AREAS.map((a) => (
+            <InView key={a.key} id={`area-${a.anchor}`} className="grid scroll-mt-24 gap-6 border-t-2 border-dkc-ink pt-8 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,2fr)] lg:gap-10">
+              <div className={s.rvLeft}>
+                <div className="flex items-center gap-4">
+                  <span className="face-display text-5xl font-bold leading-none">{a.no}</span>
+                  <span className="rounded-2xl bg-dkc-ink px-3 py-2">
+                    <AreaArt area={a.key} className="h-11 w-auto" />
+                  </span>
                 </div>
-              </li>
-            );
-          })}
-        </InView>
+                <h3 className="face-display mt-5 text-[1.75rem] font-bold uppercase leading-[1.05]">{a.name}</h3>
+                <p className="mt-1.5 text-lg font-semibold">{a.th}</p>
+                <p className="mt-2 text-sm leading-relaxed text-dkc-ink/65">{a.text}</p>
+              </div>
+              <ul className="grid gap-4 sm:grid-cols-2">
+                {topicsIn(a.key).map((t, n) => {
+                  const courses = coursesOf(t.slug);
+                  const open = courses.filter((c) => c.playlist);
+                  const clips = open.length ? `${open.map((c) => c.level).join(" · ")} · ${open.reduce((x, c) => x + c.lessons.length, 0)} คลิป` : t.video ? "มีคลิป" : "คลิปเร็วๆ นี้";
+                  const hasClips = open.length > 0 || !!t.video;
+                  return (
+                    <li key={t.slug} className={`${s.rv} ${s.card}`} style={i(n + 1)}>
+                      <Link href={topicHref(t.slug)} className="group flex h-full flex-col rounded-[1.5rem] border-2 border-dkc-ink/10 bg-white p-6 transition-colors hover:border-dkc-ink focus-visible:border-dkc-ink">
+                        <span className="flex items-start justify-between gap-3">
+                          <span className="min-w-0">
+                            <span className="face-display block text-2xl font-bold uppercase leading-tight">{t.name}</span>
+                            <span className="mt-1 block text-base font-semibold text-dkc-ink/80">{t.th}</span>
+                          </span>
+                          <TopicStatus slugs={courses.length ? courses.map((c) => c.slug) : [t.slug]} />
+                        </span>
+                        <span className="mt-2 block text-sm leading-relaxed text-dkc-ink/65">{courses.length ? `${t.text} · ${courses.map((c) => c.level).join(" ")}` : t.text}</span>
+                        <span className="mt-5 flex flex-wrap gap-2 text-xs font-semibold">
+                          <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 ${hasClips ? "bg-dkc-mint text-dkc-ink" : "bg-dkc-ink/6 text-dkc-ink/55"}`}>
+                            <PlayCircle className="h-3.5 w-3.5" />
+                            {clips}
+                          </span>
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-dkc-soft px-3 py-1">
+                            <ListChecks className="h-3.5 w-3.5" />
+                            แบบทดสอบ {t.quiz.length} ข้อ
+                          </span>
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-dkc-soft px-3 py-1">
+                            <Award className="h-3.5 w-3.5" />
+                            เกียรติบัตร
+                          </span>
+                        </span>
+                        <span className="mt-auto inline-flex items-center gap-2 pt-6 font-semibold">
+                          {courses.length ? "เลือกรุ่นอายุ" : "เริ่มเรียน"}
+                          <ArrowRight className={`${s.nudge} h-4 w-4`} />
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </InView>
+          ))}
+        </div>
       </section>
 
       {/* ===== หลักสูตรแนะนำ: U12 12 Training Games ===== */}
@@ -242,21 +232,22 @@ export default async function DataKnowledgeCentrePage({ searchParams }: { search
                 {course.th}
               </p>
               <p className={`${s.rv} mt-2 max-w-md leading-relaxed text-dkc-ink/80`} style={i(4)}>
-                บทนำ + 12 เกม รวม {course.lessons.length} วิดีโอ ดูครบทุกคลิปเพื่อปลดล็อกแบบทดสอบและเกียรติบัตร
+                บทนำ + 12 เกม รวม {course.lessons.length} คลิป ดูครบทุกคลิปเพื่อปลดล็อกแบบทดสอบและเกียรติบัตร
               </p>
               <div className={`${s.rv} mt-7 max-w-md`} style={i(5)}>
                 <CourseProgress slug={course.slug} total={course.lessons.length} />
               </div>
-              <div className={`${s.rv} mt-8 flex flex-wrap items-center gap-3`} style={i(6)}>
+              <div className={`${s.rv} mt-8 flex flex-wrap items-center gap-4`} style={i(6)}>
                 <Link href={topicHref(course.slug)} className="group inline-flex h-13 items-center gap-2 rounded-full bg-dkc-ink px-7 font-semibold text-white transition-colors hover:bg-black">
-                  เข้าเรียน
+                  เข้าเรียน U12
                   <ArrowRight className={`${s.nudge} h-4 w-4`} />
                 </Link>
-                {COURSES.filter((c) => !c.playlist).map((c) => (
-                  <span key={c.slug} className="inline-flex h-10 items-center rounded-full border-2 border-dkc-ink/25 px-4 text-sm font-semibold text-dkc-ink/70">
-                    {c.level} เร็วๆ นี้
-                  </span>
-                ))}
+                <span className="text-sm text-dkc-ink/70">
+                  {COURSES.filter((c) => !c.playlist)
+                    .map((c) => c.level)
+                    .join(" และ ")}{" "}
+                  เร็วๆ นี้
+                </span>
               </div>
             </div>
             <div className={`${s.rv} mx-auto w-full max-w-md`} style={i(2)}>
@@ -281,26 +272,28 @@ export default async function DataKnowledgeCentrePage({ searchParams }: { search
       {/* ===== บทความ ===== */}
       <section id="articles" className={`${WRAP} scroll-mt-20 pt-28`}>
         <InView className="flex flex-wrap items-end justify-between gap-6 border-b-2 border-dkc-ink pb-5">
-          <h2 className="text-[clamp(2.6rem,5vw,4rem)] font-bold leading-none">
+          <h2 className="text-[clamp(2.4rem,4.6vw,3.6rem)] font-bold leading-none normal-case">
             <span className={s.line}>
-              <span>{activeArea ? areaOf(activeArea)?.name : "บทความล่าสุด"}</span>
+              <span>{activeArea ? `บทความ ${areaOf(activeArea)?.name}` : "บทความ"}</span>
             </span>
           </h2>
-          <nav aria-label="หมวดบทความ" className={`${s.rv} flex flex-wrap gap-1.5 text-sm`} style={i(2)}>
-            {[{ key: undefined, name: "ทั้งหมด" }, ...AREAS].map((a) => {
-              const on = activeArea === a.key;
-              return (
-                <Link
-                  key={a.name}
-                  href={a.key ? `/training-centre?area=${a.key}#articles` : "/training-centre#articles"}
-                  aria-current={on ? "page" : undefined}
-                  className={`rounded-full border-2 px-4 py-1.5 font-semibold transition-colors ${on ? "border-dkc-ink bg-dkc-ink text-dkc-mint" : `${s.chip} border-dkc-ink/15 text-dkc-ink/75`}`}
-                >
-                  {a.name}
-                </Link>
-              );
-            })}
-          </nav>
+          {totalCount > 0 && (
+            <nav aria-label="หมวดบทความ" className={`${s.rv} flex flex-wrap gap-1.5 text-sm`} style={i(2)}>
+              {[{ key: undefined, name: "ทั้งหมด" }, ...AREAS].map((a) => {
+                const on = activeArea === a.key;
+                return (
+                  <Link
+                    key={a.name}
+                    href={a.key ? `/training-centre?area=${a.key}#articles` : "/training-centre#articles"}
+                    aria-current={on ? "page" : undefined}
+                    className={`rounded-full border-2 px-4 py-1.5 font-semibold transition-colors ${on ? "border-dkc-ink bg-dkc-ink text-dkc-mint" : `${s.chip} border-dkc-ink/15 text-dkc-ink/75`}`}
+                  >
+                    {a.name}
+                  </Link>
+                );
+              })}
+            </nav>
+          )}
         </InView>
 
         {articles.length === 0 ? (
@@ -310,15 +303,20 @@ export default async function DataKnowledgeCentrePage({ searchParams }: { search
               <path d="M22 28 H78 M22 42 H96 M22 56 H64" pathLength={1} className={s.draw} style={delay(0.4)} fill="none" stroke="#00b89c" strokeWidth={3} strokeLinecap="round" />
             </svg>
             <div>
-              <p className={`${s.rv} text-2xl font-bold`}>ยังไม่มีบทความในหมวดนี้</p>
+              <p className={`${s.rv} text-2xl font-bold`}>{totalCount === 0 ? "บทความกำลังจะมา" : "ยังไม่มีบทความในหมวดนี้"}</p>
               <p className={`${s.rv} mt-2 max-w-lg text-dkc-ink/70`} style={i(1)}>
-                อยู่ระหว่างการพัฒนา เร็วๆ นี้จะมีบทความวิเคราะห์เทคนิคเพิ่มเติม ระหว่างนี้เรียนจากคลิปในหมวด Area ได้เลย
+                อยู่ระหว่างการพัฒนา เร็วๆ นี้จะมีบทความวิเคราะห์เทคนิคเพิ่มเติม ระหว่างนี้เรียนจากหัวข้อด้านบนได้เลย
               </p>
             </div>
-            {canManage && (
+            {canManage ? (
               <Link href="/training-centre/manage" className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-dkc-ink px-6 text-sm font-semibold text-white hover:bg-black">
                 <Plus className="h-4 w-4" />
                 เพิ่มบทความ
+              </Link>
+            ) : (
+              <Link href="#topics" className="group inline-flex h-12 items-center justify-center gap-2 rounded-full border-2 border-dkc-ink/20 px-6 text-sm font-semibold hover:border-dkc-ink">
+                ไปที่หัวข้อเรียน
+                <ArrowRight className={`${s.nudge} h-4 w-4`} />
               </Link>
             )}
           </InView>
@@ -384,6 +382,45 @@ export default async function DataKnowledgeCentrePage({ searchParams }: { search
             )}
           </div>
         )}
+      </section>
+
+      {/* ===== ภาพจากสนามจริง ===== */}
+      <section className={`${WRAP} pt-28`}>
+        <InView className="grid gap-8 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] md:gap-10">
+          <figure>
+            <div className={`${s.photo} relative aspect-4/3 rounded-[1.5rem]`} style={i(0)}>
+              <Image src={dataCenterBg} alt="ผู้ฝึกสอนอธิบายแผนการฝึกบนไวท์บอร์ดข้างสนาม" fill placeholder="blur" sizes="(min-width: 1280px) 42rem, (min-width: 768px) 56vw, 100vw" className="object-cover object-[45%_40%]" />
+            </div>
+            <figcaption className={`${s.rv} mt-3 text-sm text-dkc-ink/60`} style={i(3)}>
+              การอบรมผู้ฝึกสอนข้างสนาม · อธิบายหัวข้อแบ็กขึ้นเกมรุกด้านข้างบนไวท์บอร์ด
+            </figcaption>
+          </figure>
+          <div className="flex flex-col justify-between gap-8">
+            <div>
+              <h2 className="text-[clamp(2rem,3.6vw,3rem)] font-bold leading-[1.15] tracking-tight normal-case">
+                <span className={s.line}>
+                  <span style={delay(0.1)}>จากกระดานข้างสนาม</span>
+                </span>
+                <span className={s.line}>
+                  <span style={delay(0.22)}>
+                    สู่ความรู้ที่<span className={s.mark}>เปิดดูได้ทุกคน</span>
+                  </span>
+                </span>
+              </h2>
+              <p className={`${s.rv} mt-5 max-w-md leading-relaxed text-dkc-ink/70`} style={i(4)}>
+                {TOPICS.length} หัวข้อ {lessonsTotal} คลิปหลักสูตร และบทความวิเคราะห์ จากฝ่ายเทคนิค สมาคมกีฬาฟุตบอลแห่งประเทศไทย เปิดให้ผู้ฝึกสอนทุกคนเรียนฟรี
+              </p>
+            </div>
+            <figure>
+              <div className={`${s.photo} relative aspect-16/9 rounded-[1.5rem]`} style={i(2)}>
+                <Image src={boardPhoto} alt="กระดานแทคติกพร้อมหมุดผู้เล่นสองทีม" fill placeholder="blur" sizes="(min-width: 1280px) 32rem, (min-width: 768px) 40vw, 100vw" className="object-cover" />
+              </div>
+              <figcaption className={`${s.rv} mt-3 text-sm text-dkc-ink/60`} style={i(5)}>
+                กระดานแทคติกในคลิปของหมวด Game Library
+              </figcaption>
+            </figure>
+          </div>
+        </InView>
       </section>
 
       <DkcFooter />

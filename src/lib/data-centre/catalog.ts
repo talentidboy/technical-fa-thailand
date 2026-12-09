@@ -1,4 +1,4 @@
-// Data Knowledge Centre (/training-centre): หมวด Area → หัวข้อ → คลิป + แบบทดสอบ + เกียรติบัตร
+// Data Knowledge Center (/training-centre): หมวด Area → หัวข้อ → คลิป + แบบทดสอบ + เกียรติบัตร
 // โครงตามต้นแบบที่ได้รับ (2026-12-09) · ข้อสอบชุดแรกยกมาจากต้นแบบ
 // ไม่มีบัญชีผู้เรียน: คลิปที่ดูแล้ว ผลสอบ และชื่อบนเกียรติบัตร เก็บไว้ในเบราว์เซอร์ของผู้เรียนเอง (localStorage)
 // ค่า key ของหมวดตรงกับ area ของบทความในฐานข้อมูล (training_articles.area) — ห้ามเปลี่ยน
@@ -6,7 +6,8 @@
 export type AreaKey = "THE_GAME" | "PRACTICE" | "ENVIRONMENT";
 export type Question = { q: string; options: string[]; answer: number };
 
-export type Area = { key: AreaKey; no: string; name: string; th: string; text: string };
+/** anchor = id ของแถวหมวดในหน้าแรก (/training-centre#area-<anchor>) */
+export type Area = { key: AreaKey; no: string; anchor: string; name: string; th: string; text: string };
 export type Topic = {
   slug: string;
   area: AreaKey;
@@ -32,6 +33,7 @@ export const AREAS: Area[] = [
   {
     key: "THE_GAME",
     no: "01",
+    anchor: "game-library",
     name: "Game Library",
     th: "คลังความรู้เกมฟุตบอล",
     text: "หลักการเล่น แทคติก และภาษาฟุตบอลที่ผู้ฝึกสอนใช้สื่อสารกับผู้เล่นในแต่ละช่วงของเกม",
@@ -39,6 +41,7 @@ export const AREAS: Area[] = [
   {
     key: "PRACTICE",
     no: "02",
+    anchor: "practice",
     name: "Practice",
     th: "การฝึกซ้อม",
     text: "การออกแบบแบบฝึก การจัดการฝึกซ้อม และหลักสูตรผู้ฝึกสอนที่เหมาะกับแต่ละช่วงวัย",
@@ -46,6 +49,7 @@ export const AREAS: Area[] = [
   {
     key: "ENVIRONMENT",
     no: "03",
+    anchor: "high-performance",
     name: "High Performance Environment",
     th: "สภาพแวดล้อมเพื่อความเป็นเลิศ",
     text: "ศาสตร์รอบตัวนักกีฬา ทั้งจิตใจ ร่างกาย โภชนาการ และข้อมูล ที่ช่วยให้ผู้เล่นพัฒนาได้เต็มที่",
@@ -204,6 +208,7 @@ export const topicBySlug = (slug: string) => TOPICS.find((t) => t.slug === slug)
 export const courseBySlug = (slug: string) => COURSES.find((c) => c.slug === slug);
 export const coursesOf = (topic: string) => COURSES.filter((c) => c.topic === topic);
 export const topicHref = (slug: string) => `/training-centre/topic/${slug}`;
+export const areaHref = (area: Area) => `/training-centre#area-${area.anchor}`;
 /** ต้องตอบถูกอย่างน้อย 2 ใน 3 ของจำนวนข้อ */
 export const passMark = (questions: number) => Math.ceil((questions * 2) / 3);
 

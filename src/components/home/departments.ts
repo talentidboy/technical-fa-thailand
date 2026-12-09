@@ -6,7 +6,7 @@ import { academyBg, coachCentreBg, dataCenterBg, g15Bg, grassrootsBg, playAndLea
 import academyLogo from "@/assets/sections/academy-logo.png";
 import coachCentreLogo from "@/assets/sections/coach-centre-logo.png";
 import afcMark from "@/assets/sections/afc-mark.png";
-import dataCentreLogo from "@/assets/sections/data-centre-logo.png";
+import dataCentreLogo from "@/assets/sections/knowledge-centre-mark.png";
 
 // หมวดงานของฝ่ายเทคนิค — ใช้ทั้งหน้าแรก (การ์ด) และเมนูบน (เมนูหมวดงาน)
 export type Department = {
@@ -118,7 +118,7 @@ export const DEPARTMENTS: Department[] = [
   },
   {
     key: "data",
-    title: "Data Knowledge Centre",
+    title: "Data Knowledge Center",
     subtitle: "ศูนย์ข้อมูลและบทความด้านเทคนิค ของฝ่ายเทคนิค สมาคมฯ",
     href: "/training-centre",
     public: true,

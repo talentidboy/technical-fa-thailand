@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
 const delay = (sec: number) => ({ animationDelay: `${sec}s` });
 
-// หน้าอ่านบทความของ Data Knowledge Centre — ชื่อเรื่องเลื่อนขึ้น ภาพเปิดออก เส้นมิ้นต์ใต้แถบบนบอกระยะที่อ่าน
+// หน้าอ่านบทความของ Data Knowledge Center — ชื่อเรื่องเลื่อนขึ้น ภาพเปิดออก เส้นมิ้นต์ใต้แถบบนบอกระยะที่อ่าน
 export default async function TrainingArticlePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const article = await prisma.trainingArticle.findUnique({ where: { id: parseId(id) ?? 0 } });

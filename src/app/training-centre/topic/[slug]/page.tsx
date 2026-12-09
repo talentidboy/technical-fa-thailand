@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import {
   COURSE_QUIZ,
+  areaHref,
   areaOf,
   courseBySlug,
   coursesOf,
@@ -20,11 +21,12 @@ import { AreaArt } from "@/components/data-centre/AreaArt";
 import { QuizBlock } from "@/components/data-centre/QuizBlock";
 import { CoursePlayer } from "@/components/data-centre/CoursePlayer";
 import { CourseProgress } from "@/components/data-centre/CourseProgress";
+import { TopicSteps } from "@/components/data-centre/Progress";
 import s from "@/components/data-centre/dkc.module.css";
 import { ArrowLeft, ArrowRight, ChevronRight, Lock, Play } from "lucide-react";
 import { pageMeta } from "@/lib/seo";
 
-// หน้าหัวข้อของ Data Knowledge Centre: /training-centre/topic/<slug>
+// หน้าหัวข้อของ Data Knowledge Center: /training-centre/topic/<slug>
 // - หัวข้อทั่วไป = คลิป (ถ้ามี) + แบบทดสอบ + เกียรติบัตร
 // - coach-education = เลือกรุ่นอายุ U12 / U15 / U17
 // - coach-education-u12 = หลักสูตรเพลย์ลิสต์ ดูครบทุกคลิปก่อนสอบ
@@ -65,7 +67,7 @@ export async function generateMetadata({
       ? `${r.course.th} ${r.course.lessons.length} วิดีโอ พร้อมแบบทดสอบและเกียรติบัตร`
       : `${r.topic.th} — ${r.topic.text} พร้อมแบบทดสอบและเกียรติบัตร`;
   return pageMeta({
-    title: `${name} · Data Knowledge Centre`,
+    title: `${name} · Data Knowledge Center`,
     description,
     path: `/training-centre/topic/${(await params).slug}`,
   });
@@ -93,8 +95,8 @@ export default async function TopicPage({
   const siblings = topicsIn(area.key).filter((t) => t.slug !== topic.slug);
 
   const crumbs = [
-    { href: "/training-centre", label: "Data Knowledge Centre" },
-    { href: `/training-centre#areas`, label: area.name },
+    { href: "/training-centre", label: "Data Knowledge Center" },
+    { href: areaHref(area), label: area.name },
     ...(r.kind === "course"
       ? [{ href: topicHref(topic.slug), label: topic.name }]
       : []),
@@ -122,7 +124,9 @@ export default async function TopicPage({
             className="inline-flex h-10 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold text-dkc-ink/80 hover:bg-dkc-soft"
           >
             <ArrowLeft className="h-4 w-4" />
-            <span className="hidden sm:inline">ย้อนกลับ</span>
+            <span className="hidden sm:inline">
+              {r.kind === "course" ? "เลือกรุ่นอายุ" : "หัวข้อทั้งหมด"}
+            </span>
           </Link>
         }
       />
@@ -192,7 +196,17 @@ export default async function TopicPage({
       </section>
 
       {/* ===== เนื้อหา ===== */}
-      <section className={`${WRAP} pt-12`}>
+      <section className={`${WRAP} pt-10`}>
+        {/* ขั้นตอนของหน้านี้ + สถานะของผู้เรียน */}
+        {(r.kind === "topic" || (r.kind === "course" && r.course.playlist)) && (
+          <div className="mb-12">
+            <TopicSteps
+              slug={r.kind === "course" ? r.course.slug : topic.slug}
+              mode={r.kind === "course" ? "course" : topic.video ? "video" : "novideo"}
+              lessons={r.kind === "course" ? r.course.lessons.length : 0}
+            />
+          </div>
+        )}
         {r.kind === "course" && r.course.playlist && (
           <CoursePlayer
             course={r.course}

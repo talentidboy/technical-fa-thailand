@@ -4,7 +4,8 @@ import coachLogo from "@/assets/sections/coach-centre-logo.png";
 import coachLogoWhite from "@/assets/sections/coach-centre-logo-white.png";
 import afcMark from "@/assets/sections/afc-mark.png";
 import afcMarkWhite from "@/assets/sections/afc-mark-white.png";
-import dataCentreLogo from "@/assets/sections/data-centre-logo.png";
+import knowledgeMark from "@/assets/sections/knowledge-centre-mark.png";
+import knowledgeLogo from "@/assets/sections/knowledge-centre-logo.png";
 
 // โลโก้ประจำหมวดงาน (ไฟล์อยู่ที่ src/assets/sections/) — กำหนดความสูงผ่าน className ความกว้างตามสัดส่วนโลโก้
 
@@ -13,9 +14,13 @@ export function AcademyLogo({ className = "h-9" }: { className?: string }) {
   return <Image src={academyLogo} alt="Academy Licensing" className={`w-auto flex-none ${className}`} />;
 }
 
-// Data Knowledge Centre (ศูนย์ข้อมูลและบทความด้านเทคนิค): ลูกฟุตบอล + หนังสือ พื้นโปร่งใส ใช้บนพื้นสว่าง
+// Data Knowledge Center (ศูนย์ข้อมูลและบทความด้านเทคนิค): โลโก้ FA Thailand Knowledge Center (กรมท่า + หนังสือสีฟ้า พื้นโปร่งใส ใช้บนพื้นสว่าง)
+// DataCentreLogo = เฉพาะสัญลักษณ์ สำหรับที่เล็ก (แถบบน ไอคอนหมวด) · DataCentreLogoFull = มีตัวหนังสือใต้สัญลักษณ์ ใช้เมื่อสูง 6rem ขึ้นไป
 export function DataCentreLogo({ className = "h-9" }: { className?: string }) {
-  return <Image src={dataCentreLogo} alt="Data Knowledge Centre" className={`w-auto flex-none ${className}`} />;
+  return <Image src={knowledgeMark} alt="Data Knowledge Center" className={`w-auto flex-none ${className}`} />;
+}
+export function DataCentreLogoFull({ className = "h-28" }: { className?: string }) {
+  return <Image src={knowledgeLogo} alt="FA Thailand Knowledge Center" className={`w-auto flex-none ${className}`} />;
 }
 
 // ศูนย์อบรมผู้ฝึกสอนฟุตบอล: โลโก้ AFC Coaching Convention แนวนอน (กว้างราว 6 เท่าของความสูง) — tone="white" บนพื้นเข้ม · tone="navy" บนพื้นสว่าง

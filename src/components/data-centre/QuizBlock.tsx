@@ -51,6 +51,14 @@ export function QuizBlock({ slug, topic, area, questions }: { slug: string; topi
     const score = answers.reduce<number>((n, a, i) => n + (a === questions[i].answer ? 1 : 0), 0);
     setGraded(score);
     if (score >= need && score >= (passedScore ?? 0)) writeLocal(store.passed(slug), String(score));
+    // ผ่านแล้วพาไปที่เกียรติบัตรเลย ไม่ต้องหาเอง
+    if (score >= need) {
+      const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      setTimeout(() => {
+        document.getElementById("cert-title")?.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" });
+        document.getElementById("cert-name")?.focus({ preventScroll: true });
+      }, 900);
+    }
   }
 
   function retry() {

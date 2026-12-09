@@ -51,7 +51,7 @@ html {
   --color-g15-950: #150833;
 }
 
-/* Data Knowledge Centre (/training-centre): เขียวมิ้นต์ + เทาถ่าน บนพื้นขาว
+/* Data Knowledge Center (/training-centre): เขียวมิ้นต์ + เทาถ่าน บนพื้นขาว
    มิ้นต์สว่างมาก อ่านไม่ออกเมื่อเป็นตัวหนังสือบนพื้นขาว → ใช้เป็นพื้น/เส้น/แถบ · ตัวหนังสือเล็กบนพื้นขาวใช้ dkc-deep */
 @theme {
   --color-dkc-mint: #00e7c4;
