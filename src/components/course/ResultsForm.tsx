@@ -2,48 +2,56 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { BadgeCheck, Loader2, AlertTriangle, UserRound } from "lucide-react";
+import { AlertTriangle, BadgeCheck, Loader2, UserRound } from "lucide-react";
 import { nthCertificateNo, defaultExpiry, toDateInput } from "@/lib/course/workflow";
 import { confirmResults, type ActionResult } from "@/app/(admin)/course-sessions/[sessionId]/actions";
+import { FieldLabel, inputCls } from "@/components/admin/ui";
 
 export type ResultRow = { id: number; name: string; nameEn: string | null; photoUrl: string | null; warnings: string[] };
 
-const input =
-  "w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100";
+type Verdict = "PASS" | "FAIL" | null;
 
-// ยืนยันผลทั้งรุ่นในหน้าเดียว — ติ๊กออกเฉพาะคนที่ไม่ผ่าน ที่เหลือได้ใบอนุญาต + เลขที่ใบประกาศเรียงต่อกันอัตโนมัติ
+// ผลการอบรมรายคน: เลือก "ผ่าน" หรือ "ไม่ผ่าน" ทีละคน (พร้อมเหตุผล/หมายเหตุ) แล้วยืนยัน
+// คนที่ยังไม่เลือกยังรอผลอยู่ — ยืนยันบางคนก่อนได้ · คนที่ผ่านได้ใบอนุญาต + เลขที่ใบประกาศเรียงต่อกันอัตโนมัติ
 export function ResultsForm({
   sessionId,
   licenseType,
   rows,
   defaultIssueDate,
   defaultStartNo,
-  instructors,
+  leadInstructor,
 }: {
   sessionId: number;
   licenseType: string | null;
   rows: ResultRow[];
   defaultIssueDate: string;
   defaultStartNo: string;
-  instructors: { id: number; name: string }[];
+  leadInstructor: string | null;
 }) {
   const issuesLicence = Boolean(licenseType);
-  const [passed, setPassed] = useState<Set<number>>(new Set(rows.map((r) => r.id)));
+  const [verdict, setVerdict] = useState<Record<number, Verdict>>({});
+  const [notes, setNotes] = useState<Record<number, string>>({});
+  // คนที่ผ่าน: ช่องหมายเหตุซ่อนไว้ (กดเพิ่มเอง) · คนที่ไม่ผ่าน: แสดงช่องเหตุผลทันที
+  const [noteOpen, setNoteOpen] = useState<Record<number, boolean>>({});
   const [issueDate, setIssueDate] = useState(defaultIssueDate);
   const [expireDate, setExpireDate] = useState(toDateInput(defaultExpiry(licenseType, new Date(defaultIssueDate))));
   const [expiryTouched, setExpiryTouched] = useState(false);
   const [startNo, setStartNo] = useState(defaultStartNo);
-  const [instructorId, setInstructorId] = useState("");
   const [result, setResult] = useState<ActionResult | null>(null);
   const [pending, startTransition] = useTransition();
   const router = useRouter();
 
-  const passedRows = rows.filter((r) => passed.has(r.id));
-  const failedRows = rows.filter((r) => !passed.has(r.id));
+  const passedRows = rows.filter((r) => verdict[r.id] === "PASS");
+  const failedRows = rows.filter((r) => verdict[r.id] === "FAIL");
+  const undecided = rows.length - passedRows.length - failedRows.length;
   const numberOf = new Map(passedRows.map((r, i) => [r.id, nthCertificateNo(startNo.trim(), i)]));
+  const setAll = (v: Verdict) => setVerdict(Object.fromEntries(rows.map((r) => [r.id, v])));
 
   const submit = () => {
-    const summary = `ผ่าน ${passedRows.length} คน · ไม่ผ่าน ${failedRows.length} คน`;
+    if (passedRows.length + failedRows.length === 0) return;
+    const missing = failedRows.filter((r) => !notes[r.id]?.trim());
+    if (missing.length && !confirm(`ยังไม่ได้ใส่เหตุผลที่ไม่ผ่าน ${missing.length} คน — ผู้ฝึกสอนจะเห็นเหตุผลในหน้าของตัวเอง\nยืนยันต่อโดยไม่ใส่เหตุผล?`)) return;
+    const summary = `ผ่าน ${passedRows.length} คน · ไม่ผ่าน ${failedRows.length} คน${undecided ? ` · ยังไม่ตัดสิน ${undecided} คน (รอผลต่อ)` : ""}`;
     const extra = issuesLicence && passedRows.length ? `\nระบบจะออกใบอนุญาตระดับ ${licenseType} ให้ ${passedRows.length} คนทันที` : "";
     if (!confirm(`ยืนยันผลการอบรม: ${summary}${extra}`)) return;
     startTransition(async () => {
@@ -53,35 +61,34 @@ export function ResultsForm({
         failedIds: failedRows.map((r) => r.id),
         issueDate,
         expireDate,
-        instructorId: instructorId ? Number(instructorId) : null,
         startNo,
+        notes,
       });
       setResult(res);
-      // สำเร็จ → ไปขั้นใบประกาศ พร้อมข้อความสรุป
-      if (res.ok) router.push(`/course-sessions/${sessionId}?tab=certificates&done=${encodeURIComponent(res.message ?? "")}`);
+      if (res.ok) {
+        setVerdict({});
+        setNotes({});
+        router.push(`/course-sessions/${sessionId}?tab=results&done=${encodeURIComponent(res.message ?? "")}`);
+      }
     });
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       {issuesLicence && (
-        <div className="grid grid-cols-1 gap-4 rounded-xl border border-slate-200 bg-white p-5 sm:grid-cols-2 lg:grid-cols-4">
-          <label className="flex flex-col gap-1.5">
-            <span className="text-sm font-medium text-slate-700">วันที่ออกใบ</span>
+        <div className="grid grid-cols-1 gap-5 rounded-xl border border-slate-200 bg-white p-6 sm:grid-cols-2 lg:grid-cols-4">
+          <FieldLabel label="วันที่ออกใบ">
             <input
               type="date"
               value={issueDate}
               onChange={(e) => {
                 setIssueDate(e.target.value);
-                if (!expiryTouched && e.target.value) {
-                  setExpireDate(toDateInput(defaultExpiry(licenseType, new Date(e.target.value))));
-                }
+                if (!expiryTouched && e.target.value) setExpireDate(toDateInput(defaultExpiry(licenseType, new Date(e.target.value))));
               }}
-              className={input}
+              className={inputCls}
             />
-          </label>
-          <label className="flex flex-col gap-1.5">
-            <span className="text-sm font-medium text-slate-700">วันหมดอายุ</span>
+          </FieldLabel>
+          <FieldLabel label="วันหมดอายุ" hint={expireDate ? "ตั้งให้ 3 ปีอัตโนมัติ แก้ได้" : "เว้นว่าง = ไม่มีวันหมดอายุ"}>
             <input
               type="date"
               value={expireDate}
@@ -89,116 +96,113 @@ export function ResultsForm({
                 setExpireDate(e.target.value);
                 setExpiryTouched(true);
               }}
-              className={input}
+              className={inputCls}
             />
-            <span className="text-xs text-slate-400">{expireDate ? "ตั้งให้ 3 ปีอัตโนมัติ แก้ได้" : "เว้นว่าง = ไม่มีวันหมดอายุ"}</span>
-          </label>
-          <label className="flex flex-col gap-1.5">
-            <span className="text-sm font-medium text-slate-700">เลขที่ใบประกาศเริ่มต้น</span>
-            <input value={startNo} onChange={(e) => setStartNo(e.target.value)} className={`${input} font-mono`} />
-            <span className="text-xs text-slate-400">ต่อจากเลขล่าสุดในระบบ คนถัดไปบวกเพิ่มทีละ 1</span>
-          </label>
-          <label className="flex flex-col gap-1.5">
-            <span className="text-sm font-medium text-slate-700">วิทยากรผู้สอน</span>
-            <select value={instructorId} onChange={(e) => setInstructorId(e.target.value)} className={input}>
-              <option value="">ไม่ระบุ</option>
-              {instructors.map((i) => (
-                <option key={i.id} value={i.id}>
-                  {i.name}
-                </option>
-              ))}
-            </select>
-          </label>
+          </FieldLabel>
+          <FieldLabel label="เลขที่ใบประกาศเริ่มต้น" hint="ต่อจากเลขล่าสุดในระบบ คนถัดไป +1">
+            <input value={startNo} onChange={(e) => setStartNo(e.target.value)} className={`${inputCls} font-mono`} />
+          </FieldLabel>
+          <div className="flex flex-col gap-1.5">
+            <span className="text-sm font-medium text-slate-700">วิทยากรผู้สอน (บันทึกในใบอนุญาต)</span>
+            <span className="flex h-10 items-center text-sm text-slate-900">{leadInstructor ?? <span className="text-slate-400">ยังไม่ได้มอบหมายวิทยากร</span>}</span>
+            <span className="text-xs text-slate-400">วิทยากรหลักจากขั้นที่ 2</span>
+          </div>
         </div>
       )}
 
       <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 bg-slate-50 px-5 py-3">
-          <p className="text-sm font-semibold text-slate-700">
-            ติ๊ก = ผ่าน · เอาติ๊กออก = ไม่ผ่าน
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-6 py-3.5">
+          <p className="text-sm text-slate-600">
+            รอผล <b className="text-slate-900">{rows.length}</b> คน — เลือกผ่าน/ไม่ผ่านรายคน
           </p>
-          <div className="flex gap-2 text-xs">
-            <button type="button" onClick={() => setPassed(new Set(rows.map((r) => r.id)))} className="font-semibold text-indigo-600 hover:underline">
+          <div className="flex gap-2 text-sm">
+            <button type="button" onClick={() => setAll("PASS")} className="rounded-md px-2.5 py-1 font-medium text-emerald-700 hover:bg-emerald-50">
               ผ่านทุกคน
             </button>
-            <span className="text-slate-300">|</span>
-            <button type="button" onClick={() => setPassed(new Set())} className="font-semibold text-slate-500 hover:underline">
-              ล้าง
+            <button type="button" onClick={() => setAll(null)} className="rounded-md px-2.5 py-1 font-medium text-slate-500 hover:bg-slate-100">
+              ล้างที่เลือก
             </button>
           </div>
         </div>
         <ul className="divide-y divide-slate-100">
           {rows.map((r, idx) => {
-            const ok = passed.has(r.id);
+            const v = verdict[r.id] ?? null;
             return (
-              <li key={r.id}>
-                <label className={`flex cursor-pointer items-center gap-3 px-5 py-3 ${ok ? "" : "bg-red-50/50"}`}>
+              <li key={r.id} className={`px-6 py-4 ${v === "FAIL" ? "bg-red-50/40" : v === "PASS" ? "bg-emerald-50/30" : ""}`}>
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
                   <span className="w-6 flex-none text-right text-xs tabular-nums text-slate-400">{idx + 1}</span>
-                  <input
-                    type="checkbox"
-                    checked={ok}
-                    onChange={() =>
-                      setPassed((prev) => {
-                        const next = new Set(prev);
-                        if (next.has(r.id)) next.delete(r.id);
-                        else next.add(r.id);
-                        return next;
-                      })
-                    }
-                    className="h-5 w-5 flex-none rounded border-slate-300 accent-emerald-600"
-                  />
                   {r.photoUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={r.photoUrl} alt="" className="h-9 w-9 flex-none rounded-full object-cover" />
+                    <img src={r.photoUrl} alt="" className="h-10 w-10 flex-none rounded-full object-cover" />
                   ) : (
-                    <span className="flex h-9 w-9 flex-none items-center justify-center rounded-full bg-slate-100 text-slate-400">
-                      <UserRound className="h-4 w-4" />
+                    <span className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-slate-100 text-slate-400">
+                      <UserRound className="h-5 w-5" />
                     </span>
                   )}
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium text-slate-900">{r.name}</p>
-                    {r.nameEn && <p className="truncate text-xs uppercase text-slate-400">{r.nameEn}</p>}
-                    {ok && r.warnings.length > 0 && (
-                      <p className="mt-0.5 inline-flex items-center gap-1 text-[11px] text-amber-700">
+                  <div className="min-w-44 flex-1">
+                    <p className="text-sm font-semibold text-slate-900">{r.name}</p>
+                    {r.nameEn && <p className="text-xs text-slate-500">{r.nameEn}</p>}
+                    {v === "PASS" && r.warnings.length > 0 && (
+                      <p className="mt-0.5 inline-flex items-center gap-1 text-xs text-amber-700">
                         <AlertTriangle className="h-3 w-3" />
                         {r.warnings.join(" · ")}
                       </p>
                     )}
                   </div>
-                  <span
-                    className={`flex-none rounded-lg px-2.5 py-1 text-xs font-semibold ${
-                      ok ? "bg-emerald-50 font-mono text-emerald-700" : "bg-red-100 text-red-700"
-                    }`}
-                  >
-                    {ok ? (issuesLicence ? numberOf.get(r.id) : "ผ่าน") : "ไม่ผ่าน"}
-                  </span>
-                </label>
+                  {v === "PASS" && issuesLicence && <span className="rounded-md bg-emerald-50 px-2 py-1 font-mono text-xs font-semibold text-emerald-700">{numberOf.get(r.id)}</span>}
+                  <div role="radiogroup" aria-label={`ผลการอบรม ${r.name}`} className="flex overflow-hidden rounded-lg border border-slate-300">
+                    {(["PASS", "FAIL"] as const).map((k) => (
+                      <button
+                        key={k}
+                        type="button"
+                        role="radio"
+                        aria-checked={v === k}
+                        onClick={() => setVerdict((p) => ({ ...p, [r.id]: p[r.id] === k ? null : k }))}
+                        className={`h-9 px-4 text-sm font-medium ${k === "FAIL" ? "border-l border-slate-300" : ""} ${
+                          v === k ? (k === "PASS" ? "bg-emerald-600 text-white" : "bg-red-600 text-white") : "bg-white text-slate-600 hover:bg-slate-50"
+                        }`}
+                      >
+                        {k === "PASS" ? "ผ่าน" : "ไม่ผ่าน"}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                {v === "PASS" && !noteOpen[r.id] && !notes[r.id] && (
+                  <div className="mt-1 sm:pl-[4.5rem]">
+                    <button type="button" onClick={() => setNoteOpen((p) => ({ ...p, [r.id]: true }))} className="text-xs font-medium text-slate-500 hover:text-slate-900">
+                      + เพิ่มหมายเหตุ
+                    </button>
+                  </div>
+                )}
+                {(v === "FAIL" || (v === "PASS" && (noteOpen[r.id] || notes[r.id]))) && (
+                  <div className="mt-3 sm:pl-[4.5rem]">
+                    <input
+                      value={notes[r.id] ?? ""}
+                      onChange={(e) => setNotes((p) => ({ ...p, [r.id]: e.target.value }))}
+                      placeholder={v === "FAIL" ? "เหตุผลที่ไม่ผ่าน (ผู้ฝึกสอนเห็นในหน้าของตัวเอง)" : "หมายเหตุ (ไม่บังคับ)"}
+                      maxLength={500}
+                      autoFocus={v === "PASS"}
+                      className={inputCls}
+                    />
+                  </div>
+                )}
               </li>
             );
           })}
         </ul>
       </div>
 
-      {result && (
-        <p
-          role="status"
-          className={`rounded-lg px-4 py-3 text-sm ${
-            result.ok ? "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200" : "bg-red-50 text-red-700 ring-1 ring-red-200"
-          }`}
-        >
-          {result.ok ? result.message : result.error}
-        </p>
-      )}
+      {result && !result.ok && <p className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 ring-1 ring-red-200">{result.error}</p>}
 
-      <div className="sticky bottom-4 z-20 flex flex-wrap items-center gap-3 rounded-xl bg-slate-900 p-3 pl-5 text-white shadow-2xl">
-        <p className="mr-auto text-sm">
-          ผ่าน <b className="text-emerald-300">{passedRows.length}</b> คน · ไม่ผ่าน <b className="text-red-300">{failedRows.length}</b> คน
+      <div className="sticky bottom-4 z-20 flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white/95 p-3 pl-5 shadow-[0_12px_32px_-12px_rgb(15_23_42/0.35)] backdrop-blur">
+        <p className="mr-auto text-sm text-slate-600">
+          ผ่าน <b className="text-emerald-700">{passedRows.length}</b> · ไม่ผ่าน <b className="text-red-600">{failedRows.length}</b> · ยังไม่เลือก <b className="text-slate-900">{undecided}</b>
         </p>
         <button
           type="button"
-          disabled={pending || rows.length === 0}
+          disabled={pending || passedRows.length + failedRows.length === 0}
           onClick={submit}
-          className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-600 disabled:opacity-50"
+          className="inline-flex h-10 items-center gap-2 rounded-lg bg-[#04223a] px-5 text-sm font-medium text-white hover:bg-[#0a3350] disabled:opacity-40"
         >
           {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <BadgeCheck className="h-4 w-4" />}
           {issuesLicence ? "ยืนยันผล + ออกใบอนุญาต" : "ยืนยันผล"}

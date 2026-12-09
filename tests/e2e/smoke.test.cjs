@@ -42,6 +42,13 @@ module.exports = {
       `insert into academy_members (user_id, academy_id, name, status, updated_at) select user_id, $1, 'ผู้ดูแล', 'APPROVED', now() from system_users where email='smoke-academy@test.invalid'`,
       [academyId],
     );
+    // วิทยากร: บัญชี INSTRUCTOR ผูกกับข้อมูลวิทยากร (พอร์ทัล /instructor)
+    const instructorToken = await ctx.login("INSTRUCTOR", { email: "smoke-instructor@test.invalid" });
+    const instructorId = (
+      await ctx.sql(
+        `insert into instructors (name, max_level, user_id, updated_at) select 'วิทยากร ทดสอบ', 'A', user_id, now() from system_users where email='smoke-instructor@test.invalid' returning id`,
+      )
+    )[0].id;
     const teamId = (await ctx.sql(`insert into academy_teams (academy_id, name, age_group, updated_at) values ($1,'U12',12, now()) returning id`, [academyId]))[0].id;
 
     const groups = [
@@ -68,6 +75,7 @@ module.exports = {
           "/coach-center",
           "/courses",
           "/coach-center/login",
+          "/instructor/login",
           "/register",
           "/play-and-learn",
           "/academies",
@@ -103,8 +111,14 @@ module.exports = {
           `/coaches/${s.coach}/card`,
           "/coaches/accounts",
           "/instructors",
+          `/instructors/${instructorId}`,
+          `/instructors/${instructorId}/edit`,
+          "/instructors/allocation",
+          "/instructors/evaluations",
+          "/signatures",
           "/course-sessions",
           `/course-sessions/${s.session}`,
+          ...["applicants", "instructors", "results", "certificates", "evaluation"].map((t) => `/course-sessions/${s.session}?tab=${t}`),
           "/renewals",
           "/renewals?tab=history",
           "/reports",
@@ -139,6 +153,7 @@ module.exports = {
         ],
       },
       { who: "โค้ช", token: coach, pages: ["/me", "/me/courses", "/me/card", "/me/settings", "/me/edit", "/me/notifications"] },
+      { who: "วิทยากร", token: instructorToken, pages: ["/instructor"] },
       {
         who: "อคาเดมี",
         token: academy,

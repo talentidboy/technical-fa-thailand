@@ -24,6 +24,8 @@ export default async function AdminLayout({
     expiringSoonCount,
     renewalRequestCount,
     errorCount,
+    trainingCount,
+    interestCount,
   ] = await Promise.all([
     user.role === "ADMIN"
       ? prisma.profileEditRequest.count({ where: { status: "PENDING" } })
@@ -48,6 +50,17 @@ export default async function AdminLayout({
     user.role === "ADMIN" ? prisma.licenseRenewal.count({ where: { status: "PENDING" } }) : Promise.resolve(0),
     // ตารางบันทึก error อ่านไม่ได้ (เช่น ยังไม่สร้างตาราง) ต้องไม่ทำให้ทั้งหน้าแอดมินพัง
     user.role === "ADMIN" ? prisma.errorLog.count({ where: { resolved: false } }).catch(() => 0) : Promise.resolve(0),
+    // งานอบรมที่รอ: ผู้สมัครรออนุมัติ + ผู้เข้าอบรมของรุ่นที่อบรมจบแล้วแต่ยังไม่ได้ผลผ่าน/ไม่ผ่าน
+    user.role === "ADMIN"
+      ? prisma.application.count({
+          where: { OR: [{ status: "PENDING" }, { status: "APPROVED", courseSession: { endDate: { lt: now } } }] },
+        })
+      : Promise.resolve(0),
+    user.role === "ADMIN"
+      ? prisma.courseSessionInstructor.count({
+          where: { status: "INTERESTED", session: { status: { not: "COMPLETED" }, OR: [{ endDate: null }, { endDate: { gte: now } }] } },
+        })
+      : Promise.resolve(0),
   ]);
 
   return (
@@ -58,6 +71,8 @@ export default async function AdminLayout({
         pendingRequestCount={pendingRequestCount}
         renewalRequestCount={renewalRequestCount}
         errorCount={errorCount}
+        trainingCount={trainingCount}
+        interestCount={interestCount}
       />
       <main className="min-w-0 lg:h-screen lg:flex-1 lg:overflow-y-auto">
         <AdminTopBar
@@ -77,7 +92,7 @@ export default async function AdminLayout({
             createdAt: r.createdAt,
           }))}
         />
-        <div className="mx-auto max-w-6xl px-4 py-6 sm:px-8 sm:py-8">{children}</div>
+        <div className="mx-auto max-w-6xl px-4 py-8 sm:px-10 sm:py-10">{children}</div>
       </main>
     </div>
   );

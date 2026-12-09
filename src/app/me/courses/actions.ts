@@ -6,6 +6,9 @@ import { getHighestCoreLevel, getNextCoreLevel } from "@/lib/license/rank";
 import { LIVE_APPLICATION_STATUSES } from "@/lib/course/workflow";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { sessionEnded } from "@/lib/course/instructors";
+import { scoresFromForm } from "@/lib/course/evaluation";
+import type { FormResult } from "@/components/ui/ResultForm";
 
 export async function applyToSession(formData: FormData) {
   const user = await requireCoach();
@@ -70,4 +73,36 @@ export async function applyToSession(formData: FormData) {
   revalidatePath("/me");
   revalidatePath(`/course-sessions/${courseSessionId}`);
   back("applied=1");
+}
+
+// ผู้เข้าอบรมประเมินวิทยากรของรุ่นที่ตัวเองเข้าอบรม (หลังวันสุดท้ายของการอบรม) — ไม่แสดงชื่อผู้ประเมินให้วิทยากร/เจ้าหน้าที่เห็น
+// คนละ 1 แบบต่อวิทยากร แก้ไขได้
+export async function saveParticipantEvaluation(fd: FormData): Promise<FormResult> {
+  const user = await requireCoach();
+  const sessionId = Number(fd.get("sessionId"));
+  const instructorId = Number(fd.get("instructorId"));
+  try {
+    const app = await prisma.application.findFirst({
+      where: { coachId: user.coachId!, courseSessionId: sessionId, status: { in: ["APPROVED", "PASSED", "FAILED"] } },
+      include: { courseSession: true },
+    });
+    if (!app) throw new Error("ประเมินได้เฉพาะรุ่นที่ท่านเข้าอบรม");
+    if (!sessionEnded(app.courseSession)) throw new Error("ประเมินวิทยากรได้หลังวันสุดท้ายของการอบรม");
+    const link = await prisma.courseSessionInstructor.findUnique({ where: { sessionId_instructorId: { sessionId, instructorId } } });
+    if (!link || link.status !== "ASSIGNED") throw new Error("วิทยากรคนนี้ไม่ได้สอนรุ่นนี้");
+    const scores = scoresFromForm(fd);
+    const comment = String(fd.get("comment") ?? "").trim().slice(0, 1000) || null;
+    await prisma.instructorEvaluation.upsert({
+      where: { sessionId_instructorId_applicationId: { sessionId, instructorId, applicationId: app.id } },
+      create: { sessionId, instructorId, applicationId: app.id, source: "PARTICIPANT", ...scores, comment },
+      update: { ...scores, comment },
+    });
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : "บันทึกไม่สำเร็จ" };
+  }
+  revalidatePath("/me/courses");
+  revalidatePath(`/course-sessions/${sessionId}`);
+  revalidatePath(`/instructors/${instructorId}`);
+  revalidatePath("/instructors/evaluations");
+  return { ok: true };
 }

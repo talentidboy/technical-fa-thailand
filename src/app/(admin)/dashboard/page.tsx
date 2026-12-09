@@ -1,11 +1,13 @@
 import { coachName } from "@/lib/coach/name";
 import Link from "next/link";
-import { Download } from "lucide-react";
+import { ChevronRight, Download } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { LicenseTierBars } from "@/components/admin/LicenseTierBars";
 import { PrintButton } from "@/components/admin/PrintButton";
-import { PageHeader, Panel, Stat, StatGrid, Tabs, btn } from "@/components/admin/ui";
+import { PageHeader, Panel, SectionTitle, Stat, StatGrid, Tabs, btn } from "@/components/admin/ui";
+import { progressData, sessionProgress } from "@/lib/course/progress";
+import { sessionEnded } from "@/lib/course/instructors";
 import { LICENSE_TYPES, labelFor, CORE_LICENSE_PROGRESSION } from "@/lib/constants";
 import { getHeroSummary } from "@/lib/coach/query";
 import { DASHBOARD_TABS } from "./tabs";
@@ -17,7 +19,72 @@ type DashboardSearchParams = {
 const CORE_TIERS_TOP_DOWN = [...CORE_LICENSE_PROGRESSION].reverse();
 const SIDE_LICENSE_TYPES = LICENSE_TYPES.map((t) => t.value).filter((v) => !CORE_LICENSE_PROGRESSION.includes(v));
 
-const fmtDate = (d: Date) => d.toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "numeric" });
+const fmtDate = (d: Date) => d.toLocaleDateString("th-TH", { timeZone: "Asia/Bangkok", day: "numeric", month: "short", year: "numeric" });
+
+type Todo = { key: string; title: string; detail?: string; href: string; tone: "warn" | "info" };
+
+// งานที่รอทำของศูนย์อบรม (แอดมินเห็นครบ · เจ้าหน้าที่เห็นเฉพาะงานประเมินวิทยากร)
+async function loadTodos(isAdmin: boolean, now: Date): Promise<{ todos: Todo[]; upcoming: { id: number; title: string; when: string; applicants: number; instructors: string; short: boolean }[] }> {
+  const sessions = await prisma.courseSession.findMany({ include: { course: { select: { title: true, licenseType: true } } }, orderBy: { startDate: "asc" } });
+  const data = await progressData(sessions.map((s) => s.id));
+  const rows = sessions.map((s) => {
+    const d = data(s.id);
+    return { s, d, ...sessionProgress({ status: s.status, endDate: s.endDate, instructorsNeeded: s.instructorsNeeded, licenseType: s.course.licenseType, ...d }, now) };
+  });
+  const label = (s: (typeof sessions)[number]) => `${s.course.title} ${s.name}`;
+  const todos: Todo[] = [];
+  const in30 = new Date(now.getTime() + 30 * 86_400_000);
+
+  if (isAdmin) {
+    for (const r of rows.filter((r) => r.d.counts.pending > 0))
+      todos.push({ key: `p${r.s.id}`, title: `ผู้สมัครรออนุมัติ ${r.d.counts.pending} คน`, detail: label(r.s), href: `/course-sessions/${r.s.id}?tab=applicants`, tone: "warn" });
+    for (const r of rows.filter((r) => r.ended && r.d.counts.approved > 0))
+      todos.push({ key: `r${r.s.id}`, title: `อบรมจบแล้ว รอบันทึกผล ${r.d.counts.approved} คน`, detail: label(r.s), href: `/course-sessions/${r.s.id}?tab=results`, tone: "warn" });
+    const interested = rows.filter((r) => !r.ended && r.s.status !== "COMPLETED" && r.d.interested > 0);
+    if (interested.length)
+      todos.push({
+        key: "alloc",
+        title: `วิทยากรลงชื่อรอจัดสรร ${interested.reduce((t, r) => t + r.d.interested, 0)} คน`,
+        detail: `${interested.length} รุ่น`,
+        href: "/instructors/allocation?f=waiting",
+        tone: "warn",
+      });
+    for (const r of rows.filter((r) => r.s.status !== "COMPLETED" && r.d.assigned === 0 && r.d.interested === 0 && r.s.startDate && r.s.startDate > now && r.s.startDate <= in30))
+      todos.push({ key: `n${r.s.id}`, title: "ใกล้วันอบรมแต่ยังไม่มีวิทยากร", detail: `${label(r.s)} · เริ่ม ${fmtDate(r.s.startDate!)}`, href: `/course-sessions/${r.s.id}?tab=instructors`, tone: "warn" });
+  }
+  const evalWaiting = rows.filter((r) => r.ended && r.d.assigned > r.d.staffEvaluated);
+  if (evalWaiting.length)
+    todos.push({
+      key: "eval",
+      title: `รอเจ้าหน้าที่ประเมินวิทยากร ${evalWaiting.reduce((t, r) => t + r.d.assigned - r.d.staffEvaluated, 0)} คน`,
+      detail: `${evalWaiting.length} รุ่นที่อบรมจบแล้ว`,
+      href: "/instructors/evaluations?todo=1",
+      tone: "info",
+    });
+  if (isAdmin) {
+    const [renewals, edits, unsigned] = await Promise.all([
+      prisma.licenseRenewal.count({ where: { status: "PENDING" } }),
+      prisma.profileEditRequest.count({ where: { status: "PENDING" } }),
+      prisma.certificateSignature.count({ where: { imageData: null, signToken: { not: null }, signTokenExpiresAt: { gt: now } } }),
+    ]);
+    if (renewals) todos.push({ key: "renew", title: `คำขอต่ออายุใบอนุญาตรอตรวจ ${renewals} รายการ`, href: "/renewals", tone: "warn" });
+    if (edits) todos.push({ key: "edit", title: `คำขอแก้ไขข้อมูลรอตรวจ ${edits} รายการ`, href: "/requests", tone: "warn" });
+    if (unsigned) todos.push({ key: "sign", title: `ลายเซ็นใบประกาศรอเจ้าของเซ็น ${unsigned} รายการ`, detail: "ส่งลิงก์ไปแล้ว ยังไม่ได้เซ็น", href: "/signatures", tone: "info" });
+  }
+
+  const upcoming = rows
+    .filter((r) => r.s.status !== "COMPLETED" && !sessionEnded(r.s, now) && r.s.startDate && r.s.startDate.getTime() - now.getTime() < 60 * 86_400_000)
+    .slice(0, 6)
+    .map((r) => ({
+      id: r.s.id,
+      title: label(r.s),
+      when: `${fmtDate(r.s.startDate!)}${r.s.endDate ? ` – ${fmtDate(r.s.endDate)}` : ""}`,
+      applicants: r.d.counts.pending + r.d.counts.approved,
+      instructors: `${r.d.assigned}${r.s.instructorsNeeded ? `/${r.s.instructorsNeeded}` : ""}`,
+      short: r.d.assigned === 0 || (r.s.instructorsNeeded != null && r.d.assigned < r.s.instructorsNeeded),
+    }));
+  return { todos, upcoming };
+}
 
 export default async function Home({ searchParams }: { searchParams: Promise<DashboardSearchParams> }) {
   const params = await searchParams;
@@ -30,7 +97,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Das
   alertWindowDate.setMonth(alertWindowDate.getMonth() + alertWindowMonths);
   const in90Days = new Date(now.getTime() + 1000 * 60 * 60 * 24 * 90);
 
-  const [recentCoaches, expiringLicenses, summary, expiring90, pendingRequests] = await Promise.all([
+  const [recentCoaches, expiringLicenses, summary, expiring90, activeInstructors, { todos, upcoming }] = await Promise.all([
     prisma.coach.findMany({
       orderBy: { createdAt: "desc" },
       take: 5,
@@ -44,15 +111,16 @@ export default async function Home({ searchParams }: { searchParams: Promise<Das
     }),
     getHeroSummary(CORE_TIERS_TOP_DOWN, SIDE_LICENSE_TYPES),
     prisma.licenseRecord.count({ where: { expireDate: { gte: now, lte: in90Days } } }),
-    isAdmin ? prisma.profileEditRequest.count({ where: { status: "PENDING" } }) : Promise.resolve(0),
+    prisma.instructor.count({ where: { isActive: true } }),
+    loadTodos(isAdmin, now),
   ]);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-10">
       <div>
         <PageHeader
-          title="แดชบอร์ด"
-          description="ผู้ฝึกสอนที่มีใบอนุญาต AFC/FAT ทั้งระบบ (ไม่นับผู้ที่สมัครบัญชีอย่างเดียว)"
+          title="ภาพรวม"
+          description="งานที่รอทำของศูนย์อบรม และตัวเลขผู้ฝึกสอนที่มีใบอนุญาต AFC/FAT ทั้งระบบ"
           actions={
             <>
               <PrintButton />
@@ -67,16 +135,74 @@ export default async function Home({ searchParams }: { searchParams: Promise<Das
         <Tabs tabs={DASHBOARD_TABS} active="overview" />
       </div>
 
-      <StatGrid cols={isAdmin ? 5 : 4}>
+      <div className="grid gap-8 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+        <section>
+          <SectionTitle aside={todos.length ? `${todos.length} เรื่อง` : undefined}>งานที่รอทำ</SectionTitle>
+          {todos.length === 0 ? (
+            <p className="rounded-xl border border-slate-200 bg-white px-6 py-8 text-sm text-slate-500">ไม่มีงานค้าง — ทุกรุ่นเรียบร้อย</p>
+          ) : (
+            <ul className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white">
+              {todos.map((t) => (
+                <li key={t.key}>
+                  <Link href={t.href} className="group flex items-center gap-4 px-5 py-3.5 transition-colors hover:bg-slate-50">
+                    <span aria-hidden className={`h-9 w-1 flex-none rounded-full ${t.tone === "warn" ? "bg-amber-400" : "bg-slate-300"}`} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm font-semibold text-slate-900">{t.title}</span>
+                      {t.detail && <span className="block truncate text-xs text-slate-500">{t.detail}</span>}
+                    </span>
+                    <ChevronRight className="h-4 w-4 flex-none text-slate-300 group-hover:text-slate-600" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+        <section>
+          <SectionTitle aside={isAdmin ? <Link href="/course-sessions" className={btn.link}>รุ่นทั้งหมด</Link> : undefined}>รุ่นที่จะเริ่มใน 60 วัน</SectionTitle>
+          {upcoming.length === 0 ? (
+            <p className="rounded-xl border border-slate-200 bg-white px-6 py-8 text-sm text-slate-500">ยังไม่มีรุ่นที่จะเริ่มเร็วๆ นี้</p>
+          ) : (
+            <ul className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white">
+              {upcoming.map((u) => {
+                const body = (
+                  <>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-semibold text-slate-900">{u.title}</span>
+                      <span className="block text-xs text-slate-500">{u.when}</span>
+                    </span>
+                    <span className="flex-none text-right text-xs text-slate-500">
+                      ผู้เข้าอบรม <b className="tabular-nums text-slate-900">{u.applicants}</b>
+                      <br />
+                      วิทยากร <b className={`tabular-nums ${u.short ? "text-red-600" : "text-slate-900"}`}>{u.instructors}</b>
+                    </span>
+                  </>
+                );
+                return (
+                  <li key={u.id}>
+                    {isAdmin ? (
+                      <Link href={`/course-sessions/${u.id}`} className="flex items-center gap-4 px-5 py-3.5 hover:bg-slate-50">
+                        {body}
+                      </Link>
+                    ) : (
+                      <div className="flex items-center gap-4 px-5 py-3.5">{body}</div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
+      </div>
+
+      <StatGrid cols={4}>
         <Stat label="ผู้ฝึกสอนที่มีใบอนุญาต" value={summary.total.toLocaleString()} hint={`มีเลข ID AFC ${summary.withAfc.toLocaleString()} คน`} href="/coaches" />
         <Stat
           label={summary.latestYear != null ? `จบอบรมในปี ${summary.latestYear}` : "จบอบรมปีล่าสุด"}
           value={summary.latestYear != null ? summary.trainedLatestYear.toLocaleString() : "–"}
           href="/reports"
         />
-        <Stat label="สโมสรที่มีข้อมูลผู้ฝึกสอน" value={summary.clubsCovered.toLocaleString()} />
-        <Stat label="ใบอนุญาตหมดอายุใน 90 วัน" value={expiring90.toLocaleString()} tone={expiring90 > 0 ? "warn" : "default"} href="#expiring" />
-        {isAdmin && <Stat label="คำขอแก้ไขข้อมูลรอตรวจ" value={pendingRequests.toLocaleString()} tone={pendingRequests > 0 ? "danger" : "default"} href="/requests" />}
+        <Stat label="ใบอนุญาตหมดอายุใน 90 วัน" value={expiring90.toLocaleString()} tone={expiring90 > 0 ? "warn" : "default"} href={isAdmin ? "/renewals?tab=expiring" : "#expiring"} />
+        <Stat label="วิทยากรที่ใช้งานอยู่" value={activeInstructors.toLocaleString()} hint={`สโมสรที่มีข้อมูลผู้ฝึกสอน ${summary.clubsCovered.toLocaleString()}`} href="/instructors" />
       </StatGrid>
 
       <Panel title="ผู้ฝึกสอนตามระดับใบอนุญาต" description="นับจากใบอนุญาตปัจจุบันของแต่ละคน" actions={<span className="text-sm text-slate-500">รวม <b className="font-semibold text-slate-900">{summary.total.toLocaleString()}</b> คน</span>}>

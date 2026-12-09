@@ -41,7 +41,7 @@ export function AdminTopBar({
 
   return (
     <div className="border-b border-slate-200 bg-white print:hidden">
-      <div className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-4 sm:px-8">
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4 sm:px-10">
         <PathGate except={["/coaches"]}>
           <form action="/coaches" className="relative min-w-0 max-w-md flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -50,7 +50,7 @@ export function AdminTopBar({
               name="q"
               aria-label="ค้นหาผู้ฝึกสอน"
               placeholder="ค้นหาผู้ฝึกสอน — ชื่อ, ID AFC, สโมสร"
-              className="h-9 w-full rounded-lg border border-slate-200 bg-slate-50 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-100"
+              className="h-9 w-full rounded-lg border border-slate-200 bg-slate-50 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0a4a75] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0a4a75]/15"
             />
           </form>
         </PathGate>

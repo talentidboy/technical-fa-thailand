@@ -14,6 +14,7 @@ import {
 import fontkit from "@pdf-lib/fontkit";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { SIG_BOX, signerPicker, type Signer } from "./signatures";
 
 // ใบประกาศผู้ฝึกสอนระดับ C / B / A / PRO ตามแบบของสมาคม (Main Cer Diploma / Main Cer Licence)
 //   - Diploma = A4 แนวตั้ง 1 หน้า
@@ -23,12 +24,7 @@ import path from "node:path";
 
 export const AFC_LEVELS: Record<string, string> = { PRO: "PRO", A: "A", B: "B", C: "C" };
 
-export const SIGNATORIES = [
-  // height/bottom = ขนาดและตำแหน่งลายเซ็นบน Diploma (ให้อยู่ระหว่างชื่อตำแหน่งกับเส้น และทับเส้นเล็กน้อยเหมือนเซ็นจริง)
-  { role: "President", name: "Mrs. Nualphan Lamsam", sig: "sig-president.png", width: 80, height: 29, bottom: 178 },
-  { role: "General Secretary", name: "Mr. Ekapol Polnavee", sig: "sig-general-secretary.png", width: 44, height: 35, bottom: 172 },
-  { role: "Technical Director", name: "Mr. Songyos Klinsrisuk", sig: "sig-technical-director.png", width: 104, height: 19, bottom: 180 },
-];
+// ลายเซ็น 3 ตำแหน่งมาจาก lib/license/signatures.ts — เลือกตามวันที่ออกใบ (แอดมินเปลี่ยนลายเซ็นได้ที่ /signatures)
 const ASSOCIATION = "Football Association of Thailand";
 const PLACE = "Bangkok";
 
@@ -120,7 +116,7 @@ async function loadPhoto(doc: PDFDocument, url: string | null): Promise<PDFImage
 
 async function setup(kind: "diploma" | "licence") {
   const read = (f: string) => readFile(path.join(ASSET_DIR, f));
-  const [bg, afc, cc, crest, regular, bold, title, thai, ...sigs] = await Promise.all([
+  const [bg, afc, cc, crest, regular, bold, title, thai, pick] = await Promise.all([
     read("fat-backgrounds.pdf"),
     read("afc-logo.png"),
     read("coaching-convention.png"),
@@ -129,7 +125,7 @@ async function setup(kind: "diploma" | "licence") {
     read("fonts/carlito-latin-700-normal.woff"),
     read("fonts/montserrat-latin-800-normal.woff"),
     readFile(path.join(THAI_FONT_DIR, "noto-sans-thai-thai-400-normal.woff")),
-    ...SIGNATORIES.map((s) => read(s.sig)),
+    signerPicker(),
   ]);
   const doc = await PDFDocument.create();
   doc.registerFontkit(fontkit);
@@ -146,9 +142,26 @@ async function setup(kind: "diploma" | "licence") {
     afc: await doc.embedPng(afc),
     cc: await doc.embedPng(cc),
     crest: await doc.embedPng(crest),
-    sigs: await Promise.all(sigs.map((b) => doc.embedPng(b))),
   };
-  return { doc, backgrounds, fonts, images };
+  // ลายเซ็นของใบที่ออกวันนั้น — รูปเดียวกันฝังในไฟล์ครั้งเดียว (พิมพ์ทั้งรุ่น)
+  const embedded = new Map<string, PDFImage>();
+  const signers = async (date: Date | null) =>
+    Promise.all(
+      pick(date).map(async (s) => {
+        let image = embedded.get(s.key);
+        if (!image) embedded.set(s.key, (image = await doc.embedPng(s.png)));
+        return { ...s, image };
+      }),
+    );
+  return { doc, backgrounds, fonts, images, signers };
+}
+
+// ขนาดลายเซ็นในกรอบ: ไฟล์เดิมใช้ค่าที่จูนไว้ · ลายเซ็นใหม่ย่อให้พอดีกรอบ (scale = ขยายกรอบสำหรับ Licence)
+function sigSize(s: Signer & { image: PDFImage }, scale = 1) {
+  const img = s.image;
+  if (s.tuned) return { width: (img.width / img.height) * s.tuned.height * scale, height: s.tuned.height * scale };
+  const k = Math.min((SIG_BOX.width * scale) / img.width, (SIG_BOX.height * scale) / img.height);
+  return { width: img.width * k, height: img.height * k };
 }
 
 type Ctx = Awaited<ReturnType<typeof setup>>;
@@ -168,7 +181,7 @@ function levelOf(c: CoachCertificateInput) {
 export async function generateAfcDiplomaPdf(c: CoachCertificateInput) {
   const ctx = await setup("diploma");
   ctx.doc.setTitle(`AFC ${levelOf(c)} Diploma — ${displayName(c)}`);
-  drawDiploma(ctx, c);
+  await drawDiploma(ctx, c);
   return ctx.doc.save();
 }
 
@@ -186,13 +199,13 @@ export async function generateAfcBatchPdf(kind: "diploma" | "licence", list: Coa
   // โหลดรูปถ่ายพร้อมกันทั้งรุ่นก่อน (แต่ละรูปรอได้ไม่เกิน 8 วินาที)
   const photos = kind === "licence" ? await Promise.all(list.map((c) => loadPhoto(ctx.doc, c.photoUrl))) : [];
   for (const [i, c] of list.entries()) {
-    if (kind === "diploma") drawDiploma(ctx, c);
+    if (kind === "diploma") await drawDiploma(ctx, c);
     else await drawLicence(ctx, c, photos[i]);
   }
   return ctx.doc.save();
 }
 
-function drawDiploma({ doc, backgrounds, fonts, images }: Ctx, c: CoachCertificateInput) {
+async function drawDiploma({ doc, backgrounds, fonts, images, signers }: Ctx, c: CoachCertificateInput) {
   const level = levelOf(c);
   const page = doc.addPage([A4.w, A4.h]);
   page.drawPage(backgrounds[0], { x: 0, y: 0, width: A4.w, height: A4.h });
@@ -212,14 +225,13 @@ function drawDiploma({ doc, backgrounds, fonts, images }: Ctx, c: CoachCertifica
 
   // ลายเซ็น 3 ตำแหน่ง
   const centers = [141, 297.4, 453.7];
-  SIGNATORIES.forEach((s, i) => {
+  (await signers(c.issueDate)).forEach((s, i) => {
     const cx = centers[i];
-    text(s.role, { x: cx, y: 213.9, size: 12, align: "center" });
-    const sig = images.sigs[i];
-    const size = { width: (sig.width / sig.height) * s.height, height: s.height };
-    page.drawImage(sig, { x: cx - size.width / 2, y: s.bottom, ...size });
+    text(s.title, { x: cx, y: 213.9, size: 12, align: "center", maxWidth: 140 });
+    const size = sigSize(s);
+    page.drawImage(s.image, { x: cx - size.width / 2, y: s.tuned?.bottom ?? SIG_BOX.bottom, ...size });
     page.drawRectangle({ x: cx - 58.5, y: 185, width: 117, height: 1.2, color: LINE });
-    text(s.name, { x: cx, y: 148.6, size: 12, align: "center" });
+    text(s.name, { x: cx, y: 148.6, size: 12, align: "center", maxWidth: 150 });
   });
 
   // ล่างซ้าย: สถานที่-วันที่ / เลขที่ใบประกาศ / AFC ID
@@ -228,7 +240,7 @@ function drawDiploma({ doc, backgrounds, fonts, images }: Ctx, c: CoachCertifica
 }
 
 // preloaded: รูปที่โหลดไว้แล้ว (พิมพ์ทั้งรุ่น) — undefined = โหลดเองจาก photoUrl
-async function drawLicence({ doc, backgrounds, fonts, images }: Ctx, c: CoachCertificateInput, preloaded?: PDFImage | null) {
+async function drawLicence({ doc, backgrounds, fonts, images, signers }: Ctx, c: CoachCertificateInput, preloaded?: PDFImage | null) {
   const level = levelOf(c);
   const L = { w: A4.h, h: A4.w };
 
@@ -272,13 +284,12 @@ async function drawLicence({ doc, backgrounds, fonts, images }: Ctx, c: CoachCer
   ].forEach((line, i) => t2(line, { x: cx, y: 452 - i * 19.2, size: 15.5, align: "center", maxWidth: 690, color: INK }));
 
   const centers = [206, 420.6, 636];
-  SIGNATORIES.forEach((s, i) => {
+  (await signers(c.issueDate)).forEach((s, i) => {
     const sx = centers[i];
-    t2(s.role, { x: sx, y: 286, size: 15, font: "bold", align: "center" });
-    const sig = images.sigs[i];
-    const size = fitWidth(sig, s.width * 1.15);
-    back.drawImage(sig, { x: sx - size.width / 2, y: 231, ...size });
+    t2(s.title, { x: sx, y: 286, size: 15, font: "bold", align: "center", maxWidth: 200 });
+    const size = s.tuned ? fitWidth(s.image, s.tuned.width * 1.15) : sigSize(s, 1.15);
+    back.drawImage(s.image, { x: sx - size.width / 2, y: 231, ...size });
     back.drawRectangle({ x: sx - 69, y: 234.6, width: 138, height: 1.4, color: LINE });
-    t2(s.name, { x: sx, y: 203.7, size: 15, font: "bold", align: "center" });
+    t2(s.name, { x: sx, y: 203.7, size: 15, font: "bold", align: "center", maxWidth: 200 });
   });
 }

@@ -1,17 +1,17 @@
 import { coachName } from "@/lib/coach/name";
 import Link from "next/link";
-import { parseId } from "@/lib/route-id";
 import { notFound } from "next/navigation";
+import { parseId } from "@/lib/route-id";
 import { prisma } from "@/lib/prisma";
+import { getCurrentUser } from "@/lib/auth";
 import { AFC_CERTIFICATE_LEVELS, CORE_LICENSE_PROGRESSION } from "@/lib/constants";
 import { getHighestCoreLevel, getNextCoreLevel } from "@/lib/license/rank";
-import {
-  SESSION_STATUS,
-  APPLICATION_STATUS,
-  LIVE_APPLICATION_STATUSES,
-  certificatePrefix,
-  toDateInput,
-} from "@/lib/course/workflow";
+import { SESSION_STATUS, LIVE_APPLICATION_STATUSES, certificatePrefix, toDateInput } from "@/lib/course/workflow";
+import { ASSIGNMENT_ROLE, sessionEnded, sessionInstructorData } from "@/lib/course/instructors";
+import { EVAL_CRITERIA, fmtScore, formScore, summarize } from "@/lib/course/evaluation";
+import { currentSigners } from "@/lib/license/signatures";
+import { STEP_KEYS, sessionProgress, type StepKey } from "@/lib/course/progress";
+import { saveStaffEvaluation } from "@/app/(admin)/instructors/actions";
 import { setCourseSessionStatus, deleteCourseSession } from "../actions";
 import { ModalTrigger } from "@/components/ui/Modal";
 import { SessionForm } from "@/components/course/SessionForm";
@@ -20,33 +20,19 @@ import { ApplicantsBoard, type ApplicantRow } from "@/components/course/Applican
 import { AddParticipants } from "@/components/course/AddParticipants";
 import { ResultsForm, type ResultRow } from "@/components/course/ResultsForm";
 import { UndoResultButton } from "@/components/course/UndoResultButton";
-import { Tabs, btn } from "@/components/admin/ui";
-import {
-  ArrowLeft,
-  CalendarDays,
-  MapPin,
-  Users,
-  ExternalLink,
-  Pencil,
-  UserPlus,
-  Download,
-  IdCard,
-  Printer,
-  CheckCircle2,
-  Trash2,
-  Lock,
-  Unlock,
-  PartyPopper,
-  Clock,
-} from "lucide-react";
+import { SessionInstructors } from "@/components/course/SessionInstructors";
+import { EvaluationForm } from "@/components/course/EvaluationForm";
+import { Callout, Chip, EmptyBox, ScoreBar, SectionTitle, StepBar, btn, type Step } from "@/components/admin/ui";
+import { ArrowLeft, CalendarDays, Clock, Download, ExternalLink, IdCard, Lock, MapPin, Pencil, Trash2, Unlock, UserPlus, Users } from "lucide-react";
 
 function formatDate(date: Date | null) {
   if (!date) return null;
-  return date.toLocaleDateString("th-TH", { year: "numeric", month: "short", day: "numeric" });
+  return date.toLocaleDateString("th-TH", { timeZone: "Asia/Bangkok", year: "numeric", month: "short", day: "numeric" });
 }
 
-type Tab = "applicants" | "results" | "certificates";
-
+// หน้าทำงานของรุ่นอบรม 1 รุ่น — 5 ขั้นเรียงตามลำดับงานจริง:
+// 1 ผู้สมัคร (อนุมัติ) → 2 วิทยากร (จัดสรร) → 3 ผลการอบรม (ผ่าน/ไม่ผ่านรายคน) → 4 ใบประกาศ (ลายเซ็น + พิมพ์) → 5 ประเมินวิทยากร
+// แถบ "ขั้นต่อไป" ด้านบนบอกงานที่ต้องทำตอนนี้ พร้อมปุ่มไปทำทันที
 export default async function CourseSessionPage({
   params,
   searchParams,
@@ -58,6 +44,7 @@ export default async function CourseSessionPage({
   const sp = await searchParams;
   const id = parseId(sessionId);
   if (id == null) notFound();
+  const user = await getCurrentUser();
 
   const session = await prisma.courseSession.findUnique({
     where: { id },
@@ -66,11 +53,7 @@ export default async function CourseSessionPage({
       applications: {
         orderBy: { appliedAt: "asc" },
         include: {
-          coach: {
-            include: {
-              licenseRecords: { select: { licenseType: true, certificateNo: true }, orderBy: { issueDate: "desc" } },
-            },
-          },
+          coach: { include: { licenseRecords: { select: { licenseType: true, certificateNo: true }, orderBy: { issueDate: "desc" } } } },
           licenseRecord: { select: { id: true, certificateNo: true, issueDate: true, expireDate: true } },
         },
       },
@@ -78,6 +61,8 @@ export default async function CourseSessionPage({
   });
   if (!session) notFound();
 
+  const now = new Date();
+  const ended = sessionEnded(session, now);
   const apps = session.applications;
   const licenseType = session.course.licenseType;
   const isAfc = licenseType != null && AFC_CERTIFICATE_LEVELS.includes(licenseType);
@@ -85,53 +70,64 @@ export default async function CourseSessionPage({
   const counts = { pending: n("PENDING"), approved: n("APPROVED"), passed: n("PASSED"), failed: n("FAILED") };
   const live = apps.filter((a) => LIVE_APPLICATION_STATUSES.includes(a.status)).length;
 
-  const tab: Tab =
-    sp.tab === "applicants" || sp.tab === "results" || sp.tab === "certificates"
-      ? sp.tab
-      : counts.pending > 0
-        ? "applicants"
-        : counts.approved > 0
-          ? "results"
-          : counts.passed > 0
-            ? "certificates"
-            : "applicants";
+  const [instData, evals] = await Promise.all([sessionInstructorData([session.id]), prisma.instructorEvaluation.findMany({ where: { sessionId: session.id } })]);
+  const links = instData.bySession(session.id);
+  const assigned = links.filter((l) => l.status === "ASSIGNED");
+  const interested = links.filter((l) => l.status === "INTERESTED");
+  const lead = assigned.find((l) => l.role === "LEAD") ?? assigned[0] ?? null;
+  const needStaffEval = assigned.filter((l) => !evals.some((e) => e.source === "STAFF" && e.instructorId === l.instructorId));
+  const participantEvals = evals.filter((e) => e.source === "PARTICIPANT");
+  const attended = counts.approved + counts.passed + counts.failed;
 
-  const nameEn = (c: { nameEn: string | null; familyNameEn: string | null }) =>
-    [c.nameEn, c.familyNameEn].filter(Boolean).join(" ") || null;
+  // ---------- ความคืบหน้า 5 ขั้น + ขั้นต่อไป ----------
+  const { steps: progress, next } = sessionProgress(
+    {
+      status: session.status,
+      endDate: session.endDate,
+      instructorsNeeded: session.instructorsNeeded,
+      licenseType,
+      counts,
+      assigned: assigned.length,
+      interested: interested.length,
+      staffEvaluated: assigned.length - needStaffEval.length,
+      participantEvals: participantEvals.length,
+      participantRespondents: new Set(participantEvals.map((e) => e.applicationId)).size,
+    },
+    now,
+  );
+  const requested = STEP_KEYS.find((t) => t === sp.tab);
+  const tab: StepKey = requested ?? next?.tab ?? (counts.passed > 0 ? "certificates" : "applicants");
+  const steps: Step[] = progress.map((st) => ({ ...st, href: `/course-sessions/${session.id}?tab=${st.key}` }));
+
+  const nameEn = (c: { nameEn: string | null; familyNameEn: string | null }) => [c.nameEn, c.familyNameEn].filter(Boolean).join(" ") || null;
   const printWarnings = (c: { photoUrl: string | null; nameEn: string | null }) => [
     ...(isAfc && !c.photoUrl ? ["ไม่มีรูปถ่าย (บัตรใบอนุญาตจะเป็นกรอบเทา)"] : []),
     ...(licenseType && !c.nameEn ? ["ไม่มีชื่ออังกฤษ (ใบประกาศจะใช้ชื่อไทย)"] : []),
   ];
   const levelBefore = licenseType ? CORE_LICENSE_PROGRESSION[CORE_LICENSE_PROGRESSION.indexOf(licenseType) - 1] : undefined;
+  const byThaiName = <T extends { coach: { nameTh: string; surnameTh: string; nameEn: string | null; familyNameEn: string | null } }>(list: T[]) =>
+    [...list].sort((x, y) => coachName(x.coach).localeCompare(coachName(y.coach), "th"));
 
-  // ---------- ผู้สมัคร ----------
+  // ---------- 1 ผู้สมัคร ----------
   let applicantRows: ApplicantRow[] = [];
   if (tab === "applicants") {
     // ผู้สมัครที่ยังไม่มีใบอนุญาตในระบบเลย อาจเป็นคนที่มีประวัติเก่าแต่ไม่มีเลขบัตร → หาชื่อ-นามสกุลเดียวกันให้แอดมินรวมได้
     const fresh = apps.filter((a) => a.coach.licenseRecords.length === 0 && ["PENDING", "APPROVED"].includes(a.status));
     const candidates = fresh.length
       ? await prisma.coach.findMany({
-          where: {
-            OR: fresh.map((a) => ({ nameTh: a.coach.nameTh.trim(), surnameTh: a.coach.surnameTh.trim() })),
-            licenseRecords: { some: {} },
-            systemUser: null,
-          },
+          where: { OR: fresh.map((a) => ({ nameTh: a.coach.nameTh.trim(), surnameTh: a.coach.surnameTh.trim() })), licenseRecords: { some: {} }, systemUser: null },
           include: { licenseRecords: { select: { licenseType: true, certificateNo: true }, orderBy: { issueDate: "desc" } } },
           take: 200,
         })
       : [];
     const digits = (s: string | null) => (s ? s.replace(/\D/g, "") : null);
-
     applicantRows = apps.map((a) => {
       const c = a.coach;
       const level = getHighestCoreLevel(c.licenseRecords);
-      // คำเตือนมีประโยชน์เฉพาะคนที่ยังไม่ได้ยืนยันผล (คนที่ผ่านแล้วถือระดับนี้อยู่แล้ว)
       const open = ["PENDING", "APPROVED"].includes(a.status);
       const warnings = open ? printWarnings(c) : [];
       if (open && licenseType && getNextCoreLevel(level) !== licenseType) {
-        warnings.unshift(
-          level ? `ระดับปัจจุบัน ${level} — ไม่ตรงลำดับขั้น` : `ไม่พบใบอนุญาตระดับ ${levelBefore ?? "ก่อนหน้า"} ในระบบ`,
-        );
+        warnings.unshift(level ? `ระดับปัจจุบัน ${level} — ไม่ตรงลำดับขั้น` : `ไม่พบใบอนุญาตระดับ ${levelBefore ?? "ก่อนหน้า"} ในระบบ`);
       }
       const matches = candidates
         .filter(
@@ -140,7 +136,6 @@ export default async function CourseSessionPage({
             m.nameTh.trim() === c.nameTh.trim() &&
             m.surnameTh.trim() === c.surnameTh.trim() &&
             c.licenseRecords.length === 0 &&
-            // เลขบัตรมีทั้งคู่แต่ไม่ตรงกัน = คนละคนแน่นอน
             !(digits(m.idNumber) && digits(c.idNumber) && digits(m.idNumber) !== digits(c.idNumber)),
         )
         .map((m) => ({
@@ -169,14 +164,9 @@ export default async function CourseSessionPage({
     });
   }
 
-  // ---------- ยืนยันผล ----------
-  const byThaiName = <T extends { coach: { nameTh: string; surnameTh: string; nameEn: string | null; familyNameEn: string | null } }>(list: T[]) =>
-    [...list].sort((x, y) =>
-      coachName(x.coach).localeCompare(coachName(y.coach), "th"),
-    );
+  // ---------- 3 ผลการอบรม ----------
   let resultRows: ResultRow[] = [];
   let defaultStartNo = "";
-  let instructors: { id: number; name: string }[] = [];
   const issueDefault = session.endDate ?? new Date();
   if (tab === "results") {
     resultRows = byThaiName(apps.filter((a) => a.status === "APPROVED")).map((a) => ({
@@ -187,65 +177,39 @@ export default async function CourseSessionPage({
       warnings: printWarnings(a.coach),
     }));
     if (licenseType) {
-      // เลขที่ใบประกาศถัดไปของระดับ/ปีนี้ เช่น C-26/0001 (ต่อจากเลขที่มีอยู่แล้วในระบบ)
       const prefix = certificatePrefix(licenseType, issueDefault);
-      const used = await prisma.licenseRecord.findMany({
-        where: { certificateNo: { startsWith: prefix } },
-        select: { certificateNo: true },
-      });
+      const used = await prisma.licenseRecord.findMany({ where: { certificateNo: { startsWith: prefix } }, select: { certificateNo: true } });
       const max = Math.max(0, ...used.map((r) => Number(r.certificateNo!.slice(prefix.length).match(/^\d+/)?.[0] ?? 0)));
       defaultStartNo = `${prefix}${String(max + 1).padStart(4, "0")}`;
     }
-    instructors = await prisma.instructor.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } });
   }
+  const decided = apps
+    .filter((a) => a.status === "PASSED" || a.status === "FAILED")
+    .sort((x, y) => (x.status === y.status ? (x.licenseRecord?.certificateNo ?? coachName(x.coach)).localeCompare(y.licenseRecord?.certificateNo ?? coachName(y.coach), "th", { numeric: true }) : x.status === "PASSED" ? -1 : 1));
+  const passedApps = decided.filter((a) => a.status === "PASSED");
 
-  const passedApps = apps
-    .filter((a) => a.status === "PASSED")
-    .sort((x, y) =>
-      (x.licenseRecord?.certificateNo ?? `${x.coach.nameTh}`).localeCompare(y.licenseRecord?.certificateNo ?? `${y.coach.nameTh}`, "th", {
-        numeric: true,
-      }),
-    );
-  const failedApps = byThaiName(apps.filter((a) => a.status === "FAILED"));
+  // ---------- 4 ใบประกาศ: ลายเซ็นที่จะพิมพ์ (ตามวันที่ออกใบของรุ่น) ----------
+  const issueOfBatch = passedApps.find((a) => a.licenseRecord?.issueDate)?.licenseRecord?.issueDate ?? issueDefault;
+  const signers = tab === "certificates" && licenseType ? await currentSigners(issueOfBatch) : [];
+
   const status = SESSION_STATUS[session.status] ?? SESSION_STATUS.CLOSED;
   const issuedCount = apps.filter((a) => a.licenseRecordId != null).length;
 
-  const steps: { key: Tab; no: number; title: string; badge?: number }[] = [
-    { key: "applicants", no: 1, title: "ผู้สมัคร / อนุมัติ", badge: counts.pending },
-    { key: "results", no: 2, title: "ยืนยันผลการอบรม", badge: counts.approved },
-    {
-      key: "certificates",
-      no: 3,
-      title: licenseType ? "ใบประกาศ / ใบอนุญาต" : "ผู้ผ่านการอบรม",
-    },
-  ];
-
   return (
-    <div className="space-y-6">
-      <Link href="/course-sessions" className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-slate-900">
-        <ArrowLeft className="h-4 w-4" />
-        หลักสูตรอบรมทั้งหมด
-      </Link>
-
-      {sp.created && (
-        <div className="flex flex-wrap items-center gap-3 rounded-xl bg-emerald-50 p-4 text-sm text-emerald-800 ring-1 ring-emerald-200">
-          <PartyPopper className="h-5 w-5" />
-          <span className="flex-1 font-medium">เปิดรับสมัครแล้ว — คัดลอกลิงก์ไปประกาศใน Facebook / LINE ได้เลย คนที่ยังไม่มีบัญชีก็สมัครได้</span>
-          <CopyLinkButton path={`/apply/${session.id}`} />
-        </div>
-      )}
-      {sp.error && <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700 ring-1 ring-red-200">{sp.error}</p>}
-
-      {/* หัวรุ่น */}
-      <div className="rounded-xl border border-slate-200 bg-white p-5">
-        <div className="flex flex-wrap items-start gap-4">
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-2xl font-semibold tracking-tight text-slate-900">{session.course.title}</h1>
-              <span className={`rounded px-1.5 py-0.5 text-xs font-medium ring-1 ${status.className}`}>{status.label}</span>
+    <div className="space-y-8">
+      <div>
+        <Link href="/course-sessions" className="mb-4 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-900">
+          <ArrowLeft className="h-4 w-4" />
+          รุ่นอบรมทั้งหมด
+        </Link>
+        <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-3">
+              <h1 className="text-[1.7rem] font-semibold leading-tight text-[#04223a]">{session.course.title}</h1>
+              <span className={`rounded-md px-2 py-0.5 text-xs font-medium ring-1 ${status.className}`}>{status.label}</span>
             </div>
-            <p className="text-slate-600">{session.name}</p>
-            <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-slate-500">
+            <p className="mt-1 text-base text-slate-600">{session.name}</p>
+            <div className="mt-3 flex flex-wrap gap-x-6 gap-y-1.5 text-sm text-slate-500">
               {(session.startDate || session.endDate) && (
                 <span className="inline-flex items-center gap-1.5">
                   <CalendarDays className="h-4 w-4 text-slate-400" />
@@ -271,92 +235,100 @@ export default async function CourseSessionPage({
               </span>
             </div>
           </div>
-        </div>
-
-        <div className="mt-4 flex flex-wrap gap-2 border-t border-slate-100 pt-4">
-          <CopyLinkButton path={`/apply/${session.id}`} className={btn.secondary} />
-          <a href={`/apply/${session.id}`} target="_blank" rel="noreferrer" className={btn.secondary}>
-            <ExternalLink className="h-3.5 w-3.5" />
-            ดูหน้าสมัคร
-          </a>
-          <ModalTrigger
-            label="แก้ไขรายละเอียดรุ่น"
-            buttonClassName={btn.secondary}
-            buttonContent={
-              <>
-                <Pencil className="h-3.5 w-3.5" />
-                แก้ไขรุ่น
-              </>
-            }
-          >
-            <SessionForm
-              defaults={{
-                id: session.id,
-                name: session.name,
-                venue: session.venue ?? "",
-                capacity: session.capacity?.toString() ?? "",
-                startDate: toDateInput(session.startDate),
-                endDate: toDateInput(session.endDate),
-                applicationOpenDate: toDateInput(session.applicationOpenDate),
-                applicationDeadline: toDateInput(session.applicationDeadline),
-              }}
-            />
-          </ModalTrigger>
-          {session.status !== "COMPLETED" && (
-            <form action={setCourseSessionStatus}>
-              <input type="hidden" name="id" value={session.id} />
-              <input type="hidden" name="status" value={session.status === "OPEN" ? "CLOSED" : "OPEN"} />
-              <button className={btn.secondary}>
-                {session.status === "OPEN" ? <Lock className="h-3.5 w-3.5" /> : <Unlock className="h-3.5 w-3.5" />}
-                {session.status === "OPEN" ? "ปิดรับสมัคร" : "เปิดรับสมัครอีกครั้ง"}
-              </button>
-            </form>
-          )}
-          {issuedCount === 0 && (
+          <div className="flex flex-wrap gap-2">
+            <CopyLinkButton path={`/apply/${session.id}`} className={btn.secondary} />
+            <a href={`/apply/${session.id}`} target="_blank" rel="noreferrer" className={btn.ghost}>
+              <ExternalLink className="h-4 w-4" />
+              หน้าสมัคร
+            </a>
             <ModalTrigger
-              label="ลบรุ่นอบรมนี้"
-              buttonClassName={`${btn.ghost} text-red-600 hover:bg-red-50 hover:text-red-700 sm:ml-auto`}
+              label="แก้ไขรายละเอียดรุ่น"
+              buttonClassName={btn.ghost}
               buttonContent={
                 <>
-                  <Trash2 className="h-3.5 w-3.5" />
-                  ลบรุ่น
+                  <Pencil className="h-4 w-4" />
+                  แก้ไข
                 </>
               }
             >
-              <form action={deleteCourseSession} className="space-y-4">
+              <SessionForm
+                defaults={{
+                  id: session.id,
+                  name: session.name,
+                  venue: session.venue ?? "",
+                  capacity: session.capacity?.toString() ?? "",
+                  startDate: toDateInput(session.startDate),
+                  endDate: toDateInput(session.endDate),
+                  applicationOpenDate: toDateInput(session.applicationOpenDate),
+                  applicationDeadline: toDateInput(session.applicationDeadline),
+                }}
+              />
+            </ModalTrigger>
+            {session.status !== "COMPLETED" && (
+              <form action={setCourseSessionStatus}>
                 <input type="hidden" name="id" value={session.id} />
-                <p className="text-sm text-slate-600">
-                  ลบ &ldquo;{session.name}&rdquo; พร้อมใบสมัครทั้งหมด {apps.length} รายการ — ประวัติผู้ฝึกสอนและบัญชีของผู้สมัครยังอยู่ครบ
-                </p>
-                <button className="inline-flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700">
-                  <Trash2 className="h-4 w-4" />
-                  ยืนยันลบรุ่น
+                <input type="hidden" name="status" value={session.status === "OPEN" ? "CLOSED" : "OPEN"} />
+                <button className={btn.ghost}>
+                  {session.status === "OPEN" ? <Lock className="h-4 w-4" /> : <Unlock className="h-4 w-4" />}
+                  {session.status === "OPEN" ? "ปิดรับสมัคร" : "เปิดรับสมัคร"}
                 </button>
               </form>
-            </ModalTrigger>
-          )}
+            )}
+            {issuedCount === 0 && (
+              <ModalTrigger
+                label="ลบรุ่นอบรมนี้"
+                buttonClassName={btn.ghostDanger}
+                buttonContent={
+                  <>
+                    <Trash2 className="h-4 w-4" />
+                    ลบ
+                  </>
+                }
+              >
+                <form action={deleteCourseSession} className="space-y-4">
+                  <input type="hidden" name="id" value={session.id} />
+                  <p className="text-sm text-slate-600">ลบ &ldquo;{session.name}&rdquo; พร้อมใบสมัครทั้งหมด {apps.length} รายการ และรายชื่อวิทยากรของรุ่น — ประวัติผู้ฝึกสอนและบัญชีของผู้สมัครยังอยู่ครบ</p>
+                  <button className={btn.dangerSolid}>
+                    <Trash2 className="h-4 w-4" />
+                    ยืนยันลบรุ่น
+                  </button>
+                </form>
+              </ModalTrigger>
+            )}
+          </div>
         </div>
       </div>
 
-      {/* 3 ขั้นตอนของรุ่น */}
-      <Tabs
-        active={tab}
-        tabs={steps.map((st) => ({
-          key: st.key,
-          href: `/course-sessions/${session.id}?tab=${st.key}`,
-          label: `${st.no}. ${st.title}`,
-          count: st.badge || undefined,
-          alert: Boolean(st.badge),
-        }))}
-      />
+      {sp.created && (
+        <Callout tone="good" title="เปิดรับสมัครแล้ว" action={<CopyLinkButton path={`/apply/${session.id}`} className={btn.secondary} />}>
+          คัดลอกลิงก์ไปประกาศใน Facebook / LINE ได้เลย คนที่ยังไม่มีบัญชีก็สมัครได้ · ต่อไปจัดสรรวิทยากรในขั้นที่ 2
+        </Callout>
+      )}
+      {sp.error && <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700 ring-1 ring-red-200">{sp.error}</p>}
+      {!sp.created && next && next.tab !== tab && (
+        <Callout
+          tone={next.tone}
+          title={`ขั้นต่อไป: ${next.title}`}
+          action={
+            <Link href={`/course-sessions/${session.id}?tab=${next.tab}`} className={btn.primary}>
+              ไปทำต่อ
+            </Link>
+          }
+        >
+          {next.text}
+        </Callout>
+      )}
 
+      <StepBar steps={steps} active={tab} />
+
+      {/* ---------- 1 ผู้สมัคร ---------- */}
       {tab === "applicants" && (
-        <section className="space-y-4">
+        <section className="space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-slate-500">ติ๊กเลือกหลายคน แล้วกดอนุมัติที่แถบด้านล่างได้ทีเดียว</p>
+            <p className="text-sm text-slate-500">เลือกหลายคนแล้วกดอนุมัติที่แถบด้านล่างได้ทีเดียว · คนที่ไม่ได้สมัครออนไลน์ เพิ่มจากรายชื่อในระบบได้</p>
             <ModalTrigger
               label="เพิ่มผู้เข้าอบรมจากรายชื่อในระบบ"
-              buttonClassName="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50"
+              buttonClassName={btn.secondary}
               buttonContent={
                 <>
                   <UserPlus className="h-4 w-4" />
@@ -367,68 +339,96 @@ export default async function CourseSessionPage({
               <AddParticipants sessionId={session.id} />
             </ModalTrigger>
           </div>
-          {apps.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
-              <p className="text-sm font-medium text-slate-600">ยังไม่มีผู้สมัคร</p>
-              <p className="mt-1 text-xs text-slate-400">คัดลอกลิงก์สมัครด้านบนไปประกาศ หรือกด &ldquo;เพิ่มผู้เข้าอบรมเอง&rdquo;</p>
+          {apps.length === 0 ? <EmptyBox title="ยังไม่มีผู้สมัคร">คัดลอกลิงก์สมัครด้านบนไปประกาศ หรือกด “เพิ่มผู้เข้าอบรมเอง”</EmptyBox> : <ApplicantsBoard sessionId={session.id} rows={applicantRows} />}
+        </section>
+      )}
+
+      {/* ---------- 2 วิทยากร ---------- */}
+      {tab === "instructors" && (
+        <section className="rounded-xl border border-slate-200 bg-white px-6 py-6">
+          <SessionInstructors sessionId={session.id} needed={session.instructorsNeeded} links={links} pool={instData.poolFor(session.id)} locked={session.status === "COMPLETED"} />
+        </section>
+      )}
+
+      {/* ---------- 3 ผลการอบรม ---------- */}
+      {tab === "results" && (
+        <section className="space-y-8">
+          {sp.done && <Callout tone="good" title={sp.done} action={counts.passed > 0 && licenseType ? <Link href={`/course-sessions/${session.id}?tab=certificates`} className={btn.secondary}>ไปที่ใบประกาศ</Link> : undefined} />}
+          {resultRows.length > 0 ? (
+            <div className="space-y-4">
+              {!ended && <Callout tone="info" title={`ยังอบรมไม่จบ${session.endDate ? ` (วันสุดท้าย ${formatDate(session.endDate)})` : ""}`}>บันทึกผลก่อนได้ถ้าจำเป็น — ปกติบันทึกหลังวันสุดท้ายของการอบรม</Callout>}
+              <ResultsForm sessionId={session.id} licenseType={licenseType} rows={resultRows} defaultIssueDate={toDateInput(issueDefault)} defaultStartNo={defaultStartNo} leadInstructor={lead?.name ?? null} />
             </div>
-          ) : (
-            <ApplicantsBoard sessionId={session.id} rows={applicantRows} />
+          ) : decided.length === 0 ? (
+            <EmptyBox title="ยังไม่มีผู้เข้าอบรมที่รอผล">อนุมัติผู้สมัครในขั้นที่ 1 ก่อน แล้วกลับมาบันทึกผลเมื่ออบรมจบ</EmptyBox>
+          ) : null}
+
+          {decided.length > 0 && (
+            <div>
+              <SectionTitle aside={`ผ่าน ${counts.passed} · ไม่ผ่าน ${counts.failed}`}>บันทึกผลแล้ว</SectionTitle>
+              <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
+                {decided.map((a) => (
+                  <li key={a.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-6 py-3.5">
+                    <Chip tone={a.status === "PASSED" ? "good" : "bad"} className="w-16 justify-center">
+                      {a.status === "PASSED" ? "ผ่าน" : "ไม่ผ่าน"}
+                    </Chip>
+                    <div className="min-w-44 flex-1">
+                      <Link href={`/coaches/${a.coachId}`} className="text-sm font-semibold text-slate-900 hover:underline">
+                        {coachName(a.coach)}
+                      </Link>
+                      {a.resultNote && <p className="text-xs text-slate-500">{a.resultNote}</p>}
+                    </div>
+                    {a.licenseRecord?.certificateNo && <span className="font-mono text-xs text-slate-600">{a.licenseRecord.certificateNo}</span>}
+                    <UndoResultButton sessionId={session.id} applicationId={a.id} name={coachName(a.coach)} />
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
         </section>
       )}
 
-      {tab === "results" &&
-        (resultRows.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
-            <p className="text-sm font-medium text-slate-600">ไม่มีผู้เข้าอบรมที่รอยืนยันผล</p>
-            <p className="mt-1 text-xs text-slate-400">อนุมัติผู้สมัครในขั้นที่ 1 ก่อน แล้วกลับมายืนยันผลเมื่ออบรมจบ</p>
-          </div>
-        ) : (
-          <section className="space-y-4">
-            <p className="text-sm text-slate-500">
-              อบรมจบแล้ว ติ๊กออกเฉพาะคนที่ไม่ผ่าน แล้วกดยืนยันครั้งเดียว
-              {licenseType && ` — ระบบออกใบอนุญาตระดับ ${licenseType} พร้อมเลขที่ใบประกาศให้ทุกคน ผู้ฝึกสอนดาวน์โหลดเองได้ที่หน้าของตัวเอง`}
-            </p>
-            <ResultsForm
-              sessionId={session.id}
-              licenseType={licenseType}
-              rows={resultRows}
-              defaultIssueDate={toDateInput(issueDefault)}
-              defaultStartNo={defaultStartNo}
-              instructors={instructors}
-            />
-          </section>
-        ))}
-
+      {/* ---------- 4 ใบประกาศ ---------- */}
       {tab === "certificates" && (
-        <section className="space-y-4">
-          {sp.done && (
-            <p className="flex items-center gap-2 rounded-xl bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800 ring-1 ring-emerald-200">
-              <CheckCircle2 className="h-5 w-5" />
-              {sp.done}
-            </p>
+        <section className="space-y-8">
+          {licenseType && (
+            <div className="rounded-xl border border-slate-200 bg-white">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-6 py-4">
+                <div>
+                  <h2 className="normal-case text-[15px] font-semibold text-slate-900">ลายเซ็นบนใบประกาศของรุ่นนี้</h2>
+                  <p className="text-xs text-slate-500">ตามวันที่ออกใบ {formatDate(issueOfBatch)}</p>
+                </div>
+                {user?.role === "ADMIN" && (
+                  <Link href="/signatures" className={btn.small}>
+                    จัดการลายเซ็น
+                  </Link>
+                )}
+              </div>
+              <div className="grid divide-y divide-slate-100 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+                {signers.map((s) => (
+                  <div key={s.slot} className="flex flex-col items-center px-6 py-5 text-center">
+                    <div className="flex h-14 w-full items-end justify-center">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={`/signatures/image/${s.id ?? `default-${s.slot}`}`} alt="" className="max-h-full max-w-[80%] object-contain" />
+                    </div>
+                    <span className="mt-1 h-px w-32 bg-slate-300" />
+                    <p className="mt-2 text-sm font-semibold text-slate-900">{s.name}</p>
+                    <p className="text-xs text-slate-500">{s.title}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
           )}
+
           {licenseType && passedApps.length > 0 && (
-            <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-4">
-              <Printer className="h-5 w-5 text-slate-400" />
-              <p className="mr-auto text-sm font-medium text-slate-800">พิมพ์ทั้งรุ่น ({passedApps.length} คน) เป็นไฟล์เดียว</p>
-              <a
-                href={`/course-sessions/${session.id}/certificates`}
-                target="_blank"
-                rel="noreferrer"
-                className={btn.primary}
-              >
+            <div className="flex flex-wrap items-center gap-3">
+              <p className="mr-auto text-sm text-slate-600">พิมพ์ทั้งรุ่น ({passedApps.length} คน) เป็นไฟล์เดียว</p>
+              <a href={`/course-sessions/${session.id}/certificates`} target="_blank" rel="noreferrer" className={btn.primary}>
                 <Download className="h-4 w-4" />
                 Diploma ทั้งรุ่น
               </a>
               {isAfc && (
-                <a
-                  href={`/course-sessions/${session.id}/certificates?type=licence`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className={btn.secondary}
-                >
+                <a href={`/course-sessions/${session.id}/certificates?type=licence`} target="_blank" rel="noreferrer" className={btn.secondary}>
                   <IdCard className="h-4 w-4" />
                   Licence ทั้งรุ่น
                 </a>
@@ -436,81 +436,129 @@ export default async function CourseSessionPage({
             </div>
           )}
 
-          <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-            <div className="border-b border-slate-100 px-5 py-3">
-              <h2 className="font-semibold text-slate-900">ผ่านการอบรม ({passedApps.length})</h2>
-            </div>
-            {passedApps.length === 0 ? (
-              <p className="px-6 py-12 text-center text-sm text-slate-400">ยังไม่ได้ยืนยันผล</p>
-            ) : (
-              <ul className="divide-y divide-slate-100">
-                {passedApps.map((a) => (
-                  <li key={a.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 sm:px-5">
-                    <span className="min-w-24 rounded-lg bg-emerald-50 px-2.5 py-1 text-center font-mono text-xs font-semibold text-emerald-700">
-                      {a.licenseRecord?.certificateNo ?? "ผ่าน"}
-                    </span>
-                    {/* จอแคบ: ชื่อเต็มแถว ปุ่มดาวน์โหลดขึ้นบรรทัดใหม่ */}
-                    <div className="min-w-44 flex-1">
-                      <Link href={`/coaches/${a.coachId}`} className="text-sm font-medium text-slate-900 hover:text-indigo-600">
-                        {coachName(a.coach)}
-                      </Link>
-                      {a.licenseRecord && (
-                        <p className="text-xs text-slate-400">
-                          ออก {formatDate(a.licenseRecord.issueDate)}
-                          {a.licenseRecord.expireDate && ` · หมดอายุ ${formatDate(a.licenseRecord.expireDate)}`}
-                        </p>
-                      )}
-                    </div>
-                    {a.licenseRecord && (
-                      <div className="ml-auto flex items-center gap-1">
-                        <a
-                          href={`/coaches/${a.coachId}/certificate/${a.licenseRecord.id}`}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-1 rounded-lg bg-indigo-50 px-2.5 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100"
-                        >
-                          <Download className="h-3.5 w-3.5" />
-                          Diploma
-                        </a>
-                        {isAfc && (
-                          <a
-                            href={`/coaches/${a.coachId}/certificate/${a.licenseRecord.id}?type=licence`}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex items-center gap-1 rounded-lg bg-amber-50 px-2.5 py-1.5 text-xs font-semibold text-amber-700 hover:bg-amber-100"
-                          >
-                            <IdCard className="h-3.5 w-3.5" />
-                            Licence
-                          </a>
-                        )}
-                      </div>
-                    )}
-                    <UndoResultButton sessionId={session.id} applicationId={a.id} name={coachName(a.coach)} />
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-
-          {failedApps.length > 0 && (
-            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-              <div className="border-b border-slate-100 px-5 py-3">
-                <h2 className="font-semibold text-slate-900">ไม่ผ่านการอบรม ({failedApps.length})</h2>
-              </div>
-              <ul className="divide-y divide-slate-100">
-                {failedApps.map((a) => (
-                  <li key={a.id} className="flex items-center gap-3 px-5 py-3">
-                    <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ${APPLICATION_STATUS.FAILED.className}`}>
-                      {APPLICATION_STATUS.FAILED.label}
-                    </span>
-                    <Link href={`/coaches/${a.coachId}`} className="flex-1 text-sm font-medium text-slate-900 hover:text-indigo-600">
+          {passedApps.length === 0 ? (
+            <EmptyBox title="ยังไม่มีผู้ผ่านการอบรม">บันทึกผลในขั้นที่ 3 ก่อน ระบบจะออกใบอนุญาตให้คนที่ผ่านทันที</EmptyBox>
+          ) : (
+            <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
+              {passedApps.map((a) => (
+                <li key={a.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-6 py-3.5">
+                  <span className="min-w-24 font-mono text-xs font-semibold text-emerald-700">{a.licenseRecord?.certificateNo ?? "ผ่าน"}</span>
+                  <div className="min-w-44 flex-1">
+                    <Link href={`/coaches/${a.coachId}`} className="text-sm font-semibold text-slate-900 hover:underline">
                       {coachName(a.coach)}
                     </Link>
-                    <UndoResultButton sessionId={session.id} applicationId={a.id} name={coachName(a.coach)} />
-                  </li>
-                ))}
-              </ul>
-            </div>
+                    {a.licenseRecord && (
+                      <p className="text-xs text-slate-500">
+                        ออก {formatDate(a.licenseRecord.issueDate)}
+                        {a.licenseRecord.expireDate && ` · หมดอายุ ${formatDate(a.licenseRecord.expireDate)}`}
+                      </p>
+                    )}
+                  </div>
+                  {a.licenseRecord && (
+                    <div className="flex items-center gap-2">
+                      <a href={`/coaches/${a.coachId}/certificate/${a.licenseRecord.id}`} target="_blank" rel="noreferrer" className={btn.small}>
+                        <Download className="h-3.5 w-3.5" />
+                        Diploma
+                      </a>
+                      {isAfc && (
+                        <a href={`/coaches/${a.coachId}/certificate/${a.licenseRecord.id}?type=licence`} target="_blank" rel="noreferrer" className={btn.small}>
+                          <IdCard className="h-3.5 w-3.5" />
+                          Licence
+                        </a>
+                      )}
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
+
+      {/* ---------- 5 ประเมินวิทยากร ---------- */}
+      {tab === "evaluation" && (
+        <section className="space-y-6">
+          <p className="max-w-3xl text-sm leading-relaxed text-slate-500">
+            ผู้เข้าอบรมประเมินวิทยากรได้ในหน้า “สมัครอบรม” ของตัวเองหลังวันสุดท้ายของการอบรม{session.endDate ? ` (${formatDate(session.endDate)})` : ""} โดยไม่ระบุชื่อ · เจ้าหน้าที่ประเมินได้จากปุ่มด้านล่าง คนละ 1 แบบต่อวิทยากร
+          </p>
+          {assigned.length === 0 ? (
+            <EmptyBox title="ยังไม่มีวิทยากรของรุ่นนี้">
+              <Link href={`/course-sessions/${session.id}?tab=instructors`} className={btn.link}>
+                จัดสรรวิทยากรในขั้นที่ 2
+              </Link>
+            </EmptyBox>
+          ) : (
+            assigned.map((l) => {
+              const mine = evals.filter((e) => e.instructorId === l.instructorId);
+              const p = summarize(mine.filter((e) => e.source === "PARTICIPANT"));
+              const staff = mine.filter((e) => e.source === "STAFF");
+              const myEval = staff.find((e) => e.evaluator === user?.email) ?? null;
+              const comments = mine.filter((e) => e.comment);
+              return (
+                <article key={l.instructorId} className="rounded-xl border border-slate-200 bg-white">
+                  <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-6 py-4">
+                    <div>
+                      <Link href={`/instructors/${l.instructorId}`} className="text-base font-semibold text-slate-900 hover:underline">
+                        {l.name}
+                      </Link>
+                      <p className="text-xs text-slate-500">{ASSIGNMENT_ROLE[l.role]}</p>
+                    </div>
+                    <ModalTrigger
+                      label={`ประเมิน ${l.name}`}
+                      buttonClassName={myEval ? btn.secondary : btn.primary}
+                      buttonContent={myEval ? "แก้การประเมินของฉัน" : "ประเมิน (เจ้าหน้าที่)"}
+                    >
+                      <EvaluationForm action={saveStaffEvaluation} hidden={{ sessionId: session.id, instructorId: l.instructorId }} defaults={myEval} note={`ประเมินในนาม ${user?.email ?? ""}`} />
+                    </ModalTrigger>
+                  </header>
+                  <div className="grid gap-8 px-6 py-5 lg:grid-cols-[1fr_16rem]">
+                    <table className="w-full text-sm">
+                      <thead className="text-left text-xs text-slate-500">
+                        <tr>
+                          <th className="pb-2 font-medium">เกณฑ์</th>
+                          <th className="pb-2 font-medium">
+                            ผู้เข้าอบรม ({p?.count ?? 0}/{attended})
+                          </th>
+                          <th className="pb-2 font-medium">เจ้าหน้าที่ ({staff.length})</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {EVAL_CRITERIA.map((c) => (
+                          <tr key={c.key}>
+                            <td className="py-2 pr-4 text-slate-700">{c.label}</td>
+                            <td className="py-2 pr-4">
+                              <ScoreBar value={p?.byKey[c.key] ?? null} />
+                            </td>
+                            <td className="py-2">
+                              <ScoreBar value={summarize(staff)?.byKey[c.key] ?? null} />
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                    <div className="space-y-3 text-sm">
+                      <p className="text-slate-500">
+                        เฉลี่ยผู้เข้าอบรม <b className="text-lg text-slate-900">{fmtScore(p?.average)}</b>
+                      </p>
+                      {staff.map((e) => (
+                        <p key={e.id} className="text-slate-500">
+                          {e.evaluator} <b className="text-slate-900">{formScore(e).toFixed(2)}</b>
+                        </p>
+                      ))}
+                    </div>
+                  </div>
+                  {comments.length > 0 && (
+                    <ul className="space-y-2 border-t border-slate-100 px-6 py-4">
+                      {comments.map((e) => (
+                        <li key={e.id} className="text-sm text-slate-700">
+                          “{e.comment}” <span className="text-xs text-slate-400">— {e.source === "STAFF" ? e.evaluator : "ผู้เข้าอบรม"}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </article>
+              );
+            })
           )}
         </section>
       )}

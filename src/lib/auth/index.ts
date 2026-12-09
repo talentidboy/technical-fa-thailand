@@ -66,9 +66,24 @@ export async function getSessionUser() {
 // บัญชีอคาเดมี (ACADEMY) ถือว่า "ยังไม่ได้ล็อกอิน" ในทุกส่วนของระบบหลัก — หน้าแอดมินหลายหน้ากันเฉพาะบทบาทโค้ช
 // การตัดที่จุดนี้จุดเดียวจึงกันบัญชีอคาเดมีไม่ให้เข้าข้อมูลส่วนอื่นได้ทั้งหมด · พอร์ทัลอคาเดมีใช้ getAcademyUser()
 // บัญชีนักกีฬา (PLAYER) และสเกาต์ (SCOUT) ของ Talent ID ก็เช่นกัน — ใช้ได้เฉพาะ /talent-id/me และ /talent-id/scout (lib/talent-id/data.ts)
+// บัญชีวิทยากร (INSTRUCTOR) ใช้ได้เฉพาะพอร์ทัลวิทยากร /instructor (getInstructorUser)
 export async function getCurrentUser() {
   const user = await getSessionUser();
-  return user && !["ACADEMY", "PLAYER", "SCOUT"].includes(user.role) ? user : null;
+  return user && !["ACADEMY", "PLAYER", "SCOUT", "INSTRUCTOR"].includes(user.role) ? user : null;
+}
+
+// บัญชีวิทยากร + ข้อมูลวิทยากรที่ผูกไว้ (พอร์ทัล /instructor) — วิทยากรที่ถูกพักงานเข้าไม่ได้
+export async function getInstructorUser() {
+  const user = await getSessionUser();
+  if (!user || user.role !== "INSTRUCTOR") return null;
+  const instructor = await prisma.instructor.findUnique({ where: { userId: user.id } });
+  return instructor && instructor.isActive ? { user, instructor } : null;
+}
+
+export async function requireInstructor() {
+  const me = await getInstructorUser();
+  if (!me) redirect("/instructor/login");
+  return me;
 }
 
 // บัญชีผู้ดูแลอคาเดมี + สถานะการเป็นผู้ดูแล (ใช้เฉพาะพอร์ทัล /academies/portal)

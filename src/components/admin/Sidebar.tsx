@@ -15,6 +15,9 @@ import {
   Bug,
   History,
   ScanSearch,
+  PenLine,
+  CalendarCheck,
+  Star,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { display } from "@/components/typefaces/display";
@@ -28,54 +31,83 @@ type NavItem = {
   label: string;
   icon: LucideIcon;
   badge?: number;
+  adminOnly?: boolean;
 };
 
-const navItems: NavItem[] = [
-  { href: "/dashboard", label: "แดชบอร์ด", icon: LayoutDashboard },
-  { href: "/coaches", label: "รายชื่อผู้ฝึกสอน", icon: Users },
-  { href: "/instructors", label: "วิทยากร", icon: GraduationCap },
-  { href: "/reports", label: "รายงานการอบรม", icon: BarChart3 },
-];
+type NavGroup = { title: string; items: NavItem[] };
 
-// แถบเมนูของศูนย์อบรมผู้ฝึกสอน — โครงเดียวกับระบบจัดการทุกหมวด (SidebarShell + ทางออก ManageExits)
+// แถบเมนูของศูนย์อบรมผู้ฝึกสอน — จัดกลุ่มตามงาน: งานอบรม → วิทยากร → ผู้ฝึกสอน → รายงานและระบบ
+// โครงเดียวกับระบบจัดการทุกหมวด (SidebarShell + ทางออก ManageExits) · เจ้าหน้าที่ (STAFF) เห็นเฉพาะเมนูที่ไม่ใช่ adminOnly
 export function Sidebar({
   email,
   role,
   pendingRequestCount = 0,
   renewalRequestCount = 0,
   errorCount = 0,
+  trainingCount = 0,
+  interestCount = 0,
 }: {
   email: string;
   role: string;
   pendingRequestCount?: number;
   renewalRequestCount?: number;
   errorCount?: number;
+  // ผู้สมัครรออนุมัติ + ผู้เข้าอบรมรอผล (ทุกรุ่น)
+  trainingCount?: number;
+  // วิทยากรลงชื่อสนใจ รอจัดสรร
+  interestCount?: number;
 }) {
   const pathname = usePathname();
-
+  const isAdmin = role === "ADMIN";
   const roleLabel = role === "ADMIN" ? "ผู้ดูแลระบบ" : role === "STAFF" ? "เจ้าหน้าที่" : role;
 
-  const adminItems: NavItem[] =
-    role === "ADMIN"
-      ? [
-          { href: "/course-sessions", label: "หลักสูตรอบรม", icon: BookOpen },
-          { href: "/renewals", label: "ต่ออายุใบอนุญาต", icon: CalendarClock, badge: renewalRequestCount },
-          { href: "/coaches/accounts", label: "บัญชีผู้ฝึกสอน", icon: KeyRound },
-          { href: "/coaches/data-check", label: "ตรวจข้อมูลผู้ฝึกสอน", icon: ScanSearch },
-          { href: "/requests", label: "คำขอแก้ไขข้อมูล", icon: Inbox, badge: pendingRequestCount },
-          { href: "/audit", label: "บันทึกการแก้ไข", icon: History },
-          { href: "/errors", label: "บันทึกข้อผิดพลาด", icon: Bug, badge: errorCount },
-        ]
-      : [];
+  const groups: NavGroup[] = [
+    {
+      title: "งานอบรม",
+      items: [
+        { href: "/dashboard", label: "ภาพรวม", icon: LayoutDashboard },
+        { href: "/course-sessions", label: "รุ่นอบรม", icon: BookOpen, badge: trainingCount, adminOnly: true },
+        { href: "/renewals", label: "ต่ออายุใบอนุญาต", icon: CalendarClock, badge: renewalRequestCount, adminOnly: true },
+        { href: "/signatures", label: "ลายเซ็นใบประกาศ", icon: PenLine, adminOnly: true },
+      ],
+    },
+    {
+      title: "วิทยากร",
+      items: [
+        { href: "/instructors", label: "รายชื่อและสถิติ", icon: GraduationCap },
+        { href: "/instructors/allocation", label: "จัดสรรวิทยากร", icon: CalendarCheck, badge: interestCount, adminOnly: true },
+        { href: "/instructors/evaluations", label: "ประเมินวิทยากร", icon: Star },
+      ],
+    },
+    {
+      title: "ผู้ฝึกสอน",
+      items: [
+        { href: "/coaches", label: "รายชื่อผู้ฝึกสอน", icon: Users },
+        { href: "/coaches/accounts", label: "บัญชีผู้ฝึกสอน", icon: KeyRound, adminOnly: true },
+        { href: "/requests", label: "คำขอแก้ไขข้อมูล", icon: Inbox, badge: pendingRequestCount, adminOnly: true },
+        { href: "/coaches/data-check", label: "ตรวจข้อมูล", icon: ScanSearch, adminOnly: true },
+      ],
+    },
+    {
+      title: "รายงานและระบบ",
+      items: [
+        { href: "/reports", label: "รายงานการอบรม", icon: BarChart3 },
+        { href: "/audit", label: "บันทึกการแก้ไข", icon: History, adminOnly: true },
+        { href: "/errors", label: "บันทึกข้อผิดพลาด", icon: Bug, badge: errorCount, adminOnly: true },
+      ],
+    },
+  ]
+    .map((g) => ({ ...g, items: g.items.filter((i) => isAdmin || !i.adminOnly) }))
+    .filter((g) => g.items.length > 0);
 
-  const isActive = (href: string) =>
-    pathname === href ||
-    (href === "/dashboard" && pathname.startsWith("/dashboard/")) ||
-    (href === "/coaches" && pathname.startsWith("/coaches/") && !pathname.startsWith("/coaches/accounts") && !pathname.startsWith("/coaches/data-check")) ||
-    (href !== "/dashboard" && href !== "/coaches" && pathname.startsWith(`${href}/`));
+  // เมนูที่ตรงที่สุด (ที่อยู่ยาวที่สุดที่ขึ้นต้นตรงกัน) — /instructors/allocation ไม่ทำให้ "รายชื่อและสถิติ" ติดไปด้วย
+  const all = groups.flatMap((g) => g.items.map((i) => i.href));
+  const activeHref = all
+    .filter((href) => pathname === href || pathname.startsWith(`${href}/`))
+    .sort((a, b) => b.length - a.length)[0];
 
   const navLink = ({ href, label, icon: Icon, badge }: NavItem) => {
-    const active = isActive(href);
+    const active = href === activeHref;
     return (
       <Link
         key={href}
@@ -117,22 +149,18 @@ export function Sidebar({
   );
 
   return (
-    <SidebarShell brand={panelBrand} bar={brand} bg="#04223a" accent="#fbbf24" dot={pendingRequestCount > 0 && role === "ADMIN"}>
+    <SidebarShell brand={panelBrand} bar={brand} bg="#04223a" accent="#fbbf24" dot={isAdmin && pendingRequestCount + renewalRequestCount + trainingCount + interestCount > 0}>
       <div className="flex-none px-3 pt-1">
         <HubLink />
       </div>
 
       <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-4">
-        <div className="space-y-0.5">
-          <p className="px-3 pb-1.5 text-[11px] font-semibold text-white/40">เมนูหลัก</p>
-          {navItems.map(navLink)}
-        </div>
-        {adminItems.length > 0 && (
-          <div className="space-y-0.5">
-            <p className="px-3 pb-1.5 text-[11px] font-semibold text-white/40">จัดการระบบ</p>
-            {adminItems.map(navLink)}
+        {groups.map((g) => (
+          <div key={g.title} className="space-y-0.5">
+            <p className="px-3 pb-1.5 text-[11px] font-semibold text-white/40">{g.title}</p>
+            {g.items.map(navLink)}
           </div>
-        )}
+        ))}
         {/* เงาจางท้ายเมนู: จอเตี้ยแล้วรายการล่างถูกตัด → บอกว่าเลื่อนลงได้อีก (เลื่อนสุดแล้วเงาอยู่ใต้รายการสุดท้าย ไม่บัง) */}
         <div aria-hidden className="pointer-events-none sticky bottom-0 -mx-3 -mb-4 h-8 bg-linear-to-t from-[#04223a] to-transparent" />
       </nav>

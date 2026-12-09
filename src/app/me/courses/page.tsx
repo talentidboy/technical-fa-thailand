@@ -3,8 +3,10 @@ import { requireCoach } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getHighestCoreLevel, getNextCoreLevel } from "@/lib/license/rank";
 import { APPLICATION_STATUS, LIVE_APPLICATION_STATUSES } from "@/lib/course/workflow";
-import { applyToSession } from "./actions";
-import { CalendarDays, MapPin, Lock, CheckCircle2, Clock } from "lucide-react";
+import { applyToSession, saveParticipantEvaluation } from "./actions";
+import { ASSIGNMENT_ROLE, sessionEnded } from "@/lib/course/instructors";
+import { EvaluationForm } from "@/components/course/EvaluationForm";
+import { CalendarDays, MapPin, Lock, CheckCircle2, Clock, Star } from "lucide-react";
 
 function formatDate(date: Date | null) {
   if (!date) return null;
@@ -136,10 +138,25 @@ export default async function MyCoursesPage({
     }),
     prisma.application.findMany({
       where: { coachId },
-      include: { courseSession: { include: { course: true } } },
+      include: {
+        courseSession: {
+          include: {
+            course: true,
+            instructors: { where: { status: "ASSIGNED" }, include: { instructor: { select: { id: true, name: true, photoUrl: true } } }, orderBy: { role: "desc" } },
+          },
+        },
+        evaluations: true,
+      },
       orderBy: { appliedAt: "desc" },
     }),
   ]);
+
+  // ประเมินวิทยากร: รุ่นที่เข้าอบรมแล้ว (อนุมัติ/ผ่าน/ไม่ผ่าน) และอบรมจบแล้ว ที่มีวิทยากร
+  const toEvaluate = myApplications.filter(
+    (a) => ["APPROVED", "PASSED", "FAILED"].includes(a.status) && sessionEnded(a.courseSession) && a.courseSession.instructors.length > 0,
+  );
+  const evalPending = toEvaluate.filter((a) => a.courseSession.instructors.some((l) => !a.evaluations.some((e) => e.instructorId === l.instructorId)));
+  const evalDone = toEvaluate.filter((a) => !evalPending.includes(a));
 
   const currentLevel = getHighestCoreLevel(licenseRecords);
   const nextLevel = getNextCoreLevel(currentLevel);
@@ -171,6 +188,60 @@ export default async function MyCoursesPage({
         <p className="rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-600">
           ส่งใบสมัครแล้ว รอเจ้าหน้าที่อนุมัติ — เมื่อผ่านการอบรม ใบประกาศจะขึ้นที่หน้าแรกของคุณให้ดาวน์โหลดได้ทันที
         </p>
+      )}
+
+      {toEvaluate.length > 0 && (
+        <div className={`rounded-2xl border bg-white shadow-sm ${evalPending.length ? "border-amber-300" : "border-slate-200"}`}>
+          <div className="flex items-start gap-3 border-b border-slate-100 px-6 py-4">
+            <div className="flex h-8 w-8 flex-none items-center justify-center rounded-lg bg-amber-50 text-amber-600">
+              <Star className="h-4 w-4" />
+            </div>
+            <div>
+              <h2 className="font-semibold text-slate-900">ประเมินวิทยากร</h2>
+              <p className="mt-0.5 text-xs text-slate-500">ความเห็นของท่านช่วยพัฒนาการอบรมรุ่นต่อไป · ไม่แสดงชื่อผู้ประเมินให้วิทยากรเห็น · แก้ไขได้ภายหลัง</p>
+            </div>
+          </div>
+          <div className="divide-y divide-slate-100">
+            {[...evalPending, ...evalDone].map((a) => (
+              <div key={a.id} className="px-6 py-5">
+                <p className="text-sm font-semibold text-slate-900">
+                  {a.courseSession.course.title} · {a.courseSession.name}
+                </p>
+                <div className="mt-3 space-y-3">
+                  {a.courseSession.instructors.map((l) => {
+                    const mine = a.evaluations.find((e) => e.instructorId === l.instructorId) ?? null;
+                    return (
+                      <details key={l.instructorId} open={!mine && evalPending.length === 1 && a.courseSession.instructors.length === 1} className="group rounded-xl border border-slate-200">
+                        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3">
+                          <span className="min-w-0">
+                            <span className="block truncate text-sm font-medium text-slate-900">{l.instructor.name}</span>
+                            <span className="block text-xs text-slate-500">{ASSIGNMENT_ROLE[l.role]}</span>
+                          </span>
+                          {mine ? (
+                            <span className="inline-flex flex-none items-center gap-1 text-xs font-medium text-emerald-700">
+                              <CheckCircle2 className="h-3.5 w-3.5" />
+                              ประเมินแล้ว · แก้ไข
+                            </span>
+                          ) : (
+                            <span className="flex-none rounded-lg bg-[#04223a] px-3 py-1.5 text-xs font-medium text-white group-open:hidden">ประเมิน</span>
+                          )}
+                        </summary>
+                        <div className="border-t border-slate-100 px-4 py-4">
+                          <EvaluationForm
+                            action={saveParticipantEvaluation}
+                            hidden={{ sessionId: a.courseSessionId, instructorId: l.instructorId }}
+                            defaults={mine}
+                            submitLabel={mine ? "บันทึกการแก้ไข" : "ส่งแบบประเมิน"}
+                          />
+                        </div>
+                      </details>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
       )}
 
       <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">
@@ -224,7 +295,7 @@ export default async function MyCoursesPage({
             {myApplications.map((app) => {
               const style = APPLICATION_STATUS[app.status] ?? APPLICATION_STATUS.CANCELLED;
               return (
-                <li key={app.id} className="flex items-center justify-between px-6 py-3">
+                <li key={app.id} className="flex items-center justify-between gap-4 px-6 py-3">
                   <div>
                     <p className="text-sm font-medium text-slate-900">
                       {app.courseSession.course.title} · {app.courseSession.name}
@@ -232,6 +303,9 @@ export default async function MyCoursesPage({
                     <p className="text-xs text-slate-400">
                       สมัครเมื่อ {formatDate(app.appliedAt)}
                     </p>
+                    {app.resultNote && (app.status === "FAILED" || app.status === "PASSED") && (
+                      <p className={`mt-1 text-xs ${app.status === "FAILED" ? "text-red-600" : "text-slate-500"}`}>หมายเหตุจากเจ้าหน้าที่: {app.resultNote}</p>
+                    )}
                   </div>
                   <span className={`rounded-full px-2.5 py-1 text-xs font-medium ring-1 ${style.className}`}>
                     {style.label}

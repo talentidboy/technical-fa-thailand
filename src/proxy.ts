@@ -53,6 +53,7 @@ export const KNOWN_SECTIONS = [
   "g15-womens-series",
   "grassroots-football",
   "highlights",
+  "instructor",
   "instructors",
   "jersey",
   "login",
@@ -66,6 +67,8 @@ export const KNOWN_SECTIONS = [
   "requests",
   "settings",
   "setup",
+  "sign",
+  "signatures",
   "sponsors",
   "staff-access",
   "talent-id",
@@ -109,6 +112,10 @@ export function proxy(request: NextRequest) {
     pathname === "/talent-id/login" ||
     pathname === "/talent-id/register" ||
     pathname === "/talent-id/scout/login" ||
+    // พอร์ทัลวิทยากร: หน้าเข้าสู่ระบบเปิดได้ (หน้าอื่นใน /instructor ตรวจบัญชีวิทยากรเอง)
+    pathname === "/instructor/login" ||
+    // ลิงก์ให้เจ้าของลายเซ็นเซ็นเองบนมือถือ (/sign/<รหัสสุ่ม> · รหัสผิด/หมดอายุ = ไม่พบหน้า)
+    pathname.startsWith("/sign/") ||
     // หน้าเข้าสู่ระบบเจ้าหน้าที่ (ลิงก์ลับ) — key ผิดหน้าเพจตอบ 404 เอง (lib/auth/staff-login.ts)
     pathname.startsWith("/staff-access/") ||
     G15_PUBLIC_PATHS.includes(pathname) ||
@@ -142,7 +149,7 @@ export function proxy(request: NextRequest) {
   if (!request.cookies.has("session_token")) {
     // เส้นทางของผู้ฝึกสอน (/me และย่อยๆ) ให้เด้งไปหน้าเข้าสู่ระบบของผู้ฝึกสอนโดยเฉพาะ แยกจากผู้ดูแลระบบ/เจ้าหน้าที่
     // หน้าของนักกีฬา Talent ID → หน้าเข้าสู่ระบบนักกีฬา
-    const loginPath = pathname === "/me" || pathname.startsWith("/me/") ? "/coach-center/login" : pathname.startsWith("/talent-id/me") ? "/talent-id/login" : pathname.startsWith("/talent-id/scout") ? "/talent-id/scout/login" : "/login";
+    const loginPath = pathname === "/me" || pathname.startsWith("/me/") ? "/coach-center/login" : pathname.startsWith("/talent-id/me") ? "/talent-id/login" : pathname.startsWith("/talent-id/scout") ? "/talent-id/scout/login" : pathname.startsWith("/instructor") && !pathname.startsWith("/instructors") ? "/instructor/login" : "/login";
     return NextResponse.redirect(new URL(loginPath, request.url));
   }
 

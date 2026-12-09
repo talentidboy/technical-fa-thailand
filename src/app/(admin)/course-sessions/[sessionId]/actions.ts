@@ -146,15 +146,16 @@ export async function addParticipants(sessionId: number, coachIds: number[]): Pr
   });
 }
 
-// ยืนยันผลการอบรมทั้งรุ่นในครั้งเดียว: คนที่ติ๊ก "ผ่าน" ได้ใบอนุญาตพร้อมเลขที่ใบประกาศเรียงต่อกัน, ที่เหลือ = ไม่ผ่าน
+// ยืนยันผลการอบรม: เลือกผ่าน/ไม่ผ่านรายคน (พร้อมหมายเหตุ/เหตุผล) — คนที่ผ่านได้ใบอนุญาตพร้อมเลขที่ใบประกาศเรียงต่อกัน
+// ยืนยันบางคนก่อนได้ (คนที่ยังไม่เลือกยังรอผลอยู่) · ใบอนุญาตบันทึกวิทยากรหลักของรุ่นเป็นผู้สอน
 export async function confirmResults(input: {
   sessionId: number;
   passedIds: number[];
   failedIds: number[];
   issueDate: string;
   expireDate: string;
-  instructorId: number | null;
   startNo: string;
+  notes?: Record<number, string>;
 }): Promise<ActionResult> {
   const admin = await requireAdmin();
   return attempt(async () => {
@@ -205,6 +206,14 @@ export async function confirmResults(input: {
 
     const now = new Date();
     const levelIdx = licenseType ? CORE_LICENSE_PROGRESSION.indexOf(licenseType) : -1;
+    const note = (id: number) => input.notes?.[id]?.trim().slice(0, 500) || null;
+    // วิทยากรผู้สอนในใบอนุญาต = วิทยากรหลักของรุ่น (ไม่มี = วิทยากรคนแรกที่ได้รับมอบหมาย)
+    const lead = await prisma.courseSessionInstructor.findFirst({
+      where: { sessionId: session.id, status: "ASSIGNED" },
+      orderBy: [{ role: "desc" }, { decidedAt: "asc" }],
+      select: { instructorId: true, role: true },
+    });
+    const instructorId = lead?.instructorId ?? null;
     await prisma.$transaction(async (tx) => {
       for (const [i, app] of passed.entries()) {
         let licenseRecordId: number | null = null;
@@ -220,20 +229,20 @@ export async function confirmResults(input: {
               issueDate,
               expireDate,
               confirmedBy: admin.email,
-              instructorId: input.instructorId,
+              instructorId,
             },
           });
           licenseRecordId = record.id;
         }
         await tx.application.update({
           where: { id: app.id },
-          data: { status: "PASSED", licenseRecordId, reviewedAt: now, reviewedBy: admin.email },
+          data: { status: "PASSED", licenseRecordId, reviewedAt: now, reviewedBy: admin.email, resultNote: note(app.id) },
         });
       }
-      if (failed.length > 0) {
-        await tx.application.updateMany({
-          where: { id: { in: failed.map((a) => a.id) } },
-          data: { status: "FAILED", reviewedAt: now, reviewedBy: admin.email },
+      for (const app of failed) {
+        await tx.application.update({
+          where: { id: app.id },
+          data: { status: "FAILED", reviewedAt: now, reviewedBy: admin.email, resultNote: note(app.id) },
         });
       }
       // ไม่มีใครรอยืนยันผลแล้ว = จบรุ่น
@@ -251,10 +260,18 @@ export async function confirmResults(input: {
         coachId: a.coachId,
         type: "COURSE_PASSED",
         title: `ผ่านการอบรม ${label}`,
-        body: licenseType ? `ได้รับใบอนุญาตระดับ ${licenseType} — ดาวน์โหลด Diploma / Licence ได้ในหน้าใบอนุญาตของฉัน` : null,
+        body: licenseType
+          ? `ได้รับใบอนุญาตระดับ ${licenseType} — ดาวน์โหลด Diploma / Licence ได้ในหน้าใบอนุญาตของฉัน · ช่วยประเมินวิทยากรได้ที่หน้าสมัครอบรม`
+          : "ช่วยประเมินวิทยากรได้ที่หน้าสมัครอบรม",
         href: "/me",
       })),
-      ...failed.map((a) => ({ coachId: a.coachId, type: "COURSE_FAILED", title: `ผลการอบรม ${label}: ยังไม่ผ่าน`, body: "สมัครรุ่นถัดไปได้เมื่อเปิดรับ", href: "/me/courses" })),
+      ...failed.map((a) => ({
+        coachId: a.coachId,
+        type: "COURSE_FAILED",
+        title: `ผลการอบรม ${label}: ยังไม่ผ่าน`,
+        body: [note(a.id), "สมัครรุ่นถัดไปได้เมื่อเปิดรับ"].filter(Boolean).join(" — "),
+        href: "/me/courses",
+      })),
     ]);
     revalidateSession(session.id, [...passed, ...failed].map((a) => a.coachId));
     revalidatePath("/me");
@@ -271,7 +288,7 @@ export async function undoResult(sessionId: number, applicationId: number): Prom
     const app = await prisma.application.findFirst({ where: { id: applicationId, courseSessionId: sessionId } });
     if (!app || !["PASSED", "FAILED"].includes(app.status)) throw new Error("ไม่พบผลการอบรมที่จะยกเลิก");
     await prisma.$transaction(async (tx) => {
-      await tx.application.update({ where: { id: app.id }, data: { status: "APPROVED", licenseRecordId: null } });
+      await tx.application.update({ where: { id: app.id }, data: { status: "APPROVED", licenseRecordId: null, resultNote: null } });
       if (app.licenseRecordId) await tx.licenseRecord.delete({ where: { id: app.licenseRecordId } });
       await tx.courseSession.updateMany({ where: { id: sessionId, status: "COMPLETED" }, data: { status: "CLOSED" } });
     });

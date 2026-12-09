@@ -1,225 +1,172 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
-import { createInstructor, deleteInstructor } from "./actions";
-import { Field, SelectField, CheckboxField } from "@/components/ui/FormField";
-import { LICENSE_TYPES, labelFor } from "@/lib/constants";
-import { UserPlus, Pencil, Trash2 } from "lucide-react";
+import { createInstructor } from "./actions";
+import { instructorStats, pct } from "@/lib/course/instructors";
+import { fmtScore } from "@/lib/course/evaluation";
+import { ModalTrigger } from "@/components/ui/Modal";
+import { ResultForm } from "@/components/ui/ResultForm";
+import { InstructorFields } from "@/components/course/InstructorFields";
+import { Chip, EmptyBox, PageHeader, Stat, StatGrid, btn } from "@/components/admin/ui";
+import { Plus, UserRound } from "lucide-react";
 
-export default async function InstructorsPage() {
+export const metadata = { title: "วิทยากร | ศูนย์อบรมผู้ฝึกสอน" };
+
+type Sort = "taught" | "score" | "name";
+
+// รายชื่อวิทยากร + สถิติการไปสอน (รุ่นที่สอน · ผู้เข้าอบรม · อัตราผ่าน · คะแนนประเมิน)
+export default async function InstructorsPage({ searchParams }: { searchParams: Promise<{ sort?: string; show?: string }> }) {
+  const sp = await searchParams;
+  const sort: Sort = sp.sort === "score" || sp.sort === "name" ? sp.sort : "taught";
+  const showInactive = sp.show === "all";
   const [instructors, user] = await Promise.all([
-    prisma.instructor.findMany({
-      orderBy: { createdAt: "desc" },
-      include: { _count: { select: { licenseRecords: true } } },
-    }),
+    prisma.instructor.findMany({ orderBy: { name: "asc" }, include: { user: { select: { isActive: true } } } }),
     getCurrentUser(),
   ]);
   const isAdmin = user?.role === "ADMIN";
+  const stats = await instructorStats();
+
+  const rows = instructors
+    .filter((i) => showInactive || i.isActive)
+    .map((i) => ({ i, s: stats.get(i.id) }))
+    .sort((a, b) =>
+      sort === "name"
+        ? a.i.name.localeCompare(b.i.name, "th")
+        : sort === "score"
+          ? (b.s.participantEval?.average ?? -1) - (a.s.participantEval?.average ?? -1)
+          : b.s.taught - a.s.taught || b.s.upcoming - a.s.upcoming || a.i.name.localeCompare(b.i.name, "th"),
+    );
+
+  const active = instructors.filter((i) => i.isActive);
+  const all = active.map((i) => stats.get(i.id));
+  const thisYear = new Date().getFullYear() + 543;
+  const taughtThisYear = all.reduce((s, x) => s + (x.byYear[thisYear] ?? 0), 0);
+  const scored = all.filter((x) => x.participantEval);
+  const avg = scored.length ? scored.reduce((s, x) => s + x.participantEval!.average, 0) / scored.length : null;
+  const inactiveCount = instructors.length - active.length;
+
+  const sortLink = (key: Sort, label: string) => (
+    <Link
+      href={`/instructors?sort=${key}${showInactive ? "&show=all" : ""}`}
+      aria-current={sort === key ? "true" : undefined}
+      className={`rounded-md px-2.5 py-1 ${sort === key ? "bg-slate-200/70 font-medium text-slate-900" : "text-slate-500 hover:text-slate-900"}`}
+    >
+      {label}
+    </Link>
+  );
 
   return (
     <div className="space-y-8">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">วิทยากร</h1>
-        <p className="mt-1 text-sm text-slate-500">
-          ทำเนียบวิทยากรผู้สอนหลักสูตรอบรมผู้ฝึกสอน
-        </p>
-      </div>
-
-      {isAdmin && (
-        <div className="rounded-xl border border-slate-200 bg-white">
-          <div className="flex items-center gap-2 border-b border-slate-100 px-6 py-4">
-            <h2 className="font-semibold text-slate-900">เพิ่มวิทยากรใหม่</h2>
-          </div>
-          <form action={createInstructor} className="space-y-6 p-6">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              <label className="flex flex-col gap-1.5 sm:col-span-2 lg:col-span-3">
-                <span className="text-sm font-medium text-slate-700">
-                  รูปถ่าย
-                </span>
-                <input
-                  name="photo"
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  className="rounded-lg border border-slate-200 px-3.5 py-2.5 text-sm text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-indigo-50 file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-indigo-600"
-                />
-              </label>
-              <Field
-                label="ชื่อ-นามสกุล"
-                name="name"
-                required
-                placeholder="วิทยากร สมมติ"
-              />
-              <Field label="อีเมล" name="email" type="email" />
-              <Field label="เบอร์โทร" name="telNo" />
-              <Field
-                label="สังกัด"
-                name="affiliation"
-                placeholder="สมาคมกีฬาฟุตบอลแห่งประเทศไทย"
-              />
-              <Field
-                label="เลขบัตร/ใบอนุญาตวิทยากร AFC"
-                name="afcInstructorId"
-              />
-              <SelectField
-                label="ระดับสูงสุดที่สอนได้"
-                name="maxLevel"
-                options={LICENSE_TYPES}
-              />
-              <div className="flex flex-col gap-2 sm:col-span-2 lg:col-span-3">
-                <span className="text-sm font-medium text-slate-700">
-                  ความเชี่ยวชาญ
-                </span>
-                <div className="flex flex-wrap gap-4">
-                  <CheckboxField label="AFC Core Program" name="teachesCore" />
-                  <CheckboxField
-                    label="AFC Goalkeeper Coaching"
-                    name="teachesGoalkeeper"
-                  />
-                  <CheckboxField
-                    label="AFC Fitness Coaching"
-                    name="teachesFitness"
-                  />
-                </div>
-              </div>
-              <label className="flex flex-col gap-1.5 sm:col-span-2 lg:col-span-3">
-                <span className="text-sm font-medium text-slate-700">
-                  หมายเหตุ
-                </span>
-                <textarea
-                  name="note"
-                  rows={2}
-                  className="rounded-lg border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
-                />
-              </label>
-            </div>
-            <button
-              type="submit"
-              className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-indigo-700"
+      <PageHeader
+        title="วิทยากร"
+        description="ทำเนียบวิทยากรและสถิติการไปสอนแต่ละรุ่น — กดชื่อเพื่อดูประวัติการสอน ผลประเมิน และบัญชีเข้าสู่ระบบ"
+        actions={
+          isAdmin && (
+            <ModalTrigger
+              label="เพิ่มวิทยากร"
+              buttonClassName={btn.primary}
+              buttonContent={
+                <>
+                  <Plus className="h-4 w-4" />
+                  เพิ่มวิทยากร
+                </>
+              }
             >
-              <UserPlus className="h-4 w-4" />
-              เพิ่มวิทยากร
-            </button>
-          </form>
-        </div>
-      )}
+              <ResultForm action={createInstructor} className="space-y-6">
+                <InstructorFields />
+                <button className={btn.primary}>บันทึกวิทยากร</button>
+              </ResultForm>
+            </ModalTrigger>
+          )
+        }
+      />
 
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-        {instructors.length === 0 ? (
-          <div className="flex flex-col items-center gap-3 px-6 py-16 text-center">
-            <p className="text-sm text-slate-500">ยังไม่มีข้อมูลวิทยากร</p>
+      <StatGrid cols={4}>
+        <Stat label="วิทยากรที่ใช้งานอยู่" value={active.length.toLocaleString()} hint={`มีบัญชีเข้าสู่ระบบ ${active.filter((i) => i.userId).length} คน`} />
+        <Stat label={`รุ่นที่สอนในปี ${thisYear}`} value={taughtThisYear.toLocaleString()} hint="นับวิทยากรรายคน" />
+        <Stat label="รอจัดสรร" value={all.reduce((s, x) => s + x.interested, 0).toLocaleString()} hint="ลงชื่อสนใจรุ่นที่ยังไม่เริ่ม" tone={all.some((x) => x.interested) ? "warn" : "default"} href={isAdmin ? "/instructors/allocation" : undefined} />
+        <Stat label="คะแนนเฉลี่ยจากผู้เข้าอบรม" value={fmtScore(avg)} hint="เต็ม 5" href="/instructors/evaluations" />
+      </StatGrid>
+
+      {rows.length === 0 ? (
+        <EmptyBox title="ยังไม่มีวิทยากร">{isAdmin ? "กด “เพิ่มวิทยากร” แล้วสร้างบัญชีให้วิทยากรลงชื่อรุ่นที่สนใจได้เอง" : null}</EmptyBox>
+      ) : (
+        <section>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-3 text-sm">
+            <div className="flex items-center gap-1">
+              <span className="mr-1 text-slate-500">เรียงตาม</span>
+              {sortLink("taught", "จำนวนรุ่นที่สอน")}
+              {sortLink("score", "คะแนนประเมิน")}
+              {sortLink("name", "ชื่อ")}
+            </div>
+            {inactiveCount > 0 && (
+              <Link href={showInactive ? `/instructors?sort=${sort}` : `/instructors?sort=${sort}&show=all`} className={btn.link}>
+                {showInactive ? "ซ่อนวิทยากรที่พักงาน" : `แสดงวิทยากรที่พักงาน (${inactiveCount})`}
+              </Link>
+            )}
           </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-slate-50 text-xs font-medium text-slate-500">
+          <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+            <table className="w-full min-w-[56rem] text-left text-sm">
+              <thead className="border-b border-slate-200 text-xs text-slate-500">
                 <tr>
-                  <th className="px-6 py-3.5">ชื่อ-นามสกุล</th>
-                  <th className="px-6 py-3.5">ความเชี่ยวชาญ</th>
-                  <th className="px-6 py-3.5">ระดับสูงสุด</th>
-                  <th className="px-6 py-3.5">ติดต่อ</th>
-                  <th className="px-6 py-3.5">สอนแล้ว</th>
-                  <th className="px-6 py-3.5" />
+                  <th className="px-6 py-3 font-medium">วิทยากร</th>
+                  <th className="px-3 py-3 text-right font-medium">สอนแล้ว</th>
+                  <th className="px-3 py-3 text-right font-medium">กำลังจะสอน</th>
+                  <th className="px-3 py-3 text-right font-medium">ผู้เข้าอบรม</th>
+                  <th className="px-3 py-3 text-right font-medium">อัตราผ่าน</th>
+                  <th className="px-3 py-3 text-right font-medium">ผู้เข้าอบรมให้คะแนน</th>
+                  <th className="px-3 py-3 text-right font-medium">เจ้าหน้าที่ให้คะแนน</th>
+                  <th className="px-6 py-3 font-medium">ล่าสุด</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {instructors.map((inst) => (
-                  <tr key={inst.id} className="hover:bg-slate-50/60">
+                {rows.map(({ i, s }) => (
+                  <tr key={i.id} className={i.isActive ? "hover:bg-slate-50/70" : "bg-slate-50/60 text-slate-400"}>
                     <td className="px-6 py-3.5">
-                      <Link
-                        href={`/instructors/${inst.id}`}
-                        className="flex items-center gap-3"
-                      >
-                        {inst.photoUrl ? (
+                      <Link href={`/instructors/${i.id}`} className="group flex items-center gap-3">
+                        {i.photoUrl ? (
                           // eslint-disable-next-line @next/next/no-img-element
-                          <img
-                            src={inst.photoUrl}
-                            alt=""
-                            className="h-8 w-8 shrink-0 rounded-full object-cover"
-                          />
+                          <img src={i.photoUrl} alt="" className="h-10 w-10 flex-none rounded-full object-cover" />
                         ) : (
-                          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-xs font-semibold text-indigo-700">
-                            {inst.name.charAt(0)}
-                          </div>
+                          <span className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-slate-100 text-slate-400">
+                            <UserRound className="h-5 w-5" />
+                          </span>
                         )}
-                        <div>
-                          <p className="font-medium text-slate-900 hover:text-indigo-600">
-                            {inst.name}
-                          </p>
-                          {inst.affiliation && (
-                            <p className="text-xs text-slate-400">
-                              {inst.affiliation}
-                            </p>
-                          )}
-                        </div>
+                        <span className="min-w-0">
+                          <span className="flex flex-wrap items-center gap-2">
+                            <span className="font-semibold text-slate-900 group-hover:underline">{i.name}</span>
+                            {!i.isActive && <Chip>พักงาน</Chip>}
+                            {s.interested > 0 && <Chip tone="warn">ลงชื่อรอจัดสรร {s.interested}</Chip>}
+                          </span>
+                          <span className="block text-xs text-slate-500">
+                            {[i.maxLevel ? `สอนได้ถึง ${i.maxLevel}` : null, i.affiliation, i.userId ? (i.user?.isActive === false ? "บัญชีถูกระงับ" : "มีบัญชี") : "ยังไม่มีบัญชี"].filter(Boolean).join(" · ")}
+                          </span>
+                        </span>
                       </Link>
                     </td>
-                    <td className="px-6 py-3.5">
-                      <div className="flex flex-wrap gap-1">
-                        {inst.teachesCore && (
-                          <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-xs text-indigo-600">
-                            Core
-                          </span>
-                        )}
-                        {inst.teachesGoalkeeper && (
-                          <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-xs text-emerald-600">
-                            Goalkeeper
-                          </span>
-                        )}
-                        {inst.teachesFitness && (
-                          <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs text-amber-600">
-                            Fitness
-                          </span>
-                        )}
-                        {!inst.teachesCore &&
-                          !inst.teachesGoalkeeper &&
-                          !inst.teachesFitness && (
-                            <span className="text-slate-400">-</span>
-                          )}
-                      </div>
+                    <td className="px-3 py-3.5 text-right font-semibold tabular-nums text-slate-900">{s.taught}</td>
+                    <td className="px-3 py-3.5 text-right tabular-nums text-slate-600">{s.upcoming || "–"}</td>
+                    <td className="px-3 py-3.5 text-right tabular-nums text-slate-600">{s.participants.toLocaleString()}</td>
+                    <td className="px-3 py-3.5 text-right tabular-nums text-slate-600">{pct(s.passRate)}</td>
+                    <td className="px-3 py-3.5 text-right tabular-nums">
+                      <span className="font-semibold text-slate-900">{fmtScore(s.participantEval?.average)}</span>
+                      {s.participantEval && <span className="ml-1 text-xs text-slate-400">({s.participantEval.count})</span>}
                     </td>
-                    <td className="px-6 py-3.5 text-slate-600">
-                      {inst.maxLevel
-                        ? labelFor(LICENSE_TYPES, inst.maxLevel)
-                        : "-"}
+                    <td className="px-3 py-3.5 text-right tabular-nums">
+                      <span className="font-semibold text-slate-900">{fmtScore(s.staffEval?.average)}</span>
+                      {s.staffEval && <span className="ml-1 text-xs text-slate-400">({s.staffEval.count})</span>}
                     </td>
-                    <td className="px-6 py-3.5 text-slate-600">
-                      {inst.email ?? inst.telNo ?? "-"}
-                    </td>
-                    <td className="px-6 py-3.5">
-                      <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
-                        {inst._count.licenseRecords}
-                      </span>
-                    </td>
-                    <td className="px-6 py-3.5 text-right">
-                      {isAdmin && (
-                        <div className="flex items-center justify-end gap-1">
-                          <Link
-                            href={`/instructors/${inst.id}/edit`}
-                            aria-label="แก้ไขข้อมูลวิทยากร"
-                            className="inline-flex items-center justify-center rounded-lg p-2 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
-                          >
-                            <Pencil className="h-4 w-4" />
-                          </Link>
-                          <form action={deleteInstructor}>
-                            <input type="hidden" name="id" value={inst.id} />
-                            <button
-                              type="submit"
-                              aria-label="ลบวิทยากร"
-                              className="inline-flex items-center justify-center rounded-lg p-2 text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600"
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </button>
-                          </form>
-                        </div>
-                      )}
+                    <td className="whitespace-nowrap px-6 py-3.5 text-slate-500">
+                      {s.lastTaught ? s.lastTaught.toLocaleDateString("th-TH", { timeZone: "Asia/Bangkok", month: "short", year: "numeric" }) : "–"}
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-        )}
-      </div>
+          <p className="mt-3 text-xs text-slate-400">สอนแล้ว = รุ่นที่ได้รับมอบหมายและอบรมจบแล้ว · อัตราผ่านนับจากผู้เข้าอบรมที่ยืนยันผลแล้ว · ตัวเลขในวงเล็บ = จำนวนแบบประเมิน</p>
+        </section>
+      )}
     </div>
   );
 }

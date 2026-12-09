@@ -5,6 +5,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { AFC_LEVELS, generateAfcBatchPdf, generateAfcDiplomaPdf, generateAfcLicencePdf } from "./certificate-afc";
 import { LICENSE_TYPES, RECORD_TYPES, labelFor } from "../constants";
+import { SIG_BOX, signerPicker } from "./signatures";
 
 const FONT_DIR = path.join(
   process.cwd(),
@@ -13,6 +14,8 @@ const FONT_DIR = path.join(
   "noto-sans-thai",
   "files",
 );
+
+type Picker = Awaited<ReturnType<typeof signerPicker>>;
 
 export async function generateCertificatePdf(params: {
   coachName: string;
@@ -29,6 +32,8 @@ export async function generateCertificatePdf(params: {
   photoUrl?: string | null;
   // diploma = ประกาศนียบัตร (แนวตั้ง), licence = บัตรใบอนุญาต (แนวนอน 2 หน้า)
   kind?: "diploma" | "licence";
+  // ตัวเลือกลายเซ็นที่โหลดไว้แล้ว (พิมพ์ทั้งรุ่น) — ไม่ส่ง = โหลดเอง
+  pick?: Picker;
 }) {
   // ระดับ C / B / A / PRO ใช้แบบของสมาคมตาม AFC Coaching Convention — ระดับอื่น (G, GK ฯลฯ) ใช้แบบเดิมด้านล่าง
   if (params.licenseType && AFC_LEVELS[params.licenseType]) {
@@ -138,10 +143,28 @@ export async function generateCertificatePdf(params: {
     );
   }
 
+  // ลายเซ็น 3 ตำแหน่ง (ชุดเดียวกับใบ AFC — เลือกตามวันที่ออกใบ)
+  const signers = (params.pick ?? (await signerPicker()))(params.issueDate);
+  for (const [i, s] of signers.entries()) {
+    const cx = (width * (i + 1)) / 4;
+    const img = await doc.embedPng(s.png);
+    const h = s.tuned ? s.tuned.height : Math.min(SIG_BOX.height, (img.height / img.width) * SIG_BOX.width);
+    const w = (img.width / img.height) * h;
+    page.drawImage(img, { x: cx - w / 2, y: 132, width: w, height: h });
+    page.drawRectangle({ x: cx - 75, y: 130, width: 150, height: 0.8, color: slate });
+    for (const [text, y, size, f] of [
+      [s.name, 114, 10, fontBold],
+      [s.title, 100, 9, font],
+    ] as const) {
+      const tw = f.widthOfTextAtSize(text, size);
+      page.drawText(text, { x: cx - tw / 2, y, size, font: f, color: slate });
+    }
+  }
+
   centerText(
     "สมาคมกีฬาฟุตบอลแห่งประเทศไทย — ระบบจัดการข้อมูลผู้ฝึกสอน",
-    70,
-    10,
+    56,
+    9,
     font,
     lightSlate,
   );
@@ -208,8 +231,9 @@ export async function generateCertificateBatchPdf(kind: "diploma" | "licence", r
   // ระดับอื่น (G ฯลฯ) ใช้แบบเดิม — สร้างทีละคนแล้วรวมหน้า
   const merged = await PDFDocument.create();
   merged.setTitle(title);
+  const pick = await signerPicker();
   for (const r of records) {
-    const src = await PDFDocument.load(await generateCertificatePdf(paramsFromRecord(r, kind)));
+    const src = await PDFDocument.load(await generateCertificatePdf({ ...paramsFromRecord(r, kind), pick }));
     for (const page of await merged.copyPages(src, src.getPageIndices())) merged.addPage(page);
   }
   return merged.save();

@@ -97,24 +97,103 @@ model LicenseRenewal {
 // ข้อมูลวิทยากรผู้สอนหลักสูตรอบรมผู้ฝึกสอน
 // maxLevel: ระดับสูงสุดที่สอนได้ (PRO, A, B, C, G, ELITE_YOUTH, GK, VDO)
 model Instructor {
-  id                Int      @id @default(autoincrement())
+  id                Int         @id @default(autoincrement())
   name              String
   email             String?
-  telNo             String?  @map("tel_no")
-  photoUrl          String?  @map("photo_url")
+  telNo             String?     @map("tel_no")
+  photoUrl          String?     @map("photo_url")
   affiliation       String?
-  afcInstructorId   String?  @map("afc_instructor_id")
-  maxLevel          String?  @map("max_level")
-  teachesCore       Boolean  @default(false) @map("teaches_core")
-  teachesGoalkeeper Boolean  @default(false) @map("teaches_goalkeeper")
-  teachesFitness    Boolean  @default(false) @map("teaches_fitness")
+  afcInstructorId   String?     @map("afc_instructor_id")
+  maxLevel          String?     @map("max_level")
+  teachesCore       Boolean     @default(false) @map("teaches_core")
+  teachesGoalkeeper Boolean     @default(false) @map("teaches_goalkeeper")
+  teachesFitness    Boolean     @default(false) @map("teaches_fitness")
   note              String?
-  createdAt         DateTime @default(now()) @map("created_at")
-  updatedAt         DateTime @updatedAt @map("updated_at")
+  // false = พักงาน/เลิกเป็นวิทยากร (ประวัติการสอนยังอยู่ แต่ไม่อยู่ในตัวเลือกจัดสรร)
+  isActive          Boolean     @default(true) @map("is_active")
+  // บัญชีวิทยากร (SystemUser role INSTRUCTOR · เข้าที่ /instructor/login) — แอดมินเป็นคนสร้าง
+  userId            Int?        @unique @map("user_id")
+  user              SystemUser? @relation(fields: [userId], references: [id], onDelete: SetNull)
+  createdAt         DateTime    @default(now()) @map("created_at")
+  updatedAt         DateTime    @updatedAt @map("updated_at")
 
   licenseRecords LicenseRecord[]
+  sessions       CourseSessionInstructor[]
+  evaluations    InstructorEvaluation[]
 
   @@map("instructors")
+}
+
+// วิทยากรของรุ่นอบรม — วิทยากรลงชื่อสนใจเอง (INTERESTED) แล้วแอดมินจัดสรร (ASSIGNED / NOT_SELECTED)
+// แอดมินมอบหมายเองโดยไม่ผ่านการลงชื่อก็ได้ (interestedAt = null) · role: LEAD วิทยากรหลัก, ASSISTANT วิทยากรร่วม
+model CourseSessionInstructor {
+  id           Int           @id @default(autoincrement())
+  sessionId    Int           @map("session_id")
+  session      CourseSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  instructorId Int           @map("instructor_id")
+  instructor   Instructor    @relation(fields: [instructorId], references: [id], onDelete: Cascade)
+  status       String        @default("INTERESTED")
+  role         String        @default("ASSISTANT")
+  interestNote String?       @map("interest_note")
+  interestedAt DateTime?     @map("interested_at")
+  decidedAt    DateTime?     @map("decided_at")
+  decidedBy    String?       @map("decided_by")
+  createdAt    DateTime      @default(now()) @map("created_at")
+
+  @@unique([sessionId, instructorId])
+  @@index([instructorId])
+  @@map("course_session_instructors")
+}
+
+// ผลประเมินวิทยากร 1 แบบ = ผู้ประเมิน 1 คน ต่อวิทยากร 1 คน ต่อรุ่น 1 รุ่น · คะแนน 1-5 ตามเกณฑ์ใน lib/course/evaluation.ts
+// source: PARTICIPANT = ผู้เข้าอบรมประเมิน (applicationId = ใบสมัครของผู้ประเมิน · ไม่แสดงชื่อผู้ประเมินให้ใครเห็น)
+//         STAFF = เจ้าหน้าที่/แอดมินประเมิน (evaluator = อีเมลเจ้าหน้าที่ · คนละ 1 แบบต่อวิทยากรต่อรุ่น ตรวจในโค้ด)
+model InstructorEvaluation {
+  id            Int           @id @default(autoincrement())
+  sessionId     Int           @map("session_id")
+  session       CourseSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  instructorId  Int           @map("instructor_id")
+  instructor    Instructor    @relation(fields: [instructorId], references: [id], onDelete: Cascade)
+  source        String
+  applicationId Int?          @map("application_id")
+  application   Application?  @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  evaluator     String?
+  knowledge     Int
+  delivery      Int
+  preparation   Int
+  engagement    Int
+  overall       Int
+  comment       String?
+  createdAt     DateTime      @default(now()) @map("created_at")
+  updatedAt     DateTime      @updatedAt @map("updated_at")
+
+  @@unique([sessionId, instructorId, applicationId])
+  @@index([instructorId])
+  @@map("instructor_evaluations")
+}
+
+// ลายเซ็นบนใบประกาศ (Diploma / Licence) — 3 ช่องเรียงซ้ายไปขวา (slot 1-3)
+// ช่องเดียวมีได้หลายแถวตามช่วงเวลา: ใบที่ออกวันไหนใช้แถวที่ effectiveFrom ล่าสุดไม่เกินวันนั้น (เปลี่ยนนายกฯ แล้วใบเก่ายังเป็นลายเซ็นเดิม)
+// ไม่มีแถวของช่องนั้นเลย = ใช้ลายเซ็นเดิมที่ติดมากับระบบ (lib/license/certificate-afc.ts SIGNATORIES)
+// imageData = PNG แบบ data URL เก็บในฐานข้อมูล (ไม่ขึ้นที่เก็บไฟล์สาธารณะ) · signToken = ลิงก์ให้เจ้าของลายเซ็นเซ็นเองบนมือถือ
+model CertificateSignature {
+  id                 Int       @id @default(autoincrement())
+  slot               Int
+  title              String
+  name               String
+  nameTh             String?   @map("name_th")
+  imageData          String?   @map("image_data")
+  effectiveFrom      DateTime  @map("effective_from")
+  signToken          String?   @unique @map("sign_token")
+  signTokenExpiresAt DateTime? @map("sign_token_expires_at")
+  signedAt           DateTime? @map("signed_at")
+  signedVia          String?   @map("signed_via")
+  createdBy          String?   @map("created_by")
+  createdAt          DateTime  @default(now()) @map("created_at")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
+
+  @@index([slot, effectiveFrom])
+  @@map("certificate_signatures")
 }
 
 // ประวัติการทำงานปัจจุบัน
@@ -131,7 +210,7 @@ model Employment {
 }
 
 // ระบบจัดการสิทธิ์ผู้ใช้งาน
-// role: ADMIN, STAFF, COACH, ACADEMY
+// role: ADMIN, STAFF, COACH, ACADEMY, PLAYER, SCOUT, INSTRUCTOR
 // บัญชีแต่ละประเภทแยกกันคนละส่วน คนละทางเข้า → อีเมลเดียวกันมีได้ทั้งบัญชีโค้ช บัญชีอคาเดมี และบัญชีเจ้าหน้าที่ (unique = อีเมล + role)
 // ADMIN กับ STAFF ใช้ทางเข้าเดียวกัน → ห้ามอีเมลซ้ำกันระหว่างสองบทบาทนี้ (ตรวจในโค้ด — app/users/actions.ts)
 model SystemUser {
@@ -152,6 +231,7 @@ model SystemUser {
   talentPlayer      TalentPlayer?
   talentEvaluations TalentEvaluation[]
   talentScout       TalentScout?
+  instructor        Instructor?
 
   @@unique([email, role])
   @@map("system_users")
@@ -247,10 +327,14 @@ model CourseSession {
   applicationOpenDate DateTime? @map("application_open_date")
   applicationDeadline DateTime? @map("application_deadline")
   capacity            Int?
+  // จำนวนวิทยากรที่ต้องการ (ใช้ในหน้าจัดสรรวิทยากร) — null = ไม่กำหนด
+  instructorsNeeded   Int?      @map("instructors_needed")
   status              String    @default("OPEN")
   createdAt           DateTime  @default(now()) @map("created_at")
 
   applications Application[]
+  instructors  CourseSessionInstructor[]
+  evaluations  InstructorEvaluation[]
 
   @@map("course_sessions")
 }
@@ -259,19 +343,22 @@ model CourseSession {
 // status: PENDING (รออนุมัติ) → APPROVED (อนุมัติเข้าอบรม) → PASSED (ผ่าน ออกใบอนุญาตแล้ว) / FAILED (ไม่ผ่าน)
 //         หรือ REJECTED (ไม่อนุมัติเข้าอบรม), CANCELLED
 model Application {
-  id              Int            @id @default(autoincrement())
-  coachId         Int            @map("coach_id")
-  coach           Coach          @relation(fields: [coachId], references: [id], onDelete: Cascade)
-  courseSessionId Int            @map("course_session_id")
-  courseSession   CourseSession  @relation(fields: [courseSessionId], references: [id], onDelete: Cascade)
-  status          String         @default("PENDING")
-  appliedAt       DateTime       @default(now()) @map("applied_at")
-  reviewedAt      DateTime?      @map("reviewed_at")
-  reviewedBy      String?        @map("reviewed_by")
+  id              Int                    @id @default(autoincrement())
+  coachId         Int                    @map("coach_id")
+  coach           Coach                  @relation(fields: [coachId], references: [id], onDelete: Cascade)
+  courseSessionId Int                    @map("course_session_id")
+  courseSession   CourseSession          @relation(fields: [courseSessionId], references: [id], onDelete: Cascade)
+  status          String                 @default("PENDING")
+  appliedAt       DateTime               @default(now()) @map("applied_at")
+  reviewedAt      DateTime?              @map("reviewed_at")
+  reviewedBy      String?                @map("reviewed_by")
   note            String?
+  // หมายเหตุผลการอบรม เช่น เหตุผลที่ไม่ผ่าน (แอดมินกรอกตอนยืนยันผล · ผู้ฝึกสอนเห็นในหน้าของตัวเอง)
+  resultNote      String?                @map("result_note")
   // ใบอนุญาตที่ออกให้เมื่อยืนยันผลผ่าน (ลบใบอนุญาต = ผลถูกยกเลิก)
-  licenseRecordId Int?           @unique @map("license_record_id")
-  licenseRecord   LicenseRecord? @relation(fields: [licenseRecordId], references: [id], onDelete: SetNull)
+  licenseRecordId Int?                   @unique @map("license_record_id")
+  licenseRecord   LicenseRecord?         @relation(fields: [licenseRecordId], references: [id], onDelete: SetNull)
+  evaluations     InstructorEvaluation[]
 
   @@unique([coachId, courseSessionId])
   @@map("applications")
