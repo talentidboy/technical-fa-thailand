@@ -40,9 +40,7 @@ module.exports = {
     // ===== 2) นักกีฬาสมัครบัญชี → ได้ Player ID → สมัครอีเวนต์ =====
     const pl = await ctx.page(null);
     await pl.goto(`${BASE}/talent-id/register`, { waitUntil: "networkidle" });
-    await pl.fill('input[name="email"]', "player1@test.invalid");
-    await pl.fill('input[name="password"]', "password123");
-    await pl.fill('input[name="password2"]', "password123");
+    await pl.fill('input[name="nationalId"]', "1101700012344");
     await pl.fill('input[name="firstName"]', "ธนกฤต");
     await pl.fill('input[name="lastName"]', "ทดสอบดี");
     await pl.selectOption('select[name="gender"]', "M");
@@ -52,11 +50,24 @@ module.exports = {
     await pl.fill('input[name="guardianPhone"]', "0800000000");
     await pl.check('input[name="consent"]');
     await pl.getByRole("button", { name: "สมัครและรับ Player ID" }).click();
-    await pl.waitForURL(/\/talent-id\/me$/, { timeout: 60_000 });
+    await pl.waitForURL(/\/talent-id\/me(\?welcome=1)?$/, { timeout: 60_000 });
     check("สมัครบัญชีนักกีฬา → ได้ Player ID TID-00001", (await pl.locator("body").innerText()).includes("TID-00001"));
-    const acct = await one(`select role from system_users where email = 'player1@test.invalid'`);
-    check("บัญชีนักกีฬาแยกประเภท (role PLAYER)", acct?.role === "PLAYER");
+    const acct = await one(`select role from system_users where email = '1101700012344'`);
+    check("บัญชีนักกีฬาแยกประเภท (role PLAYER) · ชื่อผู้ใช้ = เลขบัตรประชาชน", acct?.role === "PLAYER");
+    // เข้าสู่ระบบด้วยเลขบัตร (พิมพ์มีขีดได้) + วันเกิด (พิมพ์ปี พ.ศ. มี / ได้)
+    const pl2 = await ctx.page(null);
+    await pl2.goto(`${BASE}/talent-id/login`, { waitUntil: "networkidle" });
+    await pl2.fill('input[name="username"]', "1-1017-00012-34-4");
+    await pl2.fill('input[name="password"]', "01/05/2554");
+    await pl2.getByRole("button", { name: "เข้าสู่ระบบ" }).click();
+    await pl2.waitForURL(/\/talent-id\/me$/, { timeout: 60_000 });
+    check("เข้าสู่ระบบด้วยเลขบัตรประชาชน + วันเกิด", pl2.url().endsWith("/talent-id/me"), pl2.url());
+    await pl2.goto(`${BASE}/talent-id/me/events`, { waitUntil: "networkidle" });
+    const evText = await pl2.locator("body").innerText();
+    check("อีเวนต์อยู่ในหน้าของนักกีฬา (/talent-id/me/events)", evText.includes("ทดสอบ Talent ID U15 ภาคกลาง") && evText.includes("โปรไฟล์และ Player ID"));
+    await shot(pl2, "me-events");
     await pl.goto(`${BASE}/talent-id/events/EV-0001`, { waitUntil: "networkidle" });
+    check("นักกีฬาที่ล็อกอินเปิดลิงก์อีเวนต์ → อยู่ในหน้าของนักกีฬา", pl.url().includes("/talent-id/me/events/EV-0001"), pl.url());
     await pl.getByRole("button", { name: "สมัครเข้าร่วม" }).click();
     await pl.getByText("สมัครแล้ว").first().waitFor({ timeout: 30_000 });
     check("นักกีฬาสมัครอีเวนต์ได้", (await one(`select count(*)::int n from talent_entries where event_id = $1 and status = 'APPLIED'`, [ev.id])).n === 1);

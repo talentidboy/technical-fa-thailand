@@ -15,17 +15,14 @@ export default async function RegisterPlayer() {
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
       <PageHead title="สมัครบัญชีนักกีฬา" desc="สมัครครั้งเดียว ได้ Player ID ใช้สมัครทุกอีเวนต์และรับคำเชิญเข้าแคมป์ · ผู้ปกครองสมัครให้ได้" />
       <ResultForm action={registerPlayer} className={`${T.card} space-y-6 p-5 sm:p-6`}>
-        <fieldset className="grid gap-4 sm:grid-cols-2">
+        <fieldset>
           <legend className="mb-3 text-base font-semibold">บัญชีเข้าสู่ระบบ</legend>
-          <Field label="อีเมล (ของนักกีฬาหรือผู้ปกครอง) *" className="sm:col-span-2">
-            <input name="email" type="email" required autoComplete="email" className={T.input} />
+          <Field label="เลขบัตรประชาชนของนักกีฬา 13 หลัก *">
+            <input name="nationalId" required inputMode="numeric" autoComplete="username" className={T.input} />
           </Field>
-          <Field label="รหัสผ่าน (อย่างน้อย 8 ตัว) *">
-            <input name="password" type="password" required minLength={8} autoComplete="new-password" className={T.input} />
-          </Field>
-          <Field label="ยืนยันรหัสผ่าน *">
-            <input name="password2" type="password" required minLength={8} autoComplete="new-password" className={T.input} />
-          </Field>
+          <p className="mt-2 text-sm leading-relaxed text-tid-muted">
+            เข้าสู่ระบบครั้งต่อไปด้วยเลขบัตรประชาชน · รหัสผ่านคือวันเกิดของนักกีฬา (วัน เดือน ปี ค.ศ. ติดกัน เช่น เกิด 06/06/2010 → <b className="text-tid-text">06062010</b>)
+          </p>
         </fieldset>
         <fieldset>
           <legend className="mb-3 text-base font-semibold">ข้อมูลนักกีฬา</legend>

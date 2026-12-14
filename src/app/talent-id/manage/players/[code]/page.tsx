@@ -3,10 +3,11 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { ResultForm } from "@/components/ui/ResultForm";
-import { savePlayer } from "@/app/talent-id/manage/actions";
+import { resetPlayerPassword, savePlayer } from "@/app/talent-id/manage/actions";
 import { Dossier } from "@/components/talent-id/Dossier";
 import { PlayerFields } from "@/components/talent-id/PlayerForm";
 import { T } from "@/components/talent-id/TidUi";
+import { formatNationalId } from "@/lib/talent-id/constants";
 
 // แฟ้มนักกีฬาฝั่งเจ้าหน้าที่ (PLAYER DOSSIER): ข้อมูลทั้งหมด + ค่าสเตตัส/เกรด/บันทึกจากสเกาต์ทุกครั้ง (ข้อมูลภายใน) + แก้ไขข้อมูล
 export default async function StaffDossier({ params, searchParams }: { params: Promise<{ code: string }>; searchParams: Promise<{ edit?: string }> }) {
@@ -26,8 +27,17 @@ export default async function StaffDossier({ params, searchParams }: { params: P
       <details id="edit" open={edit} className={`${T.card} mt-[14px] scroll-mt-24 p-5`}>
         <summary className="cursor-pointer text-[15px] font-bold">แก้ไขข้อมูลนักกีฬา</summary>
         <p className="mt-1 text-xs text-tid-muted">
-          {p.user ? `บัญชีนักกีฬา: ${p.user.email}` : "ยังไม่มีบัญชีนักกีฬา (เพิ่มโดยเจ้าหน้าที่)"} · ผู้ปกครอง: {p.guardianName ?? "—"} {p.guardianPhone ?? ""}
+          {p.user
+            ? `เข้าสู่ระบบด้วย: ${/^\d{13}$/.test(p.user.email) ? `เลขบัตร ${formatNationalId(p.user.email)} · รหัสผ่านเริ่มต้น = วันเกิด` : `อีเมล ${p.user.email}`}`
+            : "ยังไม่มีบัญชีเข้าสู่ระบบ — ใส่เลขบัตรประชาชนและวันเกิดแล้วบันทึก ระบบจะสร้างบัญชีให้"}{" "}
+          · ผู้ปกครอง: {p.guardianName ?? "—"} {p.guardianPhone ?? ""}
         </p>
+        {p.nationalId && p.dob && (
+          <ResultForm action={resetPlayerPassword} className="mt-3">
+            <input type="hidden" name="id" value={p.id} />
+            <button className={`${T.btn2} min-h-9 px-3 text-xs`}>{p.user ? "ตั้งรหัสผ่านกลับเป็นวันเกิด (ลืมรหัส)" : "สร้างบัญชีเข้าสู่ระบบ"}</button>
+          </ResultForm>
+        )}
         <ResultForm action={savePlayer} className="mt-4 space-y-5">
           <input type="hidden" name="id" value={p.id} />
           <PlayerFields p={p} staff />

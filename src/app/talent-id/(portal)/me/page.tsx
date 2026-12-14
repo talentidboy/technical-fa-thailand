@@ -13,8 +13,9 @@ import { Callout, Card, Empty, EntryStatusPill, PageHead, T, tf } from "@/compon
 export const metadata = { title: "หน้าของนักกีฬา — Talent ID" };
 
 // หน้าของนักกีฬา: บัตร Player ID · คำเชิญที่ได้รับ (ยืนยัน/สละสิทธิ์ เปลี่ยนได้) · อีเวนต์ที่เปิดรับสมัคร · ใบสมัครของฉัน
-export default async function PlayerHome() {
+export default async function PlayerHome({ searchParams }: { searchParams: Promise<{ welcome?: string }> }) {
   const { user, player } = await requirePlayer();
+  const welcome = (await searchParams).welcome === "1";
   if (!player) return <Empty>ไม่พบโปรไฟล์นักกีฬาของบัญชี {user.email} — ติดต่อสมาคมฯ</Empty>;
   const [entries, open, qr] = await Promise.all([
     prisma.talentEntry.findMany({ where: { playerId: player.id }, include: { event: true }, orderBy: { createdAt: "desc" } }),
@@ -77,6 +78,12 @@ export default async function PlayerHome() {
         </div>
       </section>
 
+      {welcome && (
+        <Callout className="mt-6 leading-relaxed">
+          <b>สมัครเรียบร้อย ได้ Player ID {player.code}</b> — ครั้งต่อไปเข้าสู่ระบบด้วยเลขบัตรประชาชน รหัสผ่านคือวันเกิด (วัน เดือน ปี ค.ศ. ติดกัน เช่น 06062010)
+        </Callout>
+      )}
+
       {pending > 0 && (
         <Callout className="mt-6 flex items-center gap-3 font-semibold">
           <BellRing className="h-5 w-5 flex-none text-tid-gold-ink" /> คุณได้รับสิทธิ์ {pending} รายการ — กดยืนยันหรือสละสิทธิ์ในคำเชิญด้านล่าง
@@ -91,7 +98,7 @@ export default async function PlayerHome() {
               return (
                 <li key={e.id} className="flex flex-wrap items-center justify-between gap-3 border-b border-tid-line-soft py-3.5 last:border-0">
                   <div className="min-w-0">
-                    <Link href={`/talent-id/events/${e.event.code}`} className="font-bold hover:text-tid-gold-ink">
+                    <Link href={`/talent-id/me/events/${e.event.code}`} className="font-bold hover:text-tid-gold-ink">
                       {e.event.name}
                     </Link>
                     <p className="mt-0.5 text-sm text-tid-muted">
@@ -143,6 +150,7 @@ export default async function PlayerHome() {
               <EventCard
                 key={ev.id}
                 ev={ev}
+                href={`/talent-id/me/events/${ev.code}`}
                 footer={
                   <ResultForm action={applyToEvent} quiet>
                     <input type="hidden" name="code" value={ev.code} />
@@ -163,7 +171,7 @@ export default async function PlayerHome() {
             {applications.map((e) => (
               <li key={e.id} className="flex flex-wrap items-center justify-between gap-3 border-b border-tid-line-soft py-3.5 last:border-0">
                 <div className="min-w-0">
-                  <Link href={`/talent-id/events/${e.event.code}`} className="font-bold hover:text-tid-gold-ink">
+                  <Link href={`/talent-id/me/events/${e.event.code}`} className="font-bold hover:text-tid-gold-ink">
                     {e.event.name}
                   </Link>
                   <p className="mt-0.5 text-sm text-tid-muted">

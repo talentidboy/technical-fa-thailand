@@ -2,8 +2,8 @@ import { cookies } from "next/headers";
 import QRCode from "qrcode";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { getSessionUser } from "@/lib/auth";
-import { isGender, POSITION_ORDER, type Gender } from "./constants";
+import { getSessionUser, hashPassword, verifyPassword } from "@/lib/auth";
+import { dobPassword, isGender, isNationalId, POSITION_ORDER, type Gender } from "./constants";
 
 // ---------- บัญชีนักกีฬา (SystemUser role PLAYER) ----------
 // บัญชีนักกีฬาใช้ได้เฉพาะส่วน /talent-id/me — ระบบหลักถือว่า "ยังไม่ได้ล็อกอิน" (lib/auth getCurrentUser ตัดออก)
@@ -105,4 +105,41 @@ export function playerQrSvg(token: string) {
 // QR ทั่วไป (svg ดำบนขาว ขอบแคบ)
 export function qrSvg(text: string) {
   return QRCode.toString(text, { type: "svg", margin: 1, errorCorrectionLevel: "M", color: { dark: "#111111", light: "#ffffff" } });
+}
+
+// ---------- บัญชีเข้าสู่ระบบของนักกีฬา (ชื่อผู้ใช้ = เลขบัตรประชาชน · รหัสผ่านเริ่มต้น = วันเกิด) ----------
+// ให้บัญชีตรงกับแฟ้มนักกีฬา: มีเลขบัตร + วันเกิด แต่ยังไม่มีบัญชี → สร้าง · เลขบัตรเปลี่ยน → เปลี่ยนชื่อผู้ใช้ตาม
+// resetPassword = ตั้งรหัสผ่านกลับเป็นวันเกิด · คืนข้อความสั้นๆ ให้เจ้าหน้าที่เห็นผล
+export async function syncPlayerLogin(playerId: number, { resetPassword = false } = {}): Promise<string> {
+  const p = await prisma.talentPlayer.findUnique({ where: { id: playerId }, include: { user: true } });
+  if (!p) return "ไม่พบนักกีฬา";
+  const nid = p.nationalId && isNationalId(p.nationalId) ? p.nationalId : null;
+  if (!p.user) {
+    if (!nid) return "ยังไม่มีบัญชี (ต้องมีเลขบัตรประชาชน)";
+    if (!p.dob) return "ยังไม่มีบัญชี (ต้องมีวันเกิด ใช้เป็นรหัสผ่าน)";
+    if (await prisma.systemUser.findUnique({ where: { email_role: { email: nid, role: "PLAYER" } } })) return "เลขบัตรนี้ถูกใช้กับบัญชีอื่นแล้ว";
+    const user = await prisma.systemUser.create({ data: { email: nid, role: "PLAYER", passwordHash: await hashPassword(dobPassword(p.dob)) } });
+    await prisma.talentPlayer.update({ where: { id: p.id }, data: { userId: user.id } });
+    return "สร้างบัญชีแล้ว: เข้าสู่ระบบด้วยเลขบัตรประชาชน รหัสผ่านคือวันเกิด";
+  }
+  const data: { email?: string; passwordHash?: string } = {};
+  // บัญชีที่ใช้เลขบัตรเป็นชื่อผู้ใช้ → เปลี่ยนตามเลขบัตรใหม่ (บัญชีเดิมที่สมัครด้วยอีเมลไม่เปลี่ยน)
+  if (nid && /^\d{13}$/.test(p.user.email) && p.user.email !== nid) {
+    if (await prisma.systemUser.findUnique({ where: { email_role: { email: nid, role: "PLAYER" } } })) return "เลขบัตรนี้ถูกใช้กับบัญชีอื่นแล้ว";
+    data.email = nid;
+  }
+  if (resetPassword) {
+    if (!p.dob) return "ตั้งรหัสผ่านไม่ได้ — ยังไม่มีวันเกิด";
+    data.passwordHash = await hashPassword(dobPassword(p.dob));
+  }
+  if (Object.keys(data).length) await prisma.systemUser.update({ where: { id: p.user.id }, data });
+  return resetPassword ? "ตั้งรหัสผ่านเป็นวันเกิดแล้ว" : "บันทึกแล้ว";
+}
+
+// วันเกิดเปลี่ยน: ถ้ารหัสผ่านยังเป็นวันเกิดเดิม → เปลี่ยนเป็นวันเกิดใหม่ (นักกีฬาจะได้ไม่งงว่ารหัสคืออะไร)
+export async function followDobPassword(userId: number | null, oldDob: Date | null, newDob: Date | null) {
+  if (!userId || !oldDob || !newDob || dobPassword(oldDob) === dobPassword(newDob)) return;
+  const user = await prisma.systemUser.findUnique({ where: { id: userId }, select: { passwordHash: true } });
+  if (user && (await verifyPassword(dobPassword(oldDob), user.passwordHash)))
+    await prisma.systemUser.update({ where: { id: userId }, data: { passwordHash: await hashPassword(dobPassword(newDob)) } });
 }

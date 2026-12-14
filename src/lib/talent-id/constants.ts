@@ -120,3 +120,22 @@ export const thDate = (d?: Date | string | null, opts: Intl.DateTimeFormatOption
 
 // ข้อความใต้ QR ประจำตัวนักกีฬา (หน้าต่าง QR เด้งขึ้น)
 export const PLAYER_QR_NOTE = "ยื่นให้เจ้าหน้าที่สแกนที่จุดลงทะเบียน · เพิ่มความสว่างหน้าจอจะสแกนได้เร็วขึ้น";
+
+// ---------- เข้าสู่ระบบนักกีฬา: เลขบัตรประชาชน + วันเกิด ----------
+// ตัดขีด/ช่องว่างออก เหลือแต่ตัวเลข
+export const cleanNationalId = (s: unknown) => String(s ?? "").replace(/\D/g, "");
+// เลขบัตรประชาชนไทย 13 หลัก (ตรวจหลักสุดท้ายตามสูตรกรมการปกครอง)
+export function isNationalId(s: string) {
+  if (!/^\d{13}$/.test(s)) return false;
+  const sum = [...s.slice(0, 12)].reduce((t, d, i) => t + Number(d) * (13 - i), 0);
+  return (11 - (sum % 11)) % 10 === Number(s[12]);
+}
+// รหัสผ่านเริ่มต้น = วันเกิด วว ดด ปปปป (ค.ศ.) ติดกัน เช่น 6 มิ.ย. 2010 → 06062010
+export function dobPassword(dob: Date) {
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${p(dob.getUTCDate())}${p(dob.getUTCMonth() + 1)}${dob.getUTCFullYear()}`;
+}
+// แสดงเลขบัตรแบบปิดบางส่วน 1-2345-xxxxx-67-8
+export const maskNationalId = (s: string | null | undefined) => (s && s.length === 13 ? `${s[0]}-${s.slice(1, 5)}-xxxxx-${s.slice(10, 12)}-${s[12]}` : "—");
+// เลขบัตรแบบอ่านง่าย 1-2345-67890-12-3
+export const formatNationalId = (s: string | null | undefined) => (s && s.length === 13 ? `${s[0]}-${s.slice(1, 5)}-${s.slice(5, 10)}-${s.slice(10, 12)}-${s[12]}` : (s ?? "—"));

@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Lock, Pencil, QrCode } from "lucide-react";
-import { ATTRIBUTE_GROUPS, GENDERS, PLAYER_QR_NOTE, be, bibText, footLabel, fullName, posLabel, thDate } from "@/lib/talent-id/constants";
+import { ATTRIBUTE_GROUPS, GENDERS, PLAYER_QR_NOTE, be, bibText, footLabel, formatNationalId, fullName, maskNationalId, posLabel, thDate } from "@/lib/talent-id/constants";
 import { averageGrade, playerQrSvg } from "@/lib/talent-id/data";
 import { QrButton } from "./QrDialog";
 import { EntryStatusPill, InfoLine, Pill, T, tf } from "./TidUi";
@@ -30,6 +30,10 @@ type Player = {
   photoUrl: string | null;
   qrToken: string;
   userId?: number | null;
+  nationalId?: string | null;
+  email?: string | null;
+  lineId?: string | null;
+  extra?: unknown;
 };
 type Entry = {
   id: number;
@@ -136,6 +140,9 @@ export async function Dossier({ p, entries, mode, editHref }: { p: Player; entri
             <InfoLine label="น้ำหนัก">{p.weightKg ? `${p.weightKg} กก.` : "—"}</InfoLine>
             <InfoLine label="จังหวัด">{p.province ?? "—"}</InfoLine>
             <InfoLine label="Player ID">{p.code}</InfoLine>
+            <InfoLine label="เลขบัตรประชาชน">{staff ? formatNationalId(p.nationalId) : maskNationalId(p.nationalId)}</InfoLine>
+            {staff && p.email && <InfoLine label="อีเมล">{p.email}</InfoLine>}
+            {staff && p.lineId && <InfoLine label="ไลน์">{p.lineId}</InfoLine>}
             <Link href={editHref} className={`${T.btn2} mt-3 w-full`}>
               <Pencil className="h-4 w-4" /> {staff ? "แก้ไขข้อมูลนักกีฬา" : "แก้ไขข้อมูลของฉัน"}
             </Link>
@@ -230,7 +237,54 @@ export async function Dossier({ p, entries, mode, editHref }: { p: Player; entri
           </QrButton>
         </section>
       </div>
+      {staff && <SourceData extra={p.extra} />}
     </div>
+  );
+}
+
+// ข้อมูลเดิมจากแหล่งที่นำเข้า (Airtable) — ทุกช่องตามต้นฉบับ แยกตามตาราง · เห็นเฉพาะเจ้าหน้าที่
+type SourceRecord = { table: string; id: string; fields: Record<string, unknown> };
+function SourceData({ extra }: { extra: unknown }) {
+  const x = (extra ?? {}) as { source?: string; importedAt?: string; records?: SourceRecord[]; notes?: string[] };
+  if (!x.records?.length) return null;
+  const show = (v: unknown): React.ReactNode => {
+    if (v === true) return "✓";
+    if (Array.isArray(v)) return v.map(String).join(", ");
+    if (typeof v === "string" && /^https?:\/\//.test(v))
+      return (
+        <a href={v} target="_blank" rel="noreferrer" className="break-all text-tid-gold-ink underline underline-offset-4">
+          เปิดลิงก์
+        </a>
+      );
+    return String(v);
+  };
+  return (
+    <details className={`${T.card} mt-[14px] p-5`}>
+      <summary className="cursor-pointer text-[15px] font-bold">
+        ข้อมูลเดิมจาก {x.source ?? "แหล่งนำเข้า"} <span className="text-sm font-normal text-tid-muted">({x.records.length} ระเบียน · ข้อมูลภายใน)</span>
+      </summary>
+      {x.notes?.length ? (
+        <ul className="mt-3 space-y-1 rounded-lg border border-tid-callout-line bg-tid-callout px-3 py-2 text-sm text-tid-callout-text">
+          {x.notes.map((n) => (
+            <li key={n}>{n}</li>
+          ))}
+        </ul>
+      ) : null}
+      {x.records.map((r) => (
+        <section key={r.id} className="mt-4">
+          <h4 className="text-sm font-semibold text-tid-text-2">{r.table}</h4>
+          <dl className="mt-2 grid gap-x-6 sm:grid-cols-2 xl:grid-cols-3">
+            {Object.entries(r.fields).map(([k, v]) => (
+              <div key={k} className="flex items-baseline justify-between gap-3 border-b border-tid-line-soft py-1.5 text-xs">
+                <dt className="text-tid-muted">{k}</dt>
+                <dd className="whitespace-pre-line text-right font-semibold text-tid-text-2">{show(v)}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      ))}
+      {x.importedAt && <p className="mt-4 text-xs text-tid-dim">นำเข้าเมื่อ {thDate(x.importedAt, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}</p>}
+    </details>
   );
 }
 

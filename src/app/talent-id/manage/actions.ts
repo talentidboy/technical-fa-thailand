@@ -7,8 +7,8 @@ import { prisma } from "@/lib/prisma";
 import { hashPassword, requireStaff } from "@/lib/auth";
 import { audit } from "@/lib/audit";
 import type { FormResult } from "@/components/ui/ResultForm";
-import { ATTRIBUTE_KEYS, EVENT_FLOW, GRADES, isGender, ON_LIST, POSITIONS, type EventStatus } from "@/lib/talent-id/constants";
-import { GENDER_COOKIE, evaluatorFor, nextEventCode, nextPlayerCode, splitTeams } from "@/lib/talent-id/data";
+import { ATTRIBUTE_KEYS, EVENT_FLOW, GRADES, cleanNationalId, isGender, isNationalId, ON_LIST, POSITIONS, type EventStatus } from "@/lib/talent-id/constants";
+import { GENDER_COOKIE, evaluatorFor, followDobPassword, nextEventCode, nextPlayerCode, splitTeams, syncPlayerLogin } from "@/lib/talent-id/data";
 
 // การทำรายการของเจ้าหน้าที่ใน Talent ID (ทุกฟังก์ชันตรวจสิทธิ์แอดมิน/เจ้าหน้าที่ก่อน)
 
@@ -496,10 +496,17 @@ function playerData(fd: FormData) {
   const pos = text(fd, "position");
   const pos2 = text(fd, "position2");
   const foot = text(fd, "foot");
+  const nationalId = cleanNationalId(fd.get("nationalId"));
+  if (nationalId && !isNationalId(nationalId)) throw new Error("เลขบัตรประชาชนไม่ถูกต้อง (13 หลัก)");
+  const email = text(fd, "email").toLowerCase();
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("อีเมลไม่ถูกต้อง");
   return {
     firstName,
     lastName,
     gender,
+    nationalId: nationalId || null,
+    email: email || null,
+    lineId: opt(fd, "lineId"),
     nickname: opt(fd, "nickname"),
     nameEn: opt(fd, "nameEn"),
     dob: dobDate,
@@ -518,19 +525,29 @@ function playerData(fd: FormData) {
   };
 }
 
+// บันทึกนักกีฬา + ให้บัญชีเข้าสู่ระบบตรงกับข้อมูล (มีเลขบัตร + วันเกิด → มีบัญชี · วันเกิดเปลี่ยน → รหัสผ่านเปลี่ยนตามถ้ายังเป็นวันเกิดเดิม)
 export async function savePlayer(fd: FormData): Promise<FormResult> {
   const user = await requireStaff();
   const id = int(fd, "id");
   let code = "";
+  let login = "";
   try {
     const data = playerData(fd);
+    if (data.nationalId) {
+      const other = await prisma.talentPlayer.findUnique({ where: { nationalId: data.nationalId }, select: { id: true, code: true } });
+      if (other && other.id !== id) throw new Error(`เลขบัตรนี้เป็นของนักกีฬา ${other.code} อยู่แล้ว`);
+    }
     if (id) {
+      const before = await prisma.talentPlayer.findUnique({ where: { id }, select: { dob: true, userId: true } });
       const p = await prisma.talentPlayer.update({ where: { id }, data });
       code = p.code;
+      await followDobPassword(before?.userId ?? null, before?.dob ?? null, p.dob);
+      login = await syncPlayerLogin(p.id);
       await audit(user.email, "TALENT_PLAYER_UPDATE", { summary: `แก้ไขนักกีฬา ${p.code} ${p.firstName} ${p.lastName}` });
     } else {
       const p = await prisma.talentPlayer.create({ data: { ...data, code: await nextPlayerCode() } });
       code = p.code;
+      await syncPlayerLogin(p.id);
       await audit(user.email, "TALENT_PLAYER_CREATE", { summary: `เพิ่มนักกีฬา ${p.code} ${p.firstName} ${p.lastName}` });
     }
   } catch (e) {
@@ -538,5 +555,17 @@ export async function savePlayer(fd: FormData): Promise<FormResult> {
   }
   revalidatePath("/talent-id/manage", "layout");
   if (!id) redirect(`/talent-id/manage/players/${code}`);
-  return { ok: true };
+  return { ok: true, message: login && login !== "บันทึกแล้ว" ? `บันทึกแล้ว · ${login}` : undefined };
+}
+
+// ตั้งรหัสผ่านนักกีฬากลับเป็นวันเกิด (ลืมรหัส) — ถ้ายังไม่มีบัญชีแต่มีเลขบัตร + วันเกิด จะสร้างบัญชีให้
+export async function resetPlayerPassword(fd: FormData): Promise<FormResult> {
+  const user = await requireStaff();
+  const id = int(fd, "id");
+  if (!id) return { ok: false, error: "ข้อมูลไม่ถูกต้อง" };
+  const msg = await syncPlayerLogin(id, { resetPassword: true });
+  const ok = msg.startsWith("ตั้งรหัสผ่าน") || msg.startsWith("สร้างบัญชี");
+  if (ok) await audit(user.email, "TALENT_PLAYER_PASSWORD", { summary: `ตั้งรหัสผ่านนักกีฬา #${id} เป็นวันเกิด` });
+  revalidatePath("/talent-id/manage", "layout");
+  return ok ? { ok: true, message: msg } : { ok: false, error: msg };
 }

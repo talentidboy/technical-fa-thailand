@@ -92,7 +92,7 @@ module.exports = {
       { who: "เจ้าหน้าที่", token: await ctx.login("STAFF"), start: ["/admin", "/dashboard", "/talent-id/manage"] },
       { who: "โค้ช", token: await ctx.login("COACH", { coachId: s.coach }), start: ["/me"] },
       { who: "อคาเดมี", token: s.academy, start: ["/academies/portal"] },
-      { who: "นักกีฬา", token: await sessionFor(ctx, "player1@%"), start: ["/talent-id/me", "/talent-id"] },
+      { who: "นักกีฬา", token: await sessionFor(ctx, "1101700012344"), start: ["/talent-id/me", "/talent-id"] },
       { who: "สเกาต์", token: await sessionFor(ctx, "scout%"), start: ["/talent-id/scout"] },
     ];
 

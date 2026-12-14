@@ -12,6 +12,7 @@ import { PLAYER_QR_NOTE } from "@/lib/talent-id/constants";
 // โครงหน้าของนักกีฬา: หน้าของนักกีฬา · โปรไฟล์และ Player ID · แก้ไขข้อมูล
 const NAV = [
   { href: "/talent-id/me", label: "หน้าของนักกีฬา", icon: House, exact: true },
+  { href: "/talent-id/me/events", label: "อีเวนต์", icon: CalendarRange },
   { href: "/talent-id/me/profile", label: "โปรไฟล์และ Player ID", icon: IdCard },
   { href: "/talent-id/me/edit", label: "แก้ไขข้อมูลส่วนตัว", icon: UserPen },
 ];
@@ -24,16 +25,13 @@ export function PlayerChrome({ name, code, qr, children }: { name: string; code:
   return (
     <Shell
       theme="light"
-      sections={[
-        { label: "", items: NAV.map((n) => ({ href: n.href, label: n.label, icon: n.icon, active: n === active })) },
-        { label: "Talent ID", items: [{ href: "/talent-id#events", label: "อีเวนต์ทั้งหมด", icon: CalendarRange }] },
-      ]}
+      sections={[{ label: "", items: NAV.map((n) => ({ href: n.href, label: n.label, icon: n.icon, active: n === active })) }]}
       title={active?.label ?? "หน้าของนักกีฬา"}
       tabs={[
         { href: "/talent-id/me", label: "หน้าของฉัน", icon: House, active: active?.href === "/talent-id/me" },
         ...(qr ? [{ href: "#qr", label: "QR วันงาน", icon: QrCode, onClick: () => setQrOpen(true) }] : []),
         { href: "/talent-id/me/profile", label: "โปรไฟล์", icon: IdCard, active: active?.href === "/talent-id/me/profile" },
-        { href: "/talent-id#events", label: "อีเวนต์", icon: CalendarRange },
+        { href: "/talent-id/me/events", label: "อีเวนต์", icon: CalendarRange, active: active?.href === "/talent-id/me/events" },
       ]}
       tools={
         <>

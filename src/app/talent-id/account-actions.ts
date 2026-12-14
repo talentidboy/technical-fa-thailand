@@ -6,8 +6,8 @@ import { prisma } from "@/lib/prisma";
 import { createSession, destroySession, hashPassword } from "@/lib/auth";
 import { signIn } from "@/lib/auth/sign-in";
 import type { FormResult } from "@/components/ui/ResultForm";
-import { isGender, POSITIONS, resultVisible } from "@/lib/talent-id/constants";
-import { getPlayerUser, nextPlayerCode, requirePlayer } from "@/lib/talent-id/data";
+import { cleanNationalId, dobPassword, isGender, isNationalId, POSITIONS, resultVisible } from "@/lib/talent-id/constants";
+import { followDobPassword, getPlayerUser, nextPlayerCode, requirePlayer } from "@/lib/talent-id/data";
 
 // บัญชีนักกีฬา Talent ID (role PLAYER) — สมัคร/เข้าสู่ระบบ/แก้ข้อมูล/สมัครอีเวนต์/ตอบรับสิทธิ์
 
@@ -22,8 +22,24 @@ const int = (fd: FormData, k: string) => {
 };
 const fail = (e: unknown): FormResult => ({ ok: false, error: e instanceof Error ? e.message : "ทำรายการไม่สำเร็จ" });
 
+// ชื่อผู้ใช้ = เลขบัตรประชาชน (พิมพ์มีขีด/เว้นวรรคได้) · รหัสผ่าน = วันเกิด ววดดปปปป ค.ศ. (พิมพ์ปี พ.ศ. หรือมี / ก็รับ)
+// บัญชีเดิมที่สมัครด้วยอีเมล ยังเข้าด้วยอีเมล + รหัสผ่านเดิมได้
 export async function playerLogin(fd: FormData) {
-  await signIn(fd, "/talent-id/login", "player");
+  const name = text(fd, "username");
+  const nid = cleanNationalId(name);
+  const byId = !name.includes("@") && nid.length > 0;
+  let password = String(fd.get("password") ?? "");
+  if (byId) {
+    const digits = password.replace(/[\s/.-]/g, "");
+    if (/^\d{8}$/.test(digits)) {
+      const year = Number(digits.slice(4));
+      password = year > 2400 ? `${digits.slice(0, 4)}${year - 543}` : digits;
+    }
+  }
+  const f = new FormData();
+  f.set("email", byId ? nid : name);
+  f.set("password", password);
+  await signIn(f, "/talent-id/login", "player");
 }
 
 export async function playerLogout() {
@@ -65,44 +81,55 @@ function profile(fd: FormData) {
     phone: opt(fd, "phone"),
     guardianName: opt(fd, "guardianName"),
     guardianPhone: opt(fd, "guardianPhone"),
+    email: contactEmail(fd),
+    lineId: opt(fd, "lineId"),
   };
 }
 
+// อีเมลติดต่อ (ไม่บังคับ)
+function contactEmail(fd: FormData) {
+  const email = text(fd, "email").toLowerCase();
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("อีเมลไม่ถูกต้อง");
+  return email || null;
+}
+
 // สมัครบัญชีนักกีฬา + สร้าง Player ID ในขั้นตอนเดียว → เข้าสู่ระบบทันที
+// ชื่อผู้ใช้ = เลขบัตรประชาชน · รหัสผ่าน = วันเกิด (ไม่ต้องตั้งรหัสเอง)
 export async function registerPlayer(fd: FormData): Promise<FormResult> {
   try {
-    const email = text(fd, "email").toLowerCase();
-    const password = String(fd.get("password") ?? "");
+    const nationalId = cleanNationalId(fd.get("nationalId"));
     const gender = text(fd, "gender");
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("อีเมลไม่ถูกต้อง");
-    if (password.length < 8) throw new Error("รหัสผ่านต้องยาวอย่างน้อย 8 ตัวอักษร");
-    if (password !== String(fd.get("password2") ?? "")) throw new Error("ยืนยันรหัสผ่านไม่ตรงกัน");
+    if (!isNationalId(nationalId)) throw new Error("เลขบัตรประชาชนไม่ถูกต้อง (13 หลัก)");
     if (!isGender(gender)) throw new Error("กรุณาเลือกเพศ");
     const data = profile(fd);
     if (!data.guardianName || !data.guardianPhone) throw new Error("กรุณากรอกชื่อและเบอร์โทรผู้ปกครอง");
     if (fd.get("consent") !== "on") throw new Error("กรุณายืนยันความยินยอมของผู้ปกครองในการใช้ข้อมูล");
-    if (await prisma.systemUser.findUnique({ where: { email_role: { email, role: "PLAYER" } } })) throw new Error("อีเมลนี้มีบัญชีนักกีฬาอยู่แล้ว — เข้าสู่ระบบแทน");
+    const taken = await prisma.talentPlayer.findUnique({ where: { nationalId }, select: { id: true } });
+    if (taken || (await prisma.systemUser.findUnique({ where: { email_role: { email: nationalId, role: "PLAYER" } } })))
+      throw new Error("เลขบัตรนี้มีบัญชีนักกีฬาอยู่แล้ว — เข้าสู่ระบบด้วยเลขบัตรประชาชน รหัสผ่านคือวันเกิด");
 
     const user = await prisma.systemUser.create({
       data: {
-        email,
+        email: nationalId,
         role: "PLAYER",
-        passwordHash: await hashPassword(password),
-        talentPlayer: { create: { ...data, gender, code: await nextPlayerCode() } },
+        passwordHash: await hashPassword(dobPassword(data.dob)),
+        talentPlayer: { create: { ...data, nationalId, gender, code: await nextPlayerCode() } },
       },
     });
     await createSession(user.id);
   } catch (e) {
     return fail(e);
   }
-  redirect("/talent-id/me");
+  redirect("/talent-id/me?welcome=1");
 }
 
 export async function updateMyProfile(fd: FormData): Promise<FormResult> {
   const { player } = await requirePlayer();
   if (!player) return { ok: false, error: "ไม่พบโปรไฟล์นักกีฬา" };
   try {
-    await prisma.talentPlayer.update({ where: { id: player.id }, data: profile(fd) });
+    const data = profile(fd);
+    await prisma.talentPlayer.update({ where: { id: player.id }, data });
+    await followDobPassword(player.userId, player.dob, data.dob);
   } catch (e) {
     return fail(e);
   }
@@ -151,7 +178,10 @@ export async function respondEntry(fd: FormData): Promise<FormResult> {
   if (!entry || !resultVisible(entry.event)) return { ok: false, error: "ยังไม่ประกาศผล" };
   if (entry.event.status === "DONE") return { ok: false, error: "อีเวนต์นี้จบแล้ว" };
   // เปลี่ยนใจได้ตลอดจนกว่าอีเวนต์จะจบ (ยืนยัน ↔ สละสิทธิ์)
-  const res = await prisma.talentEntry.updateMany({ where: { id: entryId, playerId: player.id, status: { in: ["SELECTED", "CONFIRMED", "DECLINED"] } }, data: { status: answer, respondedAt: new Date() } });
+  const res = await prisma.talentEntry.updateMany({
+    where: { id: entryId, playerId: player.id, status: { in: ["SELECTED", "CONFIRMED", "DECLINED"] } },
+    data: { status: answer, respondedAt: new Date() },
+  });
   if (!res.count) return { ok: false, error: "เปลี่ยนสถานะรายการนี้ไม่ได้" };
   revalidatePath("/talent-id", "layout");
   return { ok: true };

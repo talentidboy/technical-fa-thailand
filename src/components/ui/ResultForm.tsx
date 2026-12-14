@@ -3,7 +3,8 @@
 import { startTransition, useActionState, useRef } from "react";
 import { Check, AlertCircle, Loader2 } from "lucide-react";
 
-export type FormResult = { ok: true } | { ok: false; error: string };
+// message = ข้อความแทน successText สำหรับครั้งนั้น (เช่น บอกผลที่เกิดขึ้นเพิ่ม)
+export type FormResult = { ok: true; message?: string } | { ok: false; error: string };
 
 // ฟอร์มสำหรับ server action ที่คืน { ok } — แสดงผลบันทึก/ข้อผิดพลาดใต้ฟอร์ม (ค่าที่กรอกไม่หายเมื่อบันทึกไม่ผ่าน)
 // resetOnSuccess = ล้างฟอร์มหลังเพิ่มรายการใหม่สำเร็จ · quiet = ปุ่มเล็ก (ลบ/ซ่อน/เลื่อน) แสดงเฉพาะข้อผิดพลาด
@@ -56,7 +57,7 @@ export function ResultForm({
           className={`flex w-fit items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium ${quiet ? "mt-1" : "mt-3"} ${state.ok ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-700"}`}
         >
           {state.ok ? <Check className="h-3.5 w-3.5" /> : <AlertCircle className="h-3.5 w-3.5" />}
-          {state.ok ? successText : state.error}
+          {state.ok ? (state.message ?? successText) : state.error}
         </p>
       )}
     </form>

@@ -18,8 +18,8 @@ type Ev = {
   regCloseAt: Date | null;
 };
 
-// การ์ดอีเวนต์ (ต้นแบบ .eventcard) สำหรับหน้าสาธารณะ / หน้าของนักกีฬา — วางเป็นกริดได้
-export function EventCard({ ev, footer, showStatus = false }: { ev: Ev; footer?: React.ReactNode; showStatus?: boolean }) {
+// การ์ดอีเวนต์ (ต้นแบบ .eventcard) สำหรับหน้าสาธารณะ / หน้าของนักกีฬา — วางเป็นกริดได้ · href = ลิงก์ชื่ออีเวนต์ (หน้าของนักกีฬาใช้ลิงก์ในหน้าของตัวเอง)
+export function EventCard({ ev, footer, showStatus = false, href }: { ev: Ev; footer?: React.ReactNode; showStatus?: boolean; href?: string }) {
   return (
     <article className="flex flex-col rounded-xl border border-tid-line bg-tid-card p-5">
       <div className="flex flex-wrap items-center gap-2 text-sm text-tid-muted">
@@ -30,7 +30,7 @@ export function EventCard({ ev, footer, showStatus = false }: { ev: Ev; footer?:
         {showStatus && <EventStatusPill status={ev.status} />}
       </div>
       <h3 className="mb-2 mt-1 text-base font-bold leading-snug">
-        <Link href={`/talent-id/events/${ev.code}`} className="hover:text-tid-gold-ink">
+        <Link href={href ?? `/talent-id/events/${ev.code}`} className="hover:text-tid-gold-ink">
           {ev.name}
         </Link>
       </h3>

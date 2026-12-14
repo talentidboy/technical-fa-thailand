@@ -1036,6 +1036,12 @@ model TalentPlayer {
   guardianName  String?     @map("guardian_name")
   guardianPhone String?     @map("guardian_phone")
   photoUrl      String?     @map("photo_url")
+  // เลขบัตรประชาชน 13 หลัก = ชื่อผู้ใช้เข้าสู่ระบบของนักกีฬา (บัญชี SystemUser เก็บเลขเดียวกันในช่อง email) · รหัสผ่านเริ่มต้น = วันเกิด ววดดปปปป (ค.ศ.)
+  nationalId    String?     @unique @map("national_id")
+  email         String? // อีเมลติดต่อ (ไม่ใช่ชื่อผู้ใช้)
+  lineId        String?     @map("line_id")
+  // ข้อมูลเดิมทุกช่องจากแหล่งที่นำเข้า (เช่น Airtable: เกรด คะแนนสเกาต์ หมายเหตุ) — เห็นเฉพาะเจ้าหน้าที่
+  extra         Json?
   // รหัสสุ่มใน QR ประจำตัว (สแกนลงทะเบียนหน้างาน) — เดาไม่ได้ ไม่ใช้ Player ID ตรงๆ
   qrToken       String      @unique @default(dbgenerated("substr(replace((gen_random_uuid())::text, '-'::text, ''::text), 1, 20)")) @map("qr_token")
   createdAt     DateTime    @default(now()) @map("created_at")

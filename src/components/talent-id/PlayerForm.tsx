@@ -20,13 +20,31 @@ type P = {
   phone?: string | null;
   guardianName?: string | null;
   guardianPhone?: string | null;
+  email?: string | null;
+  lineId?: string | null;
+  nationalId?: string | null;
 };
 const ymd = (d?: Date | null) => (d ? d.toISOString().slice(0, 10) : "");
 
 // staff = เจ้าหน้าที่กรอก: วันเกิดไม่บังคับ (กรอกแค่ปีเกิดได้)
-export function PlayerFields({ p = {}, gender = "edit", requireGuardian = false, staff = false }: { p?: P & { birthYear?: number | null }; gender?: "edit" | "fixed"; requireGuardian?: boolean; staff?: boolean }) {
+export function PlayerFields({
+  p = {},
+  gender = "edit",
+  requireGuardian = false,
+  staff = false,
+}: {
+  p?: P & { birthYear?: number | null };
+  gender?: "edit" | "fixed";
+  requireGuardian?: boolean;
+  staff?: boolean;
+}) {
   return (
     <div className="grid gap-4 sm:grid-cols-2">
+      {staff && (
+        <Field label="เลขบัตรประชาชน 13 หลัก (ชื่อผู้ใช้เข้าสู่ระบบ)" className="sm:col-span-2">
+          <input name="nationalId" inputMode="numeric" defaultValue={p.nationalId ?? ""} className={T.input} />
+        </Field>
+      )}
       <Field label="ชื่อ *">
         <input name="firstName" required defaultValue={p.firstName} className={T.input} />
       </Field>
@@ -113,6 +131,12 @@ export function PlayerFields({ p = {}, gender = "edit", requireGuardian = false,
       </Field>
       <Field label={`เบอร์โทรผู้ปกครอง${requireGuardian ? " *" : ""}`}>
         <input name="guardianPhone" type="tel" required={requireGuardian} defaultValue={p.guardianPhone ?? ""} className={T.input} />
+      </Field>
+      <Field label="อีเมลติดต่อ">
+        <input name="email" type="email" autoComplete="email" defaultValue={p.email ?? ""} className={T.input} />
+      </Field>
+      <Field label="ไอดีไลน์">
+        <input name="lineId" defaultValue={p.lineId ?? ""} className={T.input} />
       </Field>
     </div>
   );

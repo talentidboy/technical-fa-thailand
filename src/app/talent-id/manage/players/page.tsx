@@ -26,6 +26,8 @@ export default async function PlayersPage({ searchParams }: { searchParams: Prom
             { code: { contains: q.toUpperCase() } },
             { club: { contains: q, mode: "insensitive" as const } },
             { school: { contains: q, mode: "insensitive" as const } },
+            { email: { contains: q, mode: "insensitive" as const } },
+            ...(q.replace(/\D/g, "").length >= 4 ? [{ nationalId: { contains: q.replace(/\D/g, "") } }] : []),
           ],
         }
       : {}),
@@ -56,7 +58,7 @@ export default async function PlayersPage({ searchParams }: { searchParams: Prom
       <Card>
         <form className="flex flex-wrap items-end gap-2.5">
           <Field label="ค้นหานักกีฬา" className="min-w-[min(100%,13rem)] flex-[2]">
-            <input name="q" defaultValue={q} placeholder="ชื่อ / Player ID / สโมสร / โรงเรียน" className={T.input} />
+            <input name="q" defaultValue={q} placeholder="ชื่อ / Player ID / เลขบัตร / สโมสร / โรงเรียน" className={T.input} />
           </Field>
           <Field label="ตำแหน่ง" className="min-w-[10rem] flex-1">
             <select name="pos" defaultValue={pos ?? ""} className={T.input}>
