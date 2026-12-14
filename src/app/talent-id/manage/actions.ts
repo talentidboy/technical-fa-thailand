@@ -108,6 +108,39 @@ export async function deleteEvent(fd: FormData) {
   redirect("/talent-id/manage/events");
 }
 
+// ทำสำเนาอีเวนต์: รายละเอียดเดิมทั้งหมด (ไม่รวมรายชื่อ) เป็นฉบับร่างใหม่ · ติ๊ก copyScouts = ใช้สเกาต์ประจำอีเวนต์ชุดเดิม
+export async function duplicateEvent(fd: FormData) {
+  const user = await requireStaff();
+  const id = int(fd, "id");
+  const src = id ? await prisma.talentEvent.findUnique({ where: { id }, include: { scouts: { select: { scoutId: true } } } }) : null;
+  if (!src) return;
+  const name = text(fd, "name") || `${src.name} (สำเนา)`;
+  const date = text(fd, "eventDate");
+  const copy = await prisma.talentEvent.create({
+    data: {
+      code: await nextEventCode(),
+      name,
+      kind: src.kind,
+      gender: src.gender,
+      ageGroup: src.ageGroup,
+      birthYearFrom: src.birthYearFrom,
+      birthYearTo: src.birthYearTo,
+      eventDate: date ? new Date(`${date}T00:00:00Z`) : null,
+      session: src.session,
+      venue: src.venue,
+      regMode: src.regMode,
+      capacity: src.capacity,
+      description: src.description,
+      teamCount: src.teamCount,
+      status: "DRAFT",
+      ...(text(fd, "copyScouts") === "on" && src.scouts.length ? { scouts: { create: src.scouts.map((s) => ({ scoutId: s.scoutId })) } } : {}),
+    },
+  });
+  await audit(user.email, "TALENT_EVENT_CREATE", { summary: `ทำสำเนาอีเวนต์ ${src.code} → ${copy.code}: ${name}` });
+  touch(copy.id);
+  redirect(`/talent-id/manage/events/${copy.id}/settings`);
+}
+
 // ---------- รายชื่อในอีเวนต์ ----------
 // เปลี่ยนสถานะได้อิสระทุกทิศทาง: SELECT ได้สิทธิ์ · CONFIRM ยืนยันแล้ว · DECLINE สละสิทธิ์ · REJECT ไม่ผ่าน · RESET กลับเป็นสมัครแล้ว · REMOVE ลบออก
 export async function updateEntries(fd: FormData): Promise<FormResult> {
@@ -229,7 +262,22 @@ export async function saveTeams(fd: FormData): Promise<FormResult> {
 // ---------- ลงทะเบียนหน้างาน ----------
 export type CheckInResult =
   | { ok: false; error: string }
-  | { ok: true; already: boolean; walkIn: boolean; status: string | null; entryId: number | null; code: string; name: string; bib: string | null; team: number | null; shirtNo: number | null; position: string | null; birthYear: number | null; club: string | null; photoUrl: string | null };
+  | {
+      ok: true;
+      already: boolean;
+      walkIn: boolean;
+      status: string | null;
+      entryId: number | null;
+      code: string;
+      name: string;
+      bib: string | null;
+      team: number | null;
+      shirtNo: number | null;
+      position: string | null;
+      birthYear: number | null;
+      club: string | null;
+      photoUrl: string | null;
+    };
 
 // ค้นจาก QR (รหัสสุ่ม) · Player ID (TID-xxxxx) · เลข 3 หลัก → บันทึกการมาถึง (สถานะใดก็ได้ → ยืนยันแล้ว)
 // ไม่มีชื่อในอีเวนต์แต่มีในฐานข้อมูล (เพศตรงกัน) → ลงทะเบียนหน้างาน (walk-in) เพิ่มเข้าอีเวนต์ได้เลย
@@ -247,19 +295,40 @@ export async function checkIn(eventId: number, query: string, confirm: boolean):
     include: { player: true },
   });
   if (!entry) {
-    const [p, ev] = await Promise.all([prisma.talentPlayer.findFirst({ where: { OR: [{ qrToken: q }, { code }] } }), prisma.talentEvent.findUnique({ where: { id: eventId }, select: { gender: true } })]);
+    const [p, ev] = await Promise.all([
+      prisma.talentPlayer.findFirst({ where: { OR: [{ qrToken: q }, { code }] } }),
+      prisma.talentEvent.findUnique({ where: { id: eventId }, select: { gender: true } }),
+    ]);
     if (!p) return { ok: false, error: "ไม่พบนักกีฬา — เพิ่มนักกีฬาใหม่ได้ที่เมนูฐานข้อมูลนักกีฬา" };
     if (ev && p.gender !== ev.gender) return { ok: false, error: `${p.code} อยู่ในฐานข้อมูลอีกเพศ ลงทะเบียนในอีเวนต์นี้ไม่ได้` };
     let entryId: number | null = null;
     if (confirm) {
-      const created = await prisma.talentEntry.create({ data: { eventId, playerId: p.id, source: "WALKIN", status: "CONFIRMED", selectedAt: new Date(), respondedAt: new Date(), checkedInAt: new Date() } });
+      const created = await prisma.talentEntry.create({
+        data: { eventId, playerId: p.id, source: "WALKIN", status: "CONFIRMED", selectedAt: new Date(), respondedAt: new Date(), checkedInAt: new Date() },
+      });
       entryId = created.id;
       touch(eventId);
     }
-    return { ok: true, already: false, walkIn: true, status: null, entryId, code: p.code, name: `${p.firstName} ${p.lastName}`, bib: null, team: null, shirtNo: null, position: p.position, birthYear: p.birthYear, club: p.club, photoUrl: p.photoUrl };
+    return {
+      ok: true,
+      already: false,
+      walkIn: true,
+      status: null,
+      entryId,
+      code: p.code,
+      name: `${p.firstName} ${p.lastName}`,
+      bib: null,
+      team: null,
+      shirtNo: null,
+      position: p.position,
+      birthYear: p.birthYear,
+      club: p.club,
+      photoUrl: p.photoUrl,
+    };
   }
   const already = !!entry.checkedInAt;
-  if (confirm && !already) await prisma.talentEntry.update({ where: { id: entry.id }, data: { checkedInAt: new Date(), status: "CONFIRMED", ...(entry.selectedAt ? {} : { selectedAt: new Date() }) } });
+  if (confirm && !already)
+    await prisma.talentEntry.update({ where: { id: entry.id }, data: { checkedInAt: new Date(), status: "CONFIRMED", ...(entry.selectedAt ? {} : { selectedAt: new Date() }) } });
   if (confirm) touch(eventId);
   const p = entry.player;
   return {
@@ -286,6 +355,19 @@ export async function undoCheckIn(fd: FormData): Promise<FormResult> {
   const eventId = int(fd, "eventId");
   if (!id || !eventId) return { ok: false, error: "ข้อมูลไม่ถูกต้อง" };
   await prisma.talentEntry.updateMany({ where: { id, eventId }, data: { checkedInAt: null } });
+  touch(eventId);
+  return { ok: true };
+}
+
+// กดบันทึกการมาถึงจากรายชื่อ (เผื่อสแกน QR ไม่ได้ / ไม่มีบัตร) — เหมือนสแกน: มาถึง → ยืนยันแล้ว
+export async function markArrived(fd: FormData): Promise<FormResult> {
+  await requireStaff();
+  const id = int(fd, "entryId");
+  const eventId = int(fd, "eventId");
+  if (!id || !eventId) return { ok: false, error: "ข้อมูลไม่ถูกต้อง" };
+  const entry = await prisma.talentEntry.findFirst({ where: { id, eventId }, select: { selectedAt: true, checkedInAt: true } });
+  if (!entry) return { ok: false, error: "ไม่พบรายชื่อ" };
+  if (!entry.checkedInAt) await prisma.talentEntry.update({ where: { id }, data: { checkedInAt: new Date(), status: "CONFIRMED", ...(entry.selectedAt ? {} : { selectedAt: new Date() }) } });
   touch(eventId);
   return { ok: true };
 }
@@ -394,7 +476,10 @@ export async function setEventScouts(fd: FormData): Promise<FormResult> {
     .getAll("scout")
     .map(Number)
     .filter((n) => Number.isInteger(n));
-  await prisma.$transaction([prisma.talentEventScout.deleteMany({ where: { eventId } }), prisma.talentEventScout.createMany({ data: scouts.map((scoutId) => ({ eventId, scoutId })), skipDuplicates: true })]);
+  await prisma.$transaction([
+    prisma.talentEventScout.deleteMany({ where: { eventId } }),
+    prisma.talentEventScout.createMany({ data: scouts.map((scoutId) => ({ eventId, scoutId })), skipDuplicates: true }),
+  ]);
   touch(eventId);
   return { ok: true };
 }

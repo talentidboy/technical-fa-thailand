@@ -21,20 +21,20 @@ type Ev = {
 // การ์ดอีเวนต์ (ต้นแบบ .eventcard) สำหรับหน้าสาธารณะ / หน้าของนักกีฬา — วางเป็นกริดได้
 export function EventCard({ ev, footer, showStatus = false }: { ev: Ev; footer?: React.ReactNode; showStatus?: boolean }) {
   return (
-    <article className="flex flex-col rounded-xl border border-[#2a2f33] bg-[#151819] p-5">
-      <div className="flex flex-wrap items-center gap-2 text-sm text-[#9aa2a7]">
-        <b className="text-[#f5f5f1]">
+    <article className="flex flex-col rounded-xl border border-tid-line bg-tid-card p-5">
+      <div className="flex flex-wrap items-center gap-2 text-sm text-tid-muted">
+        <b className="text-tid-text">
           {GENDERS[ev.gender as "M" | "F"]} {ev.ageGroup}
         </b>
         · {kindLabel(ev.kind)}
         {showStatus && <EventStatusPill status={ev.status} />}
       </div>
       <h3 className="mb-2 mt-1 text-base font-bold leading-snug">
-        <Link href={`/talent-id/events/${ev.code}`} className="hover:text-[#f2c62e]">
+        <Link href={`/talent-id/events/${ev.code}`} className="hover:text-tid-gold-ink">
           {ev.name}
         </Link>
       </h3>
-      <div className="space-y-1 text-sm text-[#9aa2a7]">
+      <div className="space-y-1 text-sm text-tid-muted">
         <p className="flex items-center gap-1.5">
           <CalendarDays className="h-4 w-4 flex-none" /> {thDate(ev.eventDate, { weekday: "short", day: "numeric", month: "short", year: "numeric" })} · {sessionLabel(ev.session)}
         </p>
@@ -49,7 +49,7 @@ export function EventCard({ ev, footer, showStatus = false }: { ev: Ev; footer?:
             {ev.birthYearTo && ev.birthYearTo !== ev.birthYearFrom ? `–${be(ev.birthYearTo)}` : ""}
           </p>
         )}
-        {ev.status === "OPEN" && ev.regCloseAt && <p className="font-semibold text-[#f2c62e]">ปิดรับสมัคร {thDate(ev.regCloseAt)}</p>}
+        {ev.status === "OPEN" && ev.regCloseAt && <p className="font-semibold text-tid-gold-ink">ปิดรับสมัคร {thDate(ev.regCloseAt)}</p>}
       </div>
       {footer && <div className="mt-auto pt-4">{footer}</div>}
     </article>

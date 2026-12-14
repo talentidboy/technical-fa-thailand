@@ -16,19 +16,19 @@ export default async function ScoutsPage() {
   const evaluated = Object.fromEntries((await prisma.talentEvaluation.groupBy({ by: ["scoutId"], _count: true })).map((g) => [g.scoutId, g._count]));
   const eventChecks = (picked: number[]) =>
     events.length ? (
-      <div className="max-h-44 space-y-1 overflow-y-auto rounded-lg border border-[#343a3e] bg-[#101314] p-2">
+      <div className="max-h-44 space-y-1 overflow-y-auto rounded-lg border border-tid-line-mid bg-tid-field p-2">
         {events.map((e) => (
           <label key={e.id} className="flex items-center gap-2 text-sm">
             <input type="checkbox" name="event" value={e.id} defaultChecked={picked.includes(e.id)} className={T.check} />
             <span className="truncate">{e.name}</span>
-            <span className="flex-none text-xs text-[#9aa2a7]">
+            <span className="flex-none text-xs text-tid-muted">
               {GENDERS[e.gender as "M" | "F"]} · {thDate(e.eventDate)}
             </span>
           </label>
         ))}
       </div>
     ) : (
-      <p className="text-xs text-[#9aa2a7]">ยังไม่มีอีเวนต์ที่กำลังดำเนินการ</p>
+      <p className="text-xs text-tid-muted">ยังไม่มีอีเวนต์ที่กำลังดำเนินการ</p>
     );
 
   return (
@@ -42,7 +42,7 @@ export default async function ScoutsPage() {
                 <summary className="flex cursor-pointer flex-wrap items-center justify-between gap-3">
                   <span className="min-w-0">
                     <span className="block font-bold">{s.name}</span>
-                    <span className="block text-xs text-[#9aa2a7]">
+                    <span className="block text-xs text-tid-muted">
                       {s.user.email} · เข้าระบบล่าสุด {s.user.lastLoginAt ? thDate(s.user.lastLoginAt) : "ยังไม่เคย"}
                     </span>
                   </span>
@@ -74,9 +74,9 @@ export default async function ScoutsPage() {
                   </label>
                   <button className={T.btn}>บันทึก</button>
                 </ResultForm>
-                <ResultForm action={deleteScout} quiet className="mt-3 border-t border-[#343a3e] pt-3">
+                <ResultForm action={deleteScout} quiet className="mt-3 border-t border-tid-line-mid pt-3">
                   <input type="hidden" name="id" value={s.id} />
-                  <p className="mb-2 text-xs text-[#9aa2a7]">ลบบัญชีแล้วผลประเมินของสเกาต์คนนี้จะถูกลบด้วย — ถ้าต้องการเก็บผลไว้ให้ระงับบัญชีแทน</p>
+                  <p className="mb-2 text-xs text-tid-muted">ลบบัญชีแล้วผลประเมินของสเกาต์คนนี้จะถูกลบด้วย — ถ้าต้องการเก็บผลไว้ให้ระงับบัญชีแทน</p>
                   <button className={T.btnDanger}>ลบบัญชีสเกาต์</button>
                 </ResultForm>
               </details>

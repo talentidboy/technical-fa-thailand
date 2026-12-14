@@ -19,13 +19,13 @@ export default async function StaffDossier({ params, searchParams }: { params: P
   if (!p) notFound();
   return (
     <>
-      <Link href="/talent-id/manage/players" className="mb-3 inline-flex items-center gap-1.5 text-xs text-[#9aa2a7] hover:text-[#f2c62e]">
+      <Link href="/talent-id/manage/players" className="mb-3 inline-flex items-center gap-1.5 text-xs text-tid-muted hover:text-tid-gold-ink">
         <ArrowLeft className="h-4 w-4" /> ฐานข้อมูลนักกีฬา
       </Link>
       <Dossier p={p} entries={p.entries} mode="staff" editHref="?edit=1#edit" />
       <details id="edit" open={edit} className={`${T.card} mt-[14px] scroll-mt-24 p-5`}>
         <summary className="cursor-pointer text-[15px] font-bold">แก้ไขข้อมูลนักกีฬา</summary>
-        <p className="mt-1 text-xs text-[#9aa2a7]">
+        <p className="mt-1 text-xs text-tid-muted">
           {p.user ? `บัญชีนักกีฬา: ${p.user.email}` : "ยังไม่มีบัญชีนักกีฬา (เพิ่มโดยเจ้าหน้าที่)"} · ผู้ปกครอง: {p.guardianName ?? "—"} {p.guardianPhone ?? ""}
         </p>
         <ResultForm action={savePlayer} className="mt-4 space-y-5">

@@ -51,6 +51,48 @@ html {
   --color-g15-950: #150833;
 }
 
+/* Talent ID: สีตามธีมของกล่องที่ครอบ (.tid-dark ดำ-ทอง · .tid-light พื้นขาว ของฝั่งเจ้าหน้าที่) — ค่าจริงอยู่ใน components/talent-id/tid-theme.css */
+@theme inline {
+  --color-tid-bg: var(--tid-bg);
+  --color-tid-side: var(--tid-side);
+  --color-tid-card: var(--tid-card);
+  --color-tid-field: var(--tid-field);
+  --color-tid-hover: var(--tid-hover);
+  --color-tid-active: var(--tid-active);
+  --color-tid-raised: var(--tid-raised);
+  --color-tid-raised-hover: var(--tid-raised-hover);
+  --color-tid-line-soft: var(--tid-line-soft);
+  --color-tid-line: var(--tid-line);
+  --color-tid-line-mid: var(--tid-line-mid);
+  --color-tid-line-strong: var(--tid-line-strong);
+  --color-tid-underline: var(--tid-underline);
+  --color-tid-text: var(--tid-text);
+  --color-tid-text-2: var(--tid-text-2);
+  --color-tid-text-3: var(--tid-text-3);
+  --color-tid-muted: var(--tid-muted);
+  --color-tid-dim: var(--tid-dim);
+  --color-tid-faint: var(--tid-faint);
+  --color-tid-gold: var(--tid-gold);
+  --color-tid-gold-hover: var(--tid-gold-hover);
+  --color-tid-gold-ink: var(--tid-gold-ink);
+  --color-tid-on-gold: var(--tid-on-gold);
+  --color-tid-gold-soft: var(--tid-gold-soft);
+  --color-tid-gold-wash: var(--tid-gold-wash);
+  --color-tid-gold-line: var(--tid-gold-line);
+  --color-tid-callout: var(--tid-callout);
+  --color-tid-callout-line: var(--tid-callout-line);
+  --color-tid-callout-text: var(--tid-callout-text);
+  --color-tid-green-soft: var(--tid-green-soft);
+  --color-tid-green: var(--tid-green);
+  --color-tid-blue-soft: var(--tid-blue-soft);
+  --color-tid-blue: var(--tid-blue);
+  --color-tid-red-soft: var(--tid-red-soft);
+  --color-tid-red: var(--tid-red);
+  --color-tid-danger: var(--tid-danger);
+  --color-tid-danger-hover: var(--tid-danger-hover);
+  --color-tid-danger-line: var(--tid-danger-line);
+}
+
 /* Data Knowledge Center (/training-centre): เขียวมิ้นต์ + เทาถ่าน บนพื้นขาว
    มิ้นต์สว่างมาก อ่านไม่ออกเมื่อเป็นตัวหนังสือบนพื้นขาว → ใช้เป็นพื้น/เส้น/แถบ · ตัวหนังสือเล็กบนพื้นขาวใช้ dkc-deep */
 @theme {

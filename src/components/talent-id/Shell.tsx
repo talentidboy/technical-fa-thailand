@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Menu, X, type LucideIcon } from "lucide-react";
 import { talentFont } from "@/components/typefaces/talent";
-import "./tid-dark.css";
+import "./tid-theme.css";
 import { thaiTrack } from "@/lib/thai-tracking";
 
 // โครงหน้าของ Talent ID: แถบซ้าย 240px (แบรนด์ · กลุ่มเมนู · ท้ายแถบ) · แถบบนบาง (เครื่องมือ; ชื่อหน้าโชว์เฉพาะจอเล็ก เพราะหัวหน้าในเนื้อหาบอกอยู่แล้ว) · เนื้อหา
@@ -13,6 +13,7 @@ export type NavItem = { href: string; label: string; icon: LucideIcon; badge?: R
 export type NavSection = { label: string; items: NavItem[] };
 export type Tab = { href: string; label: string; icon: LucideIcon; active?: boolean };
 
+// theme: dark = นักกีฬา/สเกาต์ · light = ฝั่งเจ้าหน้าที่ (พื้นขาว)
 // tabs = แถบล่างบนโทรศัพท์ (เมนูที่ใช้บ่อย + ปุ่มเปิดเมนูทั้งหมด) — นิ้วโป้งกดถึงง่ายกว่าเมนูมุมบน
 export function Shell({
   sections,
@@ -20,6 +21,7 @@ export function Shell({
   tools,
   foot,
   tabs,
+  theme = "dark",
   children,
 }: {
   sections: NavSection[];
@@ -27,6 +29,7 @@ export function Shell({
   tools?: React.ReactNode;
   foot?: React.ReactNode;
   tabs?: Tab[];
+  theme?: "dark" | "light";
   children: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -35,16 +38,16 @@ export function Shell({
     <nav className="space-y-5 text-sm">
       {sections.map((s, k) => (
         <div key={s.label || k}>
-          {s.label && <p className={`mb-1.5 px-3 text-xs ${thaiTrack(s.label, "tracking-[0.12em]")} text-[#6f787d]`}>{s.label}</p>}
+          {s.label && <p className={`mb-1.5 px-3 text-xs ${thaiTrack(s.label, "tracking-[0.12em]")} text-tid-faint`}>{s.label}</p>}
           {s.items.map((i) => (
             <Link
               key={i.href}
               href={i.href}
               onClick={() => setOpen(false)}
               aria-current={i.active ? "page" : undefined}
-              className={`flex min-h-10 w-full items-center gap-3 rounded-lg px-3 text-left transition-colors ${i.active ? "bg-[#1f2326] font-semibold text-[#f5f5f1]" : "text-[#aab2b6] hover:bg-[#181b1d] hover:text-[#f5f5f1]"}`}
+              className={`flex min-h-10 w-full items-center gap-3 rounded-lg px-3 text-left transition-colors ${i.active ? "bg-tid-active font-semibold text-tid-text" : "text-tid-text-3 hover:bg-tid-hover hover:text-tid-text"}`}
             >
-              <i.icon aria-hidden className={`h-4 w-4 flex-none ${i.active ? "text-[#f2c62e]" : ""}`} />
+              <i.icon aria-hidden className={`h-4 w-4 flex-none ${i.active ? "text-tid-gold-ink" : ""}`} />
               <span className="min-w-0 flex-1 truncate">{i.label}</span>
               {i.badge}
             </Link>
@@ -55,25 +58,25 @@ export function Shell({
   );
   const brand = (
     <Link href={sections[0]?.items[0]?.href ?? "/talent-id"} className="block px-3 pt-1">
-      <strong className={`${talentFont.className} block text-[22px] font-bold leading-none tracking-[0.06em] text-[#f2c62e]`}>TALENT ID</strong>
+      <strong className={`${talentFont.className} block text-[22px] font-bold leading-none tracking-[0.06em] text-tid-gold-ink`}>TALENT ID</strong>
     </Link>
   );
 
   return (
-    <div className="tid-dark min-h-svh bg-[#0d0f10] text-[#f5f5f1] print:block print:bg-white print:text-black lg:grid lg:grid-cols-[240px_minmax(0,1fr)]">
-      <aside className="sticky top-0 hidden h-svh flex-col gap-7 overflow-y-auto border-r border-[#23282b] bg-[#111415] px-3 py-6 print:hidden lg:flex">
+    <div className={`tid-${theme} min-h-svh bg-tid-bg text-tid-text print:block print:bg-white print:text-black lg:grid lg:grid-cols-[240px_minmax(0,1fr)]`}>
+      <aside className="sticky top-0 hidden h-svh flex-col gap-7 overflow-y-auto border-r border-tid-line-soft bg-tid-side px-3 py-6 print:hidden lg:flex">
         {brand}
         {nav}
-        {foot && <div className="mt-auto border-t border-[#23282b] px-3 pt-4 text-xs leading-relaxed text-[#8b9499]">{foot}</div>}
+        {foot && <div className="mt-auto border-t border-tid-line-soft px-3 pt-4 text-xs leading-relaxed text-tid-dim">{foot}</div>}
       </aside>
       <div className="min-w-0">
-        <header className="sticky top-0 z-30 flex min-h-16 flex-wrap items-center justify-between gap-3 border-b border-[#23282b] bg-[#0d0f10] px-4 py-2.5 print:hidden sm:px-8">
+        <header className="sticky top-0 z-30 flex min-h-16 flex-wrap items-center justify-between gap-3 border-b border-tid-line-soft bg-tid-bg px-4 py-2.5 print:hidden sm:px-8">
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
               onClick={() => setOpen(true)}
               aria-label="เมนู"
-              className={`h-11 w-11 flex-none items-center justify-center rounded-lg border border-[#2a2f33] text-[#f5f5f1] lg:hidden ${tabs ? "hidden" : "flex"}`}
+              className={`h-11 w-11 flex-none items-center justify-center rounded-lg border border-tid-line text-tid-text lg:hidden ${tabs ? "hidden" : "flex"}`}
             >
               <Menu className="h-5 w-5" />
             </button>
@@ -86,7 +89,7 @@ export function Shell({
       {tabs && (
         <nav
           aria-label="เมนูลัด"
-          className="fixed inset-x-0 bottom-0 z-40 grid border-t border-[#23282b] bg-[#0d0f10] pb-[env(safe-area-inset-bottom)] print:hidden lg:hidden"
+          className="fixed inset-x-0 bottom-0 z-40 grid border-t border-tid-line-soft bg-tid-bg pb-[env(safe-area-inset-bottom)] print:hidden lg:hidden"
           style={{ gridTemplateColumns: `repeat(${tabs.length + 1}, minmax(0, 1fr))` }}
         >
           {tabs.map((t) => (
@@ -94,13 +97,13 @@ export function Shell({
               key={t.href}
               href={t.href}
               aria-current={t.active ? "page" : undefined}
-              className={`flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-xs ${t.active ? "font-semibold text-[#f5f5f1]" : "text-[#8b9499]"}`}
+              className={`flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-xs ${t.active ? "font-semibold text-tid-text" : "text-tid-dim"}`}
             >
-              <t.icon aria-hidden className={`h-5 w-5 ${t.active ? "text-[#f2c62e]" : ""}`} />
+              <t.icon aria-hidden className={`h-5 w-5 ${t.active ? "text-tid-gold-ink" : ""}`} />
               <span className="max-w-full truncate">{t.label}</span>
             </Link>
           ))}
-          <button type="button" onClick={() => setOpen(true)} className="flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-xs text-[#8b9499]">
+          <button type="button" onClick={() => setOpen(true)} className="flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-xs text-tid-dim">
             <Menu aria-hidden className="h-5 w-5" />
             เมนู
           </button>
@@ -108,15 +111,15 @@ export function Shell({
       )}
       {open && (
         <div className="fixed inset-0 z-50 bg-black/60 lg:hidden" onClick={() => setOpen(false)}>
-          <div className="flex h-full w-72 flex-col gap-7 overflow-y-auto border-r border-[#23282b] bg-[#111415] px-3 py-6" onClick={(e) => e.stopPropagation()}>
+          <div className="flex h-full w-72 flex-col gap-7 overflow-y-auto border-r border-tid-line-soft bg-tid-side px-3 py-6" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0 flex-1">{brand}</div>
-              <button type="button" onClick={() => setOpen(false)} aria-label="ปิดเมนู" className="flex h-11 w-11 flex-none items-center justify-center rounded-lg text-[#b9c0c3] hover:bg-[#1f2326]">
+              <button type="button" onClick={() => setOpen(false)} aria-label="ปิดเมนู" className="flex h-11 w-11 flex-none items-center justify-center rounded-lg text-tid-text-3 hover:bg-tid-active">
                 <X className="h-5 w-5" />
               </button>
             </div>
             {nav}
-            {foot && <div className="mt-auto border-t border-[#23282b] px-3 pt-4 text-xs leading-relaxed text-[#8b9499]">{foot}</div>}
+            {foot && <div className="mt-auto border-t border-tid-line-soft px-3 pt-4 text-xs leading-relaxed text-tid-dim">{foot}</div>}
           </div>
         </div>
       )}
@@ -126,8 +129,8 @@ export function Shell({
 
 // สวิตช์แบบปุ่มคู่ (ต้นแบบ .role-switch / .gender-switch)
 export const seg = {
-  wrap: "flex rounded-lg border border-[#2a2f33] p-0.5",
-  item: (on: boolean) => `inline-flex min-h-10 items-center rounded-md px-3.5 text-sm transition-colors ${on ? "bg-[#f5f5f1] font-semibold text-[#111]" : "text-[#9aa2a7] hover:text-[#f5f5f1]"}`,
+  wrap: "flex rounded-lg border border-tid-line p-0.5",
+  item: (on: boolean) => `inline-flex min-h-10 items-center rounded-md px-3.5 text-sm transition-colors ${on ? "bg-tid-text font-semibold text-tid-bg" : "text-tid-muted hover:text-tid-text"}`,
 };
 
 // เลือกเมนูที่ตรงกับ path ยาวที่สุด (หน้าย่อยที่ไม่มีในเมนู เช่น /events/12 → เมนูอีเวนต์)

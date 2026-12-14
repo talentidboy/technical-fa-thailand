@@ -102,7 +102,7 @@ export default async function PlayersPage({ searchParams }: { searchParams: Prom
                       <span className={T.onPhone}>
                         {p.code} · เกิด {be(p.birthYear) ?? "—"} · {posLabel(p.position)}
                       </span>
-                      {!p.userId && <small className="block text-[#9aa2a7]">เพิ่มโดยเจ้าหน้าที่ (ยังไม่มีบัญชี)</small>}
+                      {!p.userId && <small className="block text-tid-muted">เพิ่มโดยเจ้าหน้าที่ (ยังไม่มีบัญชี)</small>}
                     </td>
                     <td className={`${T.td} ${T.wide}`}>{p.code}</td>
                     <td className={`${T.td} ${T.wide}`}>{GENDERS[p.gender as "M" | "F"]}</td>
@@ -126,7 +126,7 @@ export default async function PlayersPage({ searchParams }: { searchParams: Prom
               key={n}
               href={`?${new URLSearchParams({ ...(q ? { q } : {}), ...(pos ? { pos } : {}), ...(sp.year ? { year: sp.year } : {}), page: String(n) })}`}
               aria-current={n === page ? "page" : undefined}
-              className={`rounded-lg px-3 py-1.5 text-sm ${n === page ? "bg-[#f2c62e] font-bold text-[#171717]" : "border border-[#343a3e] bg-[#1a1e20] text-[#b7bec1]"}`}
+              className={`rounded-lg px-3 py-1.5 text-sm ${n === page ? "bg-tid-gold font-bold text-tid-on-gold" : "border border-tid-line-mid bg-tid-card text-tid-text-3"}`}
             >
               {n}
             </Link>

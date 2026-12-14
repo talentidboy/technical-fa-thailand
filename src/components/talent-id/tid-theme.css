@@ -1,0 +1,121 @@
+/* Talent ID — สองธีม ใช้สีชุดเดียวกันผ่านตัวแปร (คลาส bg-tid-card, text-tid-muted ฯลฯ ดู @theme ใน globals.css)
+   .tid-dark  = ดำ-ทอง (ต้นแบบ v9) — หน้านักกีฬา · สเกาต์ · หน้าสาธารณะ
+   .tid-light = พื้นขาว — ฝั่งเจ้าหน้าที่ (/talent-id/manage) อ่านง่ายกว่าเวลาทำงานนาน ๆ
+   ทองบนพื้นขาวอ่านไม่ออกเมื่อเป็นตัวหนังสือ → ตัวหนังสือ/เส้นเน้นใช้ gold-ink (ทองเข้ม) · ปุ่มหลักยังเป็นพื้นทองตัวดำ */
+.tid-dark {
+  color-scheme: dark;
+  --tid-bg: #0d0f10;
+  --tid-side: #111415;
+  --tid-card: #151819;
+  --tid-field: #101314;
+  --tid-hover: #1a1d1f;
+  --tid-active: #1f2326;
+  --tid-raised: #24292c;
+  --tid-raised-hover: #323a3f;
+  --tid-line-soft: #23282b;
+  --tid-line: #2a2f33;
+  --tid-line-mid: #343a3e;
+  --tid-line-strong: #3f474b;
+  --tid-underline: #4a5156;
+  --tid-text: #f5f5f1;
+  --tid-text-2: #c9cecf;
+  --tid-text-3: #b3babd;
+  --tid-muted: #9aa2a7;
+  --tid-dim: #8b9499;
+  --tid-faint: #646d72;
+  --tid-gold: #f2c62e;
+  --tid-gold-hover: #ffda4e;
+  --tid-gold-ink: #f2c62e;
+  --tid-on-gold: #171717;
+  --tid-gold-soft: #39331f;
+  --tid-gold-wash: #2b281d;
+  --tid-gold-line: #6b5a1e;
+  --tid-callout: #1f1d16;
+  --tid-callout-line: #4a3f1f;
+  --tid-callout-text: #e8dcae;
+  --tid-green-soft: #1c382b;
+  --tid-green: #67d39b;
+  --tid-blue-soft: #1d3048;
+  --tid-blue: #8ebcff;
+  --tid-red-soft: #422629;
+  --tid-red: #ffaaaa;
+  --tid-danger: #47282b;
+  --tid-danger-hover: #5a3034;
+  --tid-danger-line: #3a2a2c;
+}
+.tid-light {
+  color-scheme: light;
+  --tid-bg: #f5f6f4;
+  --tid-side: #ffffff;
+  --tid-card: #ffffff;
+  --tid-field: #ffffff;
+  --tid-hover: #f3f4f2;
+  --tid-active: #eceeea;
+  --tid-raised: #f0f1ef;
+  --tid-raised-hover: #e5e8e4;
+  --tid-line-soft: #eceeeb;
+  --tid-line: #e1e4e0;
+  --tid-line-mid: #d6dad5;
+  --tid-line-strong: #c3c9c4;
+  --tid-underline: #b3bab5;
+  --tid-text: #15181a;
+  --tid-text-2: #30373b;
+  --tid-text-3: #454d51;
+  --tid-muted: #596267;
+  --tid-dim: #6b7479;
+  --tid-faint: #8a9397;
+  --tid-gold: #f2c62e;
+  --tid-gold-hover: #e6b818;
+  --tid-gold-ink: #8a6400;
+  --tid-on-gold: #171717;
+  --tid-gold-soft: #fbf0c6;
+  --tid-gold-wash: #fdf8e6;
+  --tid-gold-line: #dcbc52;
+  --tid-callout: #fffaea;
+  --tid-callout-line: #efdb92;
+  --tid-callout-text: #5a480c;
+  --tid-green-soft: #e1f3e8;
+  --tid-green: #156c3d;
+  --tid-blue-soft: #e3ecfa;
+  --tid-blue: #1c56b5;
+  --tid-red-soft: #fcebeb;
+  --tid-red: #ad2626;
+  --tid-danger: #fbe3e3;
+  --tid-danger-hover: #f6d0d0;
+  --tid-danger-line: #f0cbcb;
+}
+body:has(.tid-dark) {
+  background: #0d0f10;
+}
+body:has(.tid-light) {
+  background: #f5f6f4;
+}
+@media print {
+  body:has(.tid-dark),
+  body:has(.tid-light) {
+    background: #fff;
+  }
+}
+
+/* ข้อความผลการบันทึกของ ResultForm (คอมโพเนนต์กลางของเว็บใช้สีพื้นอ่อน) → โทนมืดในธีมดำ (ธีมขาวใช้ของเดิม) */
+.tid-dark .bg-slate-50.text-slate-500 {
+  background: #202427;
+  color: #9aa2a7;
+}
+.tid-dark .bg-emerald-50.text-emerald-700 {
+  background: #1c382b;
+  color: #67d39b;
+}
+.tid-dark .bg-red-50.text-red-700 {
+  background: #422629;
+  color: #ffaaaa;
+}
+
+/* โทรศัพท์: ช่องกรอกตัวอักษร 16px — iPhone ไม่ซูมหน้าเองตอนแตะช่อง */
+@media (max-width: 639px) {
+  :is(.tid-dark, .tid-light) input:not([type="checkbox"]):not([type="radio"]),
+  :is(.tid-dark, .tid-light) select,
+  :is(.tid-dark, .tid-light) textarea {
+    font-size: 16px;
+  }
+}

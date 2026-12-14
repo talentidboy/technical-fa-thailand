@@ -2,7 +2,7 @@ import Link from "next/link";
 import { getScoutUser } from "@/lib/talent-id/data";
 import { ScoutChrome } from "@/components/talent-id/ScoutChrome";
 import { tf } from "@/components/talent-id/TidUi";
-import "@/components/talent-id/tid-dark.css";
+import "@/components/talent-id/tid-theme.css";
 
 export const metadata = { title: "Talent ID — สเกาต์", robots: { index: false } };
 

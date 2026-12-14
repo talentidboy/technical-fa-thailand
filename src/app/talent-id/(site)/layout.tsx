@@ -3,7 +3,7 @@ import { LogOut } from "lucide-react";
 import { getPlayerUser } from "@/lib/talent-id/data";
 import { playerLogout } from "@/app/talent-id/account-actions";
 import { tf } from "@/components/talent-id/TidUi";
-import "@/components/talent-id/tid-dark.css";
+import "@/components/talent-id/tid-theme.css";
 
 export const metadata = { title: "Talent ID — FA Thailand", description: "สมัครคัดเลือกนักฟุตบอลเยาวชน รับคำเชิญ และ Player ID ประจำตัว" };
 

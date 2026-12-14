@@ -1,0 +1,149 @@
+import { NextResponse, type NextRequest } from "next/server";
+import ExcelJS from "exceljs";
+import { requireUser } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+import { averageGrade } from "@/lib/talent-id/data";
+import { ENTRY_STATUS, FEET, be, bibText, posLabel } from "@/lib/talent-id/constants";
+
+const HEAD_FONT = { bold: true, color: { argb: "FF171717" } } as const;
+const HEAD_FILL = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFBF0C6" } } as const;
+const SOURCE: Record<string, string> = { APPLIED: "สมัครเอง", INVITED: "เรียกตัว", WALKIN: "ลงทะเบียนหน้างาน" };
+const time = (d: Date | null) => (d ? d.toLocaleString("th-TH", { timeZone: "Asia/Bangkok", day: "numeric", month: "short", year: "2-digit", hour: "2-digit", minute: "2-digit" }) : "");
+
+// ดาวน์โหลดรายชื่อของอีเวนต์เป็น Excel — แผ่น "รายชื่อ" (มีข้อมูลติดต่อผู้ปกครอง) + แผ่น "ผลประเมิน" (ข้อมูลลับ) · เฉพาะแอดมิน/เจ้าหน้าที่
+// ?only=eval → เฉพาะผลประเมิน
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const user = await requireUser();
+  if (user.role !== "ADMIN" && user.role !== "STAFF") return new NextResponse("Forbidden", { status: 403 });
+  const id = Number((await params).id);
+  const ev = Number.isInteger(id) ? await prisma.talentEvent.findUnique({ where: { id } }) : null;
+  if (!ev) return new NextResponse("Not found", { status: 404 });
+  const onlyEval = request.nextUrl.searchParams.get("only") === "eval";
+
+  const entries = await prisma.talentEntry.findMany({
+    where: { eventId: id },
+    include: { player: true, evaluations: { include: { scout: { select: { email: true, talentScout: { select: { name: true } } } } } } },
+    orderBy: [{ team: "asc" }, { shirtNo: "asc" }, { id: "asc" }],
+  });
+
+  const wb = new ExcelJS.Workbook();
+  wb.creator = "FA Thailand Talent ID";
+  const sheet = (name: string, columns: [string, number][]) => {
+    const s = wb.addWorksheet(name, { views: [{ state: "frozen", ySplit: 1 }] });
+    s.columns = columns.map(([header, width]) => ({ header, width }));
+    s.getRow(1).font = HEAD_FONT;
+    s.getRow(1).fill = HEAD_FILL;
+    return s;
+  };
+
+  if (!onlyEval) {
+    const s = sheet("รายชื่อ", [
+      ["ลำดับ", 7],
+      ["Player ID", 12],
+      ["ชื่อ", 16],
+      ["นามสกุล", 18],
+      ["ชื่อเล่น", 10],
+      ["ปีเกิด (พ.ศ.)", 11],
+      ["ตำแหน่ง", 13],
+      ["ตำแหน่งวันงาน", 13],
+      ["เท้าที่ถนัด", 12],
+      ["ส่วนสูง (ซม.)", 11],
+      ["น้ำหนัก (กก.)", 11],
+      ["สโมสร", 20],
+      ["โรงเรียน", 22],
+      ["จังหวัด", 14],
+      ["โทรศัพท์", 14],
+      ["ผู้ปกครอง", 18],
+      ["โทรผู้ปกครอง", 14],
+      ["ที่มา", 16],
+      ["สถานะ", 20],
+      ["ทีม", 6],
+      ["เบอร์เสื้อ", 9],
+      ["เลข 3 หลัก", 10],
+      ["มาถึง", 18],
+    ]);
+    entries.forEach((e, i) => {
+      const p = e.player;
+      s.addRow([
+        i + 1,
+        p.code,
+        p.firstName,
+        p.lastName,
+        p.nickname ?? "",
+        be(p.birthYear) ?? "",
+        posLabel(p.position),
+        e.dayPosition ? posLabel(e.dayPosition) : "",
+        p.foot ? (FEET[p.foot as keyof typeof FEET] ?? "") : "",
+        p.heightCm ?? "",
+        p.weightKg ?? "",
+        p.club ?? "",
+        p.school ?? "",
+        p.province ?? "",
+        p.phone ?? "",
+        p.guardianName ?? "",
+        p.guardianPhone ?? "",
+        SOURCE[e.source] ?? e.source,
+        ENTRY_STATUS[e.status as keyof typeof ENTRY_STATUS]?.label ?? e.status,
+        e.team ?? "",
+        e.shirtNo ?? "",
+        e.bib ? bibText(e.bib) : "",
+        time(e.checkedInAt),
+      ]);
+    });
+  }
+
+  const r = sheet("ผลประเมิน", [
+    ["เลข 3 หลัก", 10],
+    ["Player ID", 12],
+    ["ชื่อ - นามสกุล", 26],
+    ["ปีเกิด (พ.ศ.)", 11],
+    ["ตำแหน่ง", 13],
+    ["ทีม", 6],
+    ["สโมสร", 20],
+    ["เกรดเฉลี่ย", 10],
+    ["A", 5],
+    ["B", 5],
+    ["C", 5],
+    ["D", 5],
+    ["ติดดาว", 8],
+    ["สเกาต์ที่ประเมิน", 10],
+    ["บันทึกของสเกาต์", 70],
+  ]);
+  const rank = { A: 4, B: 3, C: 2, D: 1 } as Record<string, number>;
+  const rows = entries
+    .filter((e) => e.evaluations.length)
+    .map((e) => ({ e, avg: averageGrade(e.evaluations.map((x) => x.grade)), watch: e.evaluations.filter((x) => x.watch).length }))
+    .sort((a, b) => (rank[b.avg ?? ""] ?? 0) - (rank[a.avg ?? ""] ?? 0) || b.watch - a.watch);
+  for (const { e, avg, watch } of rows) {
+    const n = (g: string) => e.evaluations.filter((x) => x.grade === g).length;
+    const notes = e.evaluations
+      .filter((x) => x.note)
+      .map((x) => `${x.scout.talentScout?.name ?? x.scout.email}: ${x.note}`)
+      .join("\n");
+    r.addRow([
+      e.bib ? bibText(e.bib) : "",
+      e.player.code,
+      `${e.player.firstName} ${e.player.lastName}`,
+      be(e.player.birthYear) ?? "",
+      posLabel(e.dayPosition ?? e.player.position),
+      e.team ?? "",
+      e.player.club ?? "",
+      avg ?? "",
+      n("A"),
+      n("B"),
+      n("C"),
+      n("D"),
+      watch,
+      e.evaluations.length,
+      notes,
+    ]).alignment = { vertical: "top", wrapText: true };
+  }
+
+  return new NextResponse(new Uint8Array(await wb.xlsx.writeBuffer()), {
+    headers: {
+      "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "Content-Disposition": `attachment; filename="talent-${ev.code}${onlyEval ? "-evaluation" : ""}.xlsx"`,
+      "Cache-Control": "no-store",
+    },
+  });
+}

@@ -10,16 +10,16 @@ const HINT: Record<string, string> = { DRAFT: "นักกีฬายังไ
 export function StatusBar({ ev }: { ev: { id: number; status: string } }) {
   return (
     <section aria-label="สถานะอีเวนต์" className="flex flex-wrap items-center gap-x-4 gap-y-2">
-      <span className="text-sm text-[#9aa2a7]">สถานะ</span>
-      <div className="flex flex-wrap overflow-hidden rounded-lg border border-[#2a2f33]">
+      <span className="text-sm text-tid-muted">สถานะ</span>
+      <div className="flex flex-wrap overflow-hidden rounded-lg border border-tid-line">
         {EVENT_FLOW.map((s, k) => (
-          <ResultForm key={s} action={setEventStatus} quiet className={k > 0 ? "border-l border-[#2a2f33]" : ""}>
+          <ResultForm key={s} action={setEventStatus} quiet className={k > 0 ? "border-l border-tid-line" : ""}>
             <input type="hidden" name="id" value={ev.id} />
             <input type="hidden" name="status" value={s} />
             <button
               title={HINT[s]}
               aria-pressed={ev.status === s}
-              className={`flex min-h-10 items-center gap-1.5 px-3.5 text-sm transition-colors ${ev.status === s ? "bg-[#f2c62e] font-semibold text-[#171717]" : "text-[#aab2b6] hover:bg-[#181b1d] hover:text-[#f5f5f1]"}`}
+              className={`flex min-h-10 items-center gap-1.5 px-3.5 text-sm transition-colors ${ev.status === s ? "bg-tid-gold font-semibold text-tid-on-gold" : "text-tid-text-3 hover:bg-tid-hover hover:text-tid-text"}`}
             >
               <span className={`${tf} text-xs opacity-60`}>{k + 1}</span>
               {EVENT_STATUS[s].label}
@@ -27,7 +27,7 @@ export function StatusBar({ ev }: { ev: { id: number; status: string } }) {
           </ResultForm>
         ))}
       </div>
-      <span className="text-sm text-[#8b9499]">{HINT[ev.status]}</span>
+      <span className="text-sm text-tid-dim">{HINT[ev.status]}</span>
     </section>
   );
 }

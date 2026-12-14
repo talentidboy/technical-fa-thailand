@@ -32,7 +32,7 @@ export function PlayerChrome({ name, code, children }: { name: string; code: str
       tools={
         <>
           <form action={playerLogout}>
-            <button className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-3 text-sm text-[#9aa2a7] transition-colors hover:bg-[#181b1d] hover:text-[#f5f5f1]">
+            <button className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-3 text-sm text-tid-muted transition-colors hover:bg-tid-hover hover:text-tid-text">
               <LogOut className="h-4 w-4" /> ออกจากระบบ
             </button>
           </form>
@@ -40,10 +40,10 @@ export function PlayerChrome({ name, code, children }: { name: string; code: str
       }
       foot={
         <>
-          <p className="truncate text-[#d9dfdd]">{name}</p>
+          <p className="truncate text-tid-text-2">{name}</p>
           {code && <p>Player ID {code}</p>}
           <p className="mt-2">
-            <Link href="/talent-id" className="hover:text-[#f2c62e]">
+            <Link href="/talent-id" className="hover:text-tid-gold-ink">
               หน้าแรก Talent ID
             </Link>
           </p>

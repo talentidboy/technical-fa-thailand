@@ -94,7 +94,7 @@ export function EventForm({ ev, gender }: { ev?: Ev; gender: "M" | "F" }) {
       </div>
       {!ev && (
         <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" name="openNow" className="h-4 w-4 accent-[#f2c62e]" /> เปิดรับสมัครทันที (ไม่ติ๊ก = เก็บเป็นฉบับร่าง)
+          <input type="checkbox" name="openNow" className="h-4 w-4 accent-tid-gold-ink" /> เปิดรับสมัครทันที (ไม่ติ๊ก = เก็บเป็นฉบับร่าง)
         </label>
       )}
       <button type="submit" className={T.btn}>

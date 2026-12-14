@@ -1,13 +1,11 @@
-import Link from "next/link";
-import { Plus } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { adminGender } from "@/lib/talent-id/data";
-import { setEventStatus } from "@/app/talent-id/manage/actions";
-import { ResultForm } from "@/components/ui/ResultForm";
-import { EVENT_STATUS, GENDERS, REG_MODES, kindLabel, sessionLabel, thDate } from "@/lib/talent-id/constants";
-import { Card, Empty, EventStatusPill, FilterTabs, PageHead, T } from "@/components/talent-id/TidUi";
+import { EVENT_STATUS, GENDERS } from "@/lib/talent-id/constants";
+import { eventCounts } from "@/lib/talent-id/event-hub";
+import { EventBox, NewEventBox } from "@/components/talent-id/EventBox";
+import { FilterTabs, PageHead } from "@/components/talent-id/TidUi";
 
-// จัดการอีเวนต์ (EVENT MANAGEMENT): ตารางอีเวนต์ของฐานข้อมูลที่เลือก · กรองตามสถานะ · เปิด/ปิดรับสมัครจากแถวได้ทันที
+// อีเวนต์: 1 อีเวนต์ = 1 กล่อง (กล่องแรกคือสร้างอีเวนต์ใหม่) · กรองตามสถานะ · อีเวนต์ที่ยังไม่จบอยู่ก่อน
 export default async function EventsPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
   const gender = await adminGender();
   const { status } = await searchParams;
@@ -15,97 +13,30 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
     prisma.talentEvent.findMany({
       where: { gender, ...(status && status in EVENT_STATUS ? { status } : {}) },
       orderBy: [{ eventDate: "desc" }, { id: "desc" }],
-      include: { _count: { select: { entries: true } }, entries: { where: { status: { in: ["SELECTED", "CONFIRMED"] } }, select: { id: true } } },
     }),
     prisma.talentEvent.groupBy({ by: ["status"], where: { gender }, _count: true }),
   ]);
-  const count = Object.fromEntries(counts.map((c) => [c.status, c._count]));
+  const byStatus = Object.fromEntries(counts.map((c) => [c.status, c._count]));
   const total = counts.reduce((a, c) => a + c._count, 0);
+  const sorted = [...events.filter((e) => e.status !== "DONE"), ...events.filter((e) => e.status === "DONE")];
+  const numbers = await eventCounts(sorted.map((e) => e.id));
 
   return (
     <>
-      <PageHead
-        title="อีเวนต์"
-        desc={`สร้างได้ทั้ง Talent ID, คัดเลือกพิเศษ และกิจกรรมเข้าแคมป์ · ฐานข้อมูล${GENDERS[gender]}`}
-        action={
-          <Link href="/talent-id/manage/events/new" className={T.btn}>
-            <Plus className="h-4 w-4" /> เพิ่มอีเวนต์
-          </Link>
-        }
-      />
+      <PageHead title="อีเวนต์" desc={`ฐานข้อมูล${GENDERS[gender]} · กดที่กล่องเพื่อจัดการอีเวนต์นั้น — ผู้สมัคร เรียกตัว จัดทีม ลงทะเบียน ประเมิน อยู่ในกล่องเดียวกัน`} />
       <FilterTabs
         items={[
           { href: "?", label: "ทั้งหมด", active: !status, count: total },
-          ...Object.entries(EVENT_STATUS).map(([k, v]) => ({ href: `?status=${k}`, label: v.label, active: status === k, count: count[k] ?? 0 })),
+          ...Object.entries(EVENT_STATUS).map(([k, v]) => ({ href: `?status=${k}`, label: v.label, active: status === k, count: byStatus[k] ?? 0 })),
         ]}
       />
-      <Card>
-        {events.length ? (
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse md:min-w-[820px]">
-              <thead>
-                <tr>
-                  <th className={T.th}>อีเวนต์</th>
-                  <th className={`${T.th} ${T.wide}`}>ประเภท</th>
-                  <th className={`${T.th} ${T.wide}`}>รุ่น</th>
-                  <th className={`${T.th} ${T.wide}`}>วันคัดเลือก</th>
-                  <th className={`${T.th} ${T.wide}`}>รอบ</th>
-                  <th className={`${T.th} ${T.wide} text-right`}>รายชื่อ</th>
-                  <th className={T.th}>สถานะ</th>
-                  <th className={`${T.th} ${T.wide}`}>การจัดการ</th>
-                </tr>
-              </thead>
-              <tbody>
-                {events.map((e) => {
-                  const next = e.status === "OPEN" ? ["CLOSED", "ปิดรับสมัคร"] : e.status === "DRAFT" || e.status === "CLOSED" ? ["OPEN", "เปิดรับสมัคร"] : null;
-                  return (
-                    <tr key={e.id} className={T.tr}>
-                      <td className={T.td}>
-                        <Link href={`/talent-id/manage/events/${e.id}`} className={`${T.link} text-sm`}>
-                          {e.name}
-                        </Link>
-                        <small className="hidden text-[#9aa2a7] md:block">
-                          {e.code} · {REG_MODES[e.regMode as keyof typeof REG_MODES]}
-                        </small>
-                        <span className={T.onPhone}>
-                          {e.ageGroup} · {thDate(e.eventDate)} · {e._count.entries} รายชื่อ
-                        </span>
-                      </td>
-                      <td className={`${T.td} ${T.wide}`}>{kindLabel(e.kind)}</td>
-                      <td className={`${T.td} ${T.wide}`}>{e.ageGroup}</td>
-                      <td className={`${T.td} ${T.wide}`}>{thDate(e.eventDate)}</td>
-                      <td className={`${T.td} ${T.wide}`}>{sessionLabel(e.session)}</td>
-                      <td className={`${T.td} ${T.wide} text-right`}>
-                        {e._count.entries}
-                        <small className="block text-[#9aa2a7]">มีสิทธิ์ {e.entries.length}</small>
-                      </td>
-                      <td className={T.td}>
-                        <EventStatusPill status={e.status} />
-                      </td>
-                      <td className={`${T.td} ${T.wide}`}>
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          {next && (
-                            <ResultForm action={setEventStatus} quiet>
-                              <input type="hidden" name="id" value={e.id} />
-                              <input type="hidden" name="status" value={next[0]} />
-                              <button className={`${T.btn2} min-h-8 px-3 text-xs`}>{next[1]}</button>
-                            </ResultForm>
-                          )}
-                          <Link href={`/talent-id/manage/events/${e.id}`} className={`${T.btnGhost} min-h-8 px-3 text-xs`}>
-                            จัดการ
-                          </Link>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <Empty>ไม่มีอีเวนต์</Empty>
-        )}
-      </Card>
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <NewEventBox />
+        {sorted.map((e) => (
+          <EventBox key={e.id} ev={e} c={numbers.get(e.id)!} />
+        ))}
+      </div>
+      {!sorted.length && status && <p className="mt-4 text-sm text-tid-muted">ไม่มีอีเวนต์ในสถานะนี้</p>}
     </>
   );
 }
