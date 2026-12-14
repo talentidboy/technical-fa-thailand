@@ -22,25 +22,25 @@ export default async function ScoutHome() {
           {events.map((e) => {
             const done = e.entries.filter((x) => x.evaluations.length).length;
             return (
-              <Link key={e.id} href={`/talent-id/scout/events/${e.id}`} className={`${T.card} group block p-[17px] transition-colors hover:border-[#6b5a1e]`}>
+              <Link key={e.id} href={`/talent-id/scout/events/${e.id}`} className={`${T.card} group block p-[17px] transition-colors hover:border-tid-gold-line`}>
                 <span className="flex items-start justify-between gap-3">
                   <span className="min-w-0">
-                    <b className="block truncate group-hover:text-[#f2c62e]">{e.name}</b>
-                    <span className="block text-xs text-[#9aa2a7]">
+                    <b className="block truncate group-hover:text-tid-gold-ink">{e.name}</b>
+                    <span className="block text-xs text-tid-muted">
                       {kindLabel(e.kind)} · {GENDERS[e.gender as "M" | "F"]} {e.ageGroup} · {thDate(e.eventDate)} · {sessionLabel(e.session)}
                     </span>
                   </span>
                   <EventStatusPill status={e.status} />
                 </span>
                 <span className="mt-3 flex items-end justify-between gap-3">
-                  <span className="text-xs text-[#9aa2a7]">ประเมินแล้ว</span>
+                  <span className="text-xs text-tid-muted">ประเมินแล้ว</span>
                   <span className={`${tf} text-[29px] font-bold leading-none`}>
-                    <span className="text-[#f2c62e]">{done}</span>
-                    <span className="text-base text-[#9aa2a7]"> / {e.entries.length}</span>
+                    <span className="text-tid-gold-ink">{done}</span>
+                    <span className="text-base text-tid-muted"> / {e.entries.length}</span>
                   </span>
                 </span>
-                <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-[#292e32]">
-                  <span className="block h-full rounded-full bg-[#f2c62e]" style={{ width: `${e.entries.length ? (done / e.entries.length) * 100 : 0}%` }} />
+                <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-tid-raised">
+                  <span className="block h-full rounded-full bg-tid-gold" style={{ width: `${e.entries.length ? (done / e.entries.length) * 100 : 0}%` }} />
                 </span>
               </Link>
             );

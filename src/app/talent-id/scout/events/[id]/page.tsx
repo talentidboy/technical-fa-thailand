@@ -40,7 +40,7 @@ export default async function ScoutEvent({ params }: { params: Promise<{ id: str
   });
   return (
     <>
-      <Link href="/talent-id/scout" className="mb-3 inline-flex min-h-10 items-center gap-1.5 text-sm text-[#9aa2a7] hover:text-[#f5f5f1]">
+      <Link href="/talent-id/scout" className="mb-3 inline-flex min-h-10 items-center gap-1.5 text-sm text-tid-muted hover:text-tid-text">
         <ArrowLeft className="h-4 w-4" /> อีเวนต์ของฉัน
       </Link>
       <PageHead

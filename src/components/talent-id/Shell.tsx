@@ -14,7 +14,7 @@ export type NavSection = { label: string; items: NavItem[] };
 // แท็บที่มี onClick = ปุ่ม (เช่น เปิด QR เด้งขึ้น) แทนลิงก์
 export type Tab = { href: string; label: string; icon: LucideIcon; active?: boolean; onClick?: () => void };
 
-// theme: dark = นักกีฬา/สเกาต์ · light = ฝั่งเจ้าหน้าที่ (พื้นขาว)
+// theme: light = พื้นขาว (ทุกฝั่งใช้อยู่) · dark = ดำ-ทอง (เก็บไว้เผื่อสลับกลับ)
 // tabs = แถบล่างบนโทรศัพท์ (เมนูที่ใช้บ่อย + ปุ่มเปิดเมนูทั้งหมด) — นิ้วโป้งกดถึงง่ายกว่าเมนูมุมบน
 export function Shell({
   sections,
@@ -22,7 +22,7 @@ export function Shell({
   tools,
   foot,
   tabs,
-  theme = "dark",
+  theme = "light",
   children,
 }: {
   sections: NavSection[];

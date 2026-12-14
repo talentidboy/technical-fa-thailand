@@ -16,11 +16,11 @@ export default async function ScoutLayout({ children }: { children: React.ReactN
       </ScoutChrome>
     );
   return (
-    <div className="tid-dark min-h-svh bg-[#0d0f10] px-4 text-[#f5f5f1]">
+    <div className="tid-light min-h-svh bg-tid-bg px-4 text-tid-text">
       <header className="mx-auto flex h-16 max-w-md items-center">
         <Link href="/talent-id" className="leading-none">
-          <span className={`${tf} block text-xl font-bold tracking-[0.08em] text-[#f2c62e]`}>TALENT ID</span>
-          <span className="mt-1 block text-[9px] tracking-[0.15em] text-[#9aa2a7]">SCOUT · PRIVATE DATA</span>
+          <span className={`${tf} block text-xl font-bold tracking-[0.08em] text-tid-gold-ink`}>TALENT ID</span>
+          <span className="mt-1 block text-[9px] tracking-[0.15em] text-tid-muted">SCOUT · PRIVATE DATA</span>
         </Link>
       </header>
       <main>{children}</main>

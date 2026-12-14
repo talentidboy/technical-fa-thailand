@@ -11,6 +11,7 @@ export function ScoutChrome({ name, email, children }: { name: string; email: st
   const onEvent = path.startsWith("/talent-id/scout/events/");
   return (
     <Shell
+      theme="light"
       sections={[{ label: "", items: [{ href: "/talent-id/scout", label: "อีเวนต์ที่ต้องประเมิน", icon: Star, active: true, badge: <span className="text-xs text-tid-red">ลับ</span> }] }]}
       title={onEvent ? "ประเมินนักกีฬา" : "อีเวนต์ที่ต้องประเมิน"}
       tools={
