@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowRight, Check, Download, ExternalLink, Printer } from "lucide-react";
-import QRCode from "qrcode";
+import { ArrowRight, Check, Download, ExternalLink, Printer, QrCode } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { SITE_URL } from "@/lib/seo";
 import { ResultForm } from "@/components/ui/ResultForm";
@@ -10,6 +9,8 @@ import { ENTRY_STATUS, ON_LIST, POSITION_ORDER, POSITIONS, be, resultVisible } f
 import { eventPath, hubCounts, hubEvent, nextStep, type EventCounts } from "@/lib/talent-id/event-hub";
 import { EVENT_TOOLS, SECRET_TOOLS } from "@/components/talent-id/event-tools";
 import { CopyButton } from "@/components/talent-id/ClientBits";
+import { QrButton } from "@/components/talent-id/QrDialog";
+import { qrSvg } from "@/lib/talent-id/data";
 import { Card, Figures, T, tf } from "@/components/talent-id/TidUi";
 
 // ภาพรวมในกล่องอีเวนต์: ขั้นต่อไป (กดทำได้เลย) · กล่องเครื่องมือพร้อมตัวเลข · ความพร้อม (เช็กลิสต์จากข้อมูลจริง)
@@ -35,7 +36,7 @@ export default async function EventOverview({ params, searchParams }: { params: 
   const [scouts, players, qr] = await Promise.all([
     prisma.talentEventScout.count({ where: { eventId: ev.id } }),
     prisma.talentEntry.findMany({ where: { eventId: ev.id, status: { in: ON_LIST } }, select: { player: { select: { position: true, birthYear: true, province: true } } } }),
-    QRCode.toString(link, { type: "svg", margin: 1, errorCorrectionLevel: "M", color: { dark: "#111111", light: "#ffffff" } }),
+    qrSvg(link),
   ]);
 
   // ตัวเลขบนกล่องเครื่องมือ: [ค่าหลัก, บรรทัดย่อย, มีงานรอ]
@@ -161,13 +162,13 @@ export default async function EventOverview({ params, searchParams }: { params: 
 
           {/* แชร์และเอกสาร */}
           <Card title="แชร์และเอกสาร">
-            <div className="flex gap-4">
-              <div className="w-24 flex-none rounded-lg bg-white p-1.5 ring-1 ring-tid-line [&>svg]:h-auto [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: qr }} />
-              <div className="min-w-0">
-                <p className="text-sm font-semibold">ลิงก์สมัคร / ดูรายละเอียด</p>
-                <p className="mt-1 break-all text-xs text-tid-muted">{link}</p>
-                <CopyButton text={link} label="คัดลอกลิงก์" className={`${T.btn2} mt-2 min-h-9 px-3 text-xs`} />
-              </div>
+            <p className="text-sm font-semibold">ลิงก์สมัคร / ดูรายละเอียด</p>
+            <p className="mt-1 break-all text-xs text-tid-muted">{link}</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <CopyButton text={link} label="คัดลอกลิงก์" className={`${T.btn2} min-h-9 px-3 text-xs`} />
+              <QrButton svg={qr} title={`QR สมัคร · ${ev.name}`} code={ev.code} note="ให้นักกีฬาสแกนด้วยกล้องมือถือเพื่อดูรายละเอียดและสมัคร" className={`${T.btn2} min-h-9 px-3 text-xs`}>
+                <QrCode className="h-4 w-4" /> แสดง QR
+              </QrButton>
             </div>
             <ul className="mt-4 border-t border-tid-line-soft pt-1">
               {DOCS.map(([k, label]) => (

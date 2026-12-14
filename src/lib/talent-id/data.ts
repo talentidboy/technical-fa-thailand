@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import QRCode from "qrcode";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/auth";
@@ -94,4 +95,14 @@ export function averageGrade(grades: (string | null)[]) {
   if (!vals.length) return null;
   const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
   return ["D", "C", "B", "A"][Math.max(0, Math.min(3, Math.round(avg) - 1))];
+}
+
+// QR ประจำตัวนักกีฬา (svg) — สีดำบนขาว ใช้กับหน้าต่าง QR เด้งขึ้นทุกจุด
+export function playerQrSvg(token: string) {
+  return qrSvg(token);
+}
+
+// QR ทั่วไป (svg ดำบนขาว ขอบแคบ)
+export function qrSvg(text: string) {
+  return QRCode.toString(text, { type: "svg", margin: 1, errorCorrectionLevel: "M", color: { dark: "#111111", light: "#ffffff" } });
 }

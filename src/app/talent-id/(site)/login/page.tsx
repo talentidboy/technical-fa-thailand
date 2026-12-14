@@ -16,7 +16,7 @@ export default async function PlayerLogin({ searchParams }: { searchParams: Prom
     <div className="mx-auto max-w-md px-4 py-12">
       <PageHead title="เข้าสู่ระบบนักกีฬา" desc="ดูสิทธิ์ คำเชิญ ทีม เบอร์ และ QR ประจำตัวของคุณ" />
       <form action={playerLogin} className={`${T.card} space-y-4 p-6`}>
-        {error && <p className="rounded-lg bg-[#422629] px-3 py-2 text-sm text-[#ffaaaa]">{ERR[error] ?? "เข้าสู่ระบบไม่สำเร็จ"}</p>}
+        {error && <p className="rounded-lg bg-tid-red-soft px-3 py-2 text-sm text-tid-red">{ERR[error] ?? "เข้าสู่ระบบไม่สำเร็จ"}</p>}
         <Field label="อีเมล">
           <input name="email" type="email" required autoComplete="email" className={T.input} />
         </Field>
@@ -25,9 +25,9 @@ export default async function PlayerLogin({ searchParams }: { searchParams: Prom
         </Field>
         <button className={`${T.btn} min-h-12 w-full text-base`}>เข้าสู่ระบบ</button>
       </form>
-      <p className="mt-5 text-center text-sm text-[#9aa2a7]">
+      <p className="mt-5 text-center text-sm text-tid-muted">
         ยังไม่มีบัญชี?{" "}
-        <Link href="/talent-id/register" className="font-semibold text-[#f2c62e] hover:underline">
+        <Link href="/talent-id/register" className="font-semibold text-tid-gold-ink hover:underline">
           สมัครบัญชีนักกีฬา
         </Link>
       </p>

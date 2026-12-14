@@ -158,6 +158,19 @@ module.exports = {
     await shot(pub, "register");
     await pl.goto(`${BASE}/talent-id/me`, { waitUntil: "networkidle" });
     await shot(pl, "me");
+    // QR ประจำตัว: กดปุ่มแล้วเด้งขึ้น (หน้าของฉัน · แท็บล่างบนโทรศัพท์)
+    await pl.getByRole("button", { name: "QR ประจำตัว" }).click();
+    check("กดปุ่ม QR ประจำตัว → QR เด้งขึ้น", await pl.locator("dialog[open] [data-qr] svg").isVisible());
+    await shot(pl, "me-qr");
+    await pl.keyboard.press("Escape");
+    await pl.setViewportSize({ width: 390, height: 844 });
+    await pl.goto(`${BASE}/talent-id/me/profile`, { waitUntil: "networkidle" });
+    await pl.getByRole("button", { name: "QR วันงาน" }).click();
+    check("แท็บ QR วันงาน (มือถือ) → QR เด้งขึ้น", await pl.locator("dialog[open] [data-qr] svg").isVisible());
+    await pl.screenshot({ path: require("path").join(ctx.artifactsDir, "talent-me-qr-mobile.png") });
+    await pl.keyboard.press("Escape");
+    await shot(pl, "profile-mobile");
+    await pl.setViewportSize({ width: 1366, height: 900 });
     await staff.goto(`${BASE}/talent-id/manage`, { waitUntil: "networkidle" });
     await shot(staff, "dashboard");
     await staff.goto(`${BASE}/talent-id/manage/applicants?event=${ev.id}`, { waitUntil: "networkidle" });

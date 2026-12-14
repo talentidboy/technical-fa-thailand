@@ -1,10 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { CalendarRange, House, IdCard, LogOut, QrCode, UserPen } from "lucide-react";
 import { playerLogout } from "@/app/talent-id/account-actions";
 import { Shell, pickActive } from "./Shell";
+import { QrDialog } from "./QrDialog";
+import { PLAYER_QR_NOTE } from "@/lib/talent-id/constants";
 
 // โครงหน้าของนักกีฬา: หน้าของนักกีฬา · โปรไฟล์และ Player ID · แก้ไขข้อมูล
 const NAV = [
@@ -13,11 +16,14 @@ const NAV = [
   { href: "/talent-id/me/edit", label: "แก้ไขข้อมูลส่วนตัว", icon: UserPen },
 ];
 
-export function PlayerChrome({ name, code, children }: { name: string; code: string | null; gender: string | null; children: React.ReactNode }) {
+// qr = svg ของ QR ประจำตัว (สร้างใน layout) → แท็บ "QR วันงาน" บนโทรศัพท์กดแล้วเด้งขึ้นทันที
+export function PlayerChrome({ name, code, qr, children }: { name: string; code: string | null; gender: string | null; qr: string | null; children: React.ReactNode }) {
   const path = usePathname();
+  const [qrOpen, setQrOpen] = useState(false);
   const active = pickActive(NAV, path);
   return (
     <Shell
+      theme="light"
       sections={[
         { label: "", items: NAV.map((n) => ({ href: n.href, label: n.label, icon: n.icon, active: n === active })) },
         { label: "Talent ID", items: [{ href: "/talent-id#events", label: "อีเวนต์ทั้งหมด", icon: CalendarRange }] },
@@ -25,7 +31,7 @@ export function PlayerChrome({ name, code, children }: { name: string; code: str
       title={active?.label ?? "หน้าของนักกีฬา"}
       tabs={[
         { href: "/talent-id/me", label: "หน้าของฉัน", icon: House, active: active?.href === "/talent-id/me" },
-        { href: "/talent-id/me/profile#qr", label: "QR วันงาน", icon: QrCode },
+        ...(qr ? [{ href: "#qr", label: "QR วันงาน", icon: QrCode, onClick: () => setQrOpen(true) }] : []),
         { href: "/talent-id/me/profile", label: "โปรไฟล์", icon: IdCard, active: active?.href === "/talent-id/me/profile" },
         { href: "/talent-id#events", label: "อีเวนต์", icon: CalendarRange },
       ]}
@@ -51,6 +57,7 @@ export function PlayerChrome({ name, code, children }: { name: string; code: str
       }
     >
       {children}
+      {qr && <QrDialog svg={qr} title="QR ประจำตัว" code={code ?? undefined} note={PLAYER_QR_NOTE} open={qrOpen} onClose={() => setQrOpen(false)} />}
     </Shell>
   );
 }

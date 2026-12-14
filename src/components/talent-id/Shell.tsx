@@ -11,7 +11,8 @@ import { thaiTrack } from "@/lib/thai-tracking";
 // ใช้ร่วมกันทั้งฝั่งเจ้าหน้าที่ (ADMIN WORKSPACE) · นักกีฬา (PLAYER PORTAL) · สเกาต์ (SCOUT WORKSPACE) · จอเล็กใช้ลิ้นชักเมนู
 export type NavItem = { href: string; label: string; icon: LucideIcon; badge?: React.ReactNode; active?: boolean };
 export type NavSection = { label: string; items: NavItem[] };
-export type Tab = { href: string; label: string; icon: LucideIcon; active?: boolean };
+// แท็บที่มี onClick = ปุ่ม (เช่น เปิด QR เด้งขึ้น) แทนลิงก์
+export type Tab = { href: string; label: string; icon: LucideIcon; active?: boolean; onClick?: () => void };
 
 // theme: dark = นักกีฬา/สเกาต์ · light = ฝั่งเจ้าหน้าที่ (พื้นขาว)
 // tabs = แถบล่างบนโทรศัพท์ (เมนูที่ใช้บ่อย + ปุ่มเปิดเมนูทั้งหมด) — นิ้วโป้งกดถึงง่ายกว่าเมนูมุมบน
@@ -92,17 +93,24 @@ export function Shell({
           className="fixed inset-x-0 bottom-0 z-40 grid border-t border-tid-line-soft bg-tid-bg pb-[env(safe-area-inset-bottom)] print:hidden lg:hidden"
           style={{ gridTemplateColumns: `repeat(${tabs.length + 1}, minmax(0, 1fr))` }}
         >
-          {tabs.map((t) => (
-            <Link
-              key={t.href}
-              href={t.href}
-              aria-current={t.active ? "page" : undefined}
-              className={`flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-xs ${t.active ? "font-semibold text-tid-text" : "text-tid-dim"}`}
-            >
-              <t.icon aria-hidden className={`h-5 w-5 ${t.active ? "text-tid-gold-ink" : ""}`} />
-              <span className="max-w-full truncate">{t.label}</span>
-            </Link>
-          ))}
+          {tabs.map((t) => {
+            const cls = `flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-xs ${t.active ? "font-semibold text-tid-text" : "text-tid-dim"}`;
+            const inner = (
+              <>
+                <t.icon aria-hidden className={`h-5 w-5 ${t.active ? "text-tid-gold-ink" : ""}`} />
+                <span className="max-w-full truncate">{t.label}</span>
+              </>
+            );
+            return t.onClick ? (
+              <button key={t.label} type="button" onClick={t.onClick} className={cls}>
+                {inner}
+              </button>
+            ) : (
+              <Link key={t.href} href={t.href} aria-current={t.active ? "page" : undefined} className={cls}>
+                {inner}
+              </Link>
+            );
+          })}
           <button type="button" onClick={() => setOpen(true)} className="flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-xs text-tid-dim">
             <Menu aria-hidden className="h-5 w-5" />
             เมนู

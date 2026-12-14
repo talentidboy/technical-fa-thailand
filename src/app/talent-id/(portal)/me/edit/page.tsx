@@ -14,7 +14,7 @@ export default async function EditMe() {
   if (!player) return <Empty>ไม่พบโปรไฟล์นักกีฬาของบัญชี {user.email} — ติดต่อสมาคมฯ</Empty>;
   return (
     <>
-      <Link href="/talent-id/me/profile" className="mb-3 inline-flex min-h-10 items-center gap-1.5 text-sm text-[#9aa2a7] hover:text-[#f5f5f1]">
+      <Link href="/talent-id/me/profile" className="mb-3 inline-flex min-h-10 items-center gap-1.5 text-sm text-tid-muted hover:text-tid-text">
         <ArrowLeft className="h-4 w-4" /> โปรไฟล์ของฉัน
       </Link>
       <PageHead title="แก้ไขข้อมูลส่วนตัว" desc="ข้อมูลที่เป็นปัจจุบันช่วยให้ลงทะเบียนวันงานเร็วขึ้น · เพศแก้ไม่ได้ (ติดต่อสมาคมฯ ถ้ากรอกผิด)" />

@@ -31,7 +31,7 @@ export default async function TalentHome() {
       <section className="grid items-center gap-8 pb-4 md:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">
         <div>
           <h1 className="text-[clamp(28px,3.6vw,42px)] font-bold leading-[1.15]">Talent ID คัดเลือกนักฟุตบอลเยาวชน</h1>
-          <p className="mt-3 max-w-xl leading-relaxed text-[#c2c7c8]">สมัครบัญชีครั้งเดียว ได้ Player ID ใช้สมัครทุกอีเวนต์ รับคำเชิญเข้าแคมป์ และดูทีม เบอร์เสื้อ ได้ในหน้าของฉัน</p>
+          <p className="mt-3 max-w-xl leading-relaxed text-tid-text-2">สมัครบัญชีครั้งเดียว ได้ Player ID ใช้สมัครทุกอีเวนต์ รับคำเชิญเข้าแคมป์ และดูทีม เบอร์เสื้อ ได้ในหน้าของฉัน</p>
           <div className="mt-6 flex flex-wrap gap-2">
             {loggedIn ? (
               <Link href="/talent-id/me" className={`${T.btn} min-h-11 px-5`}>
@@ -78,16 +78,16 @@ export default async function TalentHome() {
         <Card title="ประกาศรายชื่อผู้มีสิทธิ์">
           <ul>
             {announced.map((e) => (
-              <li key={e.id} className="border-b border-[#23282b] last:border-0">
+              <li key={e.id} className="border-b border-tid-line-soft last:border-0">
                 <Link href={`/talent-id/events/${e.code}#list`} className="group flex items-center gap-4 py-3">
-                  <span className={`${tf} w-14 flex-none text-lg font-bold text-[#f2c62e]`}>{e.ageGroup}</span>
+                  <span className={`${tf} w-14 flex-none text-lg font-bold text-tid-gold-ink`}>{e.ageGroup}</span>
                   <span className="min-w-0 flex-1">
-                    <b className="block truncate group-hover:text-[#f2c62e]">{e.name}</b>
-                    <span className="block text-sm text-[#9aa2a7]">
+                    <b className="block truncate group-hover:text-tid-gold-ink">{e.name}</b>
+                    <span className="block text-sm text-tid-muted">
                       {GENDERS[e.gender as "M" | "F"]} · {thDate(e.eventDate)} · {sessionLabel(e.session)}
                     </span>
                   </span>
-                  <ArrowRight className="h-4 w-4 flex-none text-[#9aa2a7]" />
+                  <ArrowRight className="h-4 w-4 flex-none text-tid-muted" />
                 </Link>
               </li>
             ))}
@@ -99,10 +99,10 @@ export default async function TalentHome() {
         <PageHead title="สมัครอย่างไร" />
         <ol className="grid gap-x-6 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
           {STEPS.map(([t, d], i) => (
-            <li key={t} className="border-t border-[#2a2f33] pt-4">
-              <span className={`${tf} text-lg font-bold text-[#f2c62e]`}>{i + 1}</span>
+            <li key={t} className="border-t border-tid-line pt-4">
+              <span className={`${tf} text-lg font-bold text-tid-gold-ink`}>{i + 1}</span>
               <p className="mt-1 font-semibold">{t}</p>
-              <p className="mt-0.5 text-sm text-[#9aa2a7]">{d}</p>
+              <p className="mt-0.5 text-sm text-tid-muted">{d}</p>
             </li>
           ))}
         </ol>

@@ -2,10 +2,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { BellRing, QrCode } from "lucide-react";
 import { prisma } from "@/lib/prisma";
-import { requirePlayer } from "@/lib/talent-id/data";
+import { playerQrSvg, requirePlayer } from "@/lib/talent-id/data";
+import { QrButton } from "@/components/talent-id/QrDialog";
 import { applyToEvent, respondEntry, withdrawApplication } from "@/app/talent-id/account-actions";
 import { ResultForm } from "@/components/ui/ResultForm";
-import { GENDERS, be, bibText, fullName, kindLabel, playerStatus, posLabel, resultVisible, sessionLabel, thDate } from "@/lib/talent-id/constants";
+import { GENDERS, PLAYER_QR_NOTE, be, bibText, fullName, kindLabel, playerStatus, posLabel, resultVisible, sessionLabel, thDate } from "@/lib/talent-id/constants";
 import { EventCard } from "@/components/talent-id/EventCard";
 import { Callout, Card, Empty, EntryStatusPill, PageHead, T, tf } from "@/components/talent-id/TidUi";
 
@@ -15,7 +16,7 @@ export const metadata = { title: "หน้าของนักกีฬา —
 export default async function PlayerHome() {
   const { user, player } = await requirePlayer();
   if (!player) return <Empty>ไม่พบโปรไฟล์นักกีฬาของบัญชี {user.email} — ติดต่อสมาคมฯ</Empty>;
-  const [entries, open] = await Promise.all([
+  const [entries, open, qr] = await Promise.all([
     prisma.talentEntry.findMany({ where: { playerId: player.id }, include: { event: true }, orderBy: { createdAt: "desc" } }),
     prisma.talentEvent.findMany({
       where: {
@@ -27,6 +28,7 @@ export default async function PlayerHome() {
       },
       orderBy: { eventDate: "asc" },
     }),
+    playerQrSvg(player.qrToken),
   ]);
   // แสดงตามกติกาการมองเห็น (ยังไม่ประกาศ = เห็นเป็นสมัครแล้ว · เรียกตัวในอีเวนต์ฉบับร่าง = ยังไม่แสดง)
   const mine = entries.flatMap((e) => {
@@ -51,24 +53,24 @@ export default async function PlayerHome() {
       <PageHead title={`สวัสดี, ${player.firstName}`} desc="สมัครอีเวนต์ ตอบรับคำเชิญ และดู QR ประจำตัวสำหรับวันงาน" />
 
       {/* บัตร Player ID */}
-      <section className="flex flex-wrap items-center gap-5 rounded-xl border border-[#2a2f33] bg-[#151819] p-5">
-        <div className="relative grid h-24 w-20 flex-none place-items-center overflow-hidden rounded-lg bg-[#202427] text-3xl font-bold text-[#8b9499]">
+      <section className="flex flex-wrap items-center gap-5 rounded-xl border border-tid-line bg-tid-card p-5">
+        <div className="relative grid h-24 w-20 flex-none place-items-center overflow-hidden rounded-lg bg-tid-raised text-3xl font-bold text-tid-dim">
           {player.photoUrl ? <Image src={player.photoUrl} alt="" fill sizes="80px" className="object-cover" /> : player.firstName.slice(0, 1)}
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-sm text-[#9aa2a7]">
-            Player ID <b className={`${tf} text-[#f2c62e]`}>{player.code}</b>
+          <p className="text-sm text-tid-muted">
+            Player ID <b className={`${tf} text-tid-gold-ink`}>{player.code}</b>
           </p>
           <h2 className="mt-1 text-2xl font-bold leading-tight">{fullName(player)}</h2>
-          <p className="mt-1 text-sm text-[#9aa2a7]">
+          <p className="mt-1 text-sm text-tid-muted">
             {GENDERS[player.gender as "M" | "F"]} · รุ่นปีเกิด {be(player.birthYear) ?? "—"} · {posLabel(player.position)}
             {player.club ? ` · ${player.club}` : ""}
           </p>
         </div>
         <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
-          <Link href="/talent-id/me/profile#qr" className={T.btn}>
+          <QrButton svg={qr} title="QR ประจำตัว" code={player.code} note={PLAYER_QR_NOTE} className={T.btn}>
             <QrCode className="h-4 w-4" /> QR ประจำตัว
-          </Link>
+          </QrButton>
           <Link href="/talent-id/me/profile" className={T.btn2}>
             ดูโปรไฟล์
           </Link>
@@ -77,7 +79,7 @@ export default async function PlayerHome() {
 
       {pending > 0 && (
         <Callout className="mt-6 flex items-center gap-3 font-semibold">
-          <BellRing className="h-5 w-5 flex-none text-[#f2c62e]" /> คุณได้รับสิทธิ์ {pending} รายการ — กดยืนยันหรือสละสิทธิ์ในคำเชิญด้านล่าง
+          <BellRing className="h-5 w-5 flex-none text-tid-gold-ink" /> คุณได้รับสิทธิ์ {pending} รายการ — กดยืนยันหรือสละสิทธิ์ในคำเชิญด้านล่าง
         </Callout>
       )}
 
@@ -87,12 +89,12 @@ export default async function PlayerHome() {
             {invites.map((e) => {
               const done = e.event.status === "DONE";
               return (
-                <li key={e.id} className="flex flex-wrap items-center justify-between gap-3 border-b border-[#23282b] py-3.5 last:border-0">
+                <li key={e.id} className="flex flex-wrap items-center justify-between gap-3 border-b border-tid-line-soft py-3.5 last:border-0">
                   <div className="min-w-0">
-                    <Link href={`/talent-id/events/${e.event.code}`} className="font-bold hover:text-[#f2c62e]">
+                    <Link href={`/talent-id/events/${e.event.code}`} className="font-bold hover:text-tid-gold-ink">
                       {e.event.name}
                     </Link>
-                    <p className="mt-0.5 text-sm text-[#9aa2a7]">
+                    <p className="mt-0.5 text-sm text-tid-muted">
                       {kindLabel(e.event.kind)} · {e.event.ageGroup} · {thDate(e.event.eventDate, { weekday: "short", day: "numeric", month: "short", year: "numeric" })} ·{" "}
                       {sessionLabel(e.event.session)}
                       {e.event.venue ? ` · ${e.event.venue}` : ""}
@@ -105,9 +107,9 @@ export default async function PlayerHome() {
                           ["เบอร์เสื้อ", String(e.shirtNo ?? "—")],
                           ["ตำแหน่ง", posLabel(e.dayPosition ?? player.position)],
                         ].map(([k, v], i) => (
-                          <span key={k} className="rounded-lg border border-[#2a2f33] px-3 py-1.5">
-                            <small className="block text-xs text-[#9aa2a7]">{k}</small>
-                            <b className={`${tf} ${i === 0 ? "text-[#f2c62e]" : ""}`}>{v}</b>
+                          <span key={k} className="rounded-lg border border-tid-line px-3 py-1.5">
+                            <small className="block text-xs text-tid-muted">{k}</small>
+                            <b className={`${tf} ${i === 0 ? "text-tid-gold-ink" : ""}`}>{v}</b>
                           </span>
                         ))}
                       </div>
@@ -121,8 +123,8 @@ export default async function PlayerHome() {
                   ) : (
                     <div className="flex flex-col items-end gap-1.5">
                       <EntryStatusPill status={e.status} />
-                      {!done && e.status === "CONFIRMED" && answer(e.id, "DECLINED", "เปลี่ยนเป็นสละสิทธิ์", "text-sm text-[#9aa2a7] underline-offset-4 hover:text-[#ffaaaa] hover:underline")}
-                      {!done && e.status === "DECLINED" && answer(e.id, "CONFIRMED", "กลับมายืนยันสิทธิ์", "text-sm text-[#f2c62e] underline-offset-4 hover:underline")}
+                      {!done && e.status === "CONFIRMED" && answer(e.id, "DECLINED", "เปลี่ยนเป็นสละสิทธิ์", "text-sm text-tid-muted underline-offset-4 hover:text-tid-red hover:underline")}
+                      {!done && e.status === "DECLINED" && answer(e.id, "CONFIRMED", "กลับมายืนยันสิทธิ์", "text-sm text-tid-gold-ink underline-offset-4 hover:underline")}
                     </div>
                   )}
                 </li>
@@ -159,12 +161,12 @@ export default async function PlayerHome() {
         {applications.length ? (
           <ul>
             {applications.map((e) => (
-              <li key={e.id} className="flex flex-wrap items-center justify-between gap-3 border-b border-[#23282b] py-3.5 last:border-0">
+              <li key={e.id} className="flex flex-wrap items-center justify-between gap-3 border-b border-tid-line-soft py-3.5 last:border-0">
                 <div className="min-w-0">
-                  <Link href={`/talent-id/events/${e.event.code}`} className="font-bold hover:text-[#f2c62e]">
+                  <Link href={`/talent-id/events/${e.event.code}`} className="font-bold hover:text-tid-gold-ink">
                     {e.event.name}
                   </Link>
-                  <p className="mt-0.5 text-sm text-[#9aa2a7]">
+                  <p className="mt-0.5 text-sm text-tid-muted">
                     {e.event.ageGroup} · {thDate(e.event.eventDate)} · {e.status === "APPLIED" ? "รอประกาศรายชื่อผู้มีสิทธิ์" : "ไม่ผ่านการคัดรายชื่อ"}
                   </p>
                 </div>
@@ -173,7 +175,7 @@ export default async function PlayerHome() {
                   {e.status === "APPLIED" && e.event.status !== "DONE" && (
                     <ResultForm action={withdrawApplication} quiet>
                       <input type="hidden" name="entryId" value={e.id} />
-                      <button className="text-sm text-[#9aa2a7] underline-offset-4 hover:text-[#ffaaaa] hover:underline">ยกเลิกการสมัคร</button>
+                      <button className="text-sm text-tid-muted underline-offset-4 hover:text-tid-red hover:underline">ยกเลิกการสมัคร</button>
                     </ResultForm>
                   )}
                 </div>

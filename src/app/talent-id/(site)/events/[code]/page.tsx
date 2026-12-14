@@ -40,32 +40,32 @@ export default async function EventPage({ params }: { params: Promise<{ code: st
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6">
-      <Link href="/talent-id" className="inline-flex min-h-10 items-center gap-1.5 text-sm text-[#9aa2a7] hover:text-[#f5f5f1]">
+      <Link href="/talent-id" className="inline-flex min-h-10 items-center gap-1.5 text-sm text-tid-muted hover:text-tid-text">
         <ArrowLeft className="h-4 w-4" /> อีเวนต์ทั้งหมด
       </Link>
 
       <section>
-        <div className="flex flex-wrap items-center gap-2 text-sm text-[#9aa2a7]">
-          <b className="text-[#f5f5f1]">
+        <div className="flex flex-wrap items-center gap-2 text-sm text-tid-muted">
+          <b className="text-tid-text">
             {GENDERS[ev.gender as "M" | "F"]} {ev.ageGroup}
           </b>
           · {kindLabel(ev.kind)}
           <EventStatusPill status={ev.status} />
         </div>
         <h1 className="mt-2 text-2xl font-bold leading-tight sm:text-3xl">{ev.name}</h1>
-        <dl className="mt-5 grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-[#2a2f33] bg-[#2a2f33] sm:grid-cols-2 lg:grid-cols-4">
+        <dl className="mt-5 grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-tid-line bg-tid-line sm:grid-cols-2 lg:grid-cols-4">
           {facts.map(([k, v]) => (
-            <div key={k} className="bg-[#151819] px-4 py-3">
-              <dt className="text-xs text-[#9aa2a7]">{k}</dt>
+            <div key={k} className="bg-tid-card px-4 py-3">
+              <dt className="text-xs text-tid-muted">{k}</dt>
               <dd className="mt-0.5 text-sm font-semibold">{v}</dd>
             </div>
           ))}
         </dl>
-        {ev.description && <p className="mt-5 max-w-3xl whitespace-pre-line leading-relaxed text-[#c2c7c8]">{ev.description}</p>}
+        {ev.description && <p className="mt-5 max-w-3xl whitespace-pre-line leading-relaxed text-tid-text-2">{ev.description}</p>}
       </section>
 
       {/* สมัคร / สถานะของฉัน */}
-      <section className="rounded-xl border border-[#4a3f1f] bg-[#17160f] p-5">
+      <section className="rounded-xl border border-tid-callout-line bg-tid-callout p-5">
         {mine ? (
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -75,7 +75,7 @@ export default async function EventPage({ params }: { params: Promise<{ code: st
                   ทีม <b>{mine.team}</b> · เบอร์ <b>{mine.shirtNo ?? "—"}</b> · เลข 3 หลัก <b>{bibText(mine.bib)}</b>
                 </p>
               ) : (
-                <p className="mt-1 text-sm text-[#9aa2a7]">{mine.status === "APPLIED" ? "สมัครแล้ว — รอประกาศรายชื่อผู้มีสิทธิ์" : "ทีมและเบอร์จะแสดงเมื่อเจ้าหน้าที่จัดทีม"}</p>
+                <p className="mt-1 text-sm text-tid-muted">{mine.status === "APPLIED" ? "สมัครแล้ว — รอประกาศรายชื่อผู้มีสิทธิ์" : "ทีมและเบอร์จะแสดงเมื่อเจ้าหน้าที่จัดทีม"}</p>
               )}
             </div>
             <div className="flex items-center gap-2">
@@ -96,7 +96,7 @@ export default async function EventPage({ params }: { params: Promise<{ code: st
                 <button className={`${T.btn} min-h-12 w-full px-6 sm:w-auto`}>สมัครเข้าร่วม</button>
               </ResultForm>
             ) : (
-              <p className="text-sm font-semibold text-[#ffaaaa]">โปรไฟล์ของคุณไม่ตรงกับเงื่อนไขของอีเวนต์นี้ (เพศ หรือ ปีเกิด)</p>
+              <p className="text-sm font-semibold text-tid-red">โปรไฟล์ของคุณไม่ตรงกับเงื่อนไขของอีเวนต์นี้ (เพศ หรือ ปีเกิด)</p>
             )
           ) : (
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -112,7 +112,7 @@ export default async function EventPage({ params }: { params: Promise<{ code: st
             </div>
           )
         ) : (
-          <p className="text-sm text-[#c2c7c8]">{ev.regMode === "INVITE" ? "อีเวนต์นี้เป็นการเรียกตัว — นักกีฬาที่ได้รับเชิญจะเห็นคำเชิญในหน้าของตัวเอง" : "ปิดรับสมัครแล้ว"}</p>
+          <p className="text-sm text-tid-text-2">{ev.regMode === "INVITE" ? "อีเวนต์นี้เป็นการเรียกตัว — นักกีฬาที่ได้รับเชิญจะเห็นคำเชิญในหน้าของตัวเอง" : "ปิดรับสมัครแล้ว"}</p>
         )}
       </section>
 
@@ -125,16 +125,16 @@ export default async function EventPage({ params }: { params: Promise<{ code: st
               const rows = listed.filter((e) => e.team === t);
               return (
                 <div key={t ?? "none"} className={`${T.card} overflow-hidden`}>
-                  <p className="flex items-center justify-between border-b border-[#2a2f33] px-4 py-3 font-bold">
-                    {t != null ? `ทีม ${t}` : "รายชื่อ"} <span className="text-xs font-medium text-[#9aa2a7]">{rows.length} คน</span>
+                  <p className="flex items-center justify-between border-b border-tid-line px-4 py-3 font-bold">
+                    {t != null ? `ทีม ${t}` : "รายชื่อ"} <span className="text-xs font-medium text-tid-muted">{rows.length} คน</span>
                   </p>
                   <table className="w-full">
                     <tbody>
                       {rows.map((e) => (
                         <tr key={e.id}>
-                          <td className={`${T.td} ${tf} w-14 text-center text-sm font-bold text-[#f2c62e]`}>{e.shirtNo ?? "–"}</td>
+                          <td className={`${T.td} ${tf} w-14 text-center text-sm font-bold text-tid-gold-ink`}>{e.shirtNo ?? "–"}</td>
                           <td className={`${T.td} text-sm`}>{fullName(e.player)}</td>
-                          <td className={`${T.td} text-right text-[#9aa2a7]`}>{e.player.code}</td>
+                          <td className={`${T.td} text-right text-tid-muted`}>{e.player.code}</td>
                         </tr>
                       ))}
                     </tbody>

@@ -117,3 +117,6 @@ export const bibText = (bib?: number | null) => (bib ? String(bib).padStart(3, "
 
 export const thDate = (d?: Date | string | null, opts: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", year: "numeric" }) =>
   d ? new Date(d).toLocaleDateString("th-TH", { timeZone: "Asia/Bangkok", ...opts }) : "ยังไม่กำหนด";
+
+// ข้อความใต้ QR ประจำตัวนักกีฬา (หน้าต่าง QR เด้งขึ้น)
+export const PLAYER_QR_NOTE = "ยื่นให้เจ้าหน้าที่สแกนที่จุดลงทะเบียน · เพิ่มความสว่างหน้าจอจะสแกนได้เร็วขึ้น";

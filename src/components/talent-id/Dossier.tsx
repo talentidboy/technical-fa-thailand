@@ -1,9 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
-import QRCode from "qrcode";
-import { Lock, Pencil } from "lucide-react";
-import { ATTRIBUTE_GROUPS, GENDERS, be, bibText, footLabel, fullName, posLabel, thDate } from "@/lib/talent-id/constants";
-import { averageGrade } from "@/lib/talent-id/data";
+import { Lock, Pencil, QrCode } from "lucide-react";
+import { ATTRIBUTE_GROUPS, GENDERS, PLAYER_QR_NOTE, be, bibText, footLabel, fullName, posLabel, thDate } from "@/lib/talent-id/constants";
+import { averageGrade, playerQrSvg } from "@/lib/talent-id/data";
+import { QrButton } from "./QrDialog";
 import { EntryStatusPill, InfoLine, Pill, T, tf } from "./TidUi";
 import { thaiTrack } from "@/lib/thai-tracking";
 
@@ -54,7 +54,7 @@ export async function Dossier({ p, entries, mode, editHref }: { p: Player; entri
   const grade = averageGrade(evals.map((e) => e.grade));
   const watch = evals.filter((e) => e.watch).length;
   const graded = evals.filter((e) => e.grade).length;
-  const qr = await QRCode.toString(p.qrToken, { type: "svg", margin: 1, errorCorrectionLevel: "M", color: { dark: "#111111", light: "#ffffff" } });
+  const qr = await playerQrSvg(p.qrToken);
   const number = entries.find((e) => e.shirtNo)?.shirtNo ?? SHIRT[p.position ?? ""] ?? 10;
   const age = ageOf(p.dob);
 
@@ -224,13 +224,10 @@ export async function Dossier({ p, entries, mode, editHref }: { p: Player; entri
         </section>
         <section id="qr" className={`${T.card} scroll-mt-24 p-5`}>
           <h3 className="text-base font-semibold">QR ประจำตัว</h3>
-          <p className="mb-3 mt-1 text-sm text-tid-muted">ใช้แสดงตัวตนที่จุดลงทะเบียน เจ้าหน้าที่จะตรวจสอบสิทธิ์กับอีเวนต์ก่อนเช็กอิน</p>
-          <div className="grid min-h-[220px] place-items-center rounded-xl bg-white p-[13px] text-center text-[#111] ring-1 ring-tid-line">
-            <div>
-              <div className="mx-auto w-[170px] [&>svg]:h-auto [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: qr }} />
-              <small className={`${tf} mt-1 block text-sm font-extrabold`}>{p.code}</small>
-            </div>
-          </div>
+          <p className="mb-4 mt-1 text-sm text-tid-muted">ใช้แสดงตัวตนที่จุดลงทะเบียน เจ้าหน้าที่จะตรวจสอบสิทธิ์กับอีเวนต์ก่อนเช็กอิน</p>
+          <QrButton svg={qr} title={staff ? `QR ของ ${fullName(p)}` : "QR ประจำตัว"} code={p.code} note={staff ? undefined : PLAYER_QR_NOTE} className={`${T.btn} w-full justify-center`}>
+            <QrCode className="h-4 w-4" /> แสดง QR
+          </QrButton>
         </section>
       </div>
     </div>
