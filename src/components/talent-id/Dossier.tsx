@@ -245,7 +245,7 @@ export async function Dossier({ p, entries, mode, editHref }: { p: Player; entri
 // ข้อมูลเดิมจากแหล่งที่นำเข้า (Airtable) — ทุกช่องตามต้นฉบับ แยกตามตาราง · เห็นเฉพาะเจ้าหน้าที่
 type SourceRecord = { table: string; id: string; fields: Record<string, unknown> };
 function SourceData({ extra }: { extra: unknown }) {
-  const x = (extra ?? {}) as { source?: string; importedAt?: string; records?: SourceRecord[]; notes?: string[] };
+  const x = (extra ?? {}) as { source?: string; importedAt?: string; records?: SourceRecord[]; notes?: string[]; mergedCodes?: string[]; mergedAt?: string };
   if (!x.records?.length) return null;
   const show = (v: unknown): React.ReactNode => {
     if (v === true) return "✓";
@@ -283,6 +283,12 @@ function SourceData({ extra }: { extra: unknown }) {
           </dl>
         </section>
       ))}
+      {x.mergedCodes?.length ? (
+        <p className="mt-4 text-xs text-tid-dim">
+          รวมข้อมูลซ้ำจาก {x.mergedCodes.join(", ")}
+          {x.mergedAt ? ` เมื่อ ${thDate(x.mergedAt)}` : ""} (Player ID เหล่านี้ถูกยกเลิก)
+        </p>
+      ) : null}
       {x.importedAt && <p className="mt-4 text-xs text-tid-dim">นำเข้าเมื่อ {thDate(x.importedAt, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}</p>}
     </details>
   );

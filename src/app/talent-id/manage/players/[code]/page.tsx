@@ -6,6 +6,7 @@ import { ResultForm } from "@/components/ui/ResultForm";
 import { resetPlayerPassword, savePlayer } from "@/app/talent-id/manage/actions";
 import { Dossier } from "@/components/talent-id/Dossier";
 import { PlayerFields } from "@/components/talent-id/PlayerForm";
+import { DeletePlayerButton } from "@/components/talent-id/PlayerMerge";
 import { T } from "@/components/talent-id/TidUi";
 import { formatNationalId } from "@/lib/talent-id/constants";
 
@@ -43,6 +44,9 @@ export default async function StaffDossier({ params, searchParams }: { params: P
           <PlayerFields p={p} staff />
           <button className={T.btn}>บันทึก</button>
         </ResultForm>
+        <div className="mt-6 border-t border-tid-line pt-4">
+          <DeletePlayerButton id={p.id} code={p.code} name={`${p.firstName} ${p.lastName}`} login={!!p.user} events={p.entries.length} />
+        </div>
       </details>
     </>
   );

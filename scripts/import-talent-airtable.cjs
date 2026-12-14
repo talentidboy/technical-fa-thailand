@@ -7,7 +7,9 @@
 // - อ่านทุกตารางที่ชื่อขึ้นต้นด้วย "Players" (ตารางปีใหม่ก่อน) · คนเดียวกันรวมเป็นคนเดียว: เลขบัตรเดียวกัน หรือ (ตารางปีเก่า) ชื่อ + ปีเกิดตรงกันคนเดียว
 // - ทุกช่องของต้นฉบับเก็บไว้ใน talent_players.extra → เจ้าหน้าที่เห็นในแฟ้มนักกีฬา (หัวข้อ "ข้อมูลเดิมจาก Airtable") · นักกีฬาไม่เห็น
 // - รูป: ใช้รูปย่อ JPEG ของ Airtable (ต้นฉบับหลายรูปเป็น HEIC เปิดบนเว็บไม่ได้) อัปโหลดเก็บที่ Supabase Storage (ลิงก์ของ Airtable หมดอายุใน 2 ชม.)
-// - รันซ้ำได้: คนที่นำเข้าแล้ว (จับจากรหัสระเบียน Airtable หรือเลขบัตร) จะถูกเติมช่องที่ยังว่าง + แทนที่ extra · ไม่สร้างซ้ำ · ไม่ทับรูป/บัญชีที่มีอยู่
+// - รันซ้ำได้: คนที่นำเข้าแล้ว (จับจากรหัสระเบียน Airtable หรือเลขบัตร) จะถูกเติมช่องที่ยังว่าง + อัปเดตข้อมูลเดิมใน extra · ไม่สร้างซ้ำ · ไม่ทับรูป/บัญชีที่มีอยู่
+//   คนที่เจ้าหน้าที่รวมไว้แล้วไม่ถูกแยกกลับ · คนที่เจ้าหน้าที่ลบไปแล้วจะถูกเพิ่มกลับมา (ลบในต้นฉบับด้วย ถ้าไม่ต้องการ)
+// - หลังนำเข้า: node scripts/dedupe-talent-players.cjs --gender F  รวมคนที่ซ้ำกันที่มั่นใจ ที่เหลือเจ้าหน้าที่ตรวจในหน้า "ตรวจข้อมูลซ้ำ"
 // - token ส่งผ่านตัวแปร AIRTABLE_TOKEN เท่านั้น ไม่ถูกบันทึกลงไฟล์ใด
 const path = require("path");
 const crypto = require("crypto");
@@ -275,8 +277,21 @@ function keepFields(f, nidStored) {
   const takenNid = new Map(migrated ? (await db.query("select national_id, id from talent_players where national_id is not null")).rows.map((r) => [r.national_id, r.id]) : []);
   const users = new Map((await db.query("select email, user_id from system_users where role = 'PLAYER'")).rows.map((r) => [r.email, r.user_id]));
   const linkedUsers = new Set((await db.query("select user_id from talent_players where user_id is not null")).rows.map((r) => r.user_id));
+  for (const p of persons) p.row = p.entries.map((e) => byRec.get(e.id)).find(Boolean) ?? (p.nid ? byNidDb.get(p.nid) : null) ?? null;
+  // หลายคนในต้นฉบับตรงกับแถวเดียวกันในระบบ (รวมคนซ้ำไว้แล้ว — สคริปต์ dedupe หรือเจ้าหน้าที่กดรวม) → รวมเป็นคนเดียวก่อนเขียน ไม่แยกกลับ
+  const sameRow = new Map();
+  for (const p of persons) if (p.row) sameRow.set(p.row.id, [...(sameRow.get(p.row.id) ?? []), p]);
+  for (const [first, ...rest] of sameRow.values())
+    for (const q of rest) {
+      for (const [k, v] of Object.entries(q.data)) if ((first.data[k] == null || first.data[k] === "") && v != null && v !== "") first.data[k] = v;
+      first.extra.records.push(...q.extra.records);
+      first.extra.notes = [...new Set([...(first.extra.notes ?? []), ...(q.extra.notes ?? [])])];
+      first.nid = first.nid ?? q.nid;
+      first.photo = first.photo ?? q.photo;
+      q.skip = true;
+    }
+  for (let i = persons.length - 1; i >= 0; i--) if (persons[i].skip) persons.splice(i, 1);
   for (const p of persons) {
-    p.row = p.entries.map((e) => byRec.get(e.id)).find(Boolean) ?? (p.nid ? byNidDb.get(p.nid) : null) ?? null;
     // เลขบัตรนี้เป็นของนักกีฬาคนอื่นในระบบอยู่แล้ว → ไม่ใส่ (กันชนกัน)
     if (p.nid && takenNid.has(p.nid) && takenNid.get(p.nid) !== p.row?.id) {
       p.notes.push("เลขบัตรนี้มีนักกีฬาคนอื่นในระบบใช้อยู่แล้ว — ตรวจสอบ");
@@ -335,7 +350,12 @@ function keepFields(f, nidStored) {
   try {
     for (const p of persons) {
       if (p.row) {
-        // คนเดิม: เติมเฉพาะช่องที่ยังว่าง (ไม่ทับที่เจ้าหน้าที่/นักกีฬาแก้แล้ว) + แทนที่ extra
+        // คนเดิม: เติมเฉพาะช่องที่ยังว่าง (ไม่ทับที่เจ้าหน้าที่/นักกีฬาแก้แล้ว) · extra: ระเบียนเดิมที่ไม่ได้มาจากรอบนี้ยังอยู่ (เช่น ของคนที่ถูกรวม)
+        // และค่าที่ระบบเขียนเอง (mergedCodes, distinct) ไม่หาย
+        const fresh = new Set(p.extra.records.map((r) => r.id));
+        const keepOld = (p.row.extra?.records ?? []).filter((r) => !fresh.has(r.id));
+        const year = (t) => Number(/\d{4}/.exec(t ?? "")?.[0] ?? 0);
+        p.extra = { ...(p.row.extra ?? {}), ...p.extra, records: [...p.extra.records, ...keepOld].sort((a, b) => year(b.table) - year(a.table)) };
         const sets = COLS.map((c, i) => `${c} = coalesce(${c}, $${i + 2})`).join(", ");
         await db.query(`update talent_players set ${sets}, national_id = coalesce(national_id, $${COLS.length + 2}), extra = $${COLS.length + 3}, updated_at = now() where id = $1`, [
           p.row.id,

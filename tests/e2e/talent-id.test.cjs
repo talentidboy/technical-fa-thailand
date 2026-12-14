@@ -74,7 +74,13 @@ module.exports = {
 
     // นักกีฬาเพิ่มเติม (เพิ่มโดยเจ้าหน้าที่) สำหรับแบ่งทีม
     for (const [i, pos] of ["GK", "DF", "DF", "FW", "MF"].entries()) {
-      const pid = (await one(`insert into talent_players (code, gender, first_name, last_name, birth_year, position, updated_at) values ($1,'M',$2,'ทดสอบ',2011,$3, now()) returning id`, [`TID-0010${i}`, `ผู้เล่น${i}`, pos])).id;
+      const pid = (
+        await one(`insert into talent_players (code, gender, first_name, last_name, birth_year, position, updated_at) values ($1,'M',$2,'ทดสอบ',2011,$3, now()) returning id`, [
+          `TID-0010${i}`,
+          `ผู้เล่น${i}`,
+          pos,
+        ])
+      ).id;
       await sql(`insert into talent_entries (event_id, player_id, status, source, selected_at, updated_at) values ($1,$2,'SELECTED','INVITED', now(), now())`, [ev.id, pid]);
     }
 
@@ -153,7 +159,10 @@ module.exports = {
     await pl.goto(`${BASE}/talent-id/me/profile`, { waitUntil: "networkidle" });
     const plText = await pl.locator("body").innerText();
     // หน้านักกีฬามีข้อความบอกว่า "ผลประเมิน...เห็นเฉพาะเจ้าหน้าที่" ได้ — สิ่งที่ห้ามคือเกรด/ค่าเฉลี่ยจากสเกาต์/ชื่อสเกาต์
-    check("แฟ้มนักกีฬา (นักกีฬา): ไม่มีผลประเมิน/ชื่อสเกาต์", !plText.includes("เกรดเฉลี่ย") && !plText.includes("ค่าเฉลี่ยจากสเกาต์ทุกคน") && !plText.includes("scout1@") && plText.includes("ข้อมูลภายใน") && plText.includes("TID-00001"));
+    check(
+      "แฟ้มนักกีฬา (นักกีฬา): ไม่มีผลประเมิน/ชื่อสเกาต์",
+      !plText.includes("เกรดเฉลี่ย") && !plText.includes("ค่าเฉลี่ยจากสเกาต์ทุกคน") && !plText.includes("scout1@") && plText.includes("ข้อมูลภายใน") && plText.includes("TID-00001"),
+    );
     await shot(pl, "dossier-player");
     const plManage = await pl.goto(`${BASE}/talent-id/manage`);
     check("นักกีฬาเข้าหน้าจัดการไม่ได้", !pl.url().includes("/talent-id/manage"), `${plManage.status()} ${pl.url()}`);
@@ -204,6 +213,66 @@ module.exports = {
     await shot(staff, "print-poster");
     const xlsx = await staff.request.get(`${BASE}/talent-id/manage/events/${ev.id}/export`);
     check("ดาวน์โหลดรายชื่อ Excel ได้", xlsx.ok() && (xlsx.headers()["content-type"] ?? "").includes("spreadsheetml"), String(xlsx.status()));
+    // ===== 9) ฐานข้อมูลนักกีฬาแบบตาราง (แบบ Airtable): แก้ในช่อง · รวมคนซ้ำ · ลบ =====
+    await sql(`insert into talent_players (code, gender, first_name, last_name, phone, birth_year, club, updated_at) values
+      ('TID-00091', 'M', 'สมชาย', 'ซ้ำกัน', '0812345678', 2012, 'สโมสร ก', now()),
+      ('TID-00092', 'M', 'สมชาย', 'ซ้ำกัน', '081-234-5678', null, null, now()),
+      ('TID-00093', 'M', 'ลบได้', 'ทดสอบ', null, 2013, null, now())`);
+    await staff.goto(`${BASE}/talent-id/manage/players`, { waitUntil: "networkidle" });
+    const grid = staff.getByRole("grid", { name: "ฐานข้อมูลนักกีฬา" });
+    check("ตารางฐานข้อมูลนักกีฬาแสดงทุกคน", (await grid.innerText()).includes("TID-00093"));
+    const cell = (code, col) => grid.locator('[role="row"]', { hasText: code }).locator(`[data-col="${col}"]`);
+    await cell("TID-00093", "nickname").click();
+    await staff.keyboard.type("Nong");
+    await staff.keyboard.press("Enter");
+    await staff.waitForTimeout(1500);
+    await cell("TID-00093", "dob").dblclick();
+    await staff.keyboard.type("06/06/2553");
+    await staff.keyboard.press("Enter");
+    await staff.waitForTimeout(1500);
+    await cell("TID-00093", "position").click();
+    await staff.keyboard.press("Enter");
+    await cell("TID-00093", "position").locator("select").selectOption("GK");
+    await staff.waitForTimeout(1500);
+    const edited = await one(`select nickname, to_char(dob, 'YYYY-MM-DD') dob, birth_year, position from talent_players where code = 'TID-00093'`);
+    check(
+      "แก้ในตาราง: พิมพ์ทับ · วันเกิด พ.ศ. → ปีเกิดตาม · เลือกตำแหน่ง",
+      edited?.nickname === "Nong" && edited?.dob === "2010-06-06" && edited?.birth_year === 2010 && edited?.position === "GK",
+      JSON.stringify(edited),
+    );
+    await cell("TID-00093", "firstName").click();
+    await staff.keyboard.press("Delete");
+    await staff.waitForTimeout(1200);
+    check("ช่องบังคับลบค่าไม่ได้ (ขึ้นข้อความเตือน)", (await staff.getByRole("status").innerText()).includes("ต้องไม่ว่าง"));
+    await shot(staff, "players-grid");
+    // เลือก 2 แถวที่ซ้ำ → หน้าต่างรวม (ดูก่อนรวม)
+    await grid.locator('[role="row"]', { hasText: "TID-00091" }).getByRole("checkbox").click();
+    await grid.locator('[role="row"]', { hasText: "TID-00092" }).getByRole("checkbox").click();
+    await staff.getByRole("button", { name: "รวมเป็นคนเดียว" }).click();
+    check("เลือก 2 แถว → หน้าต่างเทียบข้อมูลก่อนรวม", await staff.locator("dialog[open]").getByText("ผลหลังรวม").isVisible());
+    await shot(staff, "players-merge");
+    await staff.keyboard.press("Escape");
+    // หน้าตรวจข้อมูลซ้ำ: ชื่อเหมือนกัน + เบอร์ตรงกัน → รวม
+    await staff.goto(`${BASE}/talent-id/manage/players/duplicates`, { waitUntil: "networkidle" });
+    check("หน้าตรวจข้อมูลซ้ำเจอคู่ชื่อเหมือนกัน", (await staff.locator("main").innerText()).includes("TID-00092"));
+    await shot(staff, "duplicates");
+    await staff.getByRole("button", { name: "รวม 2 แถวเป็น TID-00091" }).click();
+    await staff.waitForTimeout(2500);
+    const merged = await one(
+      `select extra->'mergedCodes' codes, birth_year, club, (select count(*)::int from talent_players where code = 'TID-00092') gone from talent_players where code = 'TID-00091'`,
+    );
+    check("รวมคนซ้ำ: เหลือแถวเดียว ข้อมูลครบ จำรหัสเดิม", merged?.gone === 0 && JSON.stringify(merged.codes) === '["TID-00092"]' && merged.club === "สโมสร ก", JSON.stringify(merged));
+    // ลบจากตาราง
+    await staff.goto(`${BASE}/talent-id/manage/players`, { waitUntil: "networkidle" });
+    await grid.locator('[role="row"]', { hasText: "TID-00093" }).getByRole("checkbox").click();
+    await staff.getByRole("button", { name: "ลบ", exact: true }).click();
+    await staff.locator("dialog[open]").getByRole("button", { name: "ลบ 1 คน" }).click();
+    await staff.waitForTimeout(2500);
+    check("ลบนักกีฬาจากตาราง", !(await one(`select 1 x from talent_players where code = 'TID-00093'`)));
+    const mobGrid = await ctx.page(await ctx.login("STAFF"), { width: 390, height: 844 });
+    await mobGrid.goto(`${BASE}/talent-id/manage/players`, { waitUntil: "networkidle" });
+    await mobGrid.screenshot({ path: path.join(ctx.artifactsDir, "talent-players-grid-mobile.png") });
+
     const mobStaff = await ctx.page(await ctx.login("STAFF"), { width: 390, height: 844 });
     await mobStaff.goto(`${BASE}/talent-id/manage/events`, { waitUntil: "networkidle" });
     await shot(mobStaff, "events-mobile");
