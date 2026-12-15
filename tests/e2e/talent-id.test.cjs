@@ -376,6 +376,15 @@ module.exports = {
     check("บัญชีนักกีฬาเข้าหน้า IDP ของเจ้าหน้าที่ไม่ได้", !pl2.url().includes("/talent-id/manage/idp"), pl2.url());
     const xlsxPlayer = await pl2.request.get(`${BASE}/talent-id/manage/idp/export?season=${season}`, { maxRedirects: 0 });
     check("บัญชีนักกีฬาดาวน์โหลด Excel IDP ไม่ได้", xlsxPlayer.status() !== 200, String(xlsxPlayer.status()));
+    // แอดมินลบ IDP จากหน้ารวม (ติ๊กเลือก → ลบที่เลือก → ยืนยัน)
+    await coach.goto(`${BASE}/talent-id/manage/idp?season=${season}`, { waitUntil: "networkidle" });
+    await coach.locator('input[name="p"][value="TID-00001"]').check();
+    coach.once("dialog", (d) => d.accept());
+    await coach.getByRole("button", { name: "ลบที่เลือก" }).click();
+    await coach.getByRole("status").filter({ hasText: "ลบ IDP ปี" }).waitFor({ timeout: 30_000 });
+    const left = await one(`select count(*)::int n from talent_idps`);
+    const logged = await one(`select count(*)::int n from audit_logs where action = 'TALENT_IDP_DELETE'`);
+    check("แอดมินลบ IDP ที่เลือกจากหน้ารวมได้ (บันทึกประวัติ)", left.n === 0 && logged.n === 1, `${left.n} ${logged.n}`);
 
     const mobStaff = await ctx.page(await ctx.login("STAFF"), { width: 390, height: 844 });
     await mobStaff.goto(`${BASE}/talent-id/manage/events`, { waitUntil: "networkidle" });

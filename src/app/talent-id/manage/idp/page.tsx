@@ -7,6 +7,7 @@ import { GENDERS, fullName, posLabel, thDate } from "@/lib/talent-id/constants";
 import { IDP_STATUS, currentSeason, idpText } from "@/lib/talent-id/idp";
 import { filterQuery, idpSeasons, loadIdpRows, readIdpFilter } from "@/lib/talent-id/idp-data";
 import { SelectAll } from "@/components/talent-id/ClientBits";
+import { IdpBulkDelete } from "@/components/talent-id/IdpBulkDelete";
 import { Card, Empty, FilterTabs, PageHead, Pill, T, tf } from "@/components/talent-id/TidUi";
 
 export const metadata = { title: "IDP แผนพัฒนารายบุคคล — Talent ID" };
@@ -110,6 +111,7 @@ export default async function IdpList({ searchParams }: { searchParams: Promise<
               <button formAction="/talent-id/manage/idp/export" formTarget="_self" className={T.btn2}>
                 <FileSpreadsheet className="h-4 w-4" /> Excel ที่เลือก
               </button>
+              <IdpBulkDelete season={f.season} />
             </div>
             <div className="-mx-5 overflow-x-auto">
               <table className="w-full min-w-[720px] border-collapse">

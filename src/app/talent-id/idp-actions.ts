@@ -101,3 +101,21 @@ export async function deleteIdp(fd: FormData) {
   }
   redirect(`/talent-id/manage/idp?season=${row?.season ?? ""}`);
 }
+
+// ลบ IDP หลายคนจากหน้ารวม (ปีเดียวกัน · เลือกด้วย Player ID) — คนที่ยังไม่มี IDP ข้ามไป
+export async function deleteIdps(fd: FormData): Promise<FormResult> {
+  const user = await requireStaff();
+  const season = Number(text(fd, "season"));
+  const codes = [...new Set(fd.getAll("p").map(String).filter((c) => /^TID-\d+$/.test(c)))];
+  if (!Number.isInteger(season) || !codes.length) return { ok: false, error: "ยังไม่ได้เลือกนักกีฬา" };
+  const rows = await prisma.talentIdp.findMany({ where: { season, player: { code: { in: codes } } }, select: { id: true, player: { select: { code: true, firstName: true, lastName: true } } } });
+  if (!rows.length) return { ok: false, error: "คนที่เลือกยังไม่มี IDP ปีนี้ — ไม่มีอะไรให้ลบ" };
+  await prisma.talentIdp.deleteMany({ where: { id: { in: rows.map((r) => r.id) } } });
+  await audit(user.email, "TALENT_IDP_DELETE", {
+    summary: `ลบ IDP ${season} · ${rows.length} คน`,
+    details: { codes: rows.map((r) => `${r.player.code} ${r.player.firstName} ${r.player.lastName}`) },
+  });
+  revalidatePath("/talent-id/manage/idp", "layout");
+  revalidatePath("/talent-id/me", "layout");
+  return { ok: true, message: `ลบ IDP ปี ${season} แล้ว ${rows.length} คน` };
+}
