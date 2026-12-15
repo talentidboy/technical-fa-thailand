@@ -273,24 +273,17 @@ module.exports = {
     await mobGrid.goto(`${BASE}/talent-id/manage/players`, { waitUntil: "networkidle" });
     await mobGrid.screenshot({ path: path.join(ctx.artifactsDir, "talent-players-grid-mobile.png") });
 
-    // ===== IDP: นักกีฬากรอก 5 ขั้น (บันทึกทุกขั้น) → ส่งให้โค้ช → โค้ชประเมิน วางแผน ตรวจแล้ว → พิมพ์ / PDF / Excel =====
+    // ===== IDP: นักกีฬากรอก 4 ขั้น เฉพาะส่วน IDP (ไม่ถามข้อมูลส่วนตัวซ้ำ · บันทึกทุกขั้น) → ส่งให้โค้ช → โค้ชประเมิน วางแผน ตรวจแล้ว → พิมพ์ / PDF / Excel =====
     await pl2.goto(`${BASE}/talent-id/me`, { waitUntil: "networkidle" });
     check("เมนูเครื่องมือของนักกีฬามี IDP", (await pl2.locator("aside").innerText()).includes("IDP แผนพัฒนาตัวเอง"));
     await pl2.goto(`${BASE}/talent-id/me/idp`, { waitUntil: "networkidle" });
-    await pl2.selectOption('select[name="age_group"]', "U15");
-    await pl2.fill('input[name="club"]', "สโมสรทดสอบ IDP");
-    await pl2.selectOption('select[name="primary_role"]', "CM · กองกลาง");
-    await pl2.locator("label", { has: pl2.locator('input[name="secondary_roles"][value="CAM · กองกลางตัวรุก"]') }).click();
-    await pl2.fill('input[name="height_cm"]', "165");
-    await pl2.fill('input[name="father_height"]', "175");
-    await pl2.fill('input[name="mother_height"]', "161");
-    check("ส่วนสูงคาดการณ์จากพ่อแม่ (ชาย +6.5)", (await pl2.locator("main").innerText()).includes("~174.5 ซม."));
+    const personal = await pl2.locator('[name="club"], [name="height_cm"], [name="age_group"], [name="primary_role"], [name="father_height"], [name="education"]').count();
+    check("แบบฟอร์ม IDP ของนักกีฬาไม่ถามข้อมูลส่วนตัวซ้ำ (เริ่มที่รู้จักตัวเอง)", personal === 0 && (await pl2.locator('textarea[name="about_yourself"]').isVisible()), String(personal));
     await shot(pl2, "idp-player-step1");
     const nextStep = async (waitFor) => {
       await pl2.getByRole("button", { name: /^ถัดไป/ }).click();
       await pl2.locator(waitFor).waitFor({ state: "visible", timeout: 30_000 });
     };
-    await nextStep('textarea[name="about_yourself"]');
     await pl2.fill('textarea[name="about_yourself"]', "เป็นคนมุ่งมั่น ชอบดูฟุตบอล");
     await nextStep('textarea[name="goal_short"]');
     await pl2.fill('textarea[name="goal_short"]', "ติดตัวจริงในแคมป์");
@@ -310,11 +303,11 @@ module.exports = {
     await pl2.getByRole("button", { name: "ส่งให้โค้ช" }).click();
     await pl2.getByRole("status").filter({ hasText: "ส่งให้โค้ชแล้ว" }).waitFor({ timeout: 30_000 });
     const sent = await one(
-      `select i.status, i.season, i.data->>'primary_role' role, i.data->'secondary_roles' sec, i.data->>'ball_keep' keep, p.height_cm, p.club from talent_idps i join talent_players p on p.id = i.player_id where p.code = 'TID-00001'`,
+      `select i.status, i.season, i.data->>'about_yourself' about, i.data->>'goal_short' goal, i.data->>'improve1' imp, i.data->>'ball_keep' keep from talent_idps i join talent_players p on p.id = i.player_id where p.code = 'TID-00001'`,
     );
     check(
-      "นักกีฬาส่ง IDP: คำตอบทุกขั้นถูกบันทึก · ส่วนสูง/สโมสรเข้าโปรไฟล์",
-      sent?.status === "SUBMITTED" && sent.role === "CM · กองกลาง" && JSON.stringify(sent.sec) === '["CAM · กองกลางตัวรุก"]' && sent.keep === "มองหาเพื่อนก่อนรับบอล" && sent.height_cm === 165 && sent.club === "สโมสรทดสอบ IDP",
+      "นักกีฬาส่ง IDP: คำตอบทุกขั้นถูกบันทึก",
+      sent?.status === "SUBMITTED" && sent.about === "เป็นคนมุ่งมั่น ชอบดูฟุตบอล" && sent.goal === "ติดตัวจริงในแคมป์" && sent.imp === "ยิงไกล" && sent.keep === "มองหาเพื่อนก่อนรับบอล",
       JSON.stringify(sent),
     );
     const season = sent?.season;
@@ -331,7 +324,10 @@ module.exports = {
     await coach.fill('textarea[name="eval_ball_comments"]', "ตัดสินใจเร็ว");
     await coach.fill('textarea[name="coach_notes"]', "บันทึกลับของโค้ช");
     await shot(coach, "idp-coach");
-    await coach.getByRole("button", { name: "ร่างกายและการแข่งขัน" }).click();
+    await coach.getByRole("button", { name: "ข้อมูลในทีมและร่างกาย" }).click();
+    await coach.selectOption('select[name="primary_role"]', "CM · กองกลาง");
+    await coach.fill('input[name="father_height"]', "175");
+    await coach.fill('input[name="mother_height"]', "161");
     await coach.fill('input[name="phys_cmj"]', "35.5");
     await coach.getByRole("button", { name: "แผนพัฒนา", exact: true }).click();
     await coach.selectOption('select[name="idp1_area"]', "เมื่อมีบอล");
@@ -352,8 +348,8 @@ module.exports = {
     await coach.goto(`${BASE}/talent-id/manage/idp/print?season=${season}&p=TID-00001`, { waitUntil: "networkidle" });
     const doc = await coach.locator("main").innerText();
     check(
-      "เอกสารพิมพ์ฝั่งโค้ช: คำตอบ + ระดับ + แผน + ผลทดสอบ · ไม่มีบันทึกส่วนตัว",
-      doc.includes("ธนกฤต ทดสอบดี") && doc.includes("ส่งบอลทะลุแนว") && doc.includes("โดดเด่นสม่ำเสมอ") && doc.includes("35.5") && !doc.includes("บันทึกลับของโค้ช"),
+      "เอกสารพิมพ์ฝั่งโค้ช: คำตอบ + ส่วนสูงคาดการณ์ + ระดับ + แผน + ผลทดสอบ · ไม่มีบันทึกส่วนตัว",
+      doc.includes("ธนกฤต ทดสอบดี") && doc.includes("~174.5") && doc.includes("ส่งบอลทะลุแนว") && doc.includes("โดดเด่นสม่ำเสมอ") && doc.includes("35.5") && !doc.includes("บันทึกลับของโค้ช"),
     );
     check("ชื่อหน้า = ชื่อไฟล์ PDF", (await coach.title()).startsWith(`IDP ${season} TID-00001`), await coach.title());
     await shot(coach, "idp-print");

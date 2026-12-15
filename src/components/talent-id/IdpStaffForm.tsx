@@ -9,9 +9,9 @@ import { ABOUT_QUESTIONS, IDP_FIELDS, KSS_AREAS, KSS_COLS, PILLARS, RATINGS, FIE
 import { T, tf } from "./TidUi";
 
 // หน้าทำงานของโค้ช/เจ้าหน้าที่ต่อ IDP 1 คน: 4 แท็บในฟอร์มเดียว (ทุกช่องส่งไปพร้อมกันเมื่อกดบันทึก)
-// คำตอบของนักกีฬา (แก้แทนได้) · ประเมินของโค้ช · ร่างกายและการแข่งขัน · แผนพัฒนา
+// คำตอบของนักกีฬา (แก้แทนได้) · ประเมินของโค้ช · ข้อมูลในทีม ร่างกาย และการแข่งขัน · แผนพัฒนา
 
-const TABS = ["คำตอบของนักกีฬา", "ประเมินของโค้ช", "ร่างกายและการแข่งขัน", "แผนพัฒนา"] as const;
+const TABS = ["คำตอบของนักกีฬา", "ประเมินของโค้ช", "ข้อมูลในทีมและร่างกาย", "แผนพัฒนา"] as const;
 const RATING_ON: Record<string, string> = {
   โดดเด่นสม่ำเสมอ: "peer-checked:border-tid-green peer-checked:bg-tid-green-soft peer-checked:text-tid-green",
   อยู่ในเกณฑ์: "peer-checked:border-tid-gold-line peer-checked:bg-tid-gold-soft peer-checked:text-tid-gold-ink",
@@ -146,27 +146,6 @@ export function IdpStaffForm({ code, season, data, status }: { code: string; sea
       {/* 1 คำตอบของนักกีฬา */}
       <div hidden={tab !== 0} className="space-y-6">
         {card(
-          "ข้อมูลนักกีฬา",
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {group("ข้อมูลนักกีฬา")
-              .filter((f) => f.type !== "textarea" && f.type !== "multi")
-              .map((f) => (
-                <Field key={f.key} f={f} data={data} />
-              ))}
-            <div className="sm:col-span-2 lg:col-span-3">
-              <Field f={F("secondary_roles")} data={data} />
-            </div>
-            {group("ข้อมูลนักกีฬา")
-              .filter((f) => f.type === "textarea")
-              .map((f) => (
-                <div key={f.key} className="sm:col-span-2 lg:col-span-3">
-                  <Field f={f} data={data} rows={2} />
-                </div>
-              ))}
-          </div>,
-          "ชื่อ วันเกิด ส่วนสูง น้ำหนัก สโมสร และรูป ใช้จากแฟ้มนักกีฬา",
-        )}
-        {card(
           "รู้จักตัวเอง",
           <div className="grid gap-4 md:grid-cols-2">
             {ABOUT_QUESTIONS.map((a) => (
@@ -266,8 +245,29 @@ export function IdpStaffForm({ code, season, data, status }: { code: string; sea
         {card("บันทึกส่วนตัวของโค้ช", <Field f={F("coach_notes")} data={data} label="ไม่ออกในเอกสารพิมพ์ และนักกีฬาไม่เห็น" />)}
       </div>
 
-      {/* 3 ร่างกายและการแข่งขัน */}
+      {/* 3 ข้อมูลในทีม ร่างกาย และการแข่งขัน */}
       <div hidden={tab !== 2} className="space-y-6">
+        {card(
+          "ข้อมูลเสริมในทีม",
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {group("ข้อมูลนักกีฬา")
+              .filter((f) => f.type !== "textarea" && f.type !== "multi")
+              .map((f) => (
+                <Field key={f.key} f={f} data={data} />
+              ))}
+            <div className="sm:col-span-2 lg:col-span-3">
+              <Field f={F("secondary_roles")} data={data} />
+            </div>
+            {group("ข้อมูลนักกีฬา")
+              .filter((f) => f.type === "textarea")
+              .map((f) => (
+                <div key={f.key} className="sm:col-span-2 lg:col-span-3">
+                  <Field f={f} data={data} rows={2} />
+                </div>
+              ))}
+          </div>,
+          "เจ้าหน้าที่กรอกเมื่อมีข้อมูล (ไม่บังคับ) — นักกีฬาไม่ต้องกรอกเอง · ชื่อ วันเกิด ส่วนสูง น้ำหนัก สโมสร และรูป ใช้จากแฟ้มนักกีฬา",
+        )}
         {["ทดสอบร่างกาย", "สรุปการแข่งขัน", "สถิติ HUDL"].map((g) =>
           card(
             g,

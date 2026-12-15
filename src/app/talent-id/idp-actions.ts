@@ -25,28 +25,7 @@ function formValues(fd: FormData) {
   return out;
 }
 
-// ช่องโปรไฟล์ที่แก้ในขั้นแรกของ IDP ได้ (ส่วนสูง น้ำหนัก สโมสร) — บันทึกลงโปรไฟล์นักกีฬาโดยตรง
-function profileValues(fd: FormData) {
-  const data: Prisma.TalentPlayerUpdateInput = {};
-  const num = (k: string, min: number, max: number, label: string) => {
-    if (!fd.has(k)) return undefined;
-    const v = text(fd, k);
-    if (!v) return null;
-    const n = Number(v);
-    if (!Number.isFinite(n) || n < min || n > max) throw new Error(`${label}ต้องอยู่ระหว่าง ${min}–${max}`);
-    return Math.round(n);
-  };
-  const h = num("height_cm", 80, 230, "ส่วนสูง");
-  const w = num("weight_kg", 15, 200, "น้ำหนัก");
-  if (h !== undefined) data.heightCm = h;
-  if (w !== undefined) data.weightKg = w;
-  if (fd.has("club")) data.club = text(fd, "club").slice(0, 200) || null;
-  return data;
-}
-
 const REQUIRED_TO_SUBMIT = [
-  ["age_group", "รุ่น"],
-  ["primary_role", "ตำแหน่งหลัก"],
   ["goal_short", "เป้าหมายระยะสั้น"],
   ["strength1", "จุดแข็งอย่างน้อย 1 ข้อ"],
   ["improve1", "จุดที่ต้องพัฒนาอย่างน้อย 1 ข้อ"],
@@ -61,22 +40,17 @@ export async function savePlayerIdp(fd: FormData): Promise<FormResult> {
     const existing = await prisma.talentIdp.findUnique({ where: { playerId_season: { playerId: player.id, season } } });
     if (existing?.status === "REVIEWED") return { ok: false, error: "โค้ชตรวจแผนนี้แล้ว แก้ไขเองไม่ได้ — ติดต่อเจ้าหน้าที่ถ้าต้องการแก้" };
     const data: IdpData = { ...((existing?.data ?? {}) as IdpData), ...cleanIdp(formValues(fd), (f) => f.who === "player") };
-    const profile = profileValues(fd);
     if (submit) {
       const missing: string[] = REQUIRED_TO_SUBMIT.filter(([k]) => !idpText(data, k).trim()).map(([, l]) => l);
-      if (!(profile.club ?? player.club)) missing.unshift("สโมสร / ทีมที่สังกัด");
       if (missing.length) return { ok: false, error: `ยังส่งไม่ได้ — กรอก ${missing.join(" · ")}` };
     }
     const status = submit ? "SUBMITTED" : (existing?.status ?? "DRAFT");
     const json = data as Prisma.InputJsonValue;
-    await prisma.$transaction([
-      prisma.talentIdp.upsert({
-        where: { playerId_season: { playerId: player.id, season } },
-        create: { playerId: player.id, season, status, data: json, submittedAt: submit ? new Date() : null },
-        update: { status, data: json, ...(submit ? { submittedAt: new Date() } : {}) },
-      }),
-      ...(Object.keys(profile).length ? [prisma.talentPlayer.update({ where: { id: player.id }, data: profile })] : []),
-    ]);
+    await prisma.talentIdp.upsert({
+      where: { playerId_season: { playerId: player.id, season } },
+      create: { playerId: player.id, season, status, data: json, submittedAt: submit ? new Date() : null },
+      update: { status, data: json, ...(submit ? { submittedAt: new Date() } : {}) },
+    });
   } catch (e) {
     return fail(e);
   }

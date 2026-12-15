@@ -75,21 +75,21 @@ const P = (key: string, label: string, type: IdpType, group: string, extra: Part
 const C = (key: string, label: string, type: IdpType, group: string, extra: Partial<IdpField> = {}): IdpField => ({ key, label, type, group, who: "coach", ...extra });
 
 export const IDP_FIELDS: IdpField[] = [
-  // ข้อมูลนักกีฬา (เพิ่มจากโปรไฟล์)
-  P("age_group", "รุ่น", "select", "ข้อมูลนักกีฬา", { options: AGE_GROUPS }),
-  P("primary_role", "ตำแหน่งหลัก", "select", "ข้อมูลนักกีฬา", { options: IDP_ROLES }),
-  P("secondary_roles", "ตำแหน่งรอง", "multi", "ข้อมูลนักกีฬา", { options: IDP_ROLES }),
-  P("squad_number", "หมายเลขเสื้อ", "number", "ข้อมูลนักกีฬา"),
-  P("international_caps", "จำนวนนัดทีมชาติ", "number", "ข้อมูลนักกีฬา"),
-  P("last_club", "สโมสรก่อนหน้า", "text", "ข้อมูลนักกีฬา"),
-  P("mentor", "โค้ช / ผู้ดูแล", "text", "ข้อมูลนักกีฬา"),
-  P("education", "การศึกษา (ชั้น / โรงเรียน)", "text", "ข้อมูลนักกีฬา"),
-  P("joined_year", "ปีที่เข้าทีมชาติ / แคมป์ครั้งแรก", "text", "ข้อมูลนักกีฬา"),
-  P("parents_siblings", "พ่อแม่ / พี่น้อง", "text", "ข้อมูลนักกีฬา"),
-  P("father_height", "ส่วนสูงพ่อ (ซม.)", "number", "ข้อมูลนักกีฬา"),
-  P("mother_height", "ส่วนสูงแม่ (ซม.)", "number", "ข้อมูลนักกีฬา"),
-  P("football_achievements", "ผลงานและรางวัล", "textarea", "ข้อมูลนักกีฬา"),
-  P("injury_history", "ประวัติการบาดเจ็บ", "textarea", "ข้อมูลนักกีฬา"),
+  // ข้อมูลเสริมในทีม — เจ้าหน้าที่กรอก (ไม่บังคับ) · นักกีฬาไม่ต้องกรอกข้อมูลส่วนตัวซ้ำ (ชื่อ วันเกิด ส่วนสูง สโมสร ใช้จากโปรไฟล์)
+  C("age_group", "รุ่น", "select", "ข้อมูลนักกีฬา", { options: AGE_GROUPS }),
+  C("primary_role", "ตำแหน่งหลัก", "select", "ข้อมูลนักกีฬา", { options: IDP_ROLES }),
+  C("secondary_roles", "ตำแหน่งรอง", "multi", "ข้อมูลนักกีฬา", { options: IDP_ROLES }),
+  C("squad_number", "หมายเลขเสื้อ", "number", "ข้อมูลนักกีฬา"),
+  C("international_caps", "จำนวนนัดทีมชาติ", "number", "ข้อมูลนักกีฬา"),
+  C("last_club", "สโมสรก่อนหน้า", "text", "ข้อมูลนักกีฬา"),
+  C("mentor", "โค้ช / ผู้ดูแล", "text", "ข้อมูลนักกีฬา"),
+  C("education", "การศึกษา (ชั้น / โรงเรียน)", "text", "ข้อมูลนักกีฬา"),
+  C("joined_year", "ปีที่เข้าทีมชาติ / แคมป์ครั้งแรก", "text", "ข้อมูลนักกีฬา"),
+  C("parents_siblings", "พ่อแม่ / พี่น้อง", "text", "ข้อมูลนักกีฬา"),
+  C("father_height", "ส่วนสูงพ่อ (ซม.)", "number", "ข้อมูลนักกีฬา"),
+  C("mother_height", "ส่วนสูงแม่ (ซม.)", "number", "ข้อมูลนักกีฬา"),
+  C("football_achievements", "ผลงานและรางวัล", "textarea", "ข้อมูลนักกีฬา"),
+  C("injury_history", "ประวัติการบาดเจ็บ", "textarea", "ข้อมูลนักกีฬา"),
   // รู้จักตัวเอง · เป้าหมาย
   ...ABOUT_QUESTIONS.map((a) => P(a.key, a.short, "textarea", "รู้จักตัวเอง")),
   P("goal_short", "เป้าหมายระยะสั้น (3–6 เดือน)", "textarea", "เป้าหมาย"),
@@ -209,8 +209,8 @@ export function projectedHeight(d: IdpData | null | undefined, gender: string) {
   return Math.round(((f + m) / 2 + (gender === "F" ? -6.5 : 6.5)) * 10) / 10;
 }
 
-// ความคืบหน้าของนักกีฬา: นับช่องหลักที่ตอบแล้ว (ไม่นับข้อมูลเสริมที่ไม่บังคับ)
-const CORE_KEYS = ["age_group", "primary_role", ...ABOUT_QUESTIONS.map((a) => a.key), "goal_short", "goal_long", "strength1", "improve1", ...PILLARS.map((p) => `dev_${p.key}`), ...KSS_AREAS.map((a) => `${a.key}_keep`)];
+// ความคืบหน้าของนักกีฬา: นับช่องหลักของ IDP ที่ตอบแล้ว
+const CORE_KEYS = [...ABOUT_QUESTIONS.map((a) => a.key), "goal_short", "goal_long", "strength1", "improve1", ...PILLARS.map((p) => `dev_${p.key}`), ...KSS_AREAS.map((a) => `${a.key}_keep`)];
 export function playerProgress(d: IdpData | null | undefined) {
   const done = CORE_KEYS.filter((k) => idpText(d, k).trim()).length;
   return { done, total: CORE_KEYS.length };

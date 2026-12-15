@@ -3,7 +3,7 @@ import Link from "next/link";
 import { FileSpreadsheet, Printer } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { adminGender } from "@/lib/talent-id/data";
-import { GENDERS, fullName, thDate } from "@/lib/talent-id/constants";
+import { GENDERS, fullName, posLabel, thDate } from "@/lib/talent-id/constants";
 import { IDP_STATUS, currentSeason, idpText } from "@/lib/talent-id/idp";
 import { filterQuery, idpSeasons, loadIdpRows, readIdpFilter } from "@/lib/talent-id/idp-data";
 import { SelectAll } from "@/components/talent-id/ClientBits";
@@ -147,7 +147,7 @@ export default async function IdpList({ searchParams }: { searchParams: Promise<
                             </span>
                           </Link>
                         </td>
-                        <td className={`${T.td} text-tid-text-2`}>{[idpText(idp?.data, "age_group"), idpText(idp?.data, "primary_role")].filter(Boolean).join(" · ") || "—"}</td>
+                        <td className={`${T.td} text-tid-text-2`}>{[idpText(idp?.data, "age_group"), idpText(idp?.data, "primary_role") || (p.position ? posLabel(p.position) : "")].filter(Boolean).join(" · ") || "—"}</td>
                         <td className={T.td}>
                           <div className="flex items-center gap-2">
                             <span className="h-1.5 w-20 overflow-hidden rounded-full bg-tid-raised">

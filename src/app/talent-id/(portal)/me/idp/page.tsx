@@ -10,7 +10,7 @@ import { currentSeason, isIdpStatus, playerProgress, type IdpData } from "@/lib/
 
 export const metadata = { title: "IDP แผนพัฒนาตัวเอง — Talent ID" };
 
-// เครื่องมือ IDP ของนักกีฬา: กรอก 5 ขั้น (บันทึกร่างได้ทุกขั้น) → ส่งให้โค้ช → โค้ชตรวจและวางแผนพัฒนา แล้วนักกีฬาเห็นแผนในหน้านี้
+// เครื่องมือ IDP ของนักกีฬา: กรอก 4 ขั้น (เฉพาะส่วน IDP ไม่ถามข้อมูลส่วนตัวซ้ำ) (บันทึกร่างได้ทุกขั้น) → ส่งให้โค้ช → โค้ชตรวจและวางแผนพัฒนา แล้วนักกีฬาเห็นแผนในหน้านี้
 export default async function MyIdp() {
   const { user, player } = await requirePlayer();
   if (!player) return <Empty>ไม่พบโปรไฟล์นักกีฬาของบัญชี {user.email} — ติดต่อสมาคมฯ</Empty>;
@@ -26,7 +26,7 @@ export default async function MyIdp() {
     <>
       <PageHead
         title="IDP แผนพัฒนาตัวเอง"
-        desc={`ปี ${season} · เล่าเรื่องตัวเอง ตั้งเป้าหมาย และประเมินตนเอง แล้วส่งให้โค้ช — โค้ชจะวางแผนพัฒนาให้คุณ`}
+        desc={`ปี ${season} · เล่าเรื่องตัวเอง ตั้งเป้าหมาย และประเมินตนเอง แล้วส่งให้โค้ช — โค้ชจะวางแผนพัฒนาให้คุณ · ข้อมูลส่วนตัวใช้จากโปรไฟล์ ไม่ต้องกรอกซ้ำ`}
         action={
           idp ? (
             <Link href="/talent-id/me/idp/print" className={T.btn2}>
@@ -64,7 +64,7 @@ export default async function MyIdp() {
               บันทึกร่างไว้แล้ว · กรอกช่องหลักแล้ว {progress.done} จาก {progress.total} ช่อง · ยังไม่ได้ส่งให้โค้ช
             </p>
           ) : null}
-          <IdpPlayerForm data={data} profile={player} submitted={status === "SUBMITTED"} />
+          <IdpPlayerForm data={data} submitted={status === "SUBMITTED"} />
         </>
       )}
 
