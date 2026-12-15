@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { BellRing, QrCode } from "lucide-react";
+import { ArrowRight, BellRing, NotebookPen, QrCode } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { playerQrSvg, requirePlayer } from "@/lib/talent-id/data";
 import { QrButton } from "@/components/talent-id/QrDialog";
@@ -8,6 +8,7 @@ import { applyToEvent, respondEntry, withdrawApplication } from "@/app/talent-id
 import { ResultForm } from "@/components/ui/ResultForm";
 import { GENDERS, PLAYER_QR_NOTE, be, bibText, fullName, kindLabel, playerStatus, posLabel, resultVisible, sessionLabel, thDate } from "@/lib/talent-id/constants";
 import { EventCard } from "@/components/talent-id/EventCard";
+import { IDP_STATUS, currentSeason, isIdpStatus } from "@/lib/talent-id/idp";
 import { Callout, Card, Empty, EntryStatusPill, PageHead, T, tf } from "@/components/talent-id/TidUi";
 
 export const metadata = { title: "หน้าของนักกีฬา — Talent ID" };
@@ -17,7 +18,8 @@ export default async function PlayerHome({ searchParams }: { searchParams: Promi
   const { user, player } = await requirePlayer();
   const welcome = (await searchParams).welcome === "1";
   if (!player) return <Empty>ไม่พบโปรไฟล์นักกีฬาของบัญชี {user.email} — ติดต่อสมาคมฯ</Empty>;
-  const [entries, open, qr] = await Promise.all([
+  const season = currentSeason();
+  const [entries, open, qr, idp] = await Promise.all([
     prisma.talentEntry.findMany({ where: { playerId: player.id }, include: { event: true }, orderBy: { createdAt: "desc" } }),
     prisma.talentEvent.findMany({
       where: {
@@ -30,6 +32,7 @@ export default async function PlayerHome({ searchParams }: { searchParams: Promi
       orderBy: { eventDate: "asc" },
     }),
     playerQrSvg(player.qrToken),
+    prisma.talentIdp.findUnique({ where: { playerId_season: { playerId: player.id, season } }, select: { status: true } }),
   ]);
   // แสดงตามกติกาการมองเห็น (ยังไม่ประกาศ = เห็นเป็นสมัครแล้ว · เรียกตัวในอีเวนต์ฉบับร่าง = ยังไม่แสดง)
   const mine = entries.flatMap((e) => {
@@ -89,6 +92,16 @@ export default async function PlayerHome({ searchParams }: { searchParams: Promi
           <BellRing className="h-5 w-5 flex-none text-tid-gold-ink" /> คุณได้รับสิทธิ์ {pending} รายการ — กดยืนยันหรือสละสิทธิ์ในคำเชิญด้านล่าง
         </Callout>
       )}
+
+      {/* เครื่องมือ: IDP แผนพัฒนาตัวเอง */}
+      <Link href="/talent-id/me/idp" className="mt-6 flex items-center gap-4 rounded-xl border border-tid-line bg-tid-card p-5 transition-colors hover:bg-tid-hover">
+        <NotebookPen className="h-6 w-6 flex-none text-tid-gold-ink" />
+        <span className="min-w-0 flex-1">
+          <b className="block">IDP แผนพัฒนาตัวเอง ปี {season}</b>
+          <span className="text-sm text-tid-muted">{idp && isIdpStatus(idp.status) ? IDP_STATUS[idp.status].label : "ยังไม่เริ่ม — เล่าเรื่องตัวเอง ตั้งเป้าหมาย ประเมินตนเอง แล้วส่งให้โค้ช"}</span>
+        </span>
+        <ArrowRight className="h-5 w-5 flex-none text-tid-muted" />
+      </Link>
 
       <Card title="คำเชิญที่ได้รับ" className="mt-6">
         {invites.length ? (

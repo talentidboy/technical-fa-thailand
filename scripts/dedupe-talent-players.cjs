@@ -153,6 +153,7 @@ function mergeExtra(keep, drops, result) {
         if (!result.user_id && d.user_id) result.user_id = d.user_id;
         // อีเวนต์: ย้ายมาที่คนหลัก (ถ้าคนหลักอยู่ในอีเวนต์เดียวกันแล้ว รายการของคนที่ถูกรวมจะหายไปพร้อมแถว)
         await db.query("update talent_entries set player_id = $1 where player_id = $2 and event_id not in (select event_id from talent_entries where player_id = $1)", [keep.id, d.id]);
+        await db.query("update talent_idps set player_id = $1 where player_id = $2 and season not in (select season from talent_idps where player_id = $1)", [keep.id, d.id]);
       }
       const extra = mergeExtra(keep, drops, result);
       // ปลดค่าที่ต้องไม่ซ้ำ (เลขบัตร บัญชี) ออกจากคนที่ถูกรวมก่อน แล้วลบแถว

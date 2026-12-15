@@ -3,18 +3,19 @@
 import Link from "next/link";
 import { useState } from "react";
 import { usePathname } from "next/navigation";
-import { CalendarRange, House, IdCard, LogOut, QrCode, UserPen } from "lucide-react";
+import { CalendarRange, House, IdCard, LogOut, NotebookPen, QrCode, UserPen } from "lucide-react";
 import { playerLogout } from "@/app/talent-id/account-actions";
 import { Shell, pickActive } from "./Shell";
 import { QrDialog } from "./QrDialog";
 import { PLAYER_QR_NOTE } from "@/lib/talent-id/constants";
 
-// โครงหน้าของนักกีฬา: หน้าของนักกีฬา · โปรไฟล์และ Player ID · แก้ไขข้อมูล
+// โครงหน้าของนักกีฬา: หน้าของนักกีฬา · อีเวนต์ · โปรไฟล์และ Player ID · แก้ไขข้อมูล · กลุ่มเครื่องมือ (IDP แผนพัฒนาตัวเอง)
 const NAV = [
-  { href: "/talent-id/me", label: "หน้าของนักกีฬา", icon: House, exact: true },
-  { href: "/talent-id/me/events", label: "อีเวนต์", icon: CalendarRange },
-  { href: "/talent-id/me/profile", label: "โปรไฟล์และ Player ID", icon: IdCard },
-  { href: "/talent-id/me/edit", label: "แก้ไขข้อมูลส่วนตัว", icon: UserPen },
+  { href: "/talent-id/me", label: "หน้าของนักกีฬา", icon: House, exact: true, group: "" },
+  { href: "/talent-id/me/events", label: "อีเวนต์", icon: CalendarRange, group: "" },
+  { href: "/talent-id/me/profile", label: "โปรไฟล์และ Player ID", icon: IdCard, group: "" },
+  { href: "/talent-id/me/edit", label: "แก้ไขข้อมูลส่วนตัว", icon: UserPen, group: "" },
+  { href: "/talent-id/me/idp", label: "IDP แผนพัฒนาตัวเอง", icon: NotebookPen, group: "เครื่องมือ" },
 ];
 
 // qr = svg ของ QR ประจำตัว (สร้างใน layout) → แท็บ "QR วันงาน" บนโทรศัพท์กดแล้วเด้งขึ้นทันที
@@ -25,7 +26,7 @@ export function PlayerChrome({ name, code, qr, children }: { name: string; code:
   return (
     <Shell
       theme="light"
-      sections={[{ label: "", items: NAV.map((n) => ({ href: n.href, label: n.label, icon: n.icon, active: n === active })) }]}
+      sections={["", "เครื่องมือ"].map((g) => ({ label: g, items: NAV.filter((n) => n.group === g).map((n) => ({ href: n.href, label: n.label, icon: n.icon, active: n === active })) }))}
       title={active?.label ?? "หน้าของนักกีฬา"}
       tabs={[
         { href: "/talent-id/me", label: "หน้าของฉัน", icon: House, active: active?.href === "/talent-id/me" },

@@ -1048,6 +1048,7 @@ model TalentPlayer {
   updatedAt     DateTime    @updatedAt @map("updated_at")
 
   entries TalentEntry[]
+  idps    TalentIdp[]
 
   @@index([gender])
   @@map("talent_players")
@@ -1151,6 +1152,26 @@ model TalentEventScout {
 
   @@id([eventId, scoutId])
   @@map("talent_event_scouts")
+}
+
+// IDP แผนพัฒนารายบุคคล — นักกีฬา 1 คน 1 แผนต่อปี · นักกีฬากรอกส่วนของตัวเองที่ /talent-id/me/idp · โค้ช/เจ้าหน้าที่กรอกการประเมินและแผนที่ /talent-id/manage/idp
+// data = ทุกช่อง (รายการช่องและสิทธิ์ผู้กรอกอยู่ใน src/lib/talent-id/idp.ts) · status: DRAFT ร่าง → SUBMITTED นักกีฬาส่งแล้ว → REVIEWED โค้ชตรวจแล้ว (นักกีฬาแก้ไม่ได้)
+model TalentIdp {
+  id          Int          @id @default(autoincrement())
+  playerId    Int          @map("player_id")
+  player      TalentPlayer @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  season      Int // ปี ค.ศ.
+  status      String       @default("DRAFT")
+  data        Json         @default("{}")
+  submittedAt DateTime?    @map("submitted_at")
+  reviewedAt  DateTime?    @map("reviewed_at")
+  reviewedBy  String?      @map("reviewed_by") // อีเมลเจ้าหน้าที่ที่ตรวจ
+  createdAt   DateTime     @default(now()) @map("created_at")
+  updatedAt   DateTime     @updatedAt @map("updated_at")
+
+  @@unique([playerId, season])
+  @@index([season, status])
+  @@map("talent_idps")
 }
 
 // ผลและโปรแกรมทีมชาติจาก API-Football (หน้า /chang-suek/match-center) — เขียนโดย /api/cron/sync-matches วันละครั้งเท่านั้น

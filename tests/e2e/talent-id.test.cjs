@@ -273,6 +273,114 @@ module.exports = {
     await mobGrid.goto(`${BASE}/talent-id/manage/players`, { waitUntil: "networkidle" });
     await mobGrid.screenshot({ path: path.join(ctx.artifactsDir, "talent-players-grid-mobile.png") });
 
+    // ===== IDP: นักกีฬากรอก 5 ขั้น (บันทึกทุกขั้น) → ส่งให้โค้ช → โค้ชประเมิน วางแผน ตรวจแล้ว → พิมพ์ / PDF / Excel =====
+    await pl2.goto(`${BASE}/talent-id/me`, { waitUntil: "networkidle" });
+    check("เมนูเครื่องมือของนักกีฬามี IDP", (await pl2.locator("aside").innerText()).includes("IDP แผนพัฒนาตัวเอง"));
+    await pl2.goto(`${BASE}/talent-id/me/idp`, { waitUntil: "networkidle" });
+    await pl2.selectOption('select[name="age_group"]', "U15");
+    await pl2.fill('input[name="club"]', "สโมสรทดสอบ IDP");
+    await pl2.selectOption('select[name="primary_role"]', "CM · กองกลาง");
+    await pl2.locator("label", { has: pl2.locator('input[name="secondary_roles"][value="CAM · กองกลางตัวรุก"]') }).click();
+    await pl2.fill('input[name="height_cm"]', "165");
+    await pl2.fill('input[name="father_height"]', "175");
+    await pl2.fill('input[name="mother_height"]', "161");
+    check("ส่วนสูงคาดการณ์จากพ่อแม่ (ชาย +6.5)", (await pl2.locator("main").innerText()).includes("~174.5 ซม."));
+    await shot(pl2, "idp-player-step1");
+    const nextStep = async (waitFor) => {
+      await pl2.getByRole("button", { name: /^ถัดไป/ }).click();
+      await pl2.locator(waitFor).waitFor({ state: "visible", timeout: 30_000 });
+    };
+    await nextStep('textarea[name="about_yourself"]');
+    await pl2.fill('textarea[name="about_yourself"]', "เป็นคนมุ่งมั่น ชอบดูฟุตบอล");
+    await nextStep('textarea[name="goal_short"]');
+    await pl2.fill('textarea[name="goal_short"]', "ติดตัวจริงในแคมป์");
+    await nextStep('input[name="strength1"]');
+    await pl2.fill('input[name="strength1"]', "ส่งบอลแม่น");
+    await pl2.fill('textarea[name="ball_keep"]', "มองหาเพื่อนก่อนรับบอล");
+    await shot(pl2, "idp-player-step4");
+    await nextStep("text=ตรวจคำตอบก่อนส่งให้โค้ช");
+    await pl2.getByRole("button", { name: "ส่งให้โค้ช" }).click();
+    const notYet = pl2.getByRole("alert").filter({ hasText: "ยังส่งไม่ได้" });
+    await notYet.waitFor({ timeout: 30_000 });
+    check("ส่งไม่ได้ถ้ายังไม่กรอกจุดที่ต้องพัฒนา", (await notYet.innerText()).includes("จุดที่ต้องพัฒนา"));
+    await pl2.getByRole("button", { name: "ย้อนกลับ" }).click();
+    await pl2.locator('input[name="improve1"]').waitFor({ state: "visible" });
+    await pl2.fill('input[name="improve1"]', "ยิงไกล");
+    await nextStep("text=ตรวจคำตอบก่อนส่งให้โค้ช");
+    await pl2.getByRole("button", { name: "ส่งให้โค้ช" }).click();
+    await pl2.getByRole("status").filter({ hasText: "ส่งให้โค้ชแล้ว" }).waitFor({ timeout: 30_000 });
+    const sent = await one(
+      `select i.status, i.season, i.data->>'primary_role' role, i.data->'secondary_roles' sec, i.data->>'ball_keep' keep, p.height_cm, p.club from talent_idps i join talent_players p on p.id = i.player_id where p.code = 'TID-00001'`,
+    );
+    check(
+      "นักกีฬาส่ง IDP: คำตอบทุกขั้นถูกบันทึก · ส่วนสูง/สโมสรเข้าโปรไฟล์",
+      sent?.status === "SUBMITTED" && sent.role === "CM · กองกลาง" && JSON.stringify(sent.sec) === '["CAM · กองกลางตัวรุก"]' && sent.keep === "มองหาเพื่อนก่อนรับบอล" && sent.height_cm === 165 && sent.club === "สโมสรทดสอบ IDP",
+      JSON.stringify(sent),
+    );
+    const season = sent?.season;
+    const coach = await ctx.page(await ctx.login("STAFF"));
+    await coach.goto(`${BASE}/talent-id/manage/idp`, { waitUntil: "networkidle" });
+    const list = await coach.locator("main").innerText();
+    check("หน้ารวม IDP ของเจ้าหน้าที่: เห็นนักกีฬาที่ส่งแล้ว", list.includes("TID-00001") && list.includes("รอโค้ชตรวจ"));
+    await coach.goto(`${BASE}/talent-id/manage/idp?event=${ev.id}`, { waitUntil: "networkidle" });
+    check("เลือกอีเวนต์ → เห็นคนที่ยังไม่เริ่มด้วย", (await coach.locator("main").innerText()).includes("ยังไม่เริ่ม"));
+    await shot(coach, "idp-list");
+    await coach.goto(`${BASE}/talent-id/manage/idp/TID-00001`, { waitUntil: "networkidle" });
+    await coach.getByRole("button", { name: "ประเมินของโค้ช" }).click();
+    await coach.locator("label", { has: coach.locator('input[name="eval_ball_rating"][value="โดดเด่นสม่ำเสมอ"]') }).click();
+    await coach.fill('textarea[name="eval_ball_comments"]', "ตัดสินใจเร็ว");
+    await coach.fill('textarea[name="coach_notes"]', "บันทึกลับของโค้ช");
+    await shot(coach, "idp-coach");
+    await coach.getByRole("button", { name: "ร่างกายและการแข่งขัน" }).click();
+    await coach.fill('input[name="phys_cmj"]', "35.5");
+    await coach.getByRole("button", { name: "แผนพัฒนา", exact: true }).click();
+    await coach.selectOption('select[name="idp1_area"]', "เมื่อมีบอล");
+    await coach.fill('input[name="idp1_focus"]', "ส่งบอลทะลุแนว");
+    await coach.fill('textarea[name="idp1_action"]', "ฝึกส่งบอลยาว 50 ครั้งต่อวัน");
+    await coach.fill('input[name="idp1_kpi"]', "สำเร็จ 70%");
+    await coach.getByRole("button", { name: "บันทึกและตรวจแล้ว" }).click();
+    await coach.getByRole("status").filter({ hasText: "ตรวจแล้ว" }).waitFor({ timeout: 30_000 });
+    const reviewed = await one(
+      `select status, reviewed_by, data->>'eval_ball_rating' r, data->>'phys_cmj' cmj, data->>'idp1_focus' focus, data->>'coach_notes' notes, data->>'about_yourself' about from talent_idps where season = $1`,
+      [season],
+    );
+    check(
+      "โค้ชบันทึกและตรวจแล้ว: ระดับ ผลทดสอบ แผน บันทึกส่วนตัว (คำตอบนักกีฬายังอยู่)",
+      reviewed?.status === "REVIEWED" && reviewed.reviewed_by && reviewed.r === "โดดเด่นสม่ำเสมอ" && reviewed.cmj === "35.5" && reviewed.focus === "ส่งบอลทะลุแนว" && reviewed.notes === "บันทึกลับของโค้ช" && reviewed.about === "เป็นคนมุ่งมั่น ชอบดูฟุตบอล",
+      JSON.stringify(reviewed),
+    );
+    await coach.goto(`${BASE}/talent-id/manage/idp/print?season=${season}&p=TID-00001`, { waitUntil: "networkidle" });
+    const doc = await coach.locator("main").innerText();
+    check(
+      "เอกสารพิมพ์ฝั่งโค้ช: คำตอบ + ระดับ + แผน + ผลทดสอบ · ไม่มีบันทึกส่วนตัว",
+      doc.includes("ธนกฤต ทดสอบดี") && doc.includes("ส่งบอลทะลุแนว") && doc.includes("โดดเด่นสม่ำเสมอ") && doc.includes("35.5") && !doc.includes("บันทึกลับของโค้ช"),
+    );
+    check("ชื่อหน้า = ชื่อไฟล์ PDF", (await coach.title()).startsWith(`IDP ${season} TID-00001`), await coach.title());
+    await shot(coach, "idp-print");
+    const idpXlsx = await coach.request.get(`${BASE}/talent-id/manage/idp/export?season=${season}&p=TID-00001`);
+    const ExcelJS = require("exceljs");
+    const wb = new ExcelJS.Workbook();
+    await wb.xlsx.load(await idpXlsx.body());
+    const ws = wb.worksheets[0];
+    const heads = ws.getRow(1).values;
+    const rowVals = ws.getRow(2).values;
+    check(
+      "Excel: 1 แถวต่อคน ทุกช่อง",
+      idpXlsx.status() === 200 && ws.rowCount === 2 && rowVals[heads.indexOf("ตำแหน่งหลัก")] === "CM · กองกลาง" && rowVals[heads.indexOf("CMJ (ซม.)")] === 35.5,
+      `${idpXlsx.status()} ${ws.rowCount}`,
+    );
+    await pl2.goto(`${BASE}/talent-id/me/idp`, { waitUntil: "networkidle" });
+    const mine = await pl2.locator("main").innerText();
+    check(
+      "นักกีฬาเห็นแผนจากโค้ชหลังตรวจ · ไม่เห็นระดับ/บันทึกของโค้ช · แก้ไม่ได้",
+      mine.includes("โค้ชตรวจแล้ว") && mine.includes("ส่งบอลทะลุแนว") && !mine.includes("โดดเด่นสม่ำเสมอ") && !mine.includes("บันทึกลับของโค้ช") && (await pl2.locator('textarea[name="about_yourself"]').count()) === 0,
+    );
+    await shot(pl2, "idp-player-reviewed");
+    await pl2.goto(`${BASE}/talent-id/manage/idp`, { waitUntil: "networkidle" });
+    check("บัญชีนักกีฬาเข้าหน้า IDP ของเจ้าหน้าที่ไม่ได้", !pl2.url().includes("/talent-id/manage/idp"), pl2.url());
+    const xlsxPlayer = await pl2.request.get(`${BASE}/talent-id/manage/idp/export?season=${season}`, { maxRedirects: 0 });
+    check("บัญชีนักกีฬาดาวน์โหลด Excel IDP ไม่ได้", xlsxPlayer.status() !== 200, String(xlsxPlayer.status()));
+
     const mobStaff = await ctx.page(await ctx.login("STAFF"), { width: 390, height: 844 });
     await mobStaff.goto(`${BASE}/talent-id/manage/events`, { waitUntil: "networkidle" });
     await shot(mobStaff, "events-mobile");

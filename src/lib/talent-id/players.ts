@@ -222,8 +222,29 @@ export async function mergePlayers(keepId: number, dropIds: number[]) {
   data.extra = mergeExtra(keep, drops, { dob, nationalId }) as Prisma.InputJsonValue;
 
   const taken = new Set((await prisma.talentEntry.findMany({ where: { playerId: keepId }, select: { eventId: true } })).map((e) => e.eventId));
+  // IDP: ปีที่คนหลักยังไม่มี → ย้ายมาทั้งแผน · ปีที่มีแล้ว → เติมช่องที่ว่างจากแผนของคนที่ถูกรวม
+  const idps = await prisma.talentIdp.findMany({ where: { playerId: { in: [keepId, ...ids] } }, orderBy: { updatedAt: "desc" } });
+  const bySeason = new Map(idps.filter((i) => i.playerId === keepId).map((i) => [i.season, { id: i.id, data: { ...(i.data as Record<string, unknown>) }, changed: false }]));
+  const idpOps = [];
+  for (const i of idps.filter((x) => x.playerId !== keepId)) {
+    const own = bySeason.get(i.season);
+    if (!own) {
+      bySeason.set(i.season, { id: i.id, data: { ...(i.data as Record<string, unknown>) }, changed: false });
+      idpOps.push(prisma.talentIdp.update({ where: { id: i.id }, data: { playerId: keepId } }));
+      continue;
+    }
+    for (const [k, v] of Object.entries(i.data as Record<string, unknown>)) {
+      const cur = own.data[k];
+      if ((cur == null || cur === "" || (Array.isArray(cur) && !cur.length)) && v != null && v !== "") {
+        own.data[k] = v;
+        own.changed = true;
+      }
+    }
+  }
+  for (const own of bySeason.values()) if (own.changed) idpOps.push(prisma.talentIdp.update({ where: { id: own.id }, data: { data: own.data as Prisma.InputJsonValue } }));
   await prisma.$transaction([
     prisma.talentEntry.updateMany({ where: { playerId: { in: ids }, eventId: { notIn: [...taken] } }, data: { playerId: keepId } }),
+    ...idpOps,
     // ปลดค่าที่ห้ามซ้ำก่อน (เลขบัตร บัญชี) แล้วลบแถวที่ถูกรวม (อีเวนต์ที่คนหลักมีอยู่แล้วหายไปพร้อมแถว)
     prisma.talentPlayer.deleteMany({ where: { id: { in: ids } } }),
     prisma.systemUser.deleteMany({ where: { id: { in: extraUsers }, role: "PLAYER" } }),

@@ -3,17 +3,18 @@
 import { useTransition } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Binoculars, CalendarClock, Database, ExternalLink, LayoutDashboard, ScanLine } from "lucide-react";
+import { Binoculars, CalendarClock, Database, ExternalLink, LayoutDashboard, NotebookPen, ScanLine } from "lucide-react";
 import { setAdminGender } from "@/app/talent-id/manage/actions";
 import { Shell, pickActive, seg } from "./Shell";
 
-// โครงฝั่งเจ้าหน้าที่ (ธีมขาว): เมนูสั้น ภาพรวม · อีเวนต์ · ข้อมูล — งานของแต่ละอีเวนต์ (ผู้สมัคร · เรียกตัว · จัดทีม · ลงทะเบียน · ประเมิน) อยู่ในกล่องอีเวนต์
+// โครงฝั่งเจ้าหน้าที่ (ธีมขาว): เมนูสั้น ภาพรวม · อีเวนต์ · ข้อมูล · เครื่องมือ (IDP) — งานของแต่ละอีเวนต์ (ผู้สมัคร · เรียกตัว · จัดทีม · ลงทะเบียน · ประเมิน) อยู่ในกล่องอีเวนต์
 // สลับฐานข้อมูลชาย/หญิง (จำไว้ในคุกกี้) · ลิงก์ไปหน้านักกีฬา
 const NAV = [
   { href: "/talent-id/manage", label: "ภาพรวม", icon: LayoutDashboard, exact: true, group: "" },
   { href: "/talent-id/manage/events", label: "อีเวนต์", icon: CalendarClock, group: "" },
   { href: "/talent-id/manage/players", label: "ฐานข้อมูลนักกีฬา", icon: Database, group: "ข้อมูล" },
   { href: "/talent-id/manage/scouts", label: "บัญชีสเกาต์", icon: Binoculars, group: "ข้อมูล" },
+  { href: "/talent-id/manage/idp", label: "IDP แผนพัฒนารายบุคคล", icon: NotebookPen, group: "เครื่องมือ" },
 ];
 
 export function AdminChrome({ gender, email, children }: { gender: "M" | "F"; email: string; children: React.ReactNode }) {
@@ -24,7 +25,7 @@ export function AdminChrome({ gender, email, children }: { gender: "M" | "F"; em
   const scanning = path.endsWith("/checkin");
   const active = pickActive(NAV, path);
 
-  const sections = ["", "ข้อมูล"].map((g) => ({
+  const sections = ["", "ข้อมูล", "เครื่องมือ"].map((g) => ({
     label: g,
     items: NAV.filter((n) => n.group === g).map((n) => ({ href: n.href, label: n.label, icon: n.icon, active: n === active })),
   }));
