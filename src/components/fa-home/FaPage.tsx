@@ -64,30 +64,23 @@ export function PageHead({ id, intro, title, image, compact = false, children }:
   );
 }
 
-// หัวหน้าอ่านข่าว (แบบหน้าอ่านข่าวช้างศึก): ภาพปกเต็มกว้าง ซูมช้า + เลื่อนช้ากว่าหน้า · เส้นทาง · ป้ายหมวด + วันที่ + เวลาอ่าน · หัวข่าวตัวใหญ่เลื่อนขึ้น
-export function ArticleHero({ title, date, tag, image, minutes }: { title: string; date: string; tag: string; image?: string | null; minutes?: number }) {
+// หัวหน้าอ่านข่าว: พื้นกรมท่า (ให้อ่านเมนูได้) · เส้นทาง · ป้ายหมวด + วันที่ + เวลาอ่าน · หัวข่าว
+// ภาพปกอยู่ใต้หัวข่าว สีเต็ม ไม่ครอบตัด ไม่มีตัวหนังสือหรือเงาทับ · พื้นกรมท่าจบกลางภาพ ภาพจึงคร่อมลงมาบนพื้นสว่าง
+export function ArticleHero({ title, date, tag, cover, minutes }: { title: string; date: string; tag: string; cover?: { src: string; w: number; h: number } | null; minutes?: number }) {
   return (
-    <section className={`relative isolate flex flex-col justify-end overflow-hidden bg-[#041627] text-white ${image ? "min-h-[82svh]" : "min-h-[52svh]"}`}>
-      {image && (
-        <Parallax speed={0.15} className="absolute inset-x-0 -inset-y-24 -z-20">
-          <Image src={image} alt="" fill priority sizes="100vw" className={`object-cover object-[50%_30%] ${fx.heroZoom}`} />
-        </Parallax>
-      )}
-      <div className="absolute inset-0 -z-10 bg-linear-to-t from-[#041627] via-[#041627]/65 to-[#041627]/20" />
-      <div className="absolute inset-0 -z-10 bg-linear-to-r from-[#041627]/70 via-transparent to-transparent" />
-      <div className="mx-auto w-full max-w-5xl px-4 pb-14 pt-32 sm:px-6 sm:pb-20">
+    <header className="relative isolate">
+      <div aria-hidden className={`absolute inset-x-0 top-0 -z-10 bg-[#041627] ${cover ? "bottom-[min(13rem,26vw)]" : "bottom-0"}`} />
+      <div className={`mx-auto w-full max-w-4xl px-4 pt-28 text-white sm:px-6 sm:pt-32 ${cover ? "" : "pb-14 sm:pb-16"}`}>
         <nav aria-label="เส้นทาง" className={`${fx.riseIn} flex flex-wrap items-center gap-2 text-xs text-white/65`}>
-          <Link href="/" className="rounded-full bg-white/10 px-3 py-1 backdrop-blur hover:bg-white/20 hover:text-white">
+          <Link href="/" className="rounded-full bg-white/10 px-3 py-1 hover:bg-white/20 hover:text-white">
             หน้าแรก
           </Link>
           <span aria-hidden>/</span>
-          <Link href="/news" className="rounded-full bg-white/10 px-3 py-1 backdrop-blur hover:bg-white/20 hover:text-white">
+          <Link href="/news" className="rounded-full bg-white/10 px-3 py-1 hover:bg-white/20 hover:text-white">
             ข่าวสาร
           </Link>
-          <span aria-hidden>/</span>
-          <span className="font-medium text-white">{tag}</span>
         </nav>
-        <p className={`${fx.riseIn} mt-8 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-white/80`} style={{ animationDelay: "80ms" }}>
+        <p className={`${fx.riseIn} mt-8 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-white/75`} style={{ animationDelay: "80ms" }}>
           <span className="rounded-full bg-[#E3C46B] px-3 py-1 text-xs font-bold text-[#041627]">{tag}</span>
           <span className="inline-flex items-center gap-1.5">
             <CalendarDays className="h-4 w-4 text-[#E3C46B]" />
@@ -100,11 +93,24 @@ export function ArticleHero({ title, date, tag, image, minutes }: { title: strin
             </span>
           )}
         </p>
-        <h1 className={`${h} ${fx.titleIn} mt-5 max-w-4xl text-[2rem] font-bold leading-[1.18] sm:text-5xl lg:text-[3.6rem]`} style={{ "--d": "140ms" } as React.CSSProperties}>
+        <h1 className={`${h} ${fx.titleIn} mt-5 text-[1.85rem] font-bold leading-[1.28] sm:text-[2.5rem] lg:text-[2.9rem]`} style={{ "--d": "140ms" } as React.CSSProperties}>
           {title}
         </h1>
       </div>
-    </section>
+      {cover && (
+        <figure className="mx-auto mt-10 w-full max-w-6xl px-4 sm:mt-12 sm:px-6">
+          <Image
+            src={cover.src}
+            alt=""
+            width={cover.w}
+            height={cover.h}
+            priority
+            sizes="(min-width: 1152px) 70rem, 100vw"
+            className="mx-auto h-auto max-h-[80svh] w-auto max-w-full rounded-[1.25rem] shadow-[0_40px_80px_-50px_rgb(4_22_39/0.75)] sm:rounded-[1.75rem]"
+          />
+        </figure>
+      )}
+    </header>
   );
 }
 // เวลาอ่านโดยประมาณ (ภาษาไทยราว 600 ตัวอักษรต่อนาที)

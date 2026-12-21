@@ -51,7 +51,8 @@ export function NewsArchive({ items }: { items: NewsListItem[] }) {
   );
 }
 
-function NewsTile({ n }: { n: NewsListItem }) {
+// การ์ดข่าวไม่มีกล่อง (ใช้ซ้ำท้ายหน้าอ่านข่าว)
+export function NewsTile({ n }: { n: NewsListItem }) {
   return (
     <Link href={n.href} className="group block">
       <span className="relative block aspect-16/10 overflow-hidden rounded-[1.25rem] bg-[#0C3A5D]">
