@@ -5,6 +5,7 @@
 
 import type { Metadata } from "next";
 import { pageMeta } from "@/lib/seo";
+import { NT_MEN, NT_WOMEN } from "@/lib/nt-labels";
 
 export { THAI_LEAGUE_URL } from "./fa-nav";
 
@@ -39,17 +40,10 @@ export function faMeta({ title, description, path, image }: { title?: string; de
   return { ...base, title: full, openGraph: { ...base.openGraph, title: full }, twitter: { ...base.twitter, title: full } };
 }
 
-// หมวดข่าว — ข่าวในระบบที่ใส่ "แท็ก" ตรงกับชื่อหมวด (ภาษาอังกฤษตามนี้) จะขึ้นในหมวดนั้น
-export const NEWS_CATEGORIES = [
-  "National Team Men",
-  "National Team Women",
-  "Announcement",
-  "Development",
-  "Competitions",
-  "Youth & Grassroots",
-  "Work for Thai Football",
-  "Congress & Org",
-];
+// หมวดข่าวในหน้าข่าวสาร (/news) — ตรงกับหมวดที่เลือกได้ในหลังบ้าน (lib/fa-cms/docs.ts NEWS_CATEGORIES)
+export type NewsCat = "fa" | "men" | "women";
+export const NEWS_CAT_LABEL: Record<NewsCat, string> = { fa: "ข่าวสมาคมฯ", men: NT_MEN, women: NT_WOMEN };
+export const newsCatOf = (tag?: string | null): NewsCat => (tag === "National Team Men" ? "men" : tag === "National Team Women" ? "women" : "fa");
 
 // ส่วนบนของหน้าแรก — ข้อความตามไฟล์ร่าง
 export const HERO = {

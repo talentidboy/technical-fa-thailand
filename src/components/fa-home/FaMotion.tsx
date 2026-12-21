@@ -267,10 +267,11 @@ export function Marquee({ children, reverse = false, duration = 40, skew = false
   );
 }
 
-// ---------- ส่วนบน: สไลด์ข่าวเด่น (ภาพกวาดเข้า + ซูมช้า + หัวข่าวเลื่อนขึ้น + แถบเวลาเลื่อนสไลด์) ----------
+// ---------- ส่วนบน: สไลด์ข่าวเด่นเต็มจอ (ภาพกวาดเข้า + ซูมช้า + หัวข่าวเลื่อนขึ้น + แถบเวลาเลื่อนสไลด์) ----------
 // ข่าวที่ขึ้น = ข่าวที่ติ๊ก "ขึ้นสไลด์หน้าแรก" ในหลังบ้าน ครบทุกข่าว (faHeroSlides)
-// ภาพอยู่ในกรอบโค้งด้านขวา ไม่มีตัวหนังสือหรือเงาทับ · หัวข่าว/ปุ่มอยู่คอลัมน์ซ้าย (มือถือ: ภาพบน ข้อความล่าง)
-// เลื่อนเองตลอด ชี้เมาส์แล้วไม่หยุด (ผู้ใช้ขอ 2026-12-21) · หยุดได้ด้วยปุ่มหยุด · ผู้ใช้ที่ตั้งลดการเคลื่อนไหว = ไม่เลื่อนเอง
+// ภาพเต็มจอ (ผู้ใช้เลือกแบบเต็มจอ 2026-12-21 · ลองแบบภาพในกรอบแล้วไม่เอา) · เงาเข้มแค่ขอบบน (เมนู) กับครึ่งล่างที่วางหัวข่าว
+// หัวข่าวไม่เกิน 3 บรรทัด · ปุ่มทอง "อ่านข่าวนี้" · แถวล่าง = เลขสไลด์ + แถบเวลายาวเต็มแถวแบ่งตามจำนวนข่าว + หยุด + ก่อนหน้า/ถัดไป
+// เลื่อนเองตลอด ชี้เมาส์แล้วไม่หยุด (ผู้ใช้ขอ) · หยุดได้ด้วยปุ่มหยุด · ผู้ใช้ที่ตั้งลดการเคลื่อนไหว = ไม่เลื่อนเอง
 export type FaSlide = { href: string; image: string; tag: string; date: string; title: string };
 export function FaHero({ slides, brand, interval = 7000 }: { slides: FaSlide[]; brand: string; interval?: number }) {
   const [i, setI] = useState(0);
@@ -290,13 +291,13 @@ export function FaHero({ slides, brand, interval = 7000 }: { slides: FaSlide[]; 
   );
   const s = slides[i];
   const stopped = paused || reduced;
-  const btn = "flex h-10 w-10 flex-none items-center justify-center rounded-full ring-1 ring-white/25 transition-colors hover:bg-white hover:text-[#041627]";
+  const btn = "flex h-10 w-10 flex-none items-center justify-center rounded-full ring-1 ring-white/30 transition-colors hover:bg-white hover:text-[#041627]";
 
   return (
     <section
       aria-roledescription="carousel"
       aria-label="ข่าวเด่น"
-      className="relative isolate overflow-hidden bg-[#041627] text-white"
+      className="relative isolate flex h-svh max-h-[64rem] min-h-[36rem] flex-col justify-end overflow-hidden bg-[#041627] text-white"
       onTouchStart={(e) => {
         touch.current = e.touches[0].clientX;
       }}
@@ -307,76 +308,74 @@ export function FaHero({ slides, brand, interval = 7000 }: { slides: FaSlide[]; 
         touch.current = null;
       }}
     >
-      <h1 className="sr-only">{brand}</h1>
-      <div className="mx-auto grid w-full max-w-7xl items-center gap-7 px-4 pb-10 pt-24 sm:px-6 sm:pb-14 sm:pt-28 lg:grid-cols-12 lg:gap-12 lg:pb-16 lg:pt-32">
-        {/* ภาพ: กรอบโค้ง ไม่มีอะไรทับ · สไลด์ใหม่กวาดเข้าจากขวาทับสไลด์เดิม · กดภาพ = เปิดข่าว */}
-        <Link href={s.href} tabIndex={-1} aria-hidden className="relative isolate block aspect-[4/3] overflow-hidden rounded-[1.5rem] bg-[#0C3A5D] sm:aspect-[16/10] sm:rounded-[2rem] lg:order-2 lg:col-span-7">
-          {slides.map((sl, k) => (
-            <div key={sl.href} className={`absolute inset-0 overflow-hidden ${k === i ? `z-[2] ${prev !== null ? fx.slideIn : ""}` : k === prev ? "z-[1]" : "z-0 opacity-0"}`}>
-              <Image src={sl.image} alt="" fill priority={k === 0} sizes="(min-width: 1024px) 50vw, 100vw" className={`object-cover ${k === i ? fx.heroZoom : ""}`} />
-            </div>
-          ))}
-        </Link>
-
-        {/* ข้อความ: หมวด · วันที่ · หัวข่าว · ปุ่ม แล้วตัวเลื่อนสไลด์ */}
-        <div className="flex flex-col lg:col-span-5 lg:self-stretch lg:py-2">
-          <div key={i} className="lg:my-auto">
-            <p className={`${fx.riseIn} flex flex-wrap items-center gap-3 text-sm`}>
-              <span className="rounded-full bg-[#E3C46B] px-3 py-1 text-xs font-bold text-[#041627]">{s.tag}</span>
-              <span className="text-white/70">{s.date}</span>
-            </p>
-            <h2 className={`${h} ${fx.titleIn} mt-4 line-clamp-4 text-[1.45rem] font-semibold leading-[1.38] sm:text-[1.85rem] lg:text-[1.8rem] xl:text-[2rem]`} style={{ "--d": "120ms" } as React.CSSProperties}>
-              <Link href={s.href} className="transition-colors hover:text-[#F5DD8F]">
-                {s.title}
-              </Link>
-            </h2>
-            <div className={`${fx.riseIn} mt-7 flex flex-wrap items-center gap-x-6 gap-y-3`} style={{ animationDelay: "300ms" }}>
-              <Link href={s.href} className="group inline-flex min-h-11 items-center gap-2 rounded-full bg-[#E3C46B] px-6 text-sm font-bold text-[#041627] transition-colors hover:bg-white">
-                อ่านข่าวนี้ <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-              </Link>
-              <Link href="/news" className="inline-flex min-h-11 items-center text-sm font-semibold text-white/75 underline-offset-4 transition-colors hover:text-white hover:underline">
-                ข่าวทั้งหมด
-              </Link>
-            </div>
-          </div>
-
-          {/* ตัวเลื่อนสไลด์: เลขสไลด์ · แถบสั้นตามจำนวนข่าว (แถบที่กำลังแสดงวิ่งตามเวลา) · หยุด · ก่อนหน้า/ถัดไป */}
-          {n > 1 && (
-            <div className="mt-9 flex items-center gap-3 border-t border-white/15 pt-5 lg:mt-10">
-              <span className={`${h} text-sm tabular-nums text-white/60`}>
-                <span className="text-white">{String(i + 1).padStart(2, "0")}</span> / {String(n).padStart(2, "0")}
-              </span>
-              <ol className="flex min-w-0 flex-1 items-center gap-1.5">
-                {slides.map((sl, k) => (
-                  <li key={sl.href} className="min-w-0 flex-1">
-                    <button type="button" onClick={() => go(k)} aria-label={`ข่าวที่ ${k + 1}: ${sl.title}`} aria-current={k === i || undefined} className="flex h-10 w-full items-center">
-                      <span className={`block h-[3px] w-full overflow-hidden rounded-full ${k < i ? "bg-white/60" : "bg-white/20"}`}>
-                        {k === i && (
-                          <span
-                            key={`${i}-${prev}`}
-                            className={`${fx.prog} block h-full rounded-full bg-[#E3C46B]`}
-                            data-paused={stopped || undefined}
-                            style={{ "--dur": `${interval}ms` } as React.CSSProperties}
-                            onAnimationEnd={() => go(i + 1)}
-                          />
-                        )}
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ol>
-              <button type="button" onClick={() => setPaused((p) => !p)} aria-label={paused ? "เล่นสไลด์ต่อ" : "หยุดสไลด์"} className="flex h-10 w-10 flex-none items-center justify-center rounded-full text-white/65 transition-colors hover:text-white">
-                {paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
-              </button>
-              <button type="button" onClick={() => go(i - 1)} aria-label="ข่าวก่อนหน้า" className={btn}>
-                <ArrowLeft className="h-4 w-4" />
-              </button>
-              <button type="button" onClick={() => go(i + 1)} aria-label="ข่าวถัดไป" className={btn}>
-                <ArrowRight className="h-4 w-4" />
-              </button>
-            </div>
-          )}
+      {/* ภาพ: สไลด์ใหม่กวาดเข้าจากขวาทับสไลด์เดิม */}
+      {slides.map((sl, k) => (
+        <div key={sl.href} aria-hidden className={`absolute inset-0 overflow-hidden ${k === i ? `z-[-8] ${prev !== null ? fx.slideIn : ""}` : k === prev ? "z-[-9]" : "z-[-10] opacity-0"}`}>
+          <Image src={sl.image} alt="" fill priority={k === 0} sizes="100vw" className={`object-cover ${k === i ? fx.heroZoom : ""}`} />
         </div>
+      ))}
+      {/* เงาเฉพาะขอบบน (เมนู) และครึ่งล่าง (หัวข่าว) — กลางภาพไม่มีอะไรทับ */}
+      <div aria-hidden className="absolute inset-x-0 top-0 z-[-5] h-36 bg-linear-to-b from-[#041627]/70 to-transparent" />
+      <div aria-hidden className="absolute inset-x-0 bottom-0 z-[-5] h-[60%] bg-linear-to-t from-[#041627]/95 via-[#041627]/45 to-transparent" />
+      <h1 className="sr-only">{brand}</h1>
+
+      <div className="mx-auto w-full max-w-7xl px-4 pb-7 sm:px-6 sm:pb-9">
+        <div key={i} className="max-w-3xl">
+          <p className={`${fx.riseIn} flex flex-wrap items-center gap-3 text-sm`}>
+            <span className="rounded-full bg-[#E3C46B] px-3 py-1 text-xs font-bold text-[#041627]">{s.tag}</span>
+            <span className="text-white/85">{s.date}</span>
+          </p>
+          <h2 className={`${h} ${fx.titleIn} mt-4 line-clamp-4 text-[1.45rem] font-semibold leading-[1.36] [text-shadow:0_2px_18px_rgb(4_22_39/0.45)] sm:line-clamp-3 sm:text-[1.95rem] lg:text-[2.25rem]`} style={{ "--d": "120ms" } as React.CSSProperties}>
+            <Link href={s.href} className="transition-colors hover:text-[#F5DD8F]">
+              {s.title}
+            </Link>
+          </h2>
+          <div className={`${fx.riseIn} mt-6 flex flex-wrap items-center gap-x-6 gap-y-3`} style={{ animationDelay: "300ms" }}>
+            <Link href={s.href} className="group inline-flex min-h-11 items-center gap-2 rounded-full bg-[#E3C46B] px-6 text-sm font-bold text-[#041627] transition-colors hover:bg-white">
+              อ่านข่าวนี้ <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+            </Link>
+            <Link href="/news" className="inline-flex min-h-11 items-center text-sm font-semibold text-white/85 underline-offset-4 transition-colors hover:text-white hover:underline">
+              ข่าวทั้งหมด
+            </Link>
+          </div>
+        </div>
+
+        {/* ตัวเลื่อนสไลด์: เลขสไลด์ · แถบเวลาเต็มแถวแบ่งตามจำนวนข่าว (แถบที่กำลังแสดงวิ่งตามเวลา) · หยุด · ก่อนหน้า/ถัดไป */}
+        {n > 1 && (
+          <div className="mt-8 flex items-center gap-3 border-t border-white/20 pt-4 sm:gap-4">
+            <span className={`${h} flex-none text-sm tabular-nums text-white/65`}>
+              <span className="text-white">{String(i + 1).padStart(2, "0")}</span> / {String(n).padStart(2, "0")}
+            </span>
+            <ol className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-2">
+              {slides.map((sl, k) => (
+                <li key={sl.href} className="min-w-0 flex-1">
+                  <button type="button" onClick={() => go(k)} aria-label={`ข่าวที่ ${k + 1}: ${sl.title}`} aria-current={k === i || undefined} className="flex h-10 w-full items-center">
+                    <span className={`block h-[3px] w-full overflow-hidden rounded-full ${k < i ? "bg-white/70" : "bg-white/25"}`}>
+                      {k === i && (
+                        <span
+                          key={`${i}-${prev}`}
+                          className={`${fx.prog} block h-full rounded-full bg-[#E3C46B]`}
+                          data-paused={stopped || undefined}
+                          style={{ "--dur": `${interval}ms` } as React.CSSProperties}
+                          onAnimationEnd={() => go(i + 1)}
+                        />
+                      )}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+            <button type="button" onClick={() => setPaused((p) => !p)} aria-label={paused ? "เล่นสไลด์ต่อ" : "หยุดสไลด์"} className="flex h-10 w-10 flex-none items-center justify-center rounded-full text-white/75 transition-colors hover:text-white">
+              {paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
+            </button>
+            <button type="button" onClick={() => go(i - 1)} aria-label="ข่าวก่อนหน้า" className={`${btn} hidden sm:flex`}>
+              <ArrowLeft className="h-4 w-4" />
+            </button>
+            <button type="button" onClick={() => go(i + 1)} aria-label="ข่าวถัดไป" className={btn}>
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          </div>
+        )}
       </div>
     </section>
   );

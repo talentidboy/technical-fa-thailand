@@ -27,7 +27,8 @@ export function PageShell({ children }: { children: React.ReactNode }) {
 }
 
 // หัวของแต่ละหน้า: ภาพจริงเต็มกว้าง (เลื่อนช้ากว่าหน้า + ซูมช้า) · เส้นทาง · ป้ายภาษาอังกฤษ · ชื่อหน้าตัวใหญ่ (คำเลื่อนขึ้น) · คำอธิบาย · เนื้อหาเสริม (children)
-export function PageHead({ id, intro, title, image, children }: { id: SectionId; intro?: string; title?: string; image?: string | null; children?: React.ReactNode }) {
+// compact = หัวเตี้ยและชื่อหน้าเล็กลง (หน้าข่าวสาร: ให้เนื้อหาขึ้นในจอแรก)
+export function PageHead({ id, intro, title, image, compact = false, children }: { id: SectionId; intro?: string; title?: string; image?: string | null; compact?: boolean; children?: React.ReactNode }) {
   const s = section(id);
   return (
     <section className="relative isolate overflow-hidden bg-[#041627] text-white">
@@ -38,7 +39,7 @@ export function PageHead({ id, intro, title, image, children }: { id: SectionId;
       )}
       <div className="absolute inset-0 -z-10 bg-linear-to-t from-[#041627] via-[#041627]/70 to-[#041627]/30" />
       <div className="absolute inset-0 -z-10 bg-linear-to-r from-[#041627]/90 via-[#041627]/45 to-transparent" />
-      <div className={`${WRAP} flex min-h-[32rem] flex-col pb-14 pt-28 sm:min-h-[38rem] sm:pb-20 sm:pt-32 lg:min-h-[70svh]`}>
+      <div className={`${WRAP} flex flex-col ${compact ? "min-h-[22rem] pb-10 pt-28 sm:min-h-[25rem] sm:pb-12 sm:pt-32" : "min-h-[32rem] pb-14 pt-28 sm:min-h-[38rem] sm:pb-20 sm:pt-32 lg:min-h-[70svh]"}`}>
         <nav aria-label="เส้นทาง" className={`${fx.riseIn} flex items-center gap-2 text-xs text-white/65`}>
           <Link href="/" className="rounded-full bg-white/10 px-3 py-1 backdrop-blur hover:bg-white/20 hover:text-white">
             หน้าแรก
@@ -46,10 +47,10 @@ export function PageHead({ id, intro, title, image, children }: { id: SectionId;
           <span aria-hidden>/</span>
           <span className="font-medium text-white">{title ?? s.th}</span>
         </nav>
-        <div className="mt-auto pt-16">
+        <div className={`mt-auto ${compact ? "pt-10" : "pt-16"}`}>
           <Kicker light>{s.en}</Kicker>
-          <Split as="h1" text={title ?? s.th} className={`${h} mt-4 max-w-5xl text-[2.8rem] font-bold leading-[1.02] tracking-tight sm:text-7xl lg:text-8xl`} />
-          <p className={`${fx.riseIn} mt-6 max-w-2xl text-base leading-relaxed text-white/80 sm:text-lg`} style={{ animationDelay: "350ms" }}>
+          <Split as="h1" text={title ?? s.th} className={`${h} mt-4 max-w-5xl font-bold leading-[1.02] tracking-tight ${compact ? "text-[2.6rem] sm:text-6xl" : "text-[2.8rem] sm:text-7xl lg:text-8xl"}`} />
+          <p className={`${fx.riseIn} ${compact ? "mt-4" : "mt-6"} max-w-2xl text-base leading-relaxed text-white/80 sm:text-lg`} style={{ animationDelay: "350ms" }}>
             {intro ?? s.desc}
           </p>
           {children && (

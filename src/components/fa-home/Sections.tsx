@@ -1,51 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Megaphone, Send } from "lucide-react";
-import { NewsCard, h, type NewsCardItem } from "@/components/fa-home/ui";
-import { Magnetic, Rv } from "@/components/fa-home/FaMotion";
-import { NEWS_CATEGORIES } from "@/lib/fa-home";
-import { NT_MEN, NT_WOMEN } from "@/lib/nt-labels";
-
-// ===== หน้าข่าวสาร: ข่าวในระบบ + ข่าวจาก fathailand.org · กรองตามหมวด (แท็กของข่าวในระบบ) =====
-export function NewsHub({ items }: { items: NewsCardItem[] }) {
-  const [cat, setCat] = useState<string | null>(null);
-  const shown = cat ? items.filter((n) => (n.tag ?? "").trim().toLowerCase() === cat.toLowerCase()) : items;
-  return (
-    <>
-      <div role="tablist" aria-label="หมวดข่าว" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-2">
-        {[null, ...NEWS_CATEGORIES].map((k) => (
-          <button
-            key={k ?? "all"}
-            type="button"
-            role="tab"
-            aria-selected={cat === k}
-            onClick={() => setCat(k)}
-            className={`min-h-11 flex-none rounded-full px-5 text-sm font-semibold transition-[background-color,color,transform] duration-300 active:scale-95 ${cat === k ? "bg-[#041627] text-white shadow-[0_12px_24px_-12px_rgb(4_22_39/0.7)]" : "bg-white text-slate-600 ring-1 ring-[#041627]/10 hover:text-[#041627] hover:ring-[#041627]/30"}`}
-          >
-            {k === "National Team Men" ? NT_MEN : k === "National Team Women" ? NT_WOMEN : (k ?? "ทั้งหมด")}
-          </button>
-        ))}
-      </div>
-      {shown.length === 0 ? (
-        <div className="mt-10 flex items-center gap-3 rounded-[1.75rem] border-2 border-dashed border-[#041627]/15 px-6 py-10 text-sm text-slate-500">
-          <Megaphone className="h-5 w-5 flex-none text-slate-300" />
-          ยังไม่มีข่าวในหมวด {cat}
-        </div>
-      ) : (
-        <ul key={cat ?? "all"} className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {shown.map((n, i) => (
-            <li key={n.key}>
-              <Rv v="clip" delay={(i % 3) * 100} className="h-full">
-                <NewsCard n={n} priority={i < 3} />
-              </Rv>
-            </li>
-          ))}
-        </ul>
-      )}
-    </>
-  );
-}
+import { Send } from "lucide-react";
+import { h } from "@/components/fa-home/ui";
+import { Magnetic } from "@/components/fa-home/FaMotion";
 
 // ===== แบบฟอร์มติดต่อ — ยังไม่มีระบบรับข้อความ: เปิดโปรแกรมอีเมลของผู้ส่งพร้อมข้อความที่กรอก ส่งถึงอีเมลสมาคมฯ =====
 const TOPICS = ["สอบถามข้อมูลทั่วไป", "แคมเปญชุดแข่งขัน (Jersey Campaign)", "การอบรมและใบอนุญาตสโมสร", "ติดต่อฝ่ายประชาสัมพันธ์"];
