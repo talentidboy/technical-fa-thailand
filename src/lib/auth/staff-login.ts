@@ -23,26 +23,6 @@ export function isStaffLoginKey(key: string): boolean {
 
 export const isStaffRole = (role: string) => role === "ADMIN" || role === "STAFF";
 
-// หน้าเข้าสู่ระบบหลังบ้านเว็บ FA Thailand อยู่ที่ลิงก์ลับอีกชุด /fa-admin/access/<key> (คนละลิงก์กับฝ่ายเทคนิค · ตั้งเองได้ที่ FA_LOGIN_KEY)
-// แอดมินเห็นลิงก์นี้ที่หน้า "ผู้ใช้งาน" ของหลังบ้าน FA Thailand เพื่อส่งให้เจ้าหน้าที่
-export function faLoginKey(): string {
-  const custom = process.env.FA_LOGIN_KEY?.trim();
-  if (custom && custom.length >= 16) return custom;
-  const seed = process.env.DATABASE_URL;
-  if (!seed) throw new Error("ต้องตั้งค่า FA_LOGIN_KEY หรือ DATABASE_URL");
-  return crypto.createHmac("sha256", seed).update("fat-fa-site-login-v1").digest("base64url").slice(0, 24);
-}
-
-export const faLoginPath = () => `/fa-admin/access/${faLoginKey()}`;
-
-export function isFaLoginKey(key: string): boolean {
-  const a = Buffer.from(key);
-  const b = Buffer.from(faLoginKey());
-  return a.length === b.length && crypto.timingSafeEqual(a, b);
-}
-
-// คุกกี้จำเครื่องของเจ้าหน้าที่เว็บ FA Thailand (ส่งไปเฉพาะ /fa-admin) — session หมดอายุแล้ว หน้า /fa-admin/signed-out แสดงปุ่มเข้าสู่ระบบให้เฉพาะเครื่องที่มีคุกกี้นี้
-export const FA_DEVICE_COOKIE = "fa_device";
 
 // คุกกี้จำเครื่องของเจ้าหน้าที่ (ตั้งหลังเข้าสู่ระบบผ่านลิงก์ลับสำเร็จ · ส่งไปเฉพาะหน้า /login)
 // session หมดอายุแล้วถูกพาไปหน้า /login → เครื่องที่มีคุกกี้นี้ (ค่าตรงกับ key ปัจจุบัน) จะเห็นปุ่มไปหน้าเข้าสู่ระบบเจ้าหน้าที่ · เครื่องอื่นไม่เห็นอะไรเลย

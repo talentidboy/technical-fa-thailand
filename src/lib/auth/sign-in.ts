@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { createSession, verifyPassword } from "@/lib/auth";
 import { clearFailedLogins, loginLocked, recordFailedLogin } from "@/lib/auth/login-guard";
-import { FA_DEVICE_COOKIE, STAFF_DEVICE_COOKIE, faLoginKey, staffLoginKey } from "@/lib/auth/staff-login";
+import { STAFF_DEVICE_COOKIE, staffLoginKey } from "@/lib/auth/staff-login";
 
 // บัญชีแต่ละประเภทแยกกันคนละส่วน คนละทางเข้า — อีเมลเดียวกันมีได้หลายบัญชี (คนละประเภท) แต่ละหน้าหาเฉพาะบัญชีประเภทของตัวเอง
 // coach   = ศูนย์อบรมผู้ฝึกสอน (/coach-center/login) → หน้าของฉัน
@@ -12,7 +12,7 @@ import { FA_DEVICE_COOKIE, STAFF_DEVICE_COOKIE, faLoginKey, staffLoginKey } from
 // player  = นักกีฬา Talent ID (/talent-id/login) → หน้าของนักกีฬา
 // scout   = สเกาต์ Talent ID (/talent-id/scout/login) → อีเวนต์ที่ได้รับมอบหมาย
 // instructor = วิทยากรศูนย์อบรมผู้ฝึกสอน (/instructor/login) → พอร์ทัลวิทยากร
-// fa      = ลิงก์ลับของหลังบ้านเว็บ FA Thailand (แอดมิน + เจ้าหน้าที่เว็บ FA Thailand) → /fa-admin
+// fa      = หลังบ้านเว็บ FA Thailand (/fa-admin/login · แอดมิน + เจ้าหน้าที่เว็บ FA Thailand) → /fa-admin
 export type SignInAudience = "coach" | "academy" | "staff" | "player" | "scout" | "instructor" | "fa";
 
 const HOME: Record<SignInAudience, string> = { coach: "/me", academy: "/academies/portal", staff: "/admin", player: "/talent-id/me", scout: "/talent-id/scout", instructor: "/instructor", fa: "/fa-admin" };
@@ -51,15 +51,6 @@ export async function signIn(formData: FormData, loginPath: string, audience: Si
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
       path: "/login",
-      maxAge: 60 * 60 * 24 * 365,
-    });
-  }
-  if (audience === "fa") {
-    (await cookies()).set(FA_DEVICE_COOKIE, faLoginKey(), {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      path: "/fa-admin",
       maxAge: 60 * 60 * 24 * 365,
     });
   }

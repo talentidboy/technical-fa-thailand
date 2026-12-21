@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { BrandLogo } from "@/components/brand/BrandLogo";
-import { getFaUser } from "@/lib/auth";
+import { getFaUser, getSessionUser } from "@/lib/auth";
 import { LOCKED_MESSAGE } from "@/lib/auth/login-guard";
-import { isFaLoginKey } from "@/lib/auth/staff-login";
 import { faLogin } from "./actions";
 
 export const metadata: Metadata = {
@@ -17,11 +16,11 @@ export const metadata: Metadata = {
 const input =
   "h-11 rounded-lg border border-slate-200 px-3.5 text-sm text-slate-900 focus:border-[#0C3A5D] focus:outline-none focus:ring-2 focus:ring-[#0C3A5D]/15";
 
-// หน้าเข้าสู่ระบบหลังบ้านเว็บ FA Thailand (ลิงก์ลับ) — key ผิด = 404 · รับเฉพาะบัญชีผู้ดูแลระบบและเจ้าหน้าที่เว็บ FA Thailand
-export default async function FaLoginPage({ params, searchParams }: { params: Promise<{ key: string }>; searchParams: Promise<{ error?: "1" | "disabled" | "locked" }> }) {
-  const { key } = await params;
-  if (!isFaLoginKey(key)) notFound();
+// หน้าเข้าสู่ระบบหลังบ้านเว็บ FA Thailand (/fa-admin/login) — เปิดหลังบ้านโดยยังไม่ได้เข้าสู่ระบบจะถูกพามาที่นี่
+// รับเฉพาะบัญชีผู้ดูแลระบบและเจ้าหน้าที่เว็บ FA Thailand · บัญชีอื่น (เช่น เจ้าหน้าที่ฝ่ายเทคนิค) ที่ล็อกอินอยู่เห็นข้อความว่าใช้ระบบนี้ไม่ได้
+export default async function FaLoginPage({ searchParams }: { searchParams: Promise<{ error?: "1" | "disabled" | "locked" }> }) {
   if (await getFaUser()) redirect("/fa-admin");
+  const other = await getSessionUser();
   const { error } = await searchParams;
 
   return (
@@ -37,8 +36,12 @@ export default async function FaLoginPage({ params, searchParams }: { params: Pr
             <h1 className="mt-3 text-lg font-bold text-[#041627]">ระบบจัดการเว็บ FA Thailand</h1>
             <p className="text-sm text-slate-500">ข่าว แถบเมนู และฟุตบอลทีมชาติไทย</p>
           </div>
+          {other && !error && (
+            <p className="mt-6 rounded-lg bg-amber-50 px-3 py-2 text-sm leading-relaxed text-amber-800">
+              บัญชี {other.email} ที่เข้าสู่ระบบอยู่ ใช้ระบบจัดการเว็บ FA Thailand ไม่ได้ — เข้าสู่ระบบด้วยบัญชีของเว็บ FA Thailand
+            </p>
+          )}
           <form action={faLogin} className="mt-7 space-y-4">
-            <input type="hidden" name="key" value={key} />
             {error && (
               <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">
                 {error === "locked" ? LOCKED_MESSAGE : error === "disabled" ? "บัญชีนี้ถูกระงับการใช้งาน กรุณาติดต่อผู้ดูแลระบบ" : "อีเมลหรือรหัสผ่านไม่ถูกต้อง"}

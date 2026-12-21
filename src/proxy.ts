@@ -118,9 +118,8 @@ export function proxy(request: NextRequest) {
     pathname.startsWith("/sign/") ||
     // หน้าเข้าสู่ระบบเจ้าหน้าที่ (ลิงก์ลับ) — key ผิดหน้าเพจตอบ 404 เอง (lib/auth/staff-login.ts)
     pathname.startsWith("/staff-access/") ||
-    // หลังบ้านเว็บ FA Thailand: หน้าเข้าสู่ระบบ (ลิงก์ลับ — key ผิดตอบ 404) + หน้าแจ้งว่ายังไม่ได้เข้าสู่ระบบ
-    pathname.startsWith("/fa-admin/access/") ||
-    pathname === "/fa-admin/signed-out" ||
+    // หลังบ้านเว็บ FA Thailand: หน้าเข้าสู่ระบบ
+    pathname === "/fa-admin/login" ||
     G15_PUBLIC_PATHS.includes(pathname) ||
     pathname.startsWith("/g15-womens-series/teams/") ||
     pathname.startsWith("/g15-womens-series/matches/") ||
@@ -153,7 +152,7 @@ export function proxy(request: NextRequest) {
     // เส้นทางของผู้ฝึกสอน (/me และย่อยๆ) ให้เด้งไปหน้าเข้าสู่ระบบของผู้ฝึกสอนโดยเฉพาะ แยกจากผู้ดูแลระบบ/เจ้าหน้าที่
     // หน้าของนักกีฬา Talent ID → หน้าเข้าสู่ระบบนักกีฬา
     // หลังบ้านเว็บ FA Thailand ไม่ใช้หน้า /login ของฝ่ายเทคนิค
-    const loginPath = pathname === "/fa-admin" || pathname.startsWith("/fa-admin/") ? "/fa-admin/signed-out" : pathname === "/me" || pathname.startsWith("/me/") ? "/coach-center/login" : pathname.startsWith("/talent-id/me") ? "/talent-id/login" : pathname.startsWith("/talent-id/scout") ? "/talent-id/scout/login" : pathname.startsWith("/instructor") && !pathname.startsWith("/instructors") ? "/instructor/login" : "/login";
+    const loginPath = pathname === "/fa-admin" || pathname.startsWith("/fa-admin/") ? "/fa-admin/login" : pathname === "/me" || pathname.startsWith("/me/") ? "/coach-center/login" : pathname.startsWith("/talent-id/me") ? "/talent-id/login" : pathname.startsWith("/talent-id/scout") ? "/talent-id/scout/login" : pathname.startsWith("/instructor") && !pathname.startsWith("/instructors") ? "/instructor/login" : "/login";
     return NextResponse.redirect(new URL(loginPath, request.url));
   }
 

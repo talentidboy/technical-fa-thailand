@@ -2,7 +2,6 @@ import { redirect } from "next/navigation";
 import { KeyRound, Power, Trash2, UserPlus } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireFaUser } from "@/lib/auth";
-import { faLoginPath } from "@/lib/auth/staff-login";
 import { Chip, EmptyBox, PageHeader, Panel, btn, inputCls, inputSmCls } from "@/components/admin/ui";
 import { ResultForm } from "@/components/ui/ResultForm";
 import { CopyLinkButton } from "@/components/course/CopyLinkButton";
@@ -21,14 +20,14 @@ export default async function FaUsersPage() {
     prisma.systemUser.findMany({ where: { role: "FA_STAFF" }, orderBy: { createdAt: "asc" } }),
     prisma.systemUser.findMany({ where: { role: "ADMIN" }, orderBy: { createdAt: "asc" }, select: { id: true, email: true } }),
   ]);
-  const loginPath = faLoginPath();
+  const loginPath = "/fa-admin/login";
 
   return (
     <>
       <PageHeader title="ผู้ใช้งาน" description="เจ้าหน้าที่เว็บ FA Thailand แก้ได้ทุกหัวข้อของหลังบ้านนี้ ยกเว้นหน้าผู้ใช้งาน — และเข้าระบบจัดการฝ่ายเทคนิคไม่ได้" />
 
       <div className="space-y-8">
-        <Panel title="ลิงก์เข้าสู่ระบบ" description="ส่งลิงก์นี้ให้เจ้าหน้าที่ — ไม่มีลิงก์ไปหน้านี้จากที่ไหนในเว็บ">
+        <Panel title="ลิงก์เข้าสู่ระบบ" description="ส่งลิงก์นี้พร้อมอีเมลและรหัสผ่านให้เจ้าหน้าที่ — เปิด /fa-admin โดยยังไม่ได้เข้าสู่ระบบก็มาที่หน้านี้">
           <div className="flex flex-wrap items-center gap-3">
             <code className="min-w-0 flex-1 truncate rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600 ring-1 ring-slate-200">{loginPath}</code>
             <CopyLinkButton path={loginPath} label="คัดลอกลิงก์" className={btn.secondary} />

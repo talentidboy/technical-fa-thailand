@@ -297,5 +297,5 @@ export async function changeFaPassword(_prev: PasswordState, fd: FormData): Prom
 
 export async function faLogout() {
   await destroySession();
-  redirect("/");
+  redirect("/fa-admin/login");
 }

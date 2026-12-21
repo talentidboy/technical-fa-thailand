@@ -82,7 +82,7 @@ export async function getFaUser() {
 
 export async function requireFaUser() {
   const user = await getFaUser();
-  if (!user) redirect("/fa-admin/signed-out");
+  if (!user) redirect("/fa-admin/login");
   return user;
 }
 
