@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const a = await ntArticle(id);
   if (!a) return { title: "ไม่พบข่าว" };
   const lead = a.blocks.find((b): b is Extract<FaBlock, { p: string }> => "p" in b)?.p ?? a.title;
-  return faMeta({ title: `${a.title} — ${NT_NAME}`, description: lead.slice(0, 160), path: `/thailand-national-football-team/news/${a.id}`, image: a.cover?.src });
+  return faMeta({ title: `${a.title} — ${NT_NAME}`, description: lead.slice(0, 160), path: `/thailand-national-team/news/${a.id}`, image: a.cover?.src });
 }
 
 type Part = { kind: "text"; b: Exclude<FaBlock, { img: FaImage }> } | { kind: "gallery"; imgs: FaImage[] };
@@ -53,7 +53,7 @@ export default async function ChangsuekArticle({ params }: { params: Promise<{ i
         {a.cover && <Image src={a.cover.src} alt={a.title} fill priority sizes="100vw" className={`-z-20 object-cover object-[50%_30%] ${fx.kenburns}`} />}
         <div className="absolute inset-0 -z-10 bg-linear-to-t from-[#050E1A] via-[#050E1A]/70 to-[#050E1A]/30" />
         <div className="mx-auto w-full max-w-5xl px-4 pb-12 pt-28 sm:px-6 sm:pb-16">
-          <Crumbs items={[{ href: "/thailand-national-football-team", label: NT_NAME }, { href: "/thailand-national-football-team/news", label: "ข่าว" }, { label: tagTh }]} />
+          <Crumbs items={[{ href: "/thailand-national-team", label: NT_NAME }, { href: "/thailand-national-team/news", label: "ข่าว" }, { label: tagTh }]} />
           <p className={`${fx.rise} mt-8 flex flex-wrap items-center gap-3 text-sm`}>
             <span className="rounded-full bg-[#D21F3C] px-3 py-1 text-xs font-semibold">{tagTh}</span>
             <span className="inline-flex items-center gap-1.5 text-white/75">
@@ -112,10 +112,10 @@ export default async function ChangsuekArticle({ params }: { params: Promise<{ i
           </a>
         )}
         <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-8">
-          <Link href="/thailand-national-football-team/news" className="inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold ring-1 ring-white/20 transition-colors hover:bg-white hover:text-[#050E1A]">
+          <Link href="/thailand-national-team/news" className="inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold ring-1 ring-white/20 transition-colors hover:bg-white hover:text-[#050E1A]">
             <ArrowLeft className="h-4 w-4" /> {NT_NEWS}ทั้งหมด
           </Link>
-          <CopyLinkButton path={`/thailand-national-football-team/news/${a.id}`} label="คัดลอกลิงก์ข่าว" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-white/10 px-5 text-sm font-semibold text-white ring-1 ring-white/15 transition-colors hover:bg-white/20" />
+          <CopyLinkButton path={`/thailand-national-team/news/${a.id}`} label="คัดลอกลิงก์ข่าว" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-white/10 px-5 text-sm font-semibold text-white ring-1 ring-white/15 transition-colors hover:bg-white/20" />
         </div>
       </article>
 
@@ -125,7 +125,7 @@ export default async function ChangsuekArticle({ params }: { params: Promise<{ i
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {others.map((o, i) => (
               <Reveal key={o.id} delay={i * 70}>
-                <Link href={`/thailand-national-football-team/news/${o.id}`} className="group block overflow-hidden rounded-[1.5rem] bg-white/[0.04] ring-1 ring-white/[0.08] transition-colors hover:bg-white/[0.08]">
+                <Link href={`/thailand-national-team/news/${o.id}`} className="group block overflow-hidden rounded-[1.5rem] bg-white/[0.04] ring-1 ring-white/[0.08] transition-colors hover:bg-white/[0.08]">
                   <span className="relative block aspect-16/10 overflow-hidden bg-white/10">
                     {o.thumb && <Image src={o.thumb} alt="" fill sizes="(min-width: 1024px) 26rem, 50vw" className={`object-cover transition-transform duration-700 ${fx.ease} group-hover:scale-105`} />}
                   </span>

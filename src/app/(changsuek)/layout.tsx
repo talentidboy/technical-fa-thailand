@@ -3,7 +3,7 @@ import { CsFooter } from "@/components/changsuek/CsFooter";
 import { faNewsDate } from "@/lib/fa-home";
 import { faCoaches, faNtNews, faNtUpdated, faTeams } from "@/lib/fa-cms/store";
 
-// "ฟุตบอลทีมชาติไทย" (เดิมชื่อช้างศึก · ทุกหน้าใต้ /thailand-national-football-team) — เว็บย่อยของทีมชาติไทย มีหัวเว็บ/ท้ายเว็บของตัวเอง (โทนมืดแบบเว็บสโมสร)
+// "ฟุตบอลทีมชาติไทย" (เดิมชื่อช้างศึก · ทุกหน้าใต้ /thailand-national-team) — เว็บย่อยของทีมชาติไทย มีหัวเว็บ/ท้ายเว็บของตัวเอง (โทนมืดแบบเว็บสโมสร)
 // แยกจากเว็บสมาคมฯ (กลุ่ม (fa)) — มีปุ่ม "FA Thailand" กลับเว็บสมาคมฯ ทั้งหัวเว็บและท้ายเว็บ
 // ทีม นักเตะ โค้ช ข่าว แก้ได้ที่หลังบ้านเว็บ FA Thailand (/fa-admin)
 export default async function ChangsuekLayout({ children }: { children: React.ReactNode }) {
@@ -16,7 +16,7 @@ export default async function ChangsuekLayout({ children }: { children: React.Re
       const k = `${p.name}|${t.slug}`;
       if (seen.has(k)) continue;
       seen.add(k);
-      players.push({ title: p.name, sub: [t.short, p.club].filter(Boolean).join(" · "), href: `/thailand-national-football-team/${t.slug}#squad`, kind: "นักเตะ" });
+      players.push({ title: p.name, sub: [t.short, p.club].filter(Boolean).join(" · "), href: `/thailand-national-team/${t.slug}#squad`, kind: "นักเตะ" });
     }
   }
   for (const t of CS_TEAMS)
@@ -25,21 +25,21 @@ export default async function ChangsuekLayout({ children }: { children: React.Re
         const k = `${p.name}|${t.slug}`;
         if (seen.has(k)) continue;
         seen.add(k);
-        players.push({ title: p.name, sub: `${t.short} · ${c.title}`, href: `/thailand-national-football-team/${t.slug}#callups`, kind: "นักเตะ" });
+        players.push({ title: p.name, sub: `${t.short} · ${c.title}`, href: `/thailand-national-team/${t.slug}#callups`, kind: "นักเตะ" });
       }
   const search: CsSearchItem[] = [
     ...[
-      ["/thailand-national-football-team", "ฟุตบอลทีมชาติไทย — หน้าหลัก"],
-      ["/thailand-national-football-team/teams", "เลือกทีมชาติ"],
-      ["/thailand-national-football-team/matches", "โปรแกรมและผลการแข่งขัน"],
-      ["/thailand-national-football-team/news", "ข่าวฟุตบอลทีมชาติไทย"],
-      ["/thailand-national-football-team/coaches", "ทำเนียบหัวหน้าผู้ฝึกสอน"],
+      ["/thailand-national-team", "ฟุตบอลทีมชาติไทย — หน้าหลัก"],
+      ["/thailand-national-team/teams", "เลือกทีมชาติ"],
+      ["/thailand-national-team/matches", "โปรแกรมและผลการแข่งขัน"],
+      ["/thailand-national-team/news", "ข่าวฟุตบอลทีมชาติไทย"],
+      ["/thailand-national-team/coaches", "ทำเนียบหัวหน้าผู้ฝึกสอน"],
     ].map(([href, title]) => ({ title, sub: "หน้า", href, kind: "หน้า" })),
-    ...CS_TEAMS.map((t) => ({ title: t.name, sub: `${t.short} · ${t.group}`, href: `/thailand-national-football-team/${t.slug}`, kind: "ทีม" })),
+    ...CS_TEAMS.map((t) => ({ title: t.name, sub: `${t.short} · ${t.group}`, href: `/thailand-national-team/${t.slug}`, kind: "ทีม" })),
     ...players,
-    ...CS_TEAMS.flatMap((t) => t.staff.flatMap((r) => r.people.map((p) => ({ title: p.name, sub: `${r.role} · ${t.short}`, href: `/thailand-national-football-team/${t.slug}#staff`, kind: "ทีมงาน" })))),
-    ...CS_COACHES.map((c) => ({ title: c.name, sub: `หัวหน้าผู้ฝึกสอนชุดใหญ่ · ${c.period}${c.nameEn ? ` · ${c.nameEn}` : ""}`, href: "/thailand-national-football-team/coaches", kind: "โค้ช" })),
-    ...news.map((a) => ({ title: a.title, sub: faNewsDate(a.date), href: `/thailand-national-football-team/news/${a.id}`, kind: "ข่าว" })),
+    ...CS_TEAMS.flatMap((t) => t.staff.flatMap((r) => r.people.map((p) => ({ title: p.name, sub: `${r.role} · ${t.short}`, href: `/thailand-national-team/${t.slug}#staff`, kind: "ทีมงาน" })))),
+    ...CS_COACHES.map((c) => ({ title: c.name, sub: `หัวหน้าผู้ฝึกสอนชุดใหญ่ · ${c.period}${c.nameEn ? ` · ${c.nameEn}` : ""}`, href: "/thailand-national-team/coaches", kind: "โค้ช" })),
+    ...news.map((a) => ({ title: a.title, sub: faNewsDate(a.date), href: `/thailand-national-team/news/${a.id}`, kind: "ข่าว" })),
   ];
 
   return (

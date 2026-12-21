@@ -197,7 +197,7 @@ export const FA_DOCS: Record<DocKey, DocDef> = {
   coaches: {
     title: "ทำเนียบโค้ชทีมชาติชุดใหญ่",
     desc: "หัวหน้าผู้ฝึกสอนฟุตบอลชาย ทีมชาติไทยชุดใหญ่ทุกยุค — คนสุดท้ายของรายการคือคนปัจจุบัน",
-    site: "/thailand-national-football-team/coaches",
+    site: "/thailand-national-team/coaches",
     fields: [{ key: "items", label: "หัวหน้าผู้ฝึกสอน (เรียงจากยุคแรกถึงปัจจุบัน)", item: "หัวหน้าผู้ฝึกสอน", summary: ["name", "period"], type: "list", fields: COACH_FIELDS }],
   },
   board: {

@@ -204,14 +204,14 @@ export default async function FaThailandHome() {
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <Magnetic>
-                  <Link href="/thailand-national-football-team" className="group inline-flex min-h-13 items-center gap-3 rounded-full bg-[#D21F3C] py-2 pl-6 pr-2 text-sm font-bold transition-colors hover:bg-[#B5172F] active:scale-[0.97]">
+                  <Link href="/thailand-national-team" className="group inline-flex min-h-13 items-center gap-3 rounded-full bg-[#D21F3C] py-2 pl-6 pr-2 text-sm font-bold transition-colors hover:bg-[#B5172F] active:scale-[0.97]">
                     เข้าสู่หน้า{NT_NAME}
                     <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#D21F3C] transition-transform duration-300 group-hover:rotate-[-45deg]">
                       <ArrowRight className="h-4 w-4" />
                     </span>
                   </Link>
                 </Magnetic>
-                <Link href="/thailand-national-football-team/matches" className="inline-flex min-h-13 items-center rounded-full px-6 text-sm font-semibold ring-1 ring-white/35 backdrop-blur-sm transition-colors hover:bg-white hover:text-[#050E1A]">
+                <Link href="/thailand-national-team/matches" className="inline-flex min-h-13 items-center rounded-full px-6 text-sm font-semibold ring-1 ring-white/35 backdrop-blur-sm transition-colors hover:bg-white hover:text-[#050E1A]">
                   โปรแกรม-ผลการแข่งขัน
                 </Link>
               </div>
@@ -224,7 +224,7 @@ export default async function FaThailandHome() {
                   {form.length > 0 && <FormGuide results={form} />}
                 </div>
                 {lastResult && (
-                  <Link href="/thailand-national-football-team/matches" className="group mt-6 block rounded-[1.5rem] bg-white/[0.06] p-5 ring-1 ring-white/10 transition-colors hover:bg-white/[0.1] sm:p-6">
+                  <Link href="/thailand-national-team/matches" className="group mt-6 block rounded-[1.5rem] bg-white/[0.06] p-5 ring-1 ring-white/10 transition-colors hover:bg-white/[0.1] sm:p-6">
                     <p className="text-xs text-white/60">
                       ผลล่าสุด · {thDate(lastResult.date)} · {lastResult.comp}
                     </p>
@@ -280,7 +280,7 @@ export default async function FaThailandHome() {
                 <Kicker light>Squad · ชุดใหญ่ชาย</Kicker>
                 <Split text={NT_PLAYERS} className={`${h} mt-4 text-6xl font-bold italic leading-none`} />
                 <p className="mt-5 max-w-sm leading-relaxed text-white/65">นักเตะทีมชาติไทยชุดใหญ่ชุดล่าสุด ชี้ที่การ์ดเพื่อดูอายุ จำนวนนัด และประตู</p>
-                <Link href="/thailand-national-football-team/men#squad" className={`${fx.uline} mt-6 inline-flex min-h-11 items-center gap-2 self-start text-sm font-bold text-[#E3C46B]`}>
+                <Link href="/thailand-national-team/men#squad" className={`${fx.uline} mt-6 inline-flex min-h-11 items-center gap-2 self-start text-sm font-bold text-[#E3C46B]`}>
                   รายชื่อทั้งหมด {men.players.length} คน <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>
@@ -290,7 +290,7 @@ export default async function FaThailandHome() {
                 </div>
               ))}
               <div role="listitem" className="flex-none snap-start self-center">
-                <Link href="/thailand-national-football-team/men#squad" className="group flex aspect-4/5 w-[14rem] flex-col items-center justify-center gap-4 rounded-[1.5rem] bg-[#D21F3C] p-6 text-center transition-colors hover:bg-[#B5172F] sm:w-[16rem]">
+                <Link href="/thailand-national-team/men#squad" className="group flex aspect-4/5 w-[14rem] flex-col items-center justify-center gap-4 rounded-[1.5rem] bg-[#D21F3C] p-6 text-center transition-colors hover:bg-[#B5172F] sm:w-[16rem]">
                   <span className={`${h} text-6xl font-bold italic`}>{men.players.length}</span>
                   <span className="font-semibold">ดูนักเตะทั้งหมด</span>
                   <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-[#D21F3C] transition-transform duration-300 group-hover:rotate-[-45deg]">
@@ -313,7 +313,7 @@ export default async function FaThailandHome() {
                 {g.teams.map((t, k) => (
                   <li key={t.slug}>
                     <Rv v="scale" delay={gi * 120 + k * 50}>
-                      <Link href={`/thailand-national-football-team/${t.slug}`} className="inline-flex min-h-11 items-center rounded-full bg-white/[0.07] px-5 text-sm font-semibold ring-1 ring-white/15 transition-[background-color,transform] duration-300 hover:-translate-y-0.5 hover:bg-[#D21F3C] hover:ring-[#D21F3C]">
+                      <Link href={`/thailand-national-team/${t.slug}`} className="inline-flex min-h-11 items-center rounded-full bg-white/[0.07] px-5 text-sm font-semibold ring-1 ring-white/15 transition-[background-color,transform] duration-300 hover:-translate-y-0.5 hover:bg-[#D21F3C] hover:ring-[#D21F3C]">
                         {t.short}
                       </Link>
                     </Rv>

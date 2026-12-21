@@ -69,7 +69,7 @@ npm run build      # build ให้ผ่านก่อน
 
 ## ผลการแข่งขันทีมชาติ (API-Football) — ปิดไว้ชั่วคราว
 
-- **เอาหน้า `/thailand-national-football-team/match-center` และงาน cron ออกจากเว็บแล้ว (5 ธ.ค. 2569)** เพราะข้อมูลจากแพ็กเกจฟรียังไม่ครบ/ไม่ใช่ปัจจุบัน
+- **เอาหน้า `/thailand-national-team/match-center` และงาน cron ออกจากเว็บแล้ว (5 ธ.ค. 2569)** เพราะข้อมูลจากแพ็กเกจฟรียังไม่ครบ/ไม่ใช่ปัจจุบัน
   โค้ดดึงข้อมูล หน้าจอ และตาราง `national_matches` (มีข้อมูลฤดูกาล 2024 ค้างอยู่) ยังเก็บไว้
   เปิดใหม่: `git revert` commit ที่ชื่อ "Match center: take the page down" แล้ว push
 - ตาราง `national_matches` (migration `20261205090000_national_matches`) · ตรรกะ `src/lib/match-center/` · หน้าจอ `src/components/match-center/`

@@ -7,7 +7,7 @@ import { faNtUpdated, faTeams } from "@/lib/fa-cms/store";
 import { CS_CATS, csCat, lineupOf } from "@/lib/changsuek-media";
 import { faMeta } from "@/lib/fa-home";
 
-export const metadata = faMeta({ title: "เลือกทีมชาติ — ฟุตบอลทีมชาติไทย", description: "เลือกดูทีมชาติไทยทุกชุด ฟุตบอลชาย ฟุตบอลหญิง ฟุตซอล และฟุตบอลชายหาด: รายชื่อนักเตะ ทีมงาน โปรแกรมและผลการแข่งขัน", path: "/thailand-national-football-team/teams", image: "/changsuek/crest.webp" });
+export const metadata = faMeta({ title: "เลือกทีมชาติ — ฟุตบอลทีมชาติไทย", description: "เลือกดูทีมชาติไทยทุกชุด ฟุตบอลชาย ฟุตบอลหญิง ฟุตซอล และฟุตบอลชายหาด: รายชื่อนักเตะ ทีมงาน โปรแกรมและผลการแข่งขัน", path: "/thailand-national-team/teams", image: "/changsuek/crest.webp" });
 export const revalidate = 3600;
 
 // หน้าเลือกทีม (เมนู "ทีมชาติ"): บนสุดแถวนักเตะชุดใหญ่ (ภาพไดคัด) บนกราฟิกสนาม · เลือกประเภท · การ์ดทีมทุกชุด (ไม่มีโมชันตกแต่ง)
@@ -26,7 +26,7 @@ export default async function TeamsPage() {
 
         {lineup.length >= 5 && (
           <div className="mx-auto max-w-7xl px-4 pt-24 sm:px-6 sm:pt-28">
-            <CsLineup players={lineup} href="/thailand-national-football-team/men" priority />
+            <CsLineup players={lineup} href="/thailand-national-team/men" priority />
           </div>
         )}
 

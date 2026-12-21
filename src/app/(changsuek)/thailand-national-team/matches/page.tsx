@@ -6,7 +6,7 @@ import { CsShell, MatchCard, h, nextOf, resultsOf } from "@/components/changsuek
 import { faNtUpdated, faTeams } from "@/lib/fa-cms/store";
 import { faMeta } from "@/lib/fa-home";
 
-export const metadata = faMeta({ title: "โปรแกรมและผลการแข่งขัน — ฟุตบอลทีมชาติไทย", description: "โปรแกรมและผลการแข่งขันของทีมชาติไทยทุกชุด ชาย หญิง เยาวชน ฟุตซอล", path: "/thailand-national-football-team/matches", image: "/changsuek/crest.webp" });
+export const metadata = faMeta({ title: "โปรแกรมและผลการแข่งขัน — ฟุตบอลทีมชาติไทย", description: "โปรแกรมและผลการแข่งขันของทีมชาติไทยทุกชุด ชาย หญิง เยาวชน ฟุตซอล", path: "/thailand-national-team/matches", image: "/changsuek/crest.webp" });
 export const revalidate = 3600;
 
 // โปรแกรม-ผล ทุกทีม: นัดถัดไปของชุดใหญ่ · ตัวเลขรวม · ตัวเลือกดู (ผล/โปรแกรม · กรองทีม · แบ่งตามเดือน)

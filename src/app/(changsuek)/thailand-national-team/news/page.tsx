@@ -5,9 +5,9 @@ import { faNtNews } from "@/lib/fa-cms/store";
 import { faMeta, faNewsDate } from "@/lib/fa-home";
 import { NT_NEWS } from "@/lib/nt-labels";
 
-export const metadata = faMeta({ title: NT_NEWS, description: "ข่าวฟุตบอลทีมชาติไทย ชาย หญิง และเยาวชน จากสมาคมกีฬาฟุตบอลแห่งประเทศไทยฯ", path: "/thailand-national-football-team/news", image: "/changsuek/crest.webp" });
+export const metadata = faMeta({ title: NT_NEWS, description: "ข่าวฟุตบอลทีมชาติไทย ชาย หญิง และเยาวชน จากสมาคมกีฬาฟุตบอลแห่งประเทศไทยฯ", path: "/thailand-national-team/news", image: "/changsuek/crest.webp" });
 
-// ข่าวฟุตบอลทีมชาติไทย: ข่าวหมวดฟุตบอลชาย/หญิง ทีมชาติไทย (ดึงมาจากข่าวทางการของสมาคมฯ) — อ่านเต็มที่ /thailand-national-football-team/news/<id>
+// ข่าวฟุตบอลทีมชาติไทย: ข่าวหมวดฟุตบอลชาย/หญิง ทีมชาติไทย (ดึงมาจากข่าวทางการของสมาคมฯ) — อ่านเต็มที่ /thailand-national-team/news/<id>
 export const revalidate = 300;
 
 export default async function ChangsuekNewsPage() {

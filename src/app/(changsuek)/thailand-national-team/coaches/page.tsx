@@ -15,7 +15,7 @@ export async function generateMetadata() {
   return faMeta({
     title: "ทำเนียบหัวหน้าผู้ฝึกสอนทีมชาติไทย — ฟุตบอลทีมชาติไทย",
     description: `หัวหน้าผู้ฝึกสอนทีมชาติไทยชุดใหญ่ทุกยุค ตั้งแต่ พ.ศ. 2499 จนถึงปัจจุบัน ${coaches.length} ยุค พร้อมภาพ สถิติ และผลงาน`,
-    path: "/thailand-national-football-team/coaches",
+    path: "/thailand-national-team/coaches",
     image: "/changsuek/crest.webp",
   });
 }
@@ -118,7 +118,7 @@ export default async function CoachesPage() {
       {/* ===== โค้ชคนปัจจุบัน ===== */}
       <section className="relative isolate overflow-hidden pb-16 pt-24 sm:pb-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <Crumbs items={[{ href: "/", label: "หน้าแรก" }, { href: "/thailand-national-football-team", label: "ฟุตบอลทีมชาติไทย" }, { label: "ทำเนียบโค้ช" }]} />
+          <Crumbs items={[{ href: "/", label: "หน้าแรก" }, { href: "/thailand-national-team", label: "ฟุตบอลทีมชาติไทย" }, { label: "ทำเนียบโค้ช" }]} />
           <div className="mt-10 grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-14">
             <div className="relative mx-auto w-full max-w-sm lg:col-span-5 lg:max-w-none">
               <span aria-hidden className="absolute -inset-6 -z-10 rounded-[3rem] bg-[radial-gradient(closest-side,rgb(210_31_60/0.45),transparent)]" />

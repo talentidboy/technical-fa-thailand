@@ -12,8 +12,8 @@ export default async function FaLayout({ children }: { children: React.ReactNode
   // รายการที่ค้นหาได้จากปุ่มค้นหา (/ หรือ Ctrl+K)
   const search: SearchItem[] = [
     ...SECTIONS.map((s) => ({ title: s.th, sub: s.en, href: s.href, kind: "Page" })),
-    ...teams.map((t) => ({ title: t.name, sub: `ฟุตบอลทีมชาติไทย · ${t.group}`, href: `/thailand-national-football-team/${t.slug}`, kind: "ทีมชาติ" })),
-    { title: "ทำเนียบหัวหน้าผู้ฝึกสอนทีมชาติไทย", sub: "ฟุตบอลทีมชาติไทย · ตั้งแต่ พ.ศ. 2499", href: "/thailand-national-football-team/coaches", kind: "ทีมชาติ" },
+    ...teams.map((t) => ({ title: t.name, sub: `ฟุตบอลทีมชาติไทย · ${t.group}`, href: `/thailand-national-team/${t.slug}`, kind: "ทีมชาติ" })),
+    { title: "ทำเนียบหัวหน้าผู้ฝึกสอนทีมชาติไทย", sub: "ฟุตบอลทีมชาติไทย · ตั้งแต่ พ.ศ. 2499", href: "/thailand-national-team/coaches", kind: "ทีมชาติ" },
     ...news.map((a) => ({ title: a.title, sub: faNewsDate(a.date), href: faArticleHref(a.id), kind: "News" })),
     ...documents.map((d) => ({ title: d.title, sub: d.type, href: d.href ?? "/documents", kind: "Document" })),
     { title: "ฝ่ายเทคนิค", sub: "Technical — หมวดงานพัฒนาฟุตบอลไทย", href: "/technical", kind: "Gateway" },

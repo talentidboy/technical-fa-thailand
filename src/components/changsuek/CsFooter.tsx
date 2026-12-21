@@ -19,7 +19,7 @@ export function CsFooter({ teams: CS_TEAMS, updated: CS_UPDATED }: { teams: CsTe
 
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 text-sm sm:px-6 lg:grid-cols-12">
         <div className="lg:col-span-4">
-          <Link href="/thailand-national-football-team" className="flex items-center gap-3">
+          <Link href="/thailand-national-team" className="flex items-center gap-3">
             <Image src="/changsuek/crest.webp" alt="" width={48} height={63} className="h-16 w-auto" />
             <span>
               <span className={`${h} block text-2xl font-semibold uppercase leading-none text-white`}>{NT_NAME}</span>
@@ -38,7 +38,7 @@ export function CsFooter({ teams: CS_TEAMS, updated: CS_UPDATED }: { teams: CsTe
               <ul className="mt-3 space-y-2">
                 {CS_TEAMS.filter((t) => t.group === g).map((t) => (
                   <li key={t.slug}>
-                    <Link href={`/thailand-national-football-team/${t.slug}`} className="transition-colors hover:text-white">
+                    <Link href={`/thailand-national-team/${t.slug}`} className="transition-colors hover:text-white">
                       {t.short}
                     </Link>
                   </li>
@@ -51,7 +51,7 @@ export function CsFooter({ teams: CS_TEAMS, updated: CS_UPDATED }: { teams: CsTe
             <ul className="mt-3 space-y-2">
               {CS_TEAMS.filter((t) => GROUPS.slice(2).includes(t.group)).map((t) => (
                 <li key={t.slug}>
-                  <Link href={`/thailand-national-football-team/${t.slug}`} className="transition-colors hover:text-white">
+                  <Link href={`/thailand-national-team/${t.slug}`} className="transition-colors hover:text-white">
                     {t.short}
                   </Link>
                 </li>
@@ -60,9 +60,9 @@ export function CsFooter({ teams: CS_TEAMS, updated: CS_UPDATED }: { teams: CsTe
             <p className={`${h} mt-6 text-sm font-semibold uppercase text-[#CDBB7E]`}>{NT_NAME}</p>
             <ul className="mt-3 space-y-2">
               {[
-                ["/thailand-national-football-team/matches", "โปรแกรม-ผล"],
-                ["/thailand-national-football-team/news", "ข่าว"],
-                ["/thailand-national-football-team/coaches", "ทำเนียบโค้ช"],
+                ["/thailand-national-team/matches", "โปรแกรม-ผล"],
+                ["/thailand-national-team/news", "ข่าว"],
+                ["/thailand-national-team/coaches", "ทำเนียบโค้ช"],
               ].map(([href, l]) => (
                 <li key={href}>
                   <Link href={href} className="transition-colors hover:text-white">

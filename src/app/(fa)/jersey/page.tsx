@@ -63,7 +63,7 @@ export default function JerseyPage() {
                   </span>
                 </Link>
               </Magnetic>
-              <Link href="/thailand-national-football-team" className="inline-flex min-h-13 items-center rounded-full px-6 text-sm font-semibold ring-1 ring-white/35 transition-colors hover:bg-white hover:text-[#041627]">
+              <Link href="/thailand-national-team" className="inline-flex min-h-13 items-center rounded-full px-6 text-sm font-semibold ring-1 ring-white/35 transition-colors hover:bg-white hover:text-[#041627]">
                 ฟุตบอลทีมชาติไทย
               </Link>
             </div>

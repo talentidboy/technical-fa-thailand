@@ -14,7 +14,7 @@ import { NT_MEN, NT_NEWS, NT_PLAYERS, NT_WOMEN } from "@/lib/nt-labels";
 export const metadata = faMeta({
   title: "ฟุตบอลทีมชาติไทย ทุกชุด",
   description: "ฟุตบอลทีมชาติไทยทุกชุด ฟุตบอลชาย ฟุตบอลหญิง เยาวชน ฟุตซอล ฟุตบอลชายหาด: รายชื่อนักเตะ ทีมงาน ตารางและผลการแข่งขัน ข่าว และทำเนียบหัวหน้าผู้ฝึกสอนตั้งแต่ พ.ศ. 2499",
-  path: "/thailand-national-football-team",
+  path: "/thailand-national-team",
   image: "/changsuek/crest.webp",
 });
 
@@ -130,7 +130,7 @@ export default async function ChangsuekPage() {
               eyebrow={`Squad · ${men.squadNote?.split(" · ")[0] ?? "ชุดล่าสุด"}`}
               title={NT_PLAYERS}
               action={
-                <Link href="/thailand-national-football-team/men" className="inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold ring-1 ring-white/25 transition-colors hover:bg-white hover:text-[#050E1A]">
+                <Link href="/thailand-national-team/men" className="inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold ring-1 ring-white/25 transition-colors hover:bg-white hover:text-[#050E1A]">
                   ดูทั้งทีม <ArrowRight className="h-4 w-4" />
                 </Link>
               }
@@ -168,7 +168,7 @@ export default async function ChangsuekPage() {
                 eyebrow="Thailand National Team News"
                 title={NT_NEWS}
                 action={
-                  <Link href="/thailand-national-football-team/news" className="inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold ring-1 ring-white/25 transition-colors hover:bg-white hover:text-[#050E1A]">
+                  <Link href="/thailand-national-team/news" className="inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold ring-1 ring-white/25 transition-colors hover:bg-white hover:text-[#050E1A]">
                     ข่าวทั้งหมด <ArrowRight className="h-4 w-4" />
                   </Link>
                 }
@@ -244,7 +244,7 @@ export default async function ChangsuekPage() {
               ]}
             />
             <div className="mt-8 flex flex-wrap justify-center gap-3">
-              <Link href="/thailand-national-football-team/matches" className="inline-flex min-h-12 items-center gap-2 rounded-full px-6 text-sm font-semibold ring-1 ring-white/25 transition-colors hover:bg-white hover:text-[#050E1A]">
+              <Link href="/thailand-national-team/matches" className="inline-flex min-h-12 items-center gap-2 rounded-full px-6 text-sm font-semibold ring-1 ring-white/25 transition-colors hover:bg-white hover:text-[#050E1A]">
                 โปรแกรม-ผลทั้งหมด <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
@@ -265,7 +265,7 @@ export default async function ChangsuekPage() {
                   {CS_COACHES.length} ยุค ตั้งแต่ {CS_COACHES[0].name} ({CS_COACHES[0].period}) ถึง {coach.name} — พร้อมสถิติและผลงานของแต่ละยุค
                 </p>
               </div>
-              <Link href="/thailand-national-football-team/coaches" className="inline-flex min-h-12 items-center gap-2 self-start rounded-full bg-[#D21F3C] px-6 text-sm font-semibold transition-colors hover:bg-[#B5172F] lg:self-end">
+              <Link href="/thailand-national-team/coaches" className="inline-flex min-h-12 items-center gap-2 self-start rounded-full bg-[#D21F3C] px-6 text-sm font-semibold transition-colors hover:bg-[#B5172F] lg:self-end">
                 <Trophy className="h-4 w-4" /> ดูทำเนียบทั้งหมด
               </Link>
             </div>
@@ -275,7 +275,7 @@ export default async function ChangsuekPage() {
                   .reverse()
                   .filter((c) => c.photo)
                   .map((c) => (
-                    <Link key={c.name + c.period} href="/thailand-national-football-team/coaches" className="group w-44 flex-none snap-start sm:w-52">
+                    <Link key={c.name + c.period} href="/thailand-national-team/coaches" className="group w-44 flex-none snap-start sm:w-52">
                       <span className="relative block aspect-4/5 overflow-hidden rounded-2xl bg-white/10">
                         <Image src={c.photo!.src} alt={c.name} fill sizes="208px" className={`object-cover object-top transition-transform duration-500 ${fx.ease} group-hover:scale-105`} />
                       </span>

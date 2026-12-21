@@ -142,7 +142,7 @@ export function NewsBrowser({ items }: { items: CsNewsItem[] }) {
       />
       <div key={tag} className={`mt-10 ${fx.panelIn}`}>
         {lead && (
-          <Link href={`/thailand-national-football-team/news/${lead.id}`} className="group relative isolate flex min-h-[26rem] flex-col justify-end overflow-hidden rounded-[2rem] p-6 sm:min-h-[32rem] sm:p-10">
+          <Link href={`/thailand-national-team/news/${lead.id}`} className="group relative isolate flex min-h-[26rem] flex-col justify-end overflow-hidden rounded-[2rem] p-6 sm:min-h-[32rem] sm:p-10">
             {lead.thumb && <Image src={lead.thumb} alt="" fill priority sizes="(min-width: 1280px) 80rem, 100vw" className={`-z-20 object-cover transition-transform duration-700 ${fx.ease} group-hover:scale-105`} />}
             <div className="absolute inset-0 -z-10 bg-linear-to-t from-[#050E1A] via-[#050E1A]/55 to-transparent" />
             <p className="flex items-center gap-2 text-xs font-semibold">
@@ -158,7 +158,7 @@ export function NewsBrowser({ items }: { items: CsNewsItem[] }) {
         <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {rest.map((n, i) => (
             <li key={n.id} className={fx.cardIn} style={{ animationDelay: `${Math.min(i, 9) * 40}ms` }}>
-              <Link href={`/thailand-national-football-team/news/${n.id}`} className="group block h-full overflow-hidden rounded-[1.5rem] bg-white/[0.04] ring-1 ring-white/[0.08] transition-colors hover:bg-white/[0.08]">
+              <Link href={`/thailand-national-team/news/${n.id}`} className="group block h-full overflow-hidden rounded-[1.5rem] bg-white/[0.04] ring-1 ring-white/[0.08] transition-colors hover:bg-white/[0.08]">
                 <span className="relative block aspect-16/10 overflow-hidden bg-white/10">
                   {n.thumb && <Image src={n.thumb} alt="" fill sizes="(min-width: 1024px) 26rem, 50vw" className={`object-cover transition-transform duration-700 ${fx.ease} group-hover:scale-105`} />}
                   <span className="absolute left-3 top-3 rounded-full bg-[#050E1A]/75 px-2.5 py-1 text-[11px] font-semibold backdrop-blur-md">{ntTag(n.tag === "women")}</span>
@@ -231,7 +231,7 @@ export function TeamPicker({ teams, images }: { teams: CsPickTeam[]; images: { m
         <ul key={g} className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
           {list.map((t, i) => (
             <li key={t.slug} className={fx.cardIn} style={{ animationDelay: `${i * 40}ms` }}>
-              <Link href={`/thailand-national-football-team/${t.slug}`} className={`${fx.shine} group relative flex h-full min-h-40 flex-col justify-between gap-4 overflow-hidden rounded-[1.5rem] bg-linear-to-br from-[#12294A] to-[#0A1829] p-5 ring-1 ring-white/10 transition-[box-shadow] duration-300 hover:ring-[#D21F3C]/60`}>
+              <Link href={`/thailand-national-team/${t.slug}`} className={`${fx.shine} group relative flex h-full min-h-40 flex-col justify-between gap-4 overflow-hidden rounded-[1.5rem] bg-linear-to-br from-[#12294A] to-[#0A1829] p-5 ring-1 ring-white/10 transition-[box-shadow] duration-300 hover:ring-[#D21F3C]/60`}>
                 <span className="text-[11px] font-semibold uppercase tracking-wide text-[#CDBB7E]">{pickKind(t)}</span>
                 <span>
                   <span className={`${h} block text-2xl font-semibold uppercase leading-snug`}>{pickLabel(t.short)}</span>

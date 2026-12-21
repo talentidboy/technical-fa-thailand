@@ -22,7 +22,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ team: string }> }) {
   const t = await faTeam((await params).team);
   if (!t) return { title: "ไม่พบทีม" };
-  return faMeta({ title: `${t.name} — ${NT_NAME}`, description: `${t.name}: รายชื่อนักเตะ ทีมงาน ตารางและผลการแข่งขัน${t.callups?.length ? " และประวัติการเรียกตัว" : ""}`, path: `/thailand-national-football-team/${t.slug}`, image: "/changsuek/crest.webp" });
+  return faMeta({ title: `${t.name} — ${NT_NAME}`, description: `${t.name}: รายชื่อนักเตะ ทีมงาน ตารางและผลการแข่งขัน${t.callups?.length ? " และประวัติการเรียกตัว" : ""}`, path: `/thailand-national-team/${t.slug}`, image: "/changsuek/crest.webp" });
 }
 
 const GRID = "grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5";
@@ -109,8 +109,8 @@ export default async function TeamPage({ params }: { params: Promise<{ team: str
         </div>
         <div className="mx-auto max-w-7xl px-4 pt-28 sm:px-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <Crumbs items={[{ href: "/thailand-national-football-team", label: NT_NAME }, { href: "/thailand-national-football-team/teams", label: "ทีมชาติ" }, { label: t.short }]} />
-            <Link href={`/thailand-national-football-team/teams#${cat}`} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white/10 px-5 text-sm font-semibold ring-1 ring-white/20 transition-colors hover:bg-white hover:text-[#050E1A]">
+            <Crumbs items={[{ href: "/thailand-national-team", label: NT_NAME }, { href: "/thailand-national-team/teams", label: "ทีมชาติ" }, { label: t.short }]} />
+            <Link href={`/thailand-national-team/teams#${cat}`} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white/10 px-5 text-sm font-semibold ring-1 ring-white/20 transition-colors hover:bg-white hover:text-[#050E1A]">
               <Repeat2 className="h-4 w-4" /> เปลี่ยนทีม
             </Link>
           </div>
@@ -323,7 +323,7 @@ export default async function TeamPage({ params }: { params: Promise<{ team: str
                 eyebrow="News"
                 title={`ข่าว${ntTag(women)}`}
                 action={
-                  <Link href="/thailand-national-football-team/news" className="inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold ring-1 ring-white/25 transition-colors hover:bg-white hover:text-[#050E1A]">
+                  <Link href="/thailand-national-team/news" className="inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold ring-1 ring-white/25 transition-colors hover:bg-white hover:text-[#050E1A]">
                     {NT_NEWS}ทั้งหมด <ArrowRight className="h-4 w-4" />
                   </Link>
                 }

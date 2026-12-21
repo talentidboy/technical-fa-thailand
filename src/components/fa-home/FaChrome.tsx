@@ -14,7 +14,7 @@ export type SearchItem = { title: string; sub: string; href: string; kind: strin
 const h = display.className;
 
 // เมนูหลัก (ตั้งค่าได้ที่ระบบจัดการเว็บ FA Thailand · ค่าเริ่มต้นใน lib/fa-nav.ts) — หมวดอื่นอยู่ในเมนูทั้งหมด = ปุ่มสามแถบ
-// ฟุตบอลทีมชาติไทย → ศูนย์รวมทีมชาติไทยทุกชุด (/thailand-national-football-team) ชี้แล้วเลื่อนลงเป็นรายชื่อทีมทุกชุด · ลีก-การแข่งขัน → เว็บไทยลีก (เปิดแท็บใหม่)
+// ฟุตบอลทีมชาติไทย → ศูนย์รวมทีมชาติไทยทุกชุด (/thailand-national-team) ชี้แล้วเลื่อนลงเป็นรายชื่อทีมทุกชุด · ลีก-การแข่งขัน → เว็บไทยลีก (เปิดแท็บใหม่)
 const isActive = (path: string, href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`));
 
 // เปิดหน้าต่างนโยบายคุ้มครองข้อมูลจากที่ไหนก็ได้ในหน้า (เช่น ลิงก์ท้ายเว็บ)
@@ -266,7 +266,7 @@ function NavPanel({ item, teams }: { item: FaNavItem; teams: NavTeam[] }) {
                 <ul className="mt-3 space-y-0.5">
                   {c.teams.map((t) => (
                     <li key={t.slug}>
-                      <Link href={`/thailand-national-football-team/${t.slug}`} className="-mx-2 flex rounded-lg px-2 py-1.5 text-sm font-medium transition-colors hover:bg-[#F2F5F9]">
+                      <Link href={`/thailand-national-team/${t.slug}`} className="-mx-2 flex rounded-lg px-2 py-1.5 text-sm font-medium transition-colors hover:bg-[#F2F5F9]">
                         {t.short}
                       </Link>
                     </li>

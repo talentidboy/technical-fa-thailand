@@ -11,7 +11,7 @@ export function CsPageHead({ crumb, eyebrow, title, sub, children }: { crumb: st
       <span aria-hidden className="absolute -left-40 top-0 -z-10 h-[30rem] w-[30rem] rounded-full bg-[#D21F3C]/25 blur-3xl" />
       <span aria-hidden className="absolute -right-32 bottom-0 -z-10 h-[24rem] w-[24rem] rounded-full bg-[#2B5BA8]/20 blur-3xl" />
       <div className="mx-auto max-w-7xl px-4 pb-12 pt-28 sm:px-6 sm:pb-16">
-        <Crumbs items={[{ href: "/thailand-national-football-team", label: NT_NAME }, { label: crumb }]} />
+        <Crumbs items={[{ href: "/thailand-national-team", label: NT_NAME }, { label: crumb }]} />
         <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
           <div>
             <p className={`${fx.rise} flex items-center gap-3 text-xs font-semibold uppercase ${thaiTrack(eyebrow, "tracking-[0.25em]")} text-[#CDBB7E]`}>

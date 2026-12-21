@@ -41,14 +41,17 @@ const nextConfig: NextConfig = {
       },
     ];
   },
-  // เว็บทีมชาติไทยย้ายจาก /chang-suek มาที่ /thailand-national-football-team (2026-12-21) — ลิงก์เก่าทุกหน้าพาไปหน้าเดียวกันที่ที่อยู่ใหม่
+  // เว็บทีมชาติไทยย้ายจาก /chang-suek มาที่ /thailand-national-team (2026-12-21) — ลิงก์เก่าทุกหน้าพาไปหน้าเดียวกันที่ที่อยู่ใหม่
+  // (ช่วงสั้นๆ วันเดียวกันเคยใช้ /thailand-national-football-team — พาไปที่อยู่ใหม่ด้วย)
   // หน้าสถิติเอาออกแล้ว (2026-12-05) — ลิงก์เก่าพาไปหน้าหลัก
   async redirects() {
-    const nt = "/thailand-national-football-team";
+    const nt = "/thailand-national-team";
     return [
       { source: "/chang-suek/stats", destination: nt, permanent: false },
       { source: "/chang-suek", destination: nt, permanent: true },
       { source: "/chang-suek/:path*", destination: `${nt}/:path*`, permanent: true },
+      { source: "/thailand-national-football-team", destination: nt, permanent: true },
+      { source: "/thailand-national-football-team/:path*", destination: `${nt}/:path*`, permanent: true },
     ];
   },
   images: {

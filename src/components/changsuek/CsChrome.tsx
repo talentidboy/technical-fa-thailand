@@ -10,19 +10,19 @@ import fx from "./cs.module.css";
 import { teamColumns, type NavTeam } from "@/lib/fa-nav";
 import { NT_NAME, NT_NAME_EN } from "@/lib/nt-labels";
 
-// หัวเว็บของ "ฟุตบอลทีมชาติไทย" (ทุกหน้าใต้ /thailand-national-football-team) — แยกจากหัวเว็บสมาคมฯ:
-// เมนูลอยแบบกระจก (ย่อเมื่อเลื่อน + แถบความคืบหน้าการอ่าน) · "ทีมชาติ" กดแล้วเปิดหน้าเลือกทีม (/thailand-national-football-team/teams) ชี้แล้วเลื่อนลงเป็นรายชื่อทีมทุกชุด · ค้นหานักเตะ/ทีม/ข่าว (Ctrl+K) · เมนูเต็มจอบนมือถือ
+// หัวเว็บของ "ฟุตบอลทีมชาติไทย" (ทุกหน้าใต้ /thailand-national-team) — แยกจากหัวเว็บสมาคมฯ:
+// เมนูลอยแบบกระจก (ย่อเมื่อเลื่อน + แถบความคืบหน้าการอ่าน) · "ทีมชาติ" กดแล้วเปิดหน้าเลือกทีม (/thailand-national-team/teams) ชี้แล้วเลื่อนลงเป็นรายชื่อทีมทุกชุด · ค้นหานักเตะ/ทีม/ข่าว (Ctrl+K) · เมนูเต็มจอบนมือถือ
 const h = display.className;
 const CREST = "/changsuek/crest.webp";
 
 export type CsSearchItem = { title: string; sub: string; href: string; kind: string };
 
 const NAV = [
-  { href: "/thailand-national-football-team", label: "หน้าหลัก" },
-  { href: "/thailand-national-football-team/teams", label: "ทีมชาติ" },
-  { href: "/thailand-national-football-team/matches", label: "โปรแกรม-ผล" },
-  { href: "/thailand-national-football-team/news", label: "ข่าว" },
-  { href: "/thailand-national-football-team/coaches", label: "ทำเนียบโค้ช" },
+  { href: "/thailand-national-team", label: "หน้าหลัก" },
+  { href: "/thailand-national-team/teams", label: "ทีมชาติ" },
+  { href: "/thailand-national-team/matches", label: "โปรแกรม-ผล" },
+  { href: "/thailand-national-team/news", label: "ข่าว" },
+  { href: "/thailand-national-team/coaches", label: "ทำเนียบโค้ช" },
 ];
 
 export function CsChrome({ teams, search }: { teams: NavTeam[]; search: CsSearchItem[] }) {
@@ -35,9 +35,9 @@ export function CsChrome({ teams, search }: { teams: NavTeam[]; search: CsSearch
   const [sel, setSel] = useState(0);
 
   const active = (href: string) => {
-    if (href === "/thailand-national-football-team") return path === "/thailand-national-football-team";
+    if (href === "/thailand-national-team") return path === "/thailand-national-team";
     // หน้าของแต่ละทีมนับอยู่ใต้เมนู "ทีมชาติ"
-    if (href === "/thailand-national-football-team/teams" && teamSlugs.includes(path.split("/")[2] ?? "")) return true;
+    if (href === "/thailand-national-team/teams" && teamSlugs.includes(path.split("/")[2] ?? "")) return true;
     return path === href || path.startsWith(`${href}/`);
   };
 
@@ -101,7 +101,7 @@ export function CsChrome({ teams, search }: { teams: NavTeam[]; search: CsSearch
             scrolled || open ? "bg-[#06111F]/85 shadow-[0_18px_50px_-20px_rgb(0_0_0/0.8)] ring-1 ring-white/10 backdrop-blur-xl" : "bg-white/[0.04] ring-1 ring-white/10 backdrop-blur-md"
           }`}
         >
-          <Link href="/thailand-national-football-team" className="group flex min-w-0 items-center gap-2.5 rounded-full py-1 pl-1.5 pr-1 sm:pr-3" aria-label={`${NT_NAME} — หน้าหลัก`}>
+          <Link href="/thailand-national-team" className="group flex min-w-0 items-center gap-2.5 rounded-full py-1 pl-1.5 pr-1 sm:pr-3" aria-label={`${NT_NAME} — หน้าหลัก`}>
             <Image src={CREST} alt="" width={36} height={47} priority className={`h-11 w-auto transition-transform duration-500 ${fx.ease} group-hover:-rotate-6 group-hover:scale-105`} />
             <span className="min-w-0 leading-none">
               <span className={`${h} block truncate text-base font-semibold uppercase sm:text-lg`}>{NT_NAME}</span>
@@ -112,7 +112,7 @@ export function CsChrome({ teams, search }: { teams: NavTeam[]; search: CsSearch
           <nav aria-label="เมนูฟุตบอลทีมชาติไทย" className="ml-auto hidden items-center gap-2 whitespace-nowrap xl:flex">
             {NAV.map((n) => {
               const cls = `${h} inline-flex min-h-10 items-center gap-1 rounded-full px-4 text-[15px] font-semibold transition-colors duration-150 ${active(n.href) ? "bg-[#D21F3C] text-white" : "text-white/75 hover:bg-white/10 hover:text-white"}`;
-              if (n.href !== "/thailand-national-football-team/teams" || teams.length === 0)
+              if (n.href !== "/thailand-national-team/teams" || teams.length === 0)
                 return (
                   <Link key={n.href} href={n.href} aria-current={active(n.href) ? "page" : undefined} className={cls}>
                     {n.label}
@@ -134,7 +134,7 @@ export function CsChrome({ teams, search }: { teams: NavTeam[]; search: CsSearch
                             <ul className="mt-3 space-y-0.5">
                               {c.teams.map((t) => (
                                 <li key={t.slug}>
-                                  <Link href={`/thailand-national-football-team/${t.slug}`} aria-current={path === `/thailand-national-football-team/${t.slug}` ? "page" : undefined} className="-mx-2 flex rounded-lg px-2 py-1.5 text-sm font-medium text-white/80 transition-colors hover:bg-white/10 hover:text-white aria-[current=page]:text-[#FF5A6E]">
+                                  <Link href={`/thailand-national-team/${t.slug}`} aria-current={path === `/thailand-national-team/${t.slug}` ? "page" : undefined} className="-mx-2 flex rounded-lg px-2 py-1.5 text-sm font-medium text-white/80 transition-colors hover:bg-white/10 hover:text-white aria-[current=page]:text-[#FF5A6E]">
                                     {t.short}
                                   </Link>
                                 </li>
@@ -143,7 +143,7 @@ export function CsChrome({ teams, search }: { teams: NavTeam[]; search: CsSearch
                           </div>
                         ))}
                       </div>
-                      <Link href="/thailand-national-football-team/teams" className="mt-5 flex items-center justify-between gap-3 rounded-xl bg-white/[0.06] px-4 py-2.5 text-sm font-semibold transition-colors hover:bg-[#D21F3C]">
+                      <Link href="/thailand-national-team/teams" className="mt-5 flex items-center justify-between gap-3 rounded-xl bg-white/[0.06] px-4 py-2.5 text-sm font-semibold transition-colors hover:bg-[#D21F3C]">
                         ดูทีมชาติไทยทุกชุด <ArrowRight className="h-4 w-4" />
                       </Link>
                     </div>

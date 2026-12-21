@@ -24,12 +24,12 @@ export default async function FaTeamEdit({ params }: { params: Promise<{ slug: s
         back={{ href: "/fa-admin/teams", label: "ทีมชาติทุกชุด" }}
         description={
           <>
-            {t.group} ทีมชาติไทย · หน้าเว็บ /thailand-national-football-team/{t.slug}
+            {t.group} ทีมชาติไทย · หน้าเว็บ /thailand-national-team/{t.slug}
             <span className="mt-1 block text-xs text-slate-400">{saved ? `แก้ล่าสุด ${saved.at.toLocaleString("th-TH", { timeZone: "Asia/Bangkok", dateStyle: "medium", timeStyle: "short" })}${saved.by ? ` โดย ${saved.by}` : ""}` : "ยังใช้ข้อมูลเดิม (ยังไม่เคยแก้จากหลังบ้าน)"}</span>
           </>
         }
         actions={
-          <Link href={`/thailand-national-football-team/${t.slug}`} target="_blank" className={btn.secondary}>
+          <Link href={`/thailand-national-team/${t.slug}`} target="_blank" className={btn.secondary}>
             <ArrowUpRight className="h-4 w-4" />
             ดูหน้าทีม
           </Link>

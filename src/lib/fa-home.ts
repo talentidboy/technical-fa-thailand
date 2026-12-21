@@ -17,7 +17,7 @@ export const CONTACT = {
 
 // หมวดของเว็บสมาคมฯ — แต่ละหมวดเป็นหน้าของตัวเอง (กดแล้วไปหน้านั้น) · ใช้ทั้งเมนู สารบัญ (drawer) การ์ดหน้าแรก และช่องค้นหา
 export const SECTIONS = [
-  { id: "changsuek", href: "/thailand-national-football-team", th: "ฟุตบอลทีมชาติไทย", en: "Thailand National Teams", desc: "ทีมชาติไทยทุกชุด รายชื่อนักเตะ ทีมงาน ตารางแข่ง ข่าว และทำเนียบโค้ช" },
+  { id: "changsuek", href: "/thailand-national-team", th: "ฟุตบอลทีมชาติไทย", en: "Thailand National Teams", desc: "ทีมชาติไทยทุกชุด รายชื่อนักเตะ ทีมงาน ตารางแข่ง ข่าว และทำเนียบโค้ช" },
   { id: "highlights", href: "/highlights", th: "ไฮไลต์", en: "News Update & Highlight", desc: "ข่าวอัปเดตหลักและประเด็นสำคัญของสมาคมฯ" },
   { id: "news", href: "/news", th: "ข่าวสาร", en: "News Hub", desc: "ศูนย์รวมข่าวสารและประกาศของสมาคมฯ" },
   { id: "jersey", href: "/jersey", th: "ชุดแข่งขัน", en: "Jersey Campaign", desc: "แคมเปญชุดแข่งขันทีมชาติไทย" },

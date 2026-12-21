@@ -16,7 +16,7 @@ const PUBLIC_PATHS = [
   "/news",
   // หมวดของเว็บสมาคมฯ (src/app/(fa)) — เปิดได้โดยไม่ต้องล็อกอิน
   "/highlights",
-  "/thailand-national-football-team",
+  "/thailand-national-team",
   "/jersey",
   "/fifa-congress",
   "/about",
@@ -72,7 +72,7 @@ export const KNOWN_SECTIONS = [
   "staff-access",
   "talent-id",
   "technical",
-  "thailand-national-football-team",
+  "thailand-national-team",
   "training-centre",
   "users",
   "verify",
@@ -104,8 +104,8 @@ export function proxy(request: NextRequest) {
     // หน้าสมัครอบรมของแต่ละรุ่น — คนที่ยังไม่มีบัญชีสมัคร + สร้างบัญชีได้ในฟอร์มเดียว
     pathname.startsWith("/apply/") ||
     pathname.startsWith("/news/") ||
-    // ฟุตบอลทีมชาติไทย (ทีมชาติไทยทุกชุด) — หน้าทีม /thailand-national-football-team/<ทีม> ทำเนียบโค้ช เครดิต
-    pathname.startsWith("/thailand-national-football-team/") ||
+    // ฟุตบอลทีมชาติไทย (ทีมชาติไทยทุกชุด) — หน้าทีม /thailand-national-team/<ทีม> ทำเนียบโค้ช เครดิต
+    pathname.startsWith("/thailand-national-team/") ||
     // Talent ID: หน้าแรก · หน้าอีเวนต์ · สมัคร/เข้าสู่ระบบนักกีฬา · เข้าสู่ระบบสเกาต์ (/talent-id/manage · /talent-id/me · /talent-id/scout ต้องล็อกอิน)
     pathname === "/talent-id" ||
     pathname.startsWith("/talent-id/events/") ||

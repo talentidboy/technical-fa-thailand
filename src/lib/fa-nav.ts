@@ -11,7 +11,7 @@ export const THAI_LEAGUE_URL = "https://thaileague.co.th/224";
 
 export const DEFAULT_FA_NAV: FaNavItem[] = [
   { label: "หน้าแรก", href: "/" },
-  { label: "ฟุตบอลทีมชาติไทย", href: "/thailand-national-football-team", dropdown: "teams" },
+  { label: "ฟุตบอลทีมชาติไทย", href: "/thailand-national-team", dropdown: "teams" },
   { label: "ลีก-การแข่งขัน", href: THAI_LEAGUE_URL, external: true },
   { label: "ฝ่ายเทคนิค", href: "/technical" },
   { label: "ติดต่อ", href: "/contact" },
@@ -29,8 +29,8 @@ export function teamColumns(teams: NavTeam[]) {
 
 // ลิงก์ของเว็บทีมชาติ (แถวล่างของเมนูดรอปดาวน์)
 export const NT_PAGES: FaNavLink[] = [
-  { label: "หน้าหลักทีมชาติ", href: "/thailand-national-football-team" },
-  { label: "โปรแกรม-ผล", href: "/thailand-national-football-team/matches" },
-  { label: "ข่าว", href: "/thailand-national-football-team/news" },
-  { label: "ทำเนียบโค้ช", href: "/thailand-national-football-team/coaches" },
+  { label: "หน้าหลักทีมชาติ", href: "/thailand-national-team" },
+  { label: "โปรแกรม-ผล", href: "/thailand-national-team/matches" },
+  { label: "ข่าว", href: "/thailand-national-team/news" },
+  { label: "ทำเนียบโค้ช", href: "/thailand-national-team/coaches" },
 ];

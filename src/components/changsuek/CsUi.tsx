@@ -34,7 +34,7 @@ export function CsShell({ children }: { children: React.ReactNode }) {
   return <div className="relative overflow-x-clip text-white">{children}</div>;
 }
 // ข่าวทีมชาติเปิดอ่านในเว็บฟุตบอลทีมชาติไทยเอง (หัวเว็บ/ท้ายเว็บของทีมชาติ)
-export const csNewsHref = (id: string) => `/thailand-national-football-team/news/${id}`;
+export const csNewsHref = (id: string) => `/thailand-national-team/news/${id}`;
 
 // หัวข้อส่วน: แถบแดง + ข้อความนำ + ชื่อหัวข้อ (ตัวตั้ง เว้นบรรทัดโปร่ง ไม่มีอะไรซ้อนด้านหลัง)
 export function CsTitle({ eyebrow, title, action }: { eyebrow: string; title: string; action?: React.ReactNode }) {
@@ -235,15 +235,15 @@ export function TeamTabs({ teams, active }: { teams: CsTeam[]; active?: string }
   const cls = "min-h-10 flex-none whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition-colors duration-150 ring-1 ring-white/10 text-white/60 hover:text-white hover:bg-white/10 aria-[current=page]:bg-[#D21F3C] aria-[current=page]:text-white aria-[current=page]:ring-[#D21F3C]";
   return (
     <nav aria-label="เลือกทีม" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:-mx-6 sm:px-6">
-      <Link href="/thailand-national-football-team" aria-current={!active ? "page" : undefined} className={cls}>
+      <Link href="/thailand-national-team" aria-current={!active ? "page" : undefined} className={cls}>
         ภาพรวม
       </Link>
       {teams.map((t) => (
-        <Link key={t.slug} href={`/thailand-national-football-team/${t.slug}`} aria-current={active === t.slug ? "page" : undefined} className={cls}>
+        <Link key={t.slug} href={`/thailand-national-team/${t.slug}`} aria-current={active === t.slug ? "page" : undefined} className={cls}>
           {t.short}
         </Link>
       ))}
-      <Link href="/thailand-national-football-team/coaches" aria-current={active === "coaches" ? "page" : undefined} className={cls}>
+      <Link href="/thailand-national-team/coaches" aria-current={active === "coaches" ? "page" : undefined} className={cls}>
         ทำเนียบโค้ช
       </Link>
     </nav>
