@@ -6,7 +6,7 @@ import { DEFAULT_FA_NAV, type FaNavItem } from "../fa-nav";
 import { BOARD, BOARD_TERM, type BoardMember } from "../fa-home";
 import type { Sponsor } from "../sponsors";
 import { sanitizeDoc, type Field } from "./fields";
-import { FA_DOCS, HERO_FALLBACK, MAX_HIGHLIGHTS, TEAM_PARTS, docShape, teamPartKey, type DocKey, type TeamPart } from "./docs";
+import { FA_DOCS, HERO_FALLBACK, MAX_HERO, MAX_HIGHLIGHTS, TEAM_PARTS, docShape, teamPartKey, type DocKey, type TeamPart } from "./docs";
 import { QUICK_LINKS, docDefault } from "./defaults";
 import { isPos, posRank } from "./nt";
 
@@ -117,7 +117,8 @@ export async function faHighlights(): Promise<FaNewsMeta[]> {
 // สไลด์ภาพใหญ่ส่วนบนของหน้าแรก: ข่าวที่เลือก "ขึ้นสไลด์" (ต้องมีภาพปก) · ไม่ได้เลือกเลย = ข่าวล่าสุดที่มีภาพปก
 export async function faHeroSlides(): Promise<FaNewsMeta[]> {
   const all = (await faNewsList()).filter((a) => a.cover);
-  const picked = all.filter((a) => a.hero);
+  // เลือกไว้เกินจำนวน (ก่อนลดเพดานเหลือ 3) = แสดงเฉพาะข่าวใหม่สุด
+  const picked = all.filter((a) => a.hero).slice(0, MAX_HERO);
   return picked.length ? picked : all.slice(0, HERO_FALLBACK);
 }
 

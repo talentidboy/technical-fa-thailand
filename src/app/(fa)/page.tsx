@@ -4,15 +4,17 @@ import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { h } from "@/components/fa-home/ui";
 import fx from "@/components/fa-home/fa.module.css";
-import { Count, FaHero, HScroll, HistoryScroller, Kicker, Magnetic, Parallax, Rv, ScrollProgress, Split, StackCards, Tilt, type FaSlide } from "@/components/fa-home/FaMotion";
+import { FaHero, HistoryScroller, Kicker, Magnetic, Parallax, Rv, ScrollProgress, Split, StackCards, Tilt, type FaSlide } from "@/components/fa-home/FaMotion";
 import { WRAP } from "@/components/fa-home/FaPage";
-import { CREST, PlayerCard, TeamBadge, formOf, nextOf, resultsOf, thDate } from "@/components/changsuek/CsUi";
-import { FormGuide } from "@/components/changsuek/CsMotion";
+import { CREST, MatchCard, nextOf, resultsOf } from "@/components/changsuek/CsUi";
+import { CsLineup } from "@/components/changsuek/CsLineup";
+import { PitchLines } from "@/components/changsuek/CsTeamArt";
 import { FA_ARTICLES, faArticleHref, type FaArticle } from "@/lib/fa-articles";
-import type { CsFixture, CsTeam } from "@/lib/changsuek";
+import type { CsTeam } from "@/lib/changsuek";
+import { CS_CATS, csCat, lineupOf, type CsCat } from "@/lib/changsuek-media";
 import { CENTURY_ONE, MILESTONES, faMeta, faNewsDate } from "@/lib/fa-home";
 import { faBoard, faHeroSlides, faHighlights, faNewsList, faQuickLinks, faTeams } from "@/lib/fa-cms/store";
-import { NT_MEN, NT_NAME, NT_NAME_EN, NT_PLAYERS, NT_WOMEN } from "@/lib/nt-labels";
+import { NT_MEN, NT_NAME, NT_NAME_EN, NT_WOMEN } from "@/lib/nt-labels";
 
 export const metadata = faMeta({
   description: "สมาคมกีฬาฟุตบอลแห่งประเทศไทย ในพระบรมราชูปถัมภ์: ข่าวสาร ทีมชาติไทยทุกชุด ประวัติสมาคมฯ สภากรรมการ ผู้สนับสนุน และการติดต่อ",
@@ -24,7 +26,7 @@ export const revalidate = 300;
 
 // หน้าแรก FA Thailand — โทนสดแบบเว็บสหพันธ์ฟุตบอลยุคใหม่: กรมท่าเข้ม #041627 · กรมท่า #0C3A5D · ทองสว่าง #E3C46B · แดงช้างศึก #D21F3C · พื้นสว่าง #F2F5F9
 // โมชั่น (src/components/fa-home/FaMotion.tsx): สไลด์ข่าวเด่นเต็มจอ · แถบข้อความวิ่งไขว้ (เอียงตามความเร็วเลื่อน) · หัวข้อเลื่อนขึ้นทีละคำ
-// · การ์ดข่าวเอียงตามเมาส์ + แสงสะท้อน · ตัวเลขนับขึ้น · ทีมชาติเลื่อนแนวนอนตามการเลื่อนหน้า · การ์ดซ้อน · ไทม์ไลน์ปีเปลี่ยนตามการเลื่อน
+// · การ์ดข่าวเอียงตามเมาส์ + แสงสะท้อน · การ์ดซ้อน · ไทม์ไลน์ปีเปลี่ยนตามการเลื่อน (ส่วนฟุตบอลทีมชาติไทยเป็นภาพนิ่ง)
 // · ภาพ parallax · ปุ่มแม่เหล็ก · แถวลิงก์พื้นทองกวาดขึ้น · โลโก้ผู้สนับสนุนวิ่งสองแถว · แถบความคืบหน้าการอ่าน — ทั้งหมดหยุดเมื่อเครื่องตั้งลดการเคลื่อนไหว
 
 const ZOOM = "object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.06]";
@@ -32,6 +34,8 @@ const ZOOM = "object-cover transition-transform duration-700 ease-[cubic-bezier(
 // ข่าว สไลด์ส่วนบน เรื่องเด่น ทีมชาติ สภากรรมการ และลิงก์สำคัญ มาจากหลังบ้านเว็บ FA Thailand (/fa-admin)
 const tagTh = (a: Pick<FaArticle, "tag">) => (a.tag === "National Team Women" ? NT_WOMEN : a.tag === "National Team Men" ? NT_MEN : "สมาคมฯ");
 const cover = (id: string) => FA_ARTICLES.find((a) => a.id === id)?.cover?.src ?? null;
+// ชื่อชุดในรายการที่มีหัวข้อประเภทอยู่แล้ว: "ชุดใหญ่ชาย" → "ชุดใหญ่" · "หญิง U20" → "U20"
+const teamLabel = (t: CsTeam) => (["men", "women"].includes(csCat(t)) ? t.short.replace(/^หญิง\s*/, "").replace(/(ชาย|หญิง)$/, "") : t.short);
 
 
 type NewsItem = { key: string; ts: number; title: string; date: string; image: string | null; href: string; tag: string };
@@ -69,31 +73,6 @@ function NewsImage({ src, sizes }: { src: string | null; sizes: string }) {
   );
 }
 
-// ผลล่าสุด / นัดถัดไป (ในส่วนฟุตบอลทีมชาติไทย)
-function MatchMini({ label, f, live = false }: { label: string; f: CsFixture; live?: boolean }) {
-  const score = f.score?.split(" ")[0];
-  return (
-    <div className="flex items-center justify-between gap-4 rounded-2xl bg-white/[0.06] px-5 py-4 ring-1 ring-white/10">
-      <div className="min-w-0">
-        <p className="flex items-center gap-2 text-xs font-semibold text-[#E3C46B]">
-          {live && (
-            <span className="relative flex h-2 w-2">
-              <span className={`${fx.ping} absolute inset-0 rounded-full bg-[#D21F3C]`} />
-              <span className="relative h-2 w-2 rounded-full bg-[#D21F3C]" />
-            </span>
-          )}
-          {label} · {thDate(f.date)}
-        </p>
-        <p className={`${h} mt-1 truncate text-lg font-bold`}>
-          {f.home} <span className="font-normal text-white/45">พบ</span> {f.away}
-        </p>
-        <p className="truncate text-xs text-white/50">{f.comp}</p>
-      </div>
-      {score && <p className={`${h} flex-none text-3xl font-bold tabular-nums`}>{score}</p>}
-    </div>
-  );
-}
-
 export default async function FaThailandHome() {
   const [heroNews, allNews, featured, teams, board, quickLinks] = await Promise.all([faHeroSlides(), faNewsList(), faHighlights(), faTeams(), faBoard(), faQuickLinks()]);
   const heroIds = heroNews.map((a) => a.id);
@@ -113,16 +92,13 @@ export default async function FaThailandHome() {
   const today = new Date().toISOString().slice(0, 10);
   const lastResult = resultsOf(men)[0];
   const nextMatch = nextOf(men, today)[0];
-  const form = formOf(men);
-  const record = { W: 0, D: 0, L: 0 };
-  for (const f of men.fixtures) if (f.result && (f.date ?? "").startsWith(today.slice(0, 4))) record[f.result]++;
-  const squad = men.players.filter((p) => p.photo).sort((a, b) => (+(a.no ?? 99) || 99) - (+(b.no ?? 99) || 99));
+  const lineup = lineupOf(men);
   const teamPhoto = cover("dimKH");
-  const isWomen = (t: CsTeam) => /หญิง/.test(t.group + t.short);
-  const teamGroups = [
-    { label: NT_MEN, teams: teams.filter((t) => !isWomen(t)) },
-    { label: NT_WOMEN, teams: teams.filter(isWomen) },
-  ];
+  // ทีมทุกชุดแยกตามประเภท: ฟุตบอลชาย (ชุดเยอะ กินสองคอลัมน์) · ฟุตบอลหญิง · ฟุตซอล + ฟุตบอลชายหาด
+  const cat = (key: CsCat) => ({ key, label: CS_CATS.find((c) => c.key === key)!.label, teams: teams.filter((t) => csCat(t) === key) });
+  const teamCols = [{ cats: [cat("men")], wide: true }, { cats: [cat("women")] }, { cats: [cat("futsal"), cat("beach")] }]
+    .map((c) => ({ ...c, cats: c.cats.filter((x) => x.teams.length) }))
+    .filter((c) => c.cats.length);
 
   const president = board.groups[0]?.members[0];
   const vicePresidents = (board.groups[1]?.members ?? []).filter((m) => m.role === "อุปนายก" && m.photo);
@@ -179,149 +155,93 @@ export default async function FaThailandHome() {
         </section>
       )}
 
-      {/* ===== 5. ฟุตบอลทีมชาติไทย: ภาพทีมเต็มกว้าง + ศูนย์ข้อมูลการแข่งขัน · นักฟุตบอลทีมไทย (เลื่อนแนวนอนตามการเลื่อนหน้า) · ทุกชุด ===== */}
-      <section className="bg-[#050E1A] text-white">
-        <div className="relative isolate overflow-hidden">
-          {teamPhoto && (
-            <Parallax speed={0.15} className="absolute inset-x-0 -inset-y-32 -z-20">
-              <Image src={teamPhoto} alt="" fill sizes="100vw" className="object-cover opacity-60" />
-            </Parallax>
-          )}
-          <div className="absolute inset-0 -z-10 bg-linear-to-t from-[#050E1A] via-[#050E1A]/60 to-[#050E1A]/30" />
-          <div className="absolute inset-0 -z-10 bg-linear-to-r from-[#050E1A] via-[#050E1A]/70 to-[#D21F3C]/20" />
-          <Parallax speed={-0.12} className="pointer-events-none absolute inset-x-0 bottom-10 -z-10 select-none overflow-hidden whitespace-nowrap">
-            <span aria-hidden className={`${h} block text-[19vw] font-bold uppercase italic leading-none text-transparent [-webkit-text-stroke:2px_rgb(255_255_255/0.09)]`}>Thailand</span>
-          </Parallax>
-          <div className={`${WRAP} grid gap-12 py-24 sm:py-32 lg:grid-cols-12 lg:items-center lg:gap-14`}>
-            <div className="lg:col-span-6">
-              <Image src={CREST} alt="ตราฟุตบอลทีมชาติไทย" width={487} height={640} className={`${fx.float} w-20 drop-shadow-[0_20px_30px_rgb(0_0_0/0.5)] sm:w-24`} />
-              <div className="mt-8">
-                <Kicker light>{NT_NAME_EN}</Kicker>
-              </div>
-              <Split text={NT_NAME} className={`${h} mt-4 text-[3rem] font-bold italic leading-[0.98] tracking-tight sm:text-7xl xl:text-8xl`} />
-              <p className="mt-6 max-w-lg text-lg leading-relaxed text-white/75">
-                ทีมชาติไทย {teams.length} ชุด ทั้งฟุตบอลชาย ฟุตบอลหญิง ฟุตซอล และฟุตบอลชายหาด พร้อมรายชื่อนักเตะ ทีมงาน และโปรแกรมการแข่งขัน
-              </p>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <Magnetic>
-                  <Link href="/thailand-national-team" className="group inline-flex min-h-13 items-center gap-3 rounded-full bg-[#D21F3C] py-2 pl-6 pr-2 text-sm font-bold transition-colors hover:bg-[#B5172F] active:scale-[0.97]">
-                    เข้าสู่หน้า{NT_NAME}
-                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#D21F3C] transition-transform duration-300 group-hover:rotate-[-45deg]">
-                      <ArrowRight className="h-4 w-4" />
-                    </span>
-                  </Link>
-                </Magnetic>
-                <Link href="/thailand-national-team/matches" className="inline-flex min-h-13 items-center rounded-full px-6 text-sm font-semibold ring-1 ring-white/35 backdrop-blur-sm transition-colors hover:bg-white hover:text-[#050E1A]">
-                  โปรแกรม-ผลการแข่งขัน
-                </Link>
-              </div>
-            </div>
-            {/* ศูนย์ข้อมูลการแข่งขัน ชุดใหญ่ชาย */}
-            <Rv v="right" className="lg:col-span-6">
-              <div className="rounded-[2rem] bg-[#050E1A]/60 p-6 ring-1 ring-white/15 backdrop-blur-xl sm:p-8">
-                <div className="flex items-center justify-between gap-3">
-                  <p className={`${h} text-sm font-bold uppercase italic tracking-wide text-[#E3C46B]`}>Match Centre · ชุดใหญ่ชาย</p>
-                  {form.length > 0 && <FormGuide results={form} />}
-                </div>
-                {lastResult && (
-                  <Link href="/thailand-national-team/matches" className="group mt-6 block rounded-[1.5rem] bg-white/[0.06] p-5 ring-1 ring-white/10 transition-colors hover:bg-white/[0.1] sm:p-6">
-                    <p className="text-xs text-white/60">
-                      ผลล่าสุด · {thDate(lastResult.date)} · {lastResult.comp}
-                    </p>
-                    <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3">
-                      <span className="flex min-w-0 flex-col items-center gap-2 text-center">
-                        <TeamBadge name={lastResult.home} size={52} />
-                        <span className={`${h} truncate text-sm font-bold sm:text-base`}>{lastResult.home}</span>
-                      </span>
-                      <span className="text-center">
-                        <span className={`${h} block text-5xl font-bold italic tabular-nums sm:text-6xl`}>{lastResult.score?.split(" ")[0]}</span>
-                        {lastResult.result && (
-                          <span className={`mt-1 inline-block rounded-full px-3 py-0.5 text-xs font-bold ${lastResult.result === "W" ? "bg-emerald-500 text-white" : lastResult.result === "L" ? "bg-[#D21F3C] text-white" : "bg-slate-500 text-white"}`}>
-                            {lastResult.result === "W" ? "ชนะ" : lastResult.result === "L" ? "แพ้" : "เสมอ"}
-                          </span>
-                        )}
-                      </span>
-                      <span className="flex min-w-0 flex-col items-center gap-2 text-center">
-                        <TeamBadge name={lastResult.away} size={52} />
-                        <span className={`${h} truncate text-sm font-bold sm:text-base`}>{lastResult.away}</span>
-                      </span>
-                    </div>
-                  </Link>
-                )}
-                {nextMatch && <div className="mt-3"><MatchMini label="นัดถัดไป" f={nextMatch} live /></div>}
-                <dl className="mt-6 grid grid-cols-3 gap-px overflow-hidden rounded-2xl bg-white/10 text-center">
-                  {[
-                    { k: "ชนะ", v: record.W, c: "text-emerald-400" },
-                    { k: "เสมอ", v: record.D, c: "text-white" },
-                    { k: "แพ้", v: record.L, c: "text-[#FF5A6E]" },
-                  ].map((x) => (
-                    <div key={x.k} className="flex flex-col-reverse bg-[#050E1A]/70 p-4">
-                      <dt className="mt-1 text-xs text-white/55">{x.k} · ปีนี้</dt>
-                      <dd>
-                        <Count to={x.v} className={`${h} text-4xl font-bold italic ${x.c}`} />
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              </div>
-            </Rv>
-          </div>
+      {/* ===== 5. ฟุตบอลทีมชาติไทย: หัวส่วน · แถวนักเตะชุดใหญ่ (ภาพไดคัด ชื่อใต้ภาพ) · นัดถัดไป/ผลล่าสุด · ทีมชาติทุกชุดแยกประเภท — ภาพนิ่ง ไม่มีข้อความทับภาพ ===== */}
+      <section className="relative isolate overflow-hidden bg-[#050E1A] text-white">
+        <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-[52rem] overflow-hidden [mask-image:linear-gradient(to_bottom,black_55%,transparent)]">
+          <span className="absolute inset-0 bg-[radial-gradient(90%_70%_at_50%_0%,#173766_0%,#050E1A_75%)]" />
+          <PitchLines className="absolute inset-x-0 bottom-0 h-[80%] w-full text-white/[0.11] [transform:perspective(900px)_rotateX(52deg)_scale(1.25)]" />
         </div>
 
-        {/* นักฟุตบอลทีมไทย: การ์ดนักเตะ (มีภาพ) เลื่อนแนวนอนตามการเลื่อนหน้า */}
-        {squad.length > 0 && (
-          <>
-            <div className={`${WRAP} pt-6 lg:hidden`}>
-              <Kicker light>Squad</Kicker>
-              <Split text={NT_PLAYERS} className={`${h} mt-3 text-4xl font-bold italic`} />
-            </div>
-            <HScroll label="นักเตะทีมชาติไทยชุดใหญ่ชาย">
-              <div className="relative hidden w-[26rem] flex-none flex-col justify-center pr-10 lg:flex">
-                <Kicker light>Squad · ชุดใหญ่ชาย</Kicker>
-                <Split text={NT_PLAYERS} className={`${h} mt-4 text-6xl font-bold italic leading-none`} />
-                <p className="mt-5 max-w-sm leading-relaxed text-white/65">นักเตะทีมชาติไทยชุดใหญ่ชุดล่าสุด ชี้ที่การ์ดเพื่อดูอายุ จำนวนนัด และประตู</p>
-                <Link href="/thailand-national-team/men#squad" className={`${fx.uline} mt-6 inline-flex min-h-11 items-center gap-2 self-start text-sm font-bold text-[#E3C46B]`}>
-                  รายชื่อทั้งหมด {men.players.length} คน <ArrowRight className="h-4 w-4" />
-                </Link>
+        <div className={`${WRAP} pt-20 sm:pt-28`}>
+          <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-7">
+            <div className="flex items-center gap-5 sm:gap-6">
+              <Image src={CREST} alt="ตราฟุตบอลทีมชาติไทย" width={487} height={640} className="w-14 flex-none sm:w-[4.5rem]" />
+              <div>
+                <Kicker light>{NT_NAME_EN}</Kicker>
+                <h2 className={`${h} mt-3 text-[2.1rem] font-bold leading-tight sm:text-5xl`}>{NT_NAME}</h2>
+                <p className="mt-2 text-white/65">ทีมชาติไทยทั้งหมด {teams.length} ชุด ฟุตบอลชาย ฟุตบอลหญิง ฟุตซอล และฟุตบอลชายหาด</p>
               </div>
-              {squad.map((p) => (
-                <div key={p.name} role="listitem" className="w-[14rem] flex-none snap-start self-center sm:w-[16rem]">
-                  <PlayerCard p={p} sizes="16rem" />
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <Link href="/thailand-national-team" className="group inline-flex min-h-12 items-center gap-3 rounded-full bg-[#D21F3C] py-1.5 pl-6 pr-1.5 text-sm font-bold transition-colors hover:bg-[#B5172F]">
+                เข้าสู่หน้า{NT_NAME}
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#D21F3C]">
+                  <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
+                </span>
+              </Link>
+              <Link href="/thailand-national-team/matches" className="inline-flex min-h-12 items-center rounded-full px-6 text-sm font-semibold ring-1 ring-white/30 transition-colors hover:bg-white hover:text-[#050E1A]">
+                โปรแกรม-ผลการแข่งขัน
+              </Link>
+            </div>
+          </div>
+
+          {/* นักเตะชุดใหญ่ชาย 5 คน (ภาพไดคัดของสมาคมฯ) — ไม่ครบ 5 ใช้ภาพทีมแทน */}
+          {lineup.length >= 5 ? (
+            <div className="mt-4 sm:mt-2">
+              <CsLineup players={lineup} href="/thailand-national-team/men" word="THAILAND" />
+            </div>
+          ) : (
+            teamPhoto && (
+              <Link href="/thailand-national-team/men" className="relative mt-12 block aspect-21/9 overflow-hidden rounded-[1.75rem]">
+                <Image src={teamPhoto} alt={`${NT_MEN} ชุดใหญ่`} fill sizes="(min-width: 1280px) 80rem, 100vw" className="object-cover" />
+              </Link>
+            )
+          )}
+
+          {/* นัดถัดไป / ผลล่าสุด ชุดใหญ่ชาย */}
+          {(nextMatch || lastResult) && (
+            <div className={`grid gap-5 ${lineup.length >= 5 ? "mt-4 sm:mt-6" : "mt-12"} lg:grid-cols-2`}>
+              {nextMatch && (
+                <Link href="/thailand-national-team/matches" className="block rounded-[1.75rem] transition-transform duration-300 hover:-translate-y-0.5">
+                  <MatchCard f={nextMatch} kind="next" team="ชุดใหญ่ชาย" />
+                </Link>
+              )}
+              {lastResult && (
+                <Link href="/thailand-national-team/matches" className="block rounded-[1.75rem] transition-transform duration-300 hover:-translate-y-0.5">
+                  <MatchCard f={lastResult} kind="last" team="ชุดใหญ่ชาย" />
+                </Link>
+              )}
+            </div>
+          )}
+
+          {/* ทีมชาติทุกชุด: แยกตามประเภท เป็นรายการเรียบ */}
+          <div className="mt-20 pb-24 sm:mt-24 sm:pb-32">
+            <h3 className={`${h} text-2xl font-bold sm:text-3xl`}>เลือกดูทีมชาติ</h3>
+            <div className="mt-8 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+              {teamCols.map((col) => (
+                <div key={col.cats.map((c) => c.key).join()} className={`space-y-10 ${col.wide ? "sm:col-span-2" : ""}`}>
+                  {col.cats.map((c) => (
+                    <div key={c.key}>
+                      <p className="flex items-center gap-2.5 text-sm font-semibold text-[#E3C46B]">
+                        <span aria-hidden className="h-1 w-6 -skew-x-[24deg] bg-[#D21F3C]" />
+                        {c.label}
+                      </p>
+                      <ul className={`mt-3 grid border-t border-white/12 ${col.wide ? "sm:grid-cols-2 sm:gap-x-10" : ""}`}>
+                        {c.teams.map((t) => (
+                          <li key={t.slug} className="border-b border-white/12">
+                            <Link href={`/thailand-national-team/${t.slug}`} className="group flex min-h-14 items-center justify-between gap-3 py-3 font-semibold transition-colors hover:text-[#E3C46B]">
+                              {teamLabel(t)}
+                              <ArrowRight className="h-4 w-4 flex-none text-white/35 transition-[transform,color] duration-300 group-hover:translate-x-1 group-hover:text-[#E3C46B]" />
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
                 </div>
               ))}
-              <div role="listitem" className="flex-none snap-start self-center">
-                <Link href="/thailand-national-team/men#squad" className="group flex aspect-4/5 w-[14rem] flex-col items-center justify-center gap-4 rounded-[1.5rem] bg-[#D21F3C] p-6 text-center transition-colors hover:bg-[#B5172F] sm:w-[16rem]">
-                  <span className={`${h} text-6xl font-bold italic`}>{men.players.length}</span>
-                  <span className="font-semibold">ดูนักเตะทั้งหมด</span>
-                  <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-[#D21F3C] transition-transform duration-300 group-hover:rotate-[-45deg]">
-                    <ArrowRight className="h-5 w-5" />
-                  </span>
-                </Link>
-              </div>
-            </HScroll>
-          </>
-        )}
-
-        {/* ทีมชาติทุกชุด: แยกชาย / หญิง */}
-        <div className={`${WRAP} grid gap-8 pb-24 pt-16 sm:pb-32 lg:grid-cols-2`}>
-          {teamGroups.map((g, gi) => (
-            <div key={g.label}>
-              <p className={`${h} text-2xl font-bold italic`}>
-                {g.label} <span className="text-base font-semibold not-italic text-white/45">{g.teams.length} ชุด</span>
-              </p>
-              <ul className="mt-4 flex flex-wrap gap-2">
-                {g.teams.map((t, k) => (
-                  <li key={t.slug}>
-                    <Rv v="scale" delay={gi * 120 + k * 50}>
-                      <Link href={`/thailand-national-team/${t.slug}`} className="inline-flex min-h-11 items-center rounded-full bg-white/[0.07] px-5 text-sm font-semibold ring-1 ring-white/15 transition-[background-color,transform] duration-300 hover:-translate-y-0.5 hover:bg-[#D21F3C] hover:ring-[#D21F3C]">
-                        {t.short}
-                      </Link>
-                    </Rv>
-                  </li>
-                ))}
-              </ul>
             </div>
-          ))}
+          </div>
         </div>
       </section>
 

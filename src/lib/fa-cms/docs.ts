@@ -14,9 +14,9 @@ export const NEWS_CATEGORIES: Option[] = [
 export const newsCategoryLabel = (c: string) => NEWS_CATEGORIES.find((o) => o.value === c)?.label ?? "ข่าวสมาคมฯ";
 // ข่าวปักหมุด "เรื่องเด่นของสมาคมฯ" (หน้าแรก + /highlights) ได้สูงสุด 3 ข่าว — ปักไม่ครบ ช่องที่เหลือสุ่มจากข่าวอื่นที่มีภาพ
 export const MAX_HIGHLIGHTS = 3;
-// สไลด์ภาพใหญ่ส่วนบนสุดของหน้าแรก — ไม่ได้เลือกเลย = ใช้ข่าวล่าสุดที่มีภาพปก 5 ข่าว
-export const MAX_HERO = 8;
-export const HERO_FALLBACK = 5;
+// สไลด์ภาพใหญ่ส่วนบนสุดของหน้าแรก: ไม่เกิน 3 ข่าว (ผู้ใช้ขอให้น้อย ไม่รก) — ไม่ได้เลือกเลย = ใช้ข่าวล่าสุดที่มีภาพปก 3 ข่าว
+export const MAX_HERO = 3;
+export const HERO_FALLBACK = 3;
 
 // ---------- ทำเนียบโค้ช (ชุดใหญ่ + ทีมที่มีทำเนียบของตัวเอง) ----------
 const COACH_FIELDS: Field[] = [
