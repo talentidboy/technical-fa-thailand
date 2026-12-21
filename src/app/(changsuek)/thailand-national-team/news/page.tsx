@@ -11,7 +11,7 @@ export const metadata = faMeta({ title: NT_NEWS, description: "ข่าวฟ�
 export const revalidate = 300;
 
 export default async function ChangsuekNewsPage() {
-  const items: CsNewsItem[] = (await faNtNews()).map((a) => ({ id: a.id, title: a.title, date: faNewsDate(a.date), thumb: a.thumb, tag: a.tag === "National Team Women" ? "women" : "men" }));
+  const items: CsNewsItem[] = (await faNtNews()).map((a) => ({ id: a.id, title: a.title, date: faNewsDate(a.date), thumb: a.thumb, cover: a.cover?.src ?? null, tag: a.tag === "National Team Women" ? "women" : "men" }));
   return (
     <CsShell>
       <CsPageHead crumb="ข่าว" eyebrow="Thailand National Team News" title={NT_NEWS} sub="ข่าวฟุตบอลทีมชาติไทยทุกชุด ทั้งฟุตบอลชาย ฟุตบอลหญิง และเยาวชน — ประกาศรายชื่อ ผลการแข่งขัน และบทสัมภาษณ์" />

@@ -2,7 +2,8 @@ import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/prisma";
 import { SITE_URL } from "@/lib/seo";
 import { faArticleHref } from "@/lib/fa-articles";
-import { faNewsList } from "@/lib/fa-cms/store";
+import { faCoaches, faNewsList } from "@/lib/fa-cms/store";
+import { coachHref, coachPeople } from "@/lib/nt-coaches";
 import { CS_TEAMS } from "@/lib/changsuek";
 import { currentLicence, licenceState, showPublicly } from "@/lib/academy";
 import { COURSES, TOPICS, topicHref } from "@/lib/data-centre/catalog";
@@ -56,7 +57,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     prisma.g15Team.findMany({ select: { id: true } }),
     prisma.g15Match.findMany({ select: { id: true } }),
   ]).catch(() => [[], [], [], []] as const);
-  const news = await faNewsList();
+  const [news, coaches] = await Promise.all([faNewsList(), faCoaches()]);
 
   return [
     ...STATIC.map((s) => ({ url: url(s.path), changeFrequency: s.changeFrequency, priority: s.priority })),
@@ -64,6 +65,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .filter((a) => showPublicly(a.active, licenceState(currentLicence(a.licences), now)))
       .map((a) => ({ url: url(`/academies/${a.id}`), lastModified: a.updatedAt, changeFrequency: "monthly" as const, priority: 0.6 })),
     ...CS_TEAMS.map((t) => ({ url: url(`/thailand-national-team/${t.slug}`), priority: 0.7 })),
+    ...coachPeople(coaches).map((c) => ({ url: url(coachHref(c.slug)), changeFrequency: "monthly" as const, priority: 0.5 })),
     ...news.filter((a) => a.tag).map((a) => ({ url: url(`/thailand-national-team/news/${a.id}`), lastModified: new Date(`${a.date}T12:00:00+07:00`), priority: 0.6 })),
     ...news.map((a) => ({ url: url(faArticleHref(a.id)), lastModified: new Date(`${a.date}T12:00:00+07:00`), priority: 0.6 })),
     ...articles.map((a) => ({ url: url(`/training-centre/${a.id}`), lastModified: a.createdAt, priority: 0.6 })),

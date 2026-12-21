@@ -124,28 +124,28 @@ export function HeroSlider({ slides, interval = 6500 }: { slides: HeroSlide[]; i
           <Image src={sl.image} alt="" fill priority={k === 0} sizes="100vw" className={`object-cover object-[50%_30%] ${k === i ? fx.kenburns : ""}`} />
         </div>
       ))}
-      <div className="absolute inset-0 -z-10 bg-linear-to-r from-[#050E1A] via-[#050E1A]/75 to-[#050E1A]/10" />
-      <div className="absolute inset-0 -z-10 bg-linear-to-t from-[#050E1A] via-transparent to-[#050E1A]/50" />
+      {/* เงาเฉพาะขอบบน (เมนู) กับครึ่งล่าง (หัวข่าว) — กลางภาพเห็นชัด */}
+      <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-40 bg-linear-to-b from-[#050E1A]/75 to-transparent" />
+      <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-[60%] bg-linear-to-t from-[#050E1A] via-[#050E1A]/45 to-transparent" />
 
-      <div className="mx-auto flex min-h-[82svh] max-w-7xl flex-col justify-end px-4 pb-14 pt-32 sm:px-6 lg:min-h-svh lg:pb-20">
+      <div className="mx-auto flex min-h-[82svh] max-w-7xl flex-col justify-end px-4 pb-10 pt-32 sm:px-6 lg:min-h-svh lg:pb-14">
         <div key={i} className="max-w-2xl">
-          <p className={`${fx.rise} flex items-center gap-3 text-sm font-semibold text-[#CDBB7E]`}>
-            <span className="relative flex h-2.5 w-2.5">
-              <span className={`absolute inline-flex h-full w-full rounded-full bg-[#D21F3C] ${fx.ping}`} />
-              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#D21F3C]" />
-            </span>
-            {s.eyebrow} · {s.date}
+          <p className={`${fx.rise} flex flex-wrap items-center gap-3 text-sm`}>
+            <span className="rounded-full bg-[#D21F3C] px-3 py-1 text-xs font-bold">{s.eyebrow}</span>
+            <span className="text-white/80">{s.date}</span>
           </p>
-          <h2 className={`${h} ${fx.rise} mt-6 line-clamp-4 text-[1.4rem] font-semibold leading-[1.6] sm:line-clamp-3 sm:text-3xl sm:leading-[1.6] lg:text-[2.1rem] lg:leading-[1.6]`} style={{ animationDelay: "90ms" }}>
-            {s.title}
+          <h2 className={`${h} ${fx.rise} mt-4 line-clamp-4 text-[1.35rem] font-semibold leading-[1.45] sm:line-clamp-3 sm:text-[1.75rem] lg:text-[2rem]`} style={{ animationDelay: "90ms" }}>
+            <Link href={s.href} className="hover:text-[#E3C46B]">
+              {s.title}
+            </Link>
           </h2>
-          <Link href={s.href} className={`${fx.rise} mt-10 inline-flex min-h-12 items-center gap-2 rounded-full bg-[#D21F3C] px-7 text-sm font-semibold text-white shadow-[0_16px_40px_-14px_rgb(210_31_60/0.9)] transition-colors hover:bg-[#B5172F]`} style={{ animationDelay: "180ms" }}>
-            อ่านข่าว <ArrowRight className="h-4 w-4" />
+          <Link href={s.href} className={`${fx.rise} group mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-[#E3C46B] hover:text-white`} style={{ animationDelay: "180ms" }}>
+            อ่านข่าว <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
           </Link>
         </div>
 
         {n > 1 && (
-          <div className="mt-16 flex items-center gap-3">
+          <div className="mt-6 flex items-center gap-3 border-t border-white/20 pt-5">
             <button type="button" onClick={() => go(-1)} aria-label="ข่าวก่อนหน้า" className="flex h-11 w-11 items-center justify-center rounded-full ring-1 ring-white/25 transition-colors hover:bg-white hover:text-[#050E1A]">
               <ArrowLeft className="h-5 w-5" />
             </button>

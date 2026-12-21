@@ -123,7 +123,8 @@ export function MatchesBrowser({ items, today }: { items: { slug: string; team: 
   );
 }
 
-export type CsNewsItem = { id: string; title: string; date: string; thumb: string | null; tag: "men" | "women" };
+export type CsNewsItem = { id: string; title: string; date: string; thumb: string | null; cover: string | null; tag: "men" | "women" };
+// ข่าวเด่น: ภาพซ้าย ข้อความขวา (ไม่มีตัวหนังสือทับภาพ) · ข่าวอื่นเป็นตาราง 3 คอลัมน์ ภาพอยู่บน ป้าย/วันที่/หัวข่าวอยู่ใต้ภาพ
 export function NewsBrowser({ items }: { items: CsNewsItem[] }) {
   const [tag, setTag] = useState("all");
   const list = items.filter((n) => tag === "all" || n.tag === tag);
@@ -142,35 +143,41 @@ export function NewsBrowser({ items }: { items: CsNewsItem[] }) {
       />
       <div key={tag} className={`mt-10 ${fx.panelIn}`}>
         {lead && (
-          <Link href={`/thailand-national-team/news/${lead.id}`} className="group relative isolate flex min-h-[26rem] flex-col justify-end overflow-hidden rounded-[2rem] p-6 sm:min-h-[32rem] sm:p-10">
-            {lead.thumb && <Image src={lead.thumb} alt="" fill priority sizes="(min-width: 1280px) 80rem, 100vw" className={`-z-20 object-cover transition-transform duration-700 ${fx.ease} group-hover:scale-105`} />}
-            <div className="absolute inset-0 -z-10 bg-linear-to-t from-[#050E1A] via-[#050E1A]/55 to-transparent" />
-            <p className="flex items-center gap-2 text-xs font-semibold">
-              <span className="rounded-full bg-[#D21F3C] px-3 py-1">{ntTag(lead.tag === "women")}</span>
-              <span className="text-[#CDBB7E]">{lead.date}</span>
-            </p>
-            <p className={`${h} mt-3 max-w-3xl text-3xl font-semibold leading-tight sm:text-5xl`}>{lead.title}</p>
-            <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold">
-              อ่านข่าว <ArrowRight className={`h-4 w-4 transition-transform duration-300 ${fx.ease} group-hover:translate-x-1.5`} />
+          <Link href={`/thailand-national-team/news/${lead.id}`} className="group grid gap-6 lg:grid-cols-12 lg:items-center lg:gap-12">
+            <span className="relative block aspect-16/10 overflow-hidden rounded-[1.75rem] bg-white/10 lg:col-span-7">
+              {(lead.cover ?? lead.thumb) && <Image src={(lead.cover ?? lead.thumb)!} alt="" fill priority sizes="(min-width: 1024px) 46rem, 100vw" className={`object-cover transition-transform duration-700 ${fx.ease} group-hover:scale-[1.03]`} />}
+            </span>
+            <span className="block lg:col-span-5">
+              <span className="flex flex-wrap items-center gap-3 text-xs font-semibold">
+                <span className="rounded-full bg-[#D21F3C] px-3 py-1">{ntTag(lead.tag === "women")}</span>
+                <span className="text-[#CDBB7E]">{lead.date}</span>
+              </span>
+              <span className={`${h} mt-4 block text-2xl font-semibold leading-snug transition-colors group-hover:text-[#E3C46B] sm:text-[2rem] sm:leading-snug`}>{lead.title}</span>
+              <span className="mt-6 inline-flex min-h-11 items-center gap-2 text-sm font-semibold">
+                อ่านข่าว <ArrowRight className={`h-4 w-4 transition-transform duration-300 ${fx.ease} group-hover:translate-x-1.5`} />
+              </span>
             </span>
           </Link>
         )}
-        <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {rest.map((n, i) => (
-            <li key={n.id} className={fx.cardIn} style={{ animationDelay: `${Math.min(i, 9) * 40}ms` }}>
-              <Link href={`/thailand-national-team/news/${n.id}`} className="group block h-full overflow-hidden rounded-[1.5rem] bg-white/[0.04] ring-1 ring-white/[0.08] transition-colors hover:bg-white/[0.08]">
-                <span className="relative block aspect-16/10 overflow-hidden bg-white/10">
-                  {n.thumb && <Image src={n.thumb} alt="" fill sizes="(min-width: 1024px) 26rem, 50vw" className={`object-cover transition-transform duration-700 ${fx.ease} group-hover:scale-105`} />}
-                  <span className="absolute left-3 top-3 rounded-full bg-[#050E1A]/75 px-2.5 py-1 text-[11px] font-semibold backdrop-blur-md">{ntTag(n.tag === "women")}</span>
-                </span>
-                <span className="block p-5">
-                  <span className="text-xs text-[#CDBB7E]">{n.date}</span>
-                  <span className="mt-1 line-clamp-3 block font-semibold leading-snug">{n.title}</span>
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        {rest.length > 0 && (
+          <ul className="mt-16 grid gap-x-6 gap-y-12 border-t border-white/10 pt-12 sm:grid-cols-2 lg:grid-cols-3">
+            {rest.map((n, i) => (
+              <li key={n.id} className={fx.cardIn} style={{ animationDelay: `${Math.min(i, 9) * 40}ms` }}>
+                <Link href={`/thailand-national-team/news/${n.id}`} className="group block">
+                  <span className="relative block aspect-16/10 overflow-hidden rounded-2xl bg-white/10">
+                    {n.thumb && <Image src={n.thumb} alt="" fill sizes="(min-width: 1024px) 26rem, (min-width: 640px) 50vw, 100vw" className={`object-cover transition-transform duration-700 ${fx.ease} group-hover:scale-[1.04]`} />}
+                  </span>
+                  <span className="mt-4 flex flex-wrap items-center gap-x-2 text-xs">
+                    <span className="font-semibold text-[#E3C46B]">{n.tag === "women" ? NT_WOMEN_SHORT : NT_MEN_SHORT}</span>
+                    <span aria-hidden className="text-white/30">·</span>
+                    <span className="text-white/55">{n.date}</span>
+                  </span>
+                  <span className="mt-2 line-clamp-3 block text-[17px] font-semibold leading-snug transition-colors group-hover:text-[#E3C46B]">{n.title}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </div>
   );

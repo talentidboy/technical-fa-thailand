@@ -2,6 +2,7 @@ import { CsChrome, type CsSearchItem } from "@/components/changsuek/CsChrome";
 import { CsFooter } from "@/components/changsuek/CsFooter";
 import { faNewsDate } from "@/lib/fa-home";
 import { faCoaches, faNtNews, faNtUpdated, faTeams } from "@/lib/fa-cms/store";
+import { coachHref, coachPeople } from "@/lib/nt-coaches";
 
 // "ฟุตบอลทีมชาติไทย" (เดิมชื่อช้างศึก · ทุกหน้าใต้ /thailand-national-team) — เว็บย่อยของทีมชาติไทย มีหัวเว็บ/ท้ายเว็บของตัวเอง (โทนมืดแบบเว็บสโมสร)
 // แยกจากเว็บสมาคมฯ (กลุ่ม (fa)) — มีปุ่ม "FA Thailand" กลับเว็บสมาคมฯ ทั้งหัวเว็บและท้ายเว็บ
@@ -38,7 +39,7 @@ export default async function ChangsuekLayout({ children }: { children: React.Re
     ...CS_TEAMS.map((t) => ({ title: t.name, sub: `${t.short} · ${t.group}`, href: `/thailand-national-team/${t.slug}`, kind: "ทีม" })),
     ...players,
     ...CS_TEAMS.flatMap((t) => t.staff.flatMap((r) => r.people.map((p) => ({ title: p.name, sub: `${r.role} · ${t.short}`, href: `/thailand-national-team/${t.slug}#staff`, kind: "ทีมงาน" })))),
-    ...CS_COACHES.map((c) => ({ title: c.name, sub: `หัวหน้าผู้ฝึกสอนชุดใหญ่ · ${c.period}${c.nameEn ? ` · ${c.nameEn}` : ""}`, href: "/thailand-national-team/coaches", kind: "โค้ช" })),
+    ...coachPeople(CS_COACHES).map((c) => ({ title: c.name, sub: `หัวหน้าผู้ฝึกสอนชุดใหญ่ · ${c.stints.map((s) => s.c.period).join(", ")}${c.nameEn ? ` · ${c.nameEn}` : ""}`, href: coachHref(c.slug), kind: "โค้ช" })),
     ...news.map((a) => ({ title: a.title, sub: faNewsDate(a.date), href: `/thailand-national-team/news/${a.id}`, kind: "ข่าว" })),
   ];
 
