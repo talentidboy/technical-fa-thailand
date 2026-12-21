@@ -38,7 +38,7 @@ const HERO_BG = {
 // หน้าทีมชาติแต่ละชุด — ไม่มีโมชันตกแต่ง
 // ส่วนบน: ชุดที่มีภาพไดคัด = แถวนักเตะตัวใหญ่หลังป้ายชุดตัวโต (ภาพทีมย้ายไปคู่กับตัวเลขสรุป) · ชุดอื่น = ป้ายชุดตัวโต + ภาพทีม (หรือตราช้างศึก)
 // · นัดถัดไป/ผลล่าสุด · ตัวเลขนับขึ้น · นักเตะกรองตามตำแหน่ง · ทีมงาน · โปรแกรม/ผล (แท็บ) · ประวัติการเรียกตัว · ทำเนียบโค้ช · ข่าว
-// รายชื่อทีม (ที่อยู่หน้า) คงที่ตามโค้ด · เนื้อหาของทีมแก้ได้ที่หลังบ้านเว็บ FA Thailand (/fa-admin/teams)
+// รายชื่อทีม (ที่อยู่หน้า) คงที่ตามโค้ด · นักเตะชุดปัจจุบัน = รอบเรียกตัวล่าสุด · แก้ได้ที่หลังบ้านเว็บ FA Thailand (/fa-admin/teams)
 export default async function TeamPage({ params }: { params: Promise<{ team: string }> }) {
   const [t, ntNews, CS_UPDATED] = await Promise.all([faTeam((await params).team), faNtNews(), faNtUpdated()]);
   if (!t) notFound();
@@ -253,7 +253,7 @@ export default async function TeamPage({ params }: { params: Promise<{ team: str
         {t.callups && t.callups.length > 0 && (
           <section id="callups" className="scroll-mt-24">
             <Reveal>
-              <CsTitle eyebrow="Call-ups 2025–2026" title={`ประวัติการเรียกตัว ${t.short}`} />
+              <CsTitle eyebrow="Call-ups" title={`ประวัติการเรียกตัว ${t.short}`} />
             </Reveal>
             <ol className="mt-10 space-y-3">
               {[...t.callups].reverse().map((c, i) => (

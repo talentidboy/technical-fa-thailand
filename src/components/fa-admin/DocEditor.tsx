@@ -10,7 +10,7 @@ import { Fields } from "./FieldInputs";
 
 type Obj = Record<string, unknown>;
 
-// แก้หัวข้อเนื้อหาหนึ่งหัวข้อ (แถบเมนู · ทีมชาติ · ทำเนียบโค้ช ฯลฯ) แล้วบันทึกทีเดียวทั้งหัวข้อ
+// แก้หัวข้อเนื้อหาหนึ่งหัวข้อ (ทีมงาน · โปรแกรมแข่ง · ทำเนียบโค้ช · เอกสาร ฯลฯ) แล้วกดบันทึกทีเดียวทั้งหัวข้อ
 // แถบบันทึกติดขอบล่างจอ — แก้แล้วยังไม่บันทึกจะเห็นข้อความเตือน · บันทึกแล้วหน้าเว็บเปลี่ยนทันที
 export function DocEditor({ docKey, fields, initial, saved }: { docKey: string; fields: Field[]; initial: Obj; saved: boolean }) {
   const router = useRouter();
@@ -22,7 +22,7 @@ export function DocEditor({ docKey, fields, initial, saved }: { docKey: string; 
   const save = () =>
     start(async () => {
       const res = await saveFaDoc(docKey, value);
-      setMsg(res.ok ? { ok: true, text: "บันทึกแล้ว — หน้าเว็บแสดงข้อมูลใหม่แล้ว" } : { ok: false, text: res.error });
+      setMsg(res.ok ? { ok: true, text: "บันทึกแล้ว หน้าเว็บเปลี่ยนแล้ว" } : { ok: false, text: res.error });
       if (res.ok) {
         setDirty(false);
         router.refresh();
@@ -30,10 +30,10 @@ export function DocEditor({ docKey, fields, initial, saved }: { docKey: string; 
     });
 
   const reset = () => {
-    if (!window.confirm("คืนค่าเริ่มต้น? ข้อมูลที่แก้ไว้ทั้งหมดของหัวข้อนี้จะหายไป")) return;
+    if (!window.confirm("กลับไปใช้ข้อมูลเดิม? สิ่งที่แก้ไว้ทั้งหมดของหัวข้อนี้จะหายไป")) return;
     start(async () => {
       const res = await resetFaDoc(docKey);
-      setMsg(res.ok ? { ok: true, text: "คืนค่าเริ่มต้นแล้ว" } : { ok: false, text: res.error });
+      setMsg(res.ok ? { ok: true, text: "กลับไปใช้ข้อมูลเดิมแล้ว" } : { ok: false, text: res.error });
       // โหลดหน้าใหม่ให้ช่องกรอกแสดงค่าเริ่มต้นที่คืนแล้ว
       if (res.ok) window.location.reload();
     });
@@ -55,12 +55,12 @@ export function DocEditor({ docKey, fields, initial, saved }: { docKey: string; 
         <div className="flex flex-wrap items-center gap-3">
           <button type="button" onClick={save} disabled={pending} className={btn.primary}>
             {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
-            บันทึก
+            บันทึกการแก้ไข
           </button>
           {saved && (
             <button type="button" onClick={reset} disabled={pending} className={btn.ghost}>
               <RotateCcw className="h-4 w-4" />
-              คืนค่าเริ่มต้น
+              กลับไปใช้ข้อมูลเดิม
             </button>
           )}
           {msg ? (

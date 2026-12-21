@@ -1,13 +1,14 @@
 import { unstable_cache } from "next/cache";
 import { prisma } from "../prisma";
-import { CS_TEAMS, CS_UPDATED, type CsCoach, type CsTeam } from "../changsuek";
+import { CS_TEAMS, CS_UPDATED, type CsCallup, type CsCoach, type CsPhoto, type CsPlayer, type CsStaff, type CsTeam } from "../changsuek";
 import { FA_ARTICLES, type FaArticle, type FaBlock } from "../fa-articles";
-import type { FaNavItem } from "../fa-nav";
-import type { BoardMember } from "../fa-home";
+import { DEFAULT_FA_NAV, type FaNavItem } from "../fa-nav";
+import { BOARD, BOARD_TERM, type BoardMember } from "../fa-home";
 import type { Sponsor } from "../sponsors";
 import { sanitizeDoc, type Field } from "./fields";
-import { FA_DOCS, HERO_FALLBACK, MAX_HIGHLIGHTS, TEAM_FIELDS, teamKey, type DocKey } from "./docs";
-import { docDefault } from "./defaults";
+import { FA_DOCS, HERO_FALLBACK, MAX_HIGHLIGHTS, TEAM_PARTS, docShape, teamPartKey, type DocKey, type TeamPart } from "./docs";
+import { QUICK_LINKS, docDefault } from "./defaults";
+import { isPos, posRank } from "./nt";
 
 // ตัวอ่านข้อมูลของเว็บ FA Thailand จากฐานข้อมูล (ข่าว: fa_news · เนื้อหาอื่น: fa_content) สำหรับหน้าสาธารณะ
 // · ผลถูกเก็บไว้ 5 นาที (แท็ก "fa") — หลังบ้านบันทึกแล้วเรียก updateTag("fa") หน้าเว็บได้ข้อมูลใหม่ทันที
@@ -139,19 +140,20 @@ async function rows(): Promise<Row[]> {
 
 async function readDoc(key: DocKey) {
   const row = (await rows()).find((r) => r.key === key);
-  return row ? sanitizeDoc(FA_DOCS[key].fields, row.data) : docDefault(key);
+  return row ? sanitizeDoc(docShape(FA_DOCS[key]), row.data) : docDefault(key);
 }
 
-type Link = { label: string; href: string; external: boolean };
-
+// แถบเมนู · ลิงก์ด่วนหน้าแรก · สภากรรมการ — ข้อมูลในโค้ด (ไม่มีหน้าแก้ในหลังบ้าน)
 export async function faMenu(): Promise<FaNavItem[]> {
-  const d = (await readDoc("menu")) as { items: (Link & { dropdown: "teams" | null; children: Link[] })[] };
-  return d.items.map((n) => ({ label: n.label, href: n.href, external: n.external || undefined, dropdown: n.dropdown, children: n.children.length ? n.children.map((c) => ({ label: c.label, href: c.href, external: c.external || undefined })) : undefined }));
+  return DEFAULT_FA_NAV;
 }
 
 export async function faQuickLinks() {
-  const d = (await readDoc("quicklinks")) as { items: (Link & { sub: string | null })[] };
-  return d.items.map((q, i) => ({ ...q, n: String(i + 1).padStart(2, "0") }));
+  return QUICK_LINKS.map((q, i) => ({ ...q, n: String(i + 1).padStart(2, "0") }));
+}
+
+export async function faBoard(): Promise<{ term: string; groups: { key: string; title: string; members: BoardMember[] }[] }> {
+  return { term: BOARD_TERM, groups: BOARD };
 }
 
 export type FaContact = { address: string; phone: string; phoneHref: string; email: string; mapUrl: string | null };
@@ -167,11 +169,6 @@ export async function faDocuments() {
   return d.items.map((x) => ({ code: x.code ?? "", type: x.type, title: x.title, href: x.href ?? undefined }));
 }
 
-export async function faBoard(): Promise<{ term: string; groups: { key: string; title: string; members: BoardMember[] }[] }> {
-  const d = (await readDoc("board")) as { term: string; groups: { key: string; title: string; members: { name: string; role: string; photo: string | null }[] }[] };
-  return { term: d.term, groups: d.groups.map((g) => ({ ...g, members: g.members.map((m) => ({ ...m, photo: m.photo ?? "" })) })) };
-}
-
 export async function faSponsors(): Promise<Sponsor[]> {
   const d = (await readDoc("sponsors")) as { items: { name: string; logo: string | null; tier: "main" | "partner" }[] };
   return d.items.filter((s) => s.logo).map((s) => ({ name: s.name, logo: s.logo!, tier: s.tier }));
@@ -181,26 +178,103 @@ export async function faCoaches(): Promise<CsCoach[]> {
   return ((await readDoc("coaches")) as { items: CsCoach[] }).items;
 }
 
-// ทีมชาติไทยทุกชุด: ข้อมูลเดิมในโค้ด + ส่วนที่แก้จากหลังบ้าน (ทีมละแถว key = team:<slug>) · ลำดับ/รหัส/ที่อยู่หน้า/กลุ่มทีม คงเดิม
+// ---------- ทีมชาติไทยทุกชุด ----------
+// ชื่อ/ลำดับ/ที่อยู่หน้า/กลุ่มทีม = ข้อมูลในโค้ด · ทีมงาน โปรแกรมแข่ง ทำเนียบโค้ช = fa_content (team:<slug>:<ส่วน>)
+// รายชื่อนักฟุตบอลชุดปัจจุบัน + ประวัติการเรียกตัว = ฐานข้อมูลนักฟุตบอล/รอบเรียกตัว (รอบล่าสุด = ชุดปัจจุบัน)
+
+type NtTeamData = { players: CsPlayer[]; callups: CsCallup[]; squadNote: string | null };
+type NtData = { teams: Record<string, NtTeamData>; updated: string | null };
+
+const ntCached = unstable_cache(
+  async (): Promise<NtData> => {
+    const rounds = await prisma.ntCallup.findMany({
+      orderBy: [{ startsOn: "asc" }, { id: "asc" }],
+      include: { players: { include: { player: true } } },
+    });
+    const lastPlayer = await prisma.ntPlayer.findFirst({ orderBy: { updatedAt: "desc" }, select: { updatedAt: true } });
+    const teams: Record<string, NtTeamData> = {};
+    let updated = lastPlayer?.updatedAt ?? null;
+    for (const r of rounds) {
+      if (!updated || r.updatedAt > updated) updated = r.updatedAt;
+      const entries = [...r.players].sort((a, b) => posRank(a.player.pos) - posRank(b.player.pos) || a.sort - b.sort);
+      const t = (teams[r.team] ??= { players: [], callups: [], squadNote: null });
+      t.callups.push({
+        title: r.title,
+        period: r.period,
+        venue: r.venue,
+        players: entries.map((e) => ({ name: e.player.name, pos: isPos(e.player.pos) ? e.player.pos : null, club: e.club ?? e.player.club })),
+      });
+      // รอบล่าสุดที่เจอ (เรียงตามวันเริ่ม) = ชุดปัจจุบัน
+      t.squadNote = [r.title, r.period, r.venue].filter(Boolean).join(" · ") || null;
+      t.players = entries.map((e) => ({
+        no: e.no,
+        pos: isPos(e.player.pos) ? e.player.pos : null,
+        name: e.player.name,
+        nameEn: e.player.nameEn,
+        dob: e.player.dob ? e.player.dob.toISOString().slice(0, 10) : null,
+        caps: e.player.caps,
+        goals: e.player.goals,
+        club: e.player.club ?? e.club,
+        captain: e.captain === "captain" || e.captain === "vice" ? e.captain : null,
+        photo: (e.player.photo as CsPhoto | null) ?? null,
+      }));
+    }
+    return { teams, updated: updated ? updated.toISOString() : null };
+  },
+  ["fa-nt-callups"],
+  { revalidate: TTL, tags: [FA_TAG] },
+);
+async function ntData(): Promise<NtData | null> {
+  try {
+    return await ntCached();
+  } catch (err) {
+    console.error("[fa-cms] อ่านรายชื่อนักฟุตบอลไม่ได้ ใช้ข้อมูลเดิมในโค้ด", err);
+    return null;
+  }
+}
+
+function partOf<T>(all: Row[], slug: string, part: TeamPart): T[] | null {
+  const row = all.find((r) => r.key === teamPartKey(slug, part));
+  if (!row) return null;
+  return (sanitizeDoc(docShape(TEAM_PARTS[part]), row.data) as { items: T[] }).items;
+}
+
+// ทีมงานเก็บเป็นแถวละคน → รวมคนที่ตำแหน่งเดียวกันติดกันเป็นกลุ่มเดียว (รูปแบบเดียวกับข้อมูลเดิม)
+function groupStaff(items: { role: string; name: string; photo: CsPhoto | null }[]): CsStaff[] {
+  const out: CsStaff[] = [];
+  for (const it of items) {
+    const last = out[out.length - 1];
+    if (last && last.role === it.role) last.people.push({ name: it.name, photo: it.photo });
+    else out.push({ role: it.role, people: [{ name: it.name, photo: it.photo }] });
+  }
+  return out;
+}
+
 export async function faTeams(): Promise<CsTeam[]> {
-  const all = await rows();
+  const [all, nt] = await Promise.all([rows(), ntData()]);
   return CS_TEAMS.map((t) => {
-    const row = all.find((r) => r.key === teamKey(t.slug));
-    if (!row) return t;
-    const o = sanitizeDoc(TEAM_FIELDS as Field[], row.data) as Partial<CsTeam> & { coaches: CsCoach[] };
-    return { ...t, ...o, coaches: o.coaches.length ? o.coaches : null } as CsTeam;
+    const staff = partOf<{ role: string; name: string; photo: CsPhoto | null }>(all, t.slug, "staff");
+    const fixtures = partOf<CsTeam["fixtures"][number]>(all, t.slug, "fixtures");
+    const coaches = partOf<CsCoach>(all, t.slug, "coaches");
+    const squad = nt ? (nt.teams[t.slug] ?? { players: [], callups: [], squadNote: null }) : null;
+    return {
+      ...t,
+      ...(staff ? { staff: groupStaff(staff) } : {}),
+      ...(fixtures ? { fixtures } : {}),
+      ...(coaches ? { coaches: coaches.length ? coaches : null } : {}),
+      ...(squad ? { players: squad.players, callups: squad.callups, squadNote: squad.squadNote } : {}),
+    };
   });
 }
 
 export const faTeam = async (slug: string) => (await faTeams()).find((t) => t.slug === slug);
 
-// "ข้อมูล ณ ..." ของหน้าทีมชาติ: วันที่แก้ข้อมูลทีม/ทำเนียบโค้ชจากหลังบ้านครั้งล่าสุด · ยังไม่เคยแก้ = วันที่ของข้อมูลเดิม
+// "ข้อมูล ณ ..." ของหน้าทีมชาติ: วันที่แก้ข้อมูลทีมชาติจากหลังบ้านครั้งล่าสุด (นักฟุตบอล รอบเรียกตัว ทีมงาน โปรแกรม ทำเนียบโค้ช)
+// ยังไม่เคยแก้ = วันที่ของข้อมูลเดิม
 export async function faNtUpdated(): Promise<string> {
-  const last = (await rows())
-    .filter((r) => r.key.startsWith("team:") || r.key === "coaches")
-    .map((r) => r.updatedAt)
-    .sort()
-    .pop();
+  const [all, nt] = await Promise.all([rows(), ntData()]);
+  // (ข้อมูลเดิมที่นำเข้าตารางนักฟุตบอล/รอบเรียกตัว ลงเวลาไว้ตรงกับวันที่ของข้อมูลเดิม)
+  const last = [...all.filter((r) => r.key.startsWith("team:") || r.key === "coaches").map((r) => r.updatedAt), ...(nt?.updated ? [nt.updated] : [])].sort().pop();
   return last ? new Date(last).toLocaleDateString("th-TH", { timeZone: "Asia/Bangkok", day: "numeric", month: "long", year: "numeric" }) : CS_UPDATED;
 }
 

@@ -3,6 +3,7 @@ import { NT_MEN, NT_WOMEN } from "../nt-labels";
 
 // หัวข้อเนื้อหาของเว็บ FA Thailand ที่แก้ได้จากหลังบ้าน (/fa-admin) — แต่ละหัวข้อเก็บเป็นแถวเดียวในตาราง fa_content (key = ชื่อหัวข้อ)
 // ยังไม่เคยบันทึก = ใช้ค่าเริ่มต้นในโค้ด (lib/fa-cms/defaults.ts) · ไฟล์นี้ไม่ดึงข้อมูลชุดใหญ่ จึงใช้ในหน้าแอดมินฝั่งเบราว์เซอร์ได้
+// แถบเมนู ลิงก์ด่วนหน้าแรก และสภากรรมการ ใช้ข้อมูลในโค้ดเท่านั้น (ไม่มีหน้าแก้ในหลังบ้าน)
 
 // ---------- ข่าว ----------
 export const NEWS_CATEGORIES: Option[] = [
@@ -17,23 +18,12 @@ export const MAX_HIGHLIGHTS = 3;
 export const MAX_HERO = 8;
 export const HERO_FALLBACK = 5;
 
-// ---------- ช่องที่ใช้ซ้ำ ----------
-const POS: Option[] = [
-  { value: "GK", label: "GK ผู้รักษาประตู" },
-  { value: "DF", label: "DF กองหลัง" },
-  { value: "MF", label: "MF กองกลาง" },
-  { value: "FW", label: "FW กองหน้า" },
-];
-const link = (label = "ลิงก์"): Field[] => [
-  { key: "label", label: "ข้อความ", type: "text", required: true },
-  { key: "href", label, type: "url", required: true, placeholder: "/contact หรือ https://…", hint: "ในเว็บนี้ขึ้นต้นด้วย / · เว็บอื่นขึ้นต้นด้วย https://" },
-  { key: "external", label: "เปิดในแท็บใหม่", type: "bool" },
-];
+// ---------- ทำเนียบโค้ช (ชุดใหญ่ + ทีมที่มีทำเนียบของตัวเอง) ----------
 const COACH_FIELDS: Field[] = [
   { key: "name", label: "ชื่อ", type: "text", required: true },
   { key: "nameEn", label: "ชื่อภาษาอังกฤษ", type: "text" },
   { key: "country", label: "สัญชาติ", type: "text" },
-  { key: "period", label: "ช่วงเวลาคุมทีม", type: "text", required: true, placeholder: "2567–ปัจจุบัน" },
+  { key: "period", label: "ช่วงที่คุมทีม", type: "text", required: true, placeholder: "2567–ปัจจุบัน" },
   { key: "p", label: "คุม (นัด)", type: "number" },
   { key: "w", label: "ชนะ", type: "number" },
   { key: "d", label: "เสมอ", type: "number" },
@@ -43,57 +33,24 @@ const COACH_FIELDS: Field[] = [
   { key: "photo", label: "รูป", type: "image", photo: true },
 ];
 
-// ---------- ทีมชาติแต่ละชุด (key = team:<slug>) ----------
-// ช่องที่ไม่อยู่ในรายการนี้ (รหัสทีม ที่อยู่หน้า กลุ่มทีม) คงตามค่าเดิมเสมอ — ที่อยู่หน้าทีมไม่เปลี่ยน ลิงก์เดิมใช้ได้ตลอด
-export const TEAM_FIELDS: Field[] = [
-  { key: "name", label: "ชื่อทีม (เต็ม)", type: "text", required: true },
-  { key: "short", label: "ชื่อย่อ (บนเมนูและการ์ด)", type: "text", required: true },
-  { key: "squadNote", label: "หมายเหตุรายชื่อ", type: "textarea", hint: "แสดงใต้รายชื่อนักฟุตบอล เช่น ชุดที่ประกาศสำหรับรายการไหน" },
-  {
-    key: "players",
-    label: "นักฟุตบอล",
-    item: "นักฟุตบอล",
-    summary: ["no", "name", "pos", "club"],
-    fields: [
-      { key: "no", label: "เบอร์", type: "text" },
-      { key: "pos", label: "ตำแหน่ง", type: "select", options: POS },
-      { key: "name", label: "ชื่อ", type: "text", required: true },
-      { key: "nameEn", label: "ชื่อภาษาอังกฤษ", type: "text" },
-      { key: "dob", label: "วันเกิด", type: "date" },
-      { key: "club", label: "สโมสร", type: "text" },
-      { key: "caps", label: "ลงเล่น (นัด)", type: "number" },
-      { key: "goals", label: "ประตู", type: "number" },
-      {
-        key: "captain",
-        label: "กัปตัน",
-        type: "select",
-        options: [
-          { value: "captain", label: "กัปตันทีม" },
-          { value: "vice", label: "รองกัปตัน" },
-        ],
-      },
-      { key: "photo", label: "รูป", type: "image", photo: true },
-    ],
-    type: "list",
-  },
-  {
-    key: "staff",
-    label: "ทีมงานผู้ฝึกสอน",
-    item: "ตำแหน่ง",
-    summary: ["role"],
-    type: "list",
+// ---------- ทีมชาติแต่ละชุด: ทีมงาน · โปรแกรมแข่ง · ทำเนียบโค้ช (key = team:<slug>:<ส่วน>) ----------
+// รายชื่อนักฟุตบอลและประวัติการเรียกตัวไม่อยู่ที่นี่ — อยู่ในฐานข้อมูลนักฟุตบอล/รอบเรียกตัว (lib/fa-cms/nt.ts)
+export type TeamPart = "staff" | "fixtures" | "coaches";
+export const TEAM_PARTS: Record<TeamPart, { title: string; desc: string; item: string; fields: Field[] }> = {
+  staff: {
+    title: "ทีมงาน",
+    desc: "ผู้ฝึกสอนและเจ้าหน้าที่ทีม เรียงตามที่ต้องการให้แสดง — คนแรกที่เป็นหัวหน้าผู้ฝึกสอนแสดงบนหัวหน้าทีม",
+    item: "คน",
     fields: [
       { key: "role", label: "ตำแหน่ง", type: "text", required: true, placeholder: "หัวหน้าผู้ฝึกสอน" },
-      { key: "people", label: "รายชื่อ", item: "คน", summary: ["name"], type: "list", fields: [{ key: "name", label: "ชื่อ", type: "text", required: true }, { key: "photo", label: "รูป", type: "image", photo: true }] },
+      { key: "name", label: "ชื่อ", type: "text", required: true },
+      { key: "photo", label: "รูป", type: "image", photo: true },
     ],
   },
-  {
-    key: "fixtures",
-    label: "โปรแกรมและผลการแข่งขัน",
+  fixtures: {
+    title: "โปรแกรมแข่ง",
+    desc: "ใส่ผล (ชนะ/เสมอ/แพ้) แล้ว = ผลการแข่งขัน · ยังไม่ใส่ผล = นัดถัดไป",
     item: "นัด",
-    summary: ["date", "home", "away", "score"],
-    type: "list",
-    hint: "ใส่ผลแล้ว (ชนะ/เสมอ/แพ้) = นับเป็นผลการแข่งขัน · ยังไม่ใส่ผล = นัดถัดไป",
     fields: [
       { key: "date", label: "วันที่", type: "date" },
       { key: "comp", label: "รายการ", type: "text", required: true },
@@ -114,179 +71,73 @@ export const TEAM_FIELDS: Field[] = [
       { key: "venue", label: "สนาม", type: "text" },
     ],
   },
-  {
-    key: "callups",
-    label: "ประวัติการเรียกตัว",
-    item: "ครั้ง",
-    summary: ["title", "period"],
-    type: "list",
-    fields: [
-      { key: "title", label: "รายการ/ภารกิจ", type: "text", required: true },
-      { key: "period", label: "ช่วงเวลา", type: "text", required: true },
-      { key: "venue", label: "สถานที่", type: "text" },
-      {
-        key: "players",
-        label: "รายชื่อที่ถูกเรียก",
-        item: "คน",
-        summary: ["name", "pos", "club"],
-        type: "list",
-        fields: [
-          { key: "name", label: "ชื่อ", type: "text", required: true },
-          { key: "pos", label: "ตำแหน่ง", type: "select", options: POS },
-          { key: "club", label: "สโมสร", type: "text" },
-        ],
-      },
-    ],
+  coaches: {
+    title: "ทำเนียบโค้ช",
+    desc: "หัวหน้าผู้ฝึกสอนของทีมนี้ทุกยุค เรียงจากคนแรกถึงคนปัจจุบัน",
+    item: "หัวหน้าผู้ฝึกสอน",
+    fields: COACH_FIELDS,
   },
-  { key: "coaches", label: "ทำเนียบหัวหน้าผู้ฝึกสอนของทีมนี้", item: "หัวหน้าผู้ฝึกสอน", summary: ["name", "period"], type: "list", fields: COACH_FIELDS, hint: "เรียงจากคนแรกถึงคนล่าสุด" },
-];
+};
+export const isTeamPart = (p: string): p is TeamPart => p in TEAM_PARTS;
+export const teamPartKey = (slug: string, part: TeamPart) => `team:${slug}:${part}`;
+export function parseTeamPartKey(key: string): { slug: string; part: TeamPart } | null {
+  const m = key.match(/^team:([a-z0-9-]+):([a-z]+)$/);
+  return m && isTeamPart(m[2]) ? { slug: m[1], part: m[2] } : null;
+}
 
 // ---------- หัวข้ออื่น ----------
-export type DocKey = "menu" | "quicklinks" | "coaches" | "board" | "documents" | "contact" | "sponsors";
+export type DocKey = "coaches" | "documents" | "contact" | "sponsors";
 
-export type DocDef = { title: string; desc: string; site: string; fields: Field[] };
+// list = หัวข้อที่เป็นรายการ (แก้เป็นแถว) · ไม่ใช่ list = ฟอร์มช่องเดียวจบ
+export type DocDef = { title: string; desc: string; site: string; item?: string; fields: Field[] };
 
 export const FA_DOCS: Record<DocKey, DocDef> = {
-  menu: {
-    title: "แถบเมนู",
-    desc: "เมนูบนสุดของทุกหน้าในเว็บ FA Thailand — ชี้ที่เมนูที่มีเมนูย่อยแล้วแผงจะเลื่อนลงมา",
-    site: "/",
-    fields: [
-      {
-        key: "items",
-        label: "เมนู (เรียงจากซ้ายไปขวา)",
-        item: "เมนู",
-        summary: ["label", "href"],
-        type: "list",
-        max: 8,
-        fields: [
-          ...link(),
-          {
-            key: "dropdown",
-            label: "แผงเลื่อนลง",
-            type: "select",
-            options: [{ value: "teams", label: "ทีมชาติไทยทุกชุด (อัตโนมัติตามรายชื่อทีม)" }],
-            hint: "ไม่เลือก = ใช้เมนูย่อยด้านล่าง (ถ้ามี)",
-          },
-          { key: "children", label: "เมนูย่อย", item: "เมนูย่อย", summary: ["label"], type: "list", max: 12, fields: link() },
-        ],
-      },
-    ],
-  },
-  quicklinks: {
-    title: "ลิงก์ด่วนหน้าแรก",
-    desc: "แถวลิงก์เลขลำดับ 01–04 ในหน้าแรก",
-    site: "/",
-    fields: [
-      {
-        key: "items",
-        label: "ลิงก์",
-        item: "ลิงก์",
-        summary: ["label"],
-        type: "list",
-        max: 8,
-        fields: [
-          { key: "label", label: "ข้อความ", type: "text", required: true },
-          { key: "sub", label: "คำอธิบายสั้น", type: "text" },
-          { key: "href", label: "ลิงก์", type: "url", required: true },
-          { key: "external", label: "เปิดในแท็บใหม่", type: "bool" },
-        ],
-      },
-    ],
-  },
   coaches: {
-    title: "ทำเนียบโค้ชทีมชาติชุดใหญ่",
-    desc: "หัวหน้าผู้ฝึกสอนฟุตบอลชาย ทีมชาติไทยชุดใหญ่ทุกยุค — คนสุดท้ายของรายการคือคนปัจจุบัน",
+    title: "ทำเนียบโค้ชชุดใหญ่",
+    desc: "หัวหน้าผู้ฝึกสอนฟุตบอลชาย ทีมชาติไทยชุดใหญ่ทุกยุค เรียงจากยุคแรกถึงคนปัจจุบัน (คนสุดท้าย = คนปัจจุบัน)",
     site: "/thailand-national-team/coaches",
-    fields: [{ key: "items", label: "หัวหน้าผู้ฝึกสอน (เรียงจากยุคแรกถึงปัจจุบัน)", item: "หัวหน้าผู้ฝึกสอน", summary: ["name", "period"], type: "list", fields: COACH_FIELDS }],
-  },
-  board: {
-    title: "สภากรรมการ",
-    desc: "นายกสมาคมฯ สภากรรมการ และผู้บริหาร (หน้าแรก + หน้าโครงสร้างองค์กร)",
-    site: "/organization",
-    fields: [
-      { key: "term", label: "วาระ", type: "text", required: true, placeholder: "2567–2571" },
-      {
-        key: "groups",
-        label: "กลุ่ม",
-        item: "กลุ่ม",
-        summary: ["title"],
-        type: "list",
-        fixed: true,
-        fields: [
-          { key: "key", label: "รหัสกลุ่ม", type: "text", required: true },
-          { key: "title", label: "ชื่อกลุ่ม", type: "text", required: true },
-          {
-            key: "members",
-            label: "รายชื่อ",
-            item: "คน",
-            summary: ["name", "role"],
-            type: "list",
-            fields: [
-              { key: "name", label: "ชื่อ", type: "text", required: true },
-              { key: "role", label: "ตำแหน่ง", type: "text", required: true, hint: "หน้าแรกแสดงคนที่มีตำแหน่ง “อุปนายก” ในกลุ่มสภากรรมการ" },
-              { key: "photo", label: "รูป", type: "image" },
-            ],
-          },
-        ],
-      },
-    ],
+    item: "หัวหน้าผู้ฝึกสอน",
+    fields: COACH_FIELDS,
   },
   documents: {
-    title: "เอกสารและระเบียบ",
+    title: "เอกสาร",
     desc: "รายการในหน้าเอกสาร — ไม่ใส่ลิงก์ไฟล์ ปุ่มจะเป็นการขอเอกสารทางอีเมลของสมาคมฯ",
     site: "/documents",
+    item: "เอกสาร",
     fields: [
-      {
-        key: "items",
-        label: "เอกสาร",
-        item: "เอกสาร",
-        summary: ["code", "title"],
-        type: "list",
-        fields: [
-          { key: "code", label: "รหัส", type: "text", placeholder: "DOC-05" },
-          { key: "type", label: "ประเภท", type: "text", required: true, placeholder: "ระเบียบ" },
-          { key: "title", label: "ชื่อเอกสาร", type: "text", required: true },
-          { key: "href", label: "ลิงก์ไฟล์", type: "url", hint: "เว้นว่าง = ขอเอกสารทางอีเมล" },
-        ],
-      },
+      { key: "code", label: "รหัส", type: "text", placeholder: "DOC-05" },
+      { key: "type", label: "ประเภท", type: "text", required: true, placeholder: "ระเบียบ" },
+      { key: "title", label: "ชื่อเอกสาร", type: "text", required: true },
+      { key: "href", label: "ลิงก์ไฟล์", type: "url", placeholder: "https://…" },
     ],
   },
   contact: {
     title: "ติดต่อสมาคมฯ",
-    desc: "ที่อยู่ เบอร์โทร และอีเมล (หน้าติดต่อ · ท้ายทุกหน้า · แบบฟอร์มส่งข้อความ)",
+    desc: "แสดงในหน้าติดต่อ ท้ายทุกหน้า และแบบฟอร์มส่งข้อความ",
     site: "/contact",
     fields: [
       { key: "address", label: "ที่อยู่", type: "textarea", required: true },
-      { key: "phone", label: "โทรศัพท์", type: "text", required: true, hint: "ปุ่มโทรใช้ตัวเลขในช่องนี้อัตโนมัติ" },
+      { key: "phone", label: "โทรศัพท์", type: "text", required: true, hint: "ปุ่มโทรใช้ตัวเลขในช่องนี้อัตโนมัติ (หลายเบอร์ใช้เบอร์แรก)" },
       { key: "email", label: "อีเมล", type: "text", required: true },
       { key: "mapUrl", label: "ลิงก์แผนที่", type: "url", placeholder: "https://maps.google.com/…" },
     ],
   },
   sponsors: {
     title: "ผู้สนับสนุน",
-    desc: "แถบโลโก้ท้ายหน้าเว็บ FA Thailand และหน้าผู้สนับสนุน (ภาพแนวนอน 800×350)",
+    desc: "แถบโลโก้ท้ายหน้าเว็บและหน้าผู้สนับสนุน — โลโก้แนวนอนพื้นโปร่งใส ขนาดประมาณ 800×350",
     site: "/sponsors",
+    item: "แบรนด์",
     fields: [
+      { key: "logo", label: "โลโก้", type: "image" },
+      { key: "name", label: "ชื่อแบรนด์", type: "text", required: true },
       {
-        key: "items",
-        label: "ผู้สนับสนุน",
-        item: "แบรนด์",
-        summary: ["name", "tier"],
-        type: "list",
-        fields: [
-          { key: "name", label: "ชื่อแบรนด์", type: "text", required: true },
-          { key: "logo", label: "โลโก้", type: "image" },
-          {
-            key: "tier",
-            label: "แถว",
-            type: "select",
-            required: true,
-            options: [
-              { value: "main", label: "ผู้สนับสนุนหลัก (โลโก้ใหญ่)" },
-              { value: "partner", label: "พันธมิตร" },
-            ],
-          },
+        key: "tier",
+        label: "แถว",
+        type: "select",
+        required: true,
+        options: [
+          { value: "main", label: "ผู้สนับสนุนหลัก" },
+          { value: "partner", label: "พันธมิตร" },
         ],
       },
     ],
@@ -294,4 +145,6 @@ export const FA_DOCS: Record<DocKey, DocDef> = {
 };
 
 export const isDocKey = (k: string): k is DocKey => k in FA_DOCS;
-export const teamKey = (slug: string) => `team:${slug}`;
+
+// รูปแบบข้อมูลที่เก็บจริงของหัวข้อ: หัวข้อแบบรายการเก็บเป็น { items: [...] } · หัวข้อแบบฟอร์มเก็บตามช่อง
+export const docShape = (d: { title: string; item?: string; fields: Field[] }): Field[] => (d.item ? [{ key: "items", label: d.title, type: "list", item: d.item, fields: d.fields }] : d.fields);

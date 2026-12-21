@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowLeft, ArrowUpRight, FileText, Handshake, KeyRound, LayoutDashboard, Link2, LogOut, Menu, Newspaper, Phone, Shirt, UserRound, Users, UsersRound, type LucideIcon } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, FileText, Handshake, KeyRound, LayoutDashboard, LogOut, Newspaper, Phone, Shirt, UserRound, Users, UsersRound, type LucideIcon } from "lucide-react";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { SidebarShell } from "@/components/admin/SidebarShell";
 import { faLogout } from "@/app/fa-admin/actions";
@@ -15,25 +15,23 @@ export function FaAdminSidebar({ email, isAdmin }: { email: string; isAdmin: boo
   const pathname = usePathname();
   const groups: { title: string; items: Item[] }[] = [
     {
-      title: "เนื้อหา",
+      title: "",
       items: [
-        { href: "/fa-admin", label: "ภาพรวม", icon: LayoutDashboard },
+        { href: "/fa-admin", label: "หน้าแรก", icon: LayoutDashboard },
         { href: "/fa-admin/news", label: "ข่าว", icon: Newspaper, match: "/fa-admin/news" },
-        { href: "/fa-admin/content/menu", label: "แถบเมนู", icon: Menu },
-        { href: "/fa-admin/content/quicklinks", label: "ลิงก์ด่วนหน้าแรก", icon: Link2 },
       ],
     },
     {
       title: NT_NAME,
       items: [
-        { href: "/fa-admin/teams", label: "ทีมชาติทุกชุด", icon: Shirt, match: "/fa-admin/teams" },
-        { href: "/fa-admin/content/coaches", label: "ทำเนียบโค้ช", icon: UserRound },
+        { href: "/fa-admin/teams", label: "ทีมชาติและการเรียกตัว", icon: Shirt, match: "/fa-admin/teams" },
+        { href: "/fa-admin/players", label: "นักฟุตบอล", icon: UsersRound, match: "/fa-admin/players" },
+        { href: "/fa-admin/content/coaches", label: "ทำเนียบโค้ชชุดใหญ่", icon: UserRound },
       ],
     },
     {
       title: "สมาคมฯ",
       items: [
-        { href: "/fa-admin/content/board", label: "สภากรรมการ", icon: UsersRound },
         { href: "/fa-admin/content/documents", label: "เอกสาร", icon: FileText },
         { href: "/fa-admin/content/sponsors", label: "ผู้สนับสนุน", icon: Handshake },
         { href: "/fa-admin/content/contact", label: "ติดต่อ", icon: Phone },
@@ -66,7 +64,7 @@ export function FaAdminSidebar({ email, isAdmin }: { email: string; isAdmin: boo
       <nav aria-label="เมนูหลังบ้านเว็บ FA Thailand" className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
         {groups.map((g) => (
           <div key={g.title} className="space-y-0.5">
-            <p className="px-3 pb-1.5 text-[11px] font-semibold text-white/40">{g.title}</p>
+            {g.title && <p className="px-3 pb-1.5 text-[11px] font-semibold text-white/40">{g.title}</p>}
             {g.items.map((it) => {
               const on = active(it);
               return (

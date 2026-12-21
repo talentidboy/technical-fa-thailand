@@ -24,10 +24,10 @@ export default async function FaUsersPage() {
 
   return (
     <>
-      <PageHeader title="ผู้ใช้งาน" description="เจ้าหน้าที่เว็บ FA Thailand แก้ได้ทุกหัวข้อของหลังบ้านนี้ ยกเว้นหน้าผู้ใช้งาน — และเข้าระบบจัดการฝ่ายเทคนิคไม่ได้" />
+      <PageHeader title="ผู้ใช้งาน" description="บัญชีเจ้าหน้าที่เว็บ FA Thailand ใช้ได้ทุกเมนู ยกเว้นหน้านี้ และเข้าระบบฝ่ายเทคนิคไม่ได้" />
 
       <div className="space-y-8">
-        <Panel title="ลิงก์เข้าสู่ระบบ" description="ส่งลิงก์นี้พร้อมอีเมลและรหัสผ่านให้เจ้าหน้าที่ — เปิด /fa-admin โดยยังไม่ได้เข้าสู่ระบบก็มาที่หน้านี้">
+        <Panel title="ลิงก์เข้าสู่ระบบ" description="ส่งลิงก์นี้พร้อมอีเมลและรหัสผ่านให้เจ้าหน้าที่">
           <div className="flex flex-wrap items-center gap-3">
             <code className="min-w-0 flex-1 truncate rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600 ring-1 ring-slate-200">{loginPath}</code>
             <CopyLinkButton path={loginPath} label="คัดลอกลิงก์" className={btn.secondary} />

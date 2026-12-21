@@ -50,7 +50,7 @@ export default async function FaNewsList({ searchParams }: { searchParams: Promi
     <>
       <PageHeader
         title="ข่าว"
-        description={`ข่าวสมาคมฯ และข่าวฟุตบอลทีมชาติไทย · ปักเรื่องเด่นแล้ว ${hlCount}/${MAX_HIGHLIGHTS} — ปักไม่ครบ ช่องที่เหลือในหน้าเว็บสุ่มจากข่าวอื่น`}
+        description={`กดที่ข่าวเพื่อแก้ · ปักเรื่องเด่นแล้ว ${hlCount}/${MAX_HIGHLIGHTS} ข่าว (ปักไม่ครบ ช่องที่เหลือสุ่มจากข่าวอื่น)`}
         actions={
           <Link href="/fa-admin/news/new" className={btn.primary}>
             <Plus className="h-4 w-4" />
@@ -73,6 +73,11 @@ export default async function FaNewsList({ searchParams }: { searchParams: Promi
           ))}
         </select>
         <button className={btn.secondary}>ค้นหา</button>
+        {(q || cat) && (
+          <Link href={qs({ q: undefined, cat: undefined, page: undefined })} className={btn.ghost}>
+            ล้าง
+          </Link>
+        )}
       </form>
 
       {rows.length === 0 ? (
@@ -84,7 +89,7 @@ export default async function FaNewsList({ searchParams }: { searchParams: Promi
           {rows.map((n) => {
             const img = n.thumbUrl ?? n.coverUrl;
             return (
-              <li key={n.id} className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:px-5">
+              <li key={n.id} className="flex items-center gap-3 px-4 py-3 sm:px-5">
                 <Link href={`/fa-admin/news/${n.id}`} className="flex min-w-0 flex-1 items-center gap-4">
                   <span className="flex h-14 w-20 flex-none items-center justify-center overflow-hidden rounded-md bg-slate-100">
                     {img ? (
@@ -101,10 +106,11 @@ export default async function FaNewsList({ searchParams }: { searchParams: Promi
                       <span aria-hidden>·</span>
                       {newsCategoryLabel(n.category)}
                       {!n.published && <Chip tone="warn">ซ่อนอยู่</Chip>}
+                      {n.heroSlide && n.published && <Chip>สไลด์หน้าแรก</Chip>}
                     </span>
                   </span>
                 </Link>
-                <NewsRowActions id={n.id} title={n.title} published={n.published} highlight={n.highlight} hero={n.heroSlide} hasCover={!!n.coverUrl} />
+                <NewsRowActions id={n.id} published={n.published} highlight={n.highlight} />
               </li>
             );
           })}

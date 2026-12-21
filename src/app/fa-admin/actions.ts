@@ -11,8 +11,8 @@ import { audit } from "@/lib/audit";
 import { saveUploadedPhoto } from "@/lib/upload";
 import type { FormResult } from "@/components/ui/ResultForm";
 import { sanitizeDoc, safeHref, safeImage, type Field } from "@/lib/fa-cms/fields";
-import { FA_DOCS, MAX_HERO, MAX_HIGHLIGHTS, NEWS_CATEGORIES, TEAM_FIELDS, isDocKey } from "@/lib/fa-cms/docs";
-import { baseTeam, docDefault } from "@/lib/fa-cms/defaults";
+import { FA_DOCS, MAX_HERO, MAX_HIGHLIGHTS, NEWS_CATEGORIES, TEAM_PARTS, docShape, isDocKey, parseTeamPartKey } from "@/lib/fa-cms/docs";
+import { baseTeam } from "@/lib/fa-cms/defaults";
 import { FA_TAG } from "@/lib/fa-cms/store";
 import type { FaBlock } from "@/lib/fa-articles";
 
@@ -28,12 +28,11 @@ function refresh() {
 
 // ---------- เนื้อหา (fa_content) ----------
 
-function docSpec(key: string): { fields: Field[]; title: string; fallback: Record<string, unknown> } | null {
-  if (isDocKey(key)) return { fields: FA_DOCS[key].fields, title: FA_DOCS[key].title, fallback: docDefault(key) };
-  if (key.startsWith("team:")) {
-    const t = baseTeam(key.slice(5));
-    if (t) return { fields: TEAM_FIELDS, title: `ทีม ${t.short}`, fallback: {} };
-  }
+function docSpec(key: string): { fields: Field[]; title: string } | null {
+  if (isDocKey(key)) return { fields: docShape(FA_DOCS[key]), title: FA_DOCS[key].title };
+  const tp = parseTeamPartKey(key);
+  const t = tp && baseTeam(tp.slug);
+  if (tp && t) return { fields: docShape(TEAM_PARTS[tp.part]), title: `${TEAM_PARTS[tp.part].title} ${t.short}` };
   return null;
 }
 
@@ -43,15 +42,6 @@ export async function saveFaDoc(key: string, raw: unknown): Promise<FormResult> 
   if (!spec) return fail("ไม่พบหัวข้อนี้");
   const data = sanitizeDoc(spec.fields, raw);
 
-  // สภากรรมการ: จำนวนกลุ่มและรหัสกลุ่มคงเดิม (หน้าเว็บจัดวางตามกลุ่ม)
-  if (key === "board") {
-    const def = spec.fallback.groups as { key: string }[];
-    const groups = data.groups as { key: string }[];
-    if (groups.length !== def.length) return fail("จำนวนกลุ่มของสภากรรมการต้องเท่าเดิม");
-    groups.forEach((g, i) => (g.key = def[i].key));
-    if (!(groups[0] as { members?: unknown[] }).members?.length) return fail("ต้องมีชื่อนายกสมาคมฯ ในกลุ่มแรก");
-  }
-  if (key === "menu" && (data.items as unknown[]).length === 0) return fail("ต้องมีเมนูอย่างน้อย 1 รายการ");
   if (key === "contact" && (!data.address || !data.phone || !data.email)) return fail("กรอกที่อยู่ โทรศัพท์ และอีเมลให้ครบ");
 
   const json = data as Prisma.InputJsonValue;

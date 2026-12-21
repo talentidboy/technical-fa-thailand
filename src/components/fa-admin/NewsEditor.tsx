@@ -2,18 +2,18 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { AlertCircle, ArrowDown, ArrowUp, Check, Heading2, ImagePlus, Loader2, Pilcrow, Tags, Trash2 } from "lucide-react";
+import { AlertCircle, ArrowDown, ArrowUp, Check, Heading2, ImagePlus, Loader2, Pilcrow, Trash2 } from "lucide-react";
 import { btn, inputCls, textareaCls } from "@/components/admin/ui";
 import { MAX_HERO, MAX_HIGHLIGHTS, NEWS_CATEGORIES } from "@/lib/fa-cms/docs";
-import { saveFaNews, type NewsInput } from "@/app/fa-admin/actions";
+import { deleteFaNews, saveFaNews, type NewsInput } from "@/app/fa-admin/actions";
 import { ImageInput } from "./FieldInputs";
 
 type Block = { p: string } | { h: string } | { img: { src: string; w: number; h: number } | null } | { tags: string[] };
 
 const KIND = (b: Block) => ("p" in b ? "ย่อหน้า" : "h" in b ? "หัวข้อย่อย" : "img" in b ? "ภาพ" : "แท็ก");
 
-// ฟอร์มเขียน/แก้ข่าวของเว็บ FA Thailand: เนื้อข่าวเรียงเป็นชิ้น (ย่อหน้า · หัวข้อย่อย · ภาพ · แท็ก) เลื่อนขึ้นลงได้
-// ด้านขวา: หมวด วันที่ ภาพปก และการแสดงผล (เผยแพร่ · ปักเรื่องเด่นสูงสุด 3 ข่าว · ขึ้นสไลด์หน้าแรก)
+// ฟอร์มเขียน/แก้ข่าวของเว็บ FA Thailand: หัวข้อ · ภาพปก · เนื้อข่าวเรียงเป็นชิ้น (ย่อหน้า · หัวข้อย่อย · ภาพ) เลื่อนขึ้นลงได้
+// ด้านขวา: หมวด วันที่ และการแสดงผล (เผยแพร่ · ปักเรื่องเด่นสูงสุด 3 ข่าว · ขึ้นสไลด์หน้าแรก) · ปุ่มบันทึก/ลบ
 export function NewsEditor({
   initial,
   slug,
@@ -80,10 +80,15 @@ export function NewsEditor({
           <textarea value={v.title} onChange={(e) => patch({ title: e.target.value.replace(/\n/g, " ") })} rows={2} className={`${textareaCls} text-base font-semibold`} placeholder="หัวข้อข่าว" />
         </label>
 
+        <div className="flex flex-col gap-1.5">
+          <span className="text-sm font-medium text-slate-700">ภาพปก</span>
+          <ImageInput value={v.coverUrl} onChange={(src, size) => patch({ coverUrl: src, coverW: size?.w ?? v.coverW, coverH: size?.h ?? v.coverH })} hint="ภาพแนวนอน — ใช้เป็นภาพบนการ์ดข่าวและหัวข่าว" />
+        </div>
+
         <section>
           <div className="mb-2 flex flex-wrap items-end justify-between gap-2">
             <h2 className="text-sm font-medium text-slate-700">เนื้อข่าว</h2>
-            <p className="text-xs text-slate-500">วางข้อความยาวในช่องย่อหน้าเดียวได้ — บรรทัดว่างจะถูกแยกเป็นย่อหน้าตอนบันทึก</p>
+            <p className="text-xs text-slate-500">วางข้อความทั้งข่าวในช่องเดียวได้ — เว้นบรรทัดว่างไว้ ระบบแยกย่อหน้าให้เอง</p>
           </div>
           <ol className="space-y-3">
             {blocks.map((b, i) => (
@@ -144,10 +149,6 @@ export function NewsEditor({
               <ImagePlus className="h-3.5 w-3.5" />
               เพิ่มภาพ
             </button>
-            <button type="button" onClick={() => add({ tags: [] })} className={btn.small}>
-              <Tags className="h-3.5 w-3.5" />
-              เพิ่มแท็ก
-            </button>
           </div>
           <p className="mt-2 text-xs text-slate-500">ภาพที่อยู่ติดกันหลายภาพจะถูกจัดเป็นตารางภาพบนหน้าเว็บ</p>
         </section>
@@ -171,10 +172,6 @@ export function NewsEditor({
             <span className="text-sm font-medium text-slate-700">วันที่ข่าว</span>
             <input type="date" value={v.date} onChange={(e) => patch({ date: e.target.value })} className={inputCls} />
           </label>
-          <div className="flex flex-col gap-1.5">
-            <span className="text-sm font-medium text-slate-700">ภาพปก</span>
-            <ImageInput value={v.coverUrl} onChange={(src, size) => patch({ coverUrl: src, coverW: size?.w ?? v.coverW, coverH: size?.h ?? v.coverH })} />
-          </div>
           <label className="flex flex-col gap-1.5">
             <span className="text-sm font-medium text-slate-700">ลิงก์ที่เกี่ยวข้อง</span>
             <input value={v.linkUrl ?? ""} onChange={(e) => patch({ linkUrl: e.target.value || null })} placeholder="https://…" className={inputCls} />
@@ -218,6 +215,24 @@ export function NewsEditor({
             <a href={`/news/fa-${slug}`} target="_blank" rel="noreferrer" className={`${btn.secondary} w-full`}>
               ดูข่าวบนหน้าเว็บ
             </a>
+          )}
+          {v.id && (
+            <button
+              type="button"
+              disabled={pending}
+              onClick={() =>
+                window.confirm(`ลบข่าว “${v.title}”? ลบแล้วกู้คืนไม่ได้ (ถ้าแค่ไม่อยากให้คนเห็น ให้เอาติ๊ก “เผยแพร่” ออกแทน)`) &&
+                start(async () => {
+                  const res = await deleteFaNews(v.id!);
+                  if (!res.ok) return setMsg({ ok: false, text: res.error ?? "ลบไม่สำเร็จ" });
+                  router.replace("/fa-admin/news");
+                })
+              }
+              className={`${btn.ghostDanger} w-full`}
+            >
+              <Trash2 className="h-4 w-4" />
+              ลบข่าวนี้
+            </button>
           )}
         </div>
       </aside>

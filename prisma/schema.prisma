@@ -1253,3 +1253,60 @@ model FaContent {
 
   @@map("fa_content")
 }
+
+// ฟุตบอลทีมชาติไทย: ฐานข้อมูลนักฟุตบอล (ทุกทีมใช้ร่วมกัน — คนเดียวกันติดได้หลายชุด) · หลังบ้าน /fa-admin/players
+// gender M/F ใช้กรองรายชื่อตอนเพิ่มเข้ารอบเรียกตัวของทีมชาย/หญิง · photo = { src, credit, cut?, size? } (cut = ภาพตัดพื้นหลัง ใช้ทำแถวนักเตะตัวใหญ่)
+model NtPlayer {
+  id        Int              @id @default(autoincrement())
+  name      String
+  nameEn    String?          @map("name_en")
+  gender    String           @default("M")
+  pos       String?
+  dob       DateTime?        @db.Date
+  club      String?
+  caps      Int?
+  goals     Int?
+  photo     Json?
+  updatedBy String?          @map("updated_by")
+  createdAt DateTime         @default(now()) @map("created_at")
+  updatedAt DateTime         @updatedAt @map("updated_at")
+  callups   NtCallupPlayer[]
+
+  @@index([name])
+  @@map("nt_players")
+}
+
+// รอบเรียกตัวของทีมชาติแต่ละชุด (team = slug ของทีมใน src/lib/changsuek.ts) — รอบล่าสุด (วันเริ่มล่าสุด) = รายชื่อนักเตะชุดปัจจุบันบนหน้าทีม
+// period = ข้อความช่วงเวลาบนหน้าเว็บ: สร้างจากวันที่เมื่อบันทึกจากหลังบ้าน · ข้อมูลเดิมเก็บตามต้นฉบับ (บางรอบมีแค่เดือน)
+model NtCallup {
+  id        Int              @id @default(autoincrement())
+  team      String
+  title     String
+  startsOn  DateTime         @map("starts_on") @db.Date
+  endsOn    DateTime?        @map("ends_on") @db.Date
+  period    String
+  venue     String?
+  updatedBy String?          @map("updated_by")
+  createdAt DateTime         @default(now()) @map("created_at")
+  updatedAt DateTime         @updatedAt @map("updated_at")
+  players   NtCallupPlayer[]
+
+  @@index([team, startsOn])
+  @@map("nt_callups")
+}
+
+// นักฟุตบอลในรอบเรียกตัว — club = สโมสรตอนถูกเรียก (ประวัติไม่เปลี่ยนตามการย้ายทีมภายหลัง) · no/captain แสดงบนรายชื่อชุดปัจจุบัน
+model NtCallupPlayer {
+  callupId Int      @map("callup_id")
+  playerId Int      @map("player_id")
+  sort     Int      @default(0)
+  no       String?
+  captain  String?
+  club     String?
+  callup   NtCallup @relation(fields: [callupId], references: [id], onDelete: Cascade)
+  player   NtPlayer @relation(fields: [playerId], references: [id], onDelete: Cascade)
+
+  @@id([callupId, playerId])
+  @@index([playerId])
+  @@map("nt_callup_players")
+}
