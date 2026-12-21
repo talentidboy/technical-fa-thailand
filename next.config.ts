@@ -41,9 +41,15 @@ const nextConfig: NextConfig = {
       },
     ];
   },
-  // หน้าสถิติช้างศึกเอาออกแล้ว (2026-12-05) — ลิงก์เก่าพาไปหน้าหลักช้างศึก
+  // เว็บทีมชาติไทยย้ายจาก /chang-suek มาที่ /thailand-national-football-team (2026-12-21) — ลิงก์เก่าทุกหน้าพาไปหน้าเดียวกันที่ที่อยู่ใหม่
+  // หน้าสถิติเอาออกแล้ว (2026-12-05) — ลิงก์เก่าพาไปหน้าหลัก
   async redirects() {
-    return [{ source: "/chang-suek/stats", destination: "/chang-suek", permanent: false }];
+    const nt = "/thailand-national-football-team";
+    return [
+      { source: "/chang-suek/stats", destination: nt, permanent: false },
+      { source: "/chang-suek", destination: nt, permanent: true },
+      { source: "/chang-suek/:path*", destination: `${nt}/:path*`, permanent: true },
+    ];
   },
   images: {
     remotePatterns: [

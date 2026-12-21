@@ -5,6 +5,7 @@ import { BrandLogo } from "@/components/brand/BrandLogo";
 import { Tilt } from "@/components/fa-home/FaMotion";
 import { display } from "@/components/typefaces/federation";
 import { section, type BoardMember, type SectionId } from "@/lib/fa-home";
+import { NT_MEN, NT_WOMEN } from "@/lib/nt-labels";
 
 // ชิ้นส่วนดีไซน์ของเว็บสมาคมฯ — โทนมน นุ่ม แบบหน้าแรกฝ่ายเทคนิค (การ์ดมุมโค้งใหญ่ · ปุ่มทรงแคปซูล · เงานุ่ม · หัวข้อ Kanit ตัวตรงไม่เอียง)
 // สี: กรมท่า #0C3A5D · ขาว · ทอง #9B8740 (ตัวทองบนพื้นขาว #7D6B2C · บนพื้นกรมท่า #CDBB7E)
@@ -51,7 +52,7 @@ export function SectionHead({ id, dark = false, title, more = true }: { id: Sect
 
 // การ์ดข่าว (แบบเดียวกับหน้าแรกใหม่): เอียงตามเมาส์ + แสงสะท้อน · ภาพซูมเมื่อชี้ · ป้ายหมวดบนภาพ · external = ลิงก์ภายนอก (เปิดแท็บใหม่)
 export type NewsCardItem = { key: string; title: string; date: string; image: string | null; href: string; external: boolean; tag?: string | null };
-const TAG_TH: Record<string, string> = { "National Team Men": "ทีมชาติชาย", "National Team Women": "ทีมชาติหญิง" };
+const TAG_TH: Record<string, string> = { "National Team Men": NT_MEN, "National Team Women": NT_WOMEN };
 export function NewsCard({ n, priority = false }: { n: NewsCardItem; priority?: boolean }) {
   const body = (
     <>

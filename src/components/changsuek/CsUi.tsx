@@ -7,7 +7,7 @@ import fx from "./cs.module.css";
 import { PlayerPop } from "./PlayerPop";
 import { thaiTrack } from "@/lib/thai-tracking";
 
-// ชิ้นส่วนหน้า "ช้างศึก" — โทนมืดแบบเว็บสโมสร: พื้นกรมท่าเกือบดำ · แดงจากตราช้างศึก · ทอง · ตัวหนาเอียงตัวพิมพ์ใหญ่ · เลขเสื้อตัวโต
+// ชิ้นส่วนหน้า "ฟุตบอลทีมชาติไทย" (เดิมชื่อช้างศึก) — โทนมืดแบบเว็บสโมสร: พื้นกรมท่าเกือบดำ · แดงจากตราช้างศึก · ทอง · ตัวหนาเอียงตัวพิมพ์ใหญ่ · เลขเสื้อตัวโต
 export const h = display.className;
 export const CREST = "/changsuek/crest.webp";
 export const BG = "#050E1A";
@@ -29,12 +29,12 @@ export const age = (dob: string | null) => {
 export const headCoach = (t: CsTeam) => t.staff.find((r) => /หัวหน้าผู้ฝึกสอน/.test(r.role))?.people[0] ?? null;
 export const isThai = (s: string) => s === "ไทย";
 
-// เนื้อหาหน้า (พื้นมืดมาจาก layout ของช้างศึก)
+// เนื้อหาหน้า (พื้นมืดมาจาก layout ของฟุตบอลทีมชาติไทย)
 export function CsShell({ children }: { children: React.ReactNode }) {
   return <div className="relative overflow-x-clip text-white">{children}</div>;
 }
-// ข่าวทีมชาติเปิดอ่านในช้างศึกเอง (หัวเว็บ/ท้ายเว็บช้างศึก)
-export const csNewsHref = (id: string) => `/chang-suek/news/${id}`;
+// ข่าวทีมชาติเปิดอ่านในเว็บฟุตบอลทีมชาติไทยเอง (หัวเว็บ/ท้ายเว็บของทีมชาติ)
+export const csNewsHref = (id: string) => `/thailand-national-football-team/news/${id}`;
 
 // หัวข้อส่วน: แถบแดง + ข้อความนำ + ชื่อหัวข้อ (ตัวตั้ง เว้นบรรทัดโปร่ง ไม่มีอะไรซ้อนด้านหลัง)
 export function CsTitle({ eyebrow, title, action }: { eyebrow: string; title: string; action?: React.ReactNode }) {
@@ -52,7 +52,7 @@ export function CsTitle({ eyebrow, title, action }: { eyebrow: string; title: st
   );
 }
 
-// ตราทีม: ไทย = ตราช้างศึก · ทีมอื่น = วงกลมอักษรย่อ
+// ตราทีม: ไทย = ตราทีมชาติไทย · ทีมอื่น = วงกลมอักษรย่อ
 export function TeamBadge({ name, size = 48 }: { name: string; size?: number }) {
   if (isThai(name)) return <Image src={CREST} alt="ไทย" width={Math.round(size * 0.76)} height={size} className="drop-shadow-lg" style={{ width: size * 0.76, height: size }} />;
   return (
@@ -152,7 +152,7 @@ export function FixtureRow({ f, team }: { f: CsFixture; team?: string }) {
   );
 }
 
-// ภาพบุคคล: ไม่มีภาพ = เงาคน + ตราช้างศึกจางๆ
+// ภาพบุคคล: ไม่มีภาพ = เงาคน + ตราทีมชาติไทยจางๆ
 function Portrait({ p, sizes, className = "" }: { p: CsPerson; sizes: string; className?: string }) {
   return p.photo ? (
     <Image src={p.photo.src} alt={p.name} fill sizes={sizes} className={`object-cover object-top ${className}`} />
@@ -235,15 +235,15 @@ export function TeamTabs({ teams, active }: { teams: CsTeam[]; active?: string }
   const cls = "min-h-10 flex-none whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition-colors duration-150 ring-1 ring-white/10 text-white/60 hover:text-white hover:bg-white/10 aria-[current=page]:bg-[#D21F3C] aria-[current=page]:text-white aria-[current=page]:ring-[#D21F3C]";
   return (
     <nav aria-label="เลือกทีม" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:-mx-6 sm:px-6">
-      <Link href="/chang-suek" aria-current={!active ? "page" : undefined} className={cls}>
+      <Link href="/thailand-national-football-team" aria-current={!active ? "page" : undefined} className={cls}>
         ภาพรวม
       </Link>
       {teams.map((t) => (
-        <Link key={t.slug} href={`/chang-suek/${t.slug}`} aria-current={active === t.slug ? "page" : undefined} className={cls}>
+        <Link key={t.slug} href={`/thailand-national-football-team/${t.slug}`} aria-current={active === t.slug ? "page" : undefined} className={cls}>
           {t.short}
         </Link>
       ))}
-      <Link href="/chang-suek/coaches" aria-current={active === "coaches" ? "page" : undefined} className={cls}>
+      <Link href="/thailand-national-football-team/coaches" aria-current={active === "coaches" ? "page" : undefined} className={cls}>
         ทำเนียบโค้ช
       </Link>
     </nav>

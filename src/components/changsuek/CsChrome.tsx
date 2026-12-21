@@ -4,26 +4,29 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, CornerDownLeft, Menu, Search, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronDown, CornerDownLeft, Menu, Search, X } from "lucide-react";
 import { display } from "@/components/typefaces/federation";
 import fx from "./cs.module.css";
+import { teamColumns, type NavTeam } from "@/lib/fa-nav";
+import { NT_NAME, NT_NAME_EN } from "@/lib/nt-labels";
 
-// หัวเว็บของ "ช้างศึก" (ทุกหน้าใต้ /chang-suek) — แยกจากหัวเว็บสมาคมฯ:
-// เมนูลอยแบบกระจก (ย่อเมื่อเลื่อน + แถบความคืบหน้าการอ่าน) · "ทีมชาติ" เปิดหน้าเลือกทีม (/chang-suek/teams) · ค้นหานักเตะ/ทีม/ข่าว (Ctrl+K) · เมนูเต็มจอบนมือถือ
+// หัวเว็บของ "ฟุตบอลทีมชาติไทย" (ทุกหน้าใต้ /thailand-national-football-team) — แยกจากหัวเว็บสมาคมฯ:
+// เมนูลอยแบบกระจก (ย่อเมื่อเลื่อน + แถบความคืบหน้าการอ่าน) · "ทีมชาติ" กดแล้วเปิดหน้าเลือกทีม (/thailand-national-football-team/teams) ชี้แล้วเลื่อนลงเป็นรายชื่อทีมทุกชุด · ค้นหานักเตะ/ทีม/ข่าว (Ctrl+K) · เมนูเต็มจอบนมือถือ
 const h = display.className;
 const CREST = "/changsuek/crest.webp";
 
 export type CsSearchItem = { title: string; sub: string; href: string; kind: string };
 
 const NAV = [
-  { href: "/chang-suek", label: "หน้าหลัก" },
-  { href: "/chang-suek/teams", label: "ทีมชาติ" },
-  { href: "/chang-suek/matches", label: "โปรแกรม-ผล" },
-  { href: "/chang-suek/news", label: "ข่าว" },
-  { href: "/chang-suek/coaches", label: "ทำเนียบโค้ช" },
+  { href: "/thailand-national-football-team", label: "หน้าหลัก" },
+  { href: "/thailand-national-football-team/teams", label: "ทีมชาติ" },
+  { href: "/thailand-national-football-team/matches", label: "โปรแกรม-ผล" },
+  { href: "/thailand-national-football-team/news", label: "ข่าว" },
+  { href: "/thailand-national-football-team/coaches", label: "ทำเนียบโค้ช" },
 ];
 
-export function CsChrome({ teamSlugs, search }: { teamSlugs: string[]; search: CsSearchItem[] }) {
+export function CsChrome({ teams, search }: { teams: NavTeam[]; search: CsSearchItem[] }) {
+  const teamSlugs = teams.map((t) => t.slug);
   const path = usePathname();
   const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
@@ -32,9 +35,9 @@ export function CsChrome({ teamSlugs, search }: { teamSlugs: string[]; search: C
   const [sel, setSel] = useState(0);
 
   const active = (href: string) => {
-    if (href === "/chang-suek") return path === "/chang-suek";
+    if (href === "/thailand-national-football-team") return path === "/thailand-national-football-team";
     // หน้าของแต่ละทีมนับอยู่ใต้เมนู "ทีมชาติ"
-    if (href === "/chang-suek/teams" && teamSlugs.includes(path.split("/")[2] ?? "")) return true;
+    if (href === "/thailand-national-football-team/teams" && teamSlugs.includes(path.split("/")[2] ?? "")) return true;
     return path === href || path.startsWith(`${href}/`);
   };
 
@@ -98,25 +101,56 @@ export function CsChrome({ teamSlugs, search }: { teamSlugs: string[]; search: C
             scrolled || open ? "bg-[#06111F]/85 shadow-[0_18px_50px_-20px_rgb(0_0_0/0.8)] ring-1 ring-white/10 backdrop-blur-xl" : "bg-white/[0.04] ring-1 ring-white/10 backdrop-blur-md"
           }`}
         >
-          <Link href="/chang-suek" className="group flex min-w-0 items-center gap-2.5 rounded-full py-1 pl-1.5 pr-1 sm:pr-3" aria-label="ช้างศึก — หน้าหลัก">
+          <Link href="/thailand-national-football-team" className="group flex min-w-0 items-center gap-2.5 rounded-full py-1 pl-1.5 pr-1 sm:pr-3" aria-label={`${NT_NAME} — หน้าหลัก`}>
             <Image src={CREST} alt="" width={36} height={47} priority className={`h-11 w-auto transition-transform duration-500 ${fx.ease} group-hover:-rotate-6 group-hover:scale-105`} />
             <span className="min-w-0 leading-none">
-              <span className={`${h} block text-xl font-semibold uppercase`}>ช้างศึก</span>
-              <span className="mt-0.5 block truncate text-[9px] font-semibold uppercase tracking-[0.04em] text-[#CDBB7E] sm:tracking-[0.18em]">Thailand National Teams</span>
+              <span className={`${h} block truncate text-base font-semibold uppercase sm:text-lg`}>{NT_NAME}</span>
+              <span className="mt-0.5 block truncate text-[9px] font-semibold uppercase tracking-[0.04em] text-[#CDBB7E] sm:tracking-[0.18em]">{NT_NAME_EN}</span>
             </span>
           </Link>
 
-          <nav aria-label="เมนูช้างศึก" className="ml-auto hidden items-center gap-2 whitespace-nowrap xl:flex">
-            {NAV.map((n) => (
-              <Link
-                key={n.href}
-                href={n.href}
-                aria-current={active(n.href) ? "page" : undefined}
-                className={`${h} inline-flex min-h-10 items-center rounded-full px-4 text-[15px] font-semibold transition-colors duration-150 ${active(n.href) ? "bg-[#D21F3C] text-white" : "text-white/75 hover:bg-white/10 hover:text-white"}`}
-              >
-                {n.label}
-              </Link>
-            ))}
+          <nav aria-label="เมนูฟุตบอลทีมชาติไทย" className="ml-auto hidden items-center gap-2 whitespace-nowrap xl:flex">
+            {NAV.map((n) => {
+              const cls = `${h} inline-flex min-h-10 items-center gap-1 rounded-full px-4 text-[15px] font-semibold transition-colors duration-150 ${active(n.href) ? "bg-[#D21F3C] text-white" : "text-white/75 hover:bg-white/10 hover:text-white"}`;
+              if (n.href !== "/thailand-national-football-team/teams" || teams.length === 0)
+                return (
+                  <Link key={n.href} href={n.href} aria-current={active(n.href) ? "page" : undefined} className={cls}>
+                    {n.label}
+                  </Link>
+                );
+              // ทีมชาติ: ชี้ (หรือกด Tab เข้า) แล้วแผงรายชื่อทีมทุกชุดเลื่อนลงจากใต้ปุ่ม
+              return (
+                <span key={n.href} className="group/nav relative">
+                  <Link href={n.href} aria-current={active(n.href) ? "page" : undefined} className={cls}>
+                    {n.label}
+                    <ChevronDown className="h-3.5 w-3.5 opacity-60 transition-transform duration-300 group-hover/nav:rotate-180 group-focus-within/nav:rotate-180" />
+                  </Link>
+                  <div className="invisible absolute left-1/2 top-full z-50 -translate-x-1/2 whitespace-normal pt-4 opacity-0 transition-[opacity,visibility] duration-200 group-focus-within/nav:visible group-focus-within/nav:opacity-100 group-hover/nav:visible group-hover/nav:opacity-100">
+                    <div className={`-translate-y-3 rounded-[1.5rem] bg-[#06111F] p-6 shadow-[0_30px_70px_-24px_rgb(0_0_0/0.9)] ring-1 ring-white/10 transition-transform duration-300 ${fx.ease} group-focus-within/nav:translate-y-0 group-hover/nav:translate-y-0`}>
+                      <div className="grid w-max grid-cols-3 gap-8">
+                        {teamColumns(teams).map((c) => (
+                          <div key={c.title} className="min-w-40">
+                            <p className="text-xs font-semibold text-[#CDBB7E]">{c.title}</p>
+                            <ul className="mt-3 space-y-0.5">
+                              {c.teams.map((t) => (
+                                <li key={t.slug}>
+                                  <Link href={`/thailand-national-football-team/${t.slug}`} aria-current={path === `/thailand-national-football-team/${t.slug}` ? "page" : undefined} className="-mx-2 flex rounded-lg px-2 py-1.5 text-sm font-medium text-white/80 transition-colors hover:bg-white/10 hover:text-white aria-[current=page]:text-[#FF5A6E]">
+                                    {t.short}
+                                  </Link>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        ))}
+                      </div>
+                      <Link href="/thailand-national-football-team/teams" className="mt-5 flex items-center justify-between gap-3 rounded-xl bg-white/[0.06] px-4 py-2.5 text-sm font-semibold transition-colors hover:bg-[#D21F3C]">
+                        ดูทีมชาติไทยทุกชุด <ArrowRight className="h-4 w-4" />
+                      </Link>
+                    </div>
+                  </div>
+                </span>
+              );
+            })}
           </nav>
 
           <div className="ml-auto flex flex-none items-center gap-2">
@@ -145,12 +179,12 @@ export function CsChrome({ teamSlugs, search }: { teamSlugs: string[]; search: C
       </header>
 
       {/* เมนูเต็มจอ (มือถือ) */}
-      <div className={`fixed inset-0 z-[60] overflow-y-auto bg-[#050E1A] transition-[opacity,visibility] duration-300 xl:hidden ${open === "menu" ? "visible opacity-100" : "invisible opacity-0"}`} role="dialog" aria-modal="true" aria-label="เมนูช้างศึก">
+      <div className={`fixed inset-0 z-[60] overflow-y-auto bg-[#050E1A] transition-[opacity,visibility] duration-300 xl:hidden ${open === "menu" ? "visible opacity-100" : "invisible opacity-0"}`} role="dialog" aria-modal="true" aria-label="เมนูฟุตบอลทีมชาติไทย">
         <span aria-hidden className="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full bg-[#D21F3C]/30 blur-3xl" />
         <div className="relative flex items-center justify-between px-5 pt-5">
           <span className="flex items-center gap-2.5">
             <Image src={CREST} alt="" width={36} height={47} className="h-11 w-auto" />
-            <span className={`${h} text-xl font-semibold uppercase`}>ช้างศึก</span>
+            <span className={`${h} text-lg font-semibold uppercase`}>{NT_NAME}</span>
           </span>
           <button type="button" onClick={() => setOpen(null)} aria-label="ปิดเมนู" className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10">
             <X className="h-5 w-5" />

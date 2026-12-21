@@ -3,24 +3,18 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowRight, ArrowUp, ArrowUpRight, Menu, Search, X } from "lucide-react";
+import { ArrowRight, ArrowUp, ArrowUpRight, ChevronDown, Menu, Search, X } from "lucide-react";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { display } from "@/components/typefaces/federation";
 import { PRIVACY, SECTIONS, THAI_LEAGUE_URL } from "@/lib/fa-home";
+import { DEFAULT_FA_NAV, NT_PAGES, teamColumns, type FaNavItem, type NavTeam } from "@/lib/fa-nav";
 
 export type SearchItem = { title: string; sub: string; href: string; kind: string };
 
 const h = display.className;
 
-// เมนูหลัก 5 อันตามที่ผู้ใช้กำหนด (หมวดอื่นอยู่ในเมนูทั้งหมด = ปุ่มสามแถบ)
-// ช้างศึก → ศูนย์รวมทีมชาติไทยทุกชุด (/chang-suek) · ลีก-การแข่งขัน → เว็บไทยลีก (เปิดแท็บใหม่)
-const NAV: { href: string; label: string; external?: boolean }[] = [
-  { href: "/", label: "หน้าแรก" },
-  { href: "/chang-suek", label: "ช้างศึก" },
-  { href: THAI_LEAGUE_URL, label: "ลีก-การแข่งขัน", external: true },
-  { href: "/technical", label: "ฝ่ายเทคนิค" },
-  { href: "/contact", label: "ติดต่อ" },
-];
+// เมนูหลัก (ตั้งค่าได้ที่ระบบจัดการเว็บ FA Thailand · ค่าเริ่มต้นใน lib/fa-nav.ts) — หมวดอื่นอยู่ในเมนูทั้งหมด = ปุ่มสามแถบ
+// ฟุตบอลทีมชาติไทย → ศูนย์รวมทีมชาติไทยทุกชุด (/thailand-national-football-team) ชี้แล้วเลื่อนลงเป็นรายชื่อทีมทุกชุด · ลีก-การแข่งขัน → เว็บไทยลีก (เปิดแท็บใหม่)
 const isActive = (path: string, href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`));
 
 // เปิดหน้าต่างนโยบายคุ้มครองข้อมูลจากที่ไหนก็ได้ในหน้า (เช่น ลิงก์ท้ายเว็บ)
@@ -35,7 +29,7 @@ export function PrivacyButton({ className = "" }: { className?: string }) {
 // หัวเว็บของเว็บสมาคมฯ (ทุกหน้าในกลุ่ม (fa)) — แบบเว็บสมาคมฟุตบอลต่างประเทศ:
 // สี: กรมท่า #0C3A5D · ขาว · ทอง #9B8740 (ตัวทองบนพื้นขาวใช้ #7D6B2C · บนพื้นกรมท่าใช้ #CDBB7E ให้อ่านง่าย) · ทรงมน: ปุ่มแคปซูล การ์ด/หน้าต่างมุมโค้งใหญ่ (แบบฝ่ายเทคนิค)
 // แถบน้ำเงินเข้ม (โลโก้ขาว + เมนูหลัก 5 อัน + ค้นหา + เมนูทั้งหมด) ติดด้านบนตลอด · ไม่มีลิงก์หมวดย่อยของฝ่ายเทคนิค · เมนูทั้งหมด (drawer) · ค้นหา · ป๊อปอัปประกาศ · นโยบายข้อมูล
-export function FaChrome({ search }: { search: SearchItem[] }) {
+export function FaChrome({ search, nav = DEFAULT_FA_NAV, teams = [] }: { search: SearchItem[]; nav?: FaNavItem[]; teams?: NavTeam[] }) {
   const path = usePathname();
   const [showTop, setShowTop] = useState(false);
   const [solid, setSolid] = useState(false); // เลื่อนลงแล้ว = แถบขาว (บนภาพส่วนบน = โปร่งใส)
@@ -93,8 +87,8 @@ export function FaChrome({ search }: { search: SearchItem[] }) {
         <div className={`mx-auto flex max-w-7xl items-center px-4 transition-[height] duration-300 sm:px-6 ${solid ? "h-16" : "h-20"}`}>
           <Link href="/" className="flex flex-none items-center gap-3" aria-label="FA Thailand — หน้าแรก">
             <BrandLogo tone={solid ? "navy" : "white"} className={`transition-[height] duration-300 ${solid ? "h-9" : "h-11"}`} priority />
-            <span className={`hidden h-8 w-px transition-colors duration-300 sm:block ${solid ? "bg-slate-200" : "bg-white/25"}`} />
-            <span className={`hidden leading-tight transition-colors duration-300 sm:block ${solid ? "text-[#0C3A5D]" : "text-white"}`}>
+            <span className={`hidden h-8 w-px transition-colors duration-300 sm:block lg:hidden xl:block ${solid ? "bg-slate-200" : "bg-white/25"}`} />
+            <span className={`hidden leading-tight transition-colors duration-300 sm:block lg:hidden xl:block ${solid ? "text-[#0C3A5D]" : "text-white"}`}>
               <span className={`${h} block text-base font-semibold`}>FA Thailand</span>
               <span className={`block text-[11px] ${solid ? "text-slate-500" : "text-white/70"}`}>สมาคมกีฬาฟุตบอลแห่งประเทศไทย</span>
             </span>
@@ -104,17 +98,26 @@ export function FaChrome({ search }: { search: SearchItem[] }) {
             aria-label="เมนูหลัก"
             className={`hidden items-center gap-0.5 rounded-full p-1 text-sm font-medium transition-colors duration-300 lg:flex ${solid ? "bg-slate-100/90 ring-1 ring-slate-200/80" : "bg-white/10 ring-1 ring-white/15 backdrop-blur-md"}`}
           >
-            {NAV.map((n) => {
+            {nav.map((n) => {
               const on = !n.external && isActive(path, n.href);
               const cls = `inline-flex items-center gap-1 rounded-full px-4 py-2 transition-colors ${on ? "bg-white text-[#0C3A5D] shadow-sm" : solid ? "text-slate-600 hover:bg-white hover:text-[#0C3A5D] hover:shadow-sm" : "text-white/85 hover:bg-white/15 hover:text-white"}`;
-              return n.external ? (
-                <a key={n.href} href={n.href} target="_blank" rel="noopener noreferrer" className={cls}>
+              const hasMenu = (n.dropdown === "teams" && teams.length > 0) || (n.children?.length ?? 0) > 0;
+              const link = n.external ? (
+                <a href={n.href} target="_blank" rel="noopener noreferrer" className={cls}>
                   {n.label} <ArrowUpRight className="h-3.5 w-3.5 opacity-70" />
                 </a>
               ) : (
-                <Link key={n.href} href={n.href} aria-current={on ? "page" : undefined} className={cls}>
+                <Link href={n.href} aria-current={on ? "page" : undefined} className={cls}>
                   {n.label}
+                  {hasMenu && <ChevronDown className="h-3.5 w-3.5 opacity-60 transition-transform duration-300 group-hover/nav:rotate-180 group-focus-within/nav:rotate-180" />}
                 </Link>
+              );
+              if (!hasMenu) return <span key={n.href + n.label}>{link}</span>;
+              return (
+                <span key={n.href + n.label} className="group/nav relative">
+                  {link}
+                  <NavPanel item={n} teams={teams} />
+                </span>
               );
             })}
           </nav>
@@ -244,5 +247,62 @@ export function FaChrome({ search }: { search: SearchItem[] }) {
         </a>
       )}
     </>
+  );
+}
+
+// เมนูดรอปดาวน์ของแถบเมนู: ชี้ (หรือกด Tab เข้า) แล้วแผงเลื่อนลงจากใต้ปุ่ม — ทีมทุกชุดแยกคอลัมน์ ชาย / หญิง / ฟุตซอล-ชายหาด หรือลิงก์ย่อยที่ตั้งไว้
+// แผงอยู่ห่างจากปุ่มด้วย padding (ไม่ใช่ margin) เมาส์เลื่อนจากปุ่มลงมาที่แผงได้โดยแผงไม่หาย
+function NavPanel({ item, teams }: { item: FaNavItem; teams: NavTeam[] }) {
+  const cols = item.dropdown === "teams" ? teamColumns(teams) : [];
+  const links = item.children ?? [];
+  return (
+    <div className="invisible absolute left-1/2 top-full z-50 -translate-x-1/2 pt-3 opacity-0 transition-[opacity,visibility] duration-200 group-focus-within/nav:visible group-focus-within/nav:opacity-100 group-hover/nav:visible group-hover/nav:opacity-100">
+      <div className="-translate-y-3 overflow-hidden rounded-[1.5rem] bg-white text-left text-[#0C3A5D] shadow-[0_30px_60px_-24px_rgb(4_34_58/0.45)] ring-1 ring-black/5 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-focus-within/nav:translate-y-0 group-hover/nav:translate-y-0">
+        {cols.length > 0 && (
+          <div className="grid w-max max-w-[min(48rem,calc(100vw-2rem))] grid-cols-3 gap-8 p-6">
+            {cols.map((c) => (
+              <div key={c.title} className="min-w-40">
+                <p className="text-xs font-semibold text-[#7D6B2C]">{c.title}</p>
+                <ul className="mt-3 space-y-0.5">
+                  {c.teams.map((t) => (
+                    <li key={t.slug}>
+                      <Link href={`/thailand-national-football-team/${t.slug}`} className="-mx-2 flex rounded-lg px-2 py-1.5 text-sm font-medium transition-colors hover:bg-[#F2F5F9]">
+                        {t.short}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        )}
+        {cols.length > 0 && (
+          <div className="flex flex-wrap gap-x-5 gap-y-1 border-t border-slate-100 bg-[#F6F4EE] px-6 py-3 text-sm font-semibold">
+            {NT_PAGES.map((l) => (
+              <Link key={l.href} href={l.href} className="inline-flex items-center gap-1 py-1 hover:text-[#7D6B2C]">
+                {l.label}
+                <ArrowRight className="h-3.5 w-3.5 opacity-50" />
+              </Link>
+            ))}
+          </div>
+        )}
+        {cols.length === 0 && links.length > 0 && (
+          <ul className="min-w-56 p-2">
+            {links.map((l) => (
+              <li key={l.href + l.label}>
+                <a
+                  href={l.href}
+                  {...(l.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                  className="flex items-center justify-between gap-4 rounded-xl px-4 py-2.5 text-sm font-medium transition-colors hover:bg-[#F2F5F9]"
+                >
+                  {l.label}
+                  {l.external ? <ArrowUpRight className="h-3.5 w-3.5 opacity-50" /> : <ArrowRight className="h-3.5 w-3.5 opacity-40" />}
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
   );
 }

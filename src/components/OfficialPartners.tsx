@@ -1,13 +1,14 @@
 import Image from "next/image";
-import { SPONSORS } from "@/lib/sponsors";
+import { faSponsors } from "@/lib/fa-cms/store";
 
 // แถบผู้สนับสนุนอย่างเป็นทางการ — แถวบน: ผู้สนับสนุนหลัก โลโก้ใหญ่ · แถวล่าง: พาร์ตเนอร์ เรียงแถวเดียว (มือถือ 3×3) · ไม่พิมพ์ออกกระดาษ
 // วางไว้เหนือท้ายเว็บ (footer) = รองท้าย เฉพาะ 3 เว็บ: FA Thailand (FaFooter) · ช้างศึก (CsFooter) · หน้าแรกฝ่ายเทคนิค (/technical)
 // หมวดงานของฝ่ายเทคนิค (ศูนย์ผู้ฝึกสอน อคาเดมี G15 Talent ID ฯลฯ) ไม่แสดงแถบนี้
-// รายการโลโก้อยู่ที่ src/lib/sponsors.ts
-export function OfficialPartners() {
-  const main = SPONSORS.filter((s) => s.tier === "main");
-  const partners = SPONSORS.filter((s) => s.tier === "partner");
+// รายการโลโก้แก้ได้ที่หลังบ้านเว็บ FA Thailand (/fa-admin/content/sponsors) · ค่าเริ่มต้นอยู่ที่ src/lib/sponsors.ts
+export async function OfficialPartners() {
+  const sponsors = await faSponsors();
+  const main = sponsors.filter((s) => s.tier === "main");
+  const partners = sponsors.filter((s) => s.tier === "partner");
   return (
     <section aria-label="Official Partners" className="relative bg-[#dfe0e2] px-4 py-10 print:hidden sm:py-12">
       <h2 className="text-center text-[11px] font-semibold uppercase tracking-[0.28em] text-[#5f656b]">Official Partners</h2>

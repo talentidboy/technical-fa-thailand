@@ -5,16 +5,23 @@ import { Parallax, Rv, Tilt } from "@/components/fa-home/FaMotion";
 import { ContactForm } from "@/components/fa-home/Sections";
 import { h } from "@/components/fa-home/ui";
 import { COVER_URL } from "@/lib/brand";
-import { CONTACT, faMeta, section } from "@/lib/fa-home";
+import { faMeta, section } from "@/lib/fa-home";
+import { faContact } from "@/lib/fa-cms/store";
+import { MAP_URL_DEFAULT } from "@/lib/fa-cms/defaults";
 
-export const metadata = faMeta({ title: section("contact").th, description: `${CONTACT.address} · โทร ${CONTACT.phone} · ${CONTACT.email}`, path: "/contact" });
+export const revalidate = 300;
 
-const MAP_URL = "https://www.google.com/maps/search/?api=1&query=House+of+Thai+Football";
+export async function generateMetadata() {
+  const c = await faContact();
+  return faMeta({ title: section("contact").th, description: `${c.address} · โทร ${c.phone} · ${c.email}`, path: "/contact" });
+}
 
 // ติดต่อสมาคมฯ: การ์ดใหญ่ ที่อยู่ (เปิดแผนที่) · โทร · อีเมล (เอียงตามเมาส์) + ภาพอาคาร (parallax) + แบบฟอร์ม (เปิดโปรแกรมอีเมลของผู้ส่ง)
-export default function ContactPage() {
+// ที่อยู่ เบอร์โทร อีเมล แก้ได้ที่หลังบ้านเว็บ FA Thailand (/fa-admin/content/contact)
+export default async function ContactPage() {
+  const CONTACT = await faContact();
   const cards = [
-    { icon: MapPin, k: "ที่อยู่", v: CONTACT.address, href: MAP_URL, cta: "เปิดแผนที่", external: true, big: false },
+    { icon: MapPin, k: "ที่อยู่", v: CONTACT.address, href: CONTACT.mapUrl ?? MAP_URL_DEFAULT, cta: "เปิดแผนที่", external: true, big: false },
     { icon: Phone, k: "โทรศัพท์", v: CONTACT.phone, href: CONTACT.phoneHref, cta: "โทรหาสมาคมฯ", external: false, big: true },
     { icon: Mail, k: "อีเมล", v: CONTACT.email, href: `mailto:${CONTACT.email}`, cta: "ส่งอีเมล", external: false, big: true },
   ];
@@ -64,7 +71,7 @@ export default function ContactPage() {
           </div>
         </Rv>
         <Rv delay={120} className="lg:col-span-7">
-          <ContactForm />
+          <ContactForm email={CONTACT.email} />
         </Rv>
       </section>
       <PageNav id="contact" />

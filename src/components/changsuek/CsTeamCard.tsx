@@ -16,7 +16,7 @@ export function CsTeamCard({ t, today }: { t: CsTeam; today: string }) {
   const form = formOf(t);
   const squad = t.players.length;
   return (
-    <Link href={`/chang-suek/${t.slug}`} aria-label={`เข้าหน้า ${csTitle(t)}`} className="group block h-full rounded-[1.75rem] [container-type:inline-size]">
+    <Link href={`/thailand-national-football-team/${t.slug}`} aria-label={`เข้าหน้า ${csTitle(t)}`} className="group block h-full rounded-[1.75rem] [container-type:inline-size]">
       <article className="flex h-full flex-col overflow-hidden rounded-[1.75rem] bg-linear-to-b from-[#102340] to-[#0A1829] ring-1 ring-white/10 group-hover:ring-[#D21F3C]/70 @min-[52rem]:flex-row">
         <div className="relative aspect-16/9 flex-none overflow-hidden @min-[52rem]:aspect-auto @min-[52rem]:min-h-[24rem] @min-[52rem]:w-3/5">
           {photo ? <Image src={photo} alt={`ภาพ${csTitle(t)}`} fill sizes="(min-width: 1024px) 40rem, (min-width: 640px) 50vw, 100vw" className="object-cover object-[50%_25%]" /> : <TeamArt cat={cat} badge={csBadge(t)} />}

@@ -1,21 +1,20 @@
-import { prisma } from "@/lib/prisma";
-import { newsDate } from "@/lib/news";
 import { PageHead, PageNav, PageShell, SectionTitle, WRAP, faCover } from "@/components/fa-home/FaPage";
 import { Rv } from "@/components/fa-home/FaMotion";
 import { NewsHub } from "@/components/fa-home/Sections";
 import { NewsLead, type NewsCardItem } from "@/components/fa-home/ui";
 import { faMeta, faNewsDate, section } from "@/lib/fa-home";
-import { FA_ARTICLES, faArticleHref } from "@/lib/fa-articles";
+import { faArticleHref } from "@/lib/fa-articles";
+import { faNewsList } from "@/lib/fa-cms/store";
 
 export const metadata = faMeta({ title: section("news").th, description: "ข่าว กิจกรรม และประกาศล่าสุดของสมาคมกีฬาฟุตบอลแห่งประเทศไทย ในพระบรมราชูปถัมภ์", path: "/news" });
 
 // ศูนย์รวมข่าวสาร — ข่าวในระบบ + ข่าวทางการของสมาคมฯ (อ่านในเว็บเรา) เรียงตามวันที่
 // หัวหน้าเป็นภาพจริง · ข่าวล่าสุดภาพใหญ่ · ที่เหลือกรองตามหมวดได้ (การ์ดเปิดม่านขึ้น + เอียงตามเมาส์)
+export const revalidate = 300;
+
 export default async function NewsIndexPage() {
-  const own = await prisma.announcement.findMany({ orderBy: { createdAt: "desc" }, take: 60, select: { id: true, title: true, tag: true, imageUrl: true, createdAt: true } });
   const items: NewsCardItem[] = [
-    ...own.map((a) => ({ key: `n${a.id}`, ts: a.createdAt.getTime(), title: a.title, date: newsDate(a.createdAt), image: a.imageUrl, href: `/news/${a.id}`, external: false, tag: a.tag })),
-    ...FA_ARTICLES.map((n) => ({ key: n.id, ts: new Date(`${n.date}T12:00:00+07:00`).getTime(), title: n.title, date: faNewsDate(n.date), image: n.thumb, href: faArticleHref(n.id), external: false, tag: n.tag ?? null })),
+    ...(await faNewsList()).map((n) => ({ key: n.id, ts: new Date(`${n.date}T12:00:00+07:00`).getTime(), title: n.title, date: faNewsDate(n.date), image: n.thumb, href: faArticleHref(n.id), external: false, tag: n.tag ?? null })),
   ].sort((a, b) => b.ts - a.ts);
   const [lead, ...rest] = items;
   return (

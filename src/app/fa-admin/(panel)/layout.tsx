@@ -1,0 +1,19 @@
+import type { Metadata } from "next";
+import { requireFaUser } from "@/lib/auth";
+import { FaAdminSidebar } from "@/components/fa-admin/FaAdminSidebar";
+
+export const metadata: Metadata = { title: { default: "ระบบจัดการเว็บ FA Thailand", template: "%s | ระบบจัดการเว็บ FA Thailand" }, robots: { index: false, follow: false } };
+
+// หลังบ้านเว็บ FA Thailand (หน้าแรก / · ข่าว · ฟุตบอลทีมชาติไทย) — เข้าได้เฉพาะผู้ดูแลระบบ (ADMIN) และเจ้าหน้าที่เว็บ FA Thailand (FA_STAFF)
+// แยกจากระบบจัดการฝ่ายเทคนิค (/admin): บัญชี FA_STAFF เข้าฝ่ายเทคนิคไม่ได้ · เจ้าหน้าที่ฝ่ายเทคนิค (STAFF) เข้าที่นี่ไม่ได้
+export default async function FaAdminLayout({ children }: { children: React.ReactNode }) {
+  const user = await requireFaUser();
+  return (
+    <div className="min-h-screen bg-slate-50 lg:flex">
+      <FaAdminSidebar email={user.email} isAdmin={user.role === "ADMIN"} />
+      <main className="min-w-0 flex-1">
+        <div className="mx-auto max-w-6xl px-4 py-8 sm:px-10 sm:py-10">{children}</div>
+      </main>
+    </div>
+  );
+}

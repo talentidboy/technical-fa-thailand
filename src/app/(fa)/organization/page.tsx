@@ -4,9 +4,15 @@ import { ArrowRight } from "lucide-react";
 import { PageHead, PageNav, PageShell, SectionTitle, WRAP, faCover } from "@/components/fa-home/FaPage";
 import { Count, Parallax, Rv, Tilt } from "@/components/fa-home/FaMotion";
 import { h } from "@/components/fa-home/ui";
-import { BOARD, BOARD_TERM, DEPARTMENTS, ORG_CHAIN, ORG_SIDE, faMeta, section, type BoardMember } from "@/lib/fa-home";
+import { DEPARTMENTS, ORG_CHAIN, ORG_SIDE, faMeta, section, type BoardMember } from "@/lib/fa-home";
+import { faBoard } from "@/lib/fa-cms/store";
 
-export const metadata = faMeta({ title: `สภากรรมการ และผู้บริหาร วาระ ${BOARD_TERM}`, description: section("organization").desc, path: "/organization" });
+export const revalidate = 300;
+
+export async function generateMetadata() {
+  const { term } = await faBoard();
+  return faMeta({ title: `สภากรรมการ และผู้บริหาร วาระ ${term}`, description: section("organization").desc, path: "/organization" });
+}
 
 // การ์ดบุคคล: ภาพสี · ภาพซูมเมื่อชี้ · เอียงตามเมาส์
 function Person({ m }: { m: BoardMember }) {
@@ -14,7 +20,7 @@ function Person({ m }: { m: BoardMember }) {
     <Tilt className="h-full rounded-[1.5rem]" max={6}>
       <figure className="h-full overflow-hidden rounded-[1.5rem] bg-white ring-1 ring-[#041627]/5">
         <span className="relative block aspect-4/5 overflow-hidden bg-[#0C3A5D]">
-          <Image src={m.photo} alt={m.name} fill sizes="(min-width: 1024px) 17rem, (min-width: 768px) 30vw, 50vw" className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.05]" />
+          {m.photo && <Image src={m.photo} alt={m.name} fill sizes="(min-width: 1024px) 17rem, (min-width: 768px) 30vw, 50vw" className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.05]" />}
         </span>
         <figcaption className="p-4 sm:p-5">
           <span className={`${h} block font-semibold leading-snug text-[#041627] sm:text-lg`}>{m.name}</span>
@@ -26,7 +32,9 @@ function Person({ m }: { m: BoardMember }) {
 }
 
 // สภากรรมการ และผู้บริหาร วาระ 2567–2571 — นายกสมาคมฯ ภาพใหญ่ (parallax) · ตัวเลขนับขึ้น · แต่ละกลุ่มเปิดม่านขึ้นทีละใบ (ภาพสี) · โครงสร้างองค์กรบนพื้นเข้ม
-export default function OrganizationPage() {
+// รายชื่อแก้ได้ที่หลังบ้านเว็บ FA Thailand (/fa-admin/content/board)
+export default async function OrganizationPage() {
+  const { term: BOARD_TERM, groups: BOARD } = await faBoard();
   const [president, council, secretariat, others] = BOARD;
   const pres = president.members[0];
   const vps = council.members.filter((m) => m.role === "อุปนายก").length;
@@ -40,7 +48,7 @@ export default function OrganizationPage() {
         <Rv v="clip" className="lg:col-span-7">
           <div className="relative aspect-4/3 overflow-hidden rounded-[2rem] bg-[#0C3A5D]">
             <Parallax speed={-0.08} className="absolute inset-x-0 -inset-y-12">
-              <Image src={pres.photo} alt={pres.name} fill priority sizes="(min-width: 1024px) 44rem, 100vw" className="object-cover" />
+              {pres?.photo && <Image src={pres.photo} alt={pres.name} fill priority sizes="(min-width: 1024px) 44rem, 100vw" className="object-cover" />}
             </Parallax>
             <span className="absolute left-5 top-5 rounded-full bg-[#E3C46B] px-3.5 py-1.5 text-xs font-bold text-[#041627]">นายกสมาคมฯ</span>
           </div>

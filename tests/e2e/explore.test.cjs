@@ -76,7 +76,7 @@ module.exports = {
           "/",
           "/technical",
           "/talent-id",
-          "/chang-suek",
+          "/thailand-national-football-team",
           "/g15-womens-series",
           "/academies",
           "/play-and-learn",

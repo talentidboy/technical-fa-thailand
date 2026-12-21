@@ -4,7 +4,8 @@ import { useState } from "react";
 import { Megaphone, Send } from "lucide-react";
 import { NewsCard, h, type NewsCardItem } from "@/components/fa-home/ui";
 import { Magnetic, Rv } from "@/components/fa-home/FaMotion";
-import { CONTACT, NEWS_CATEGORIES } from "@/lib/fa-home";
+import { NEWS_CATEGORIES } from "@/lib/fa-home";
+import { NT_MEN, NT_WOMEN } from "@/lib/nt-labels";
 
 // ===== หน้าข่าวสาร: ข่าวในระบบ + ข่าวจาก fathailand.org · กรองตามหมวด (แท็กของข่าวในระบบ) =====
 export function NewsHub({ items }: { items: NewsCardItem[] }) {
@@ -22,7 +23,7 @@ export function NewsHub({ items }: { items: NewsCardItem[] }) {
             onClick={() => setCat(k)}
             className={`min-h-11 flex-none rounded-full px-5 text-sm font-semibold transition-[background-color,color,transform] duration-300 active:scale-95 ${cat === k ? "bg-[#041627] text-white shadow-[0_12px_24px_-12px_rgb(4_22_39/0.7)]" : "bg-white text-slate-600 ring-1 ring-[#041627]/10 hover:text-[#041627] hover:ring-[#041627]/30"}`}
           >
-            {k === "National Team Men" ? "ทีมชาติชาย" : k === "National Team Women" ? "ทีมชาติหญิง" : (k ?? "ทั้งหมด")}
+            {k === "National Team Men" ? NT_MEN : k === "National Team Women" ? NT_WOMEN : (k ?? "ทั้งหมด")}
           </button>
         ))}
       </div>
@@ -50,7 +51,7 @@ export function NewsHub({ items }: { items: NewsCardItem[] }) {
 const TOPICS = ["สอบถามข้อมูลทั่วไป", "แคมเปญชุดแข่งขัน (Jersey Campaign)", "การอบรมและใบอนุญาตสโมสร", "ติดต่อฝ่ายประชาสัมพันธ์"];
 const INPUT = "mt-1.5 h-12 w-full rounded-2xl border border-[#041627]/10 bg-[#F2F5F9] px-4 text-sm outline-none transition-[border-color,background-color,box-shadow] duration-300 focus:border-[#0C3A5D] focus:bg-white focus:shadow-[0_0_0_4px_rgb(227_196_107/0.35)]";
 
-export function ContactForm() {
+export function ContactForm({ email }: { email: string }) {
   const [sent, setSent] = useState(false);
   return (
     <form
@@ -59,7 +60,7 @@ export function ContactForm() {
         const f = new FormData(e.currentTarget);
         const subject = `[${f.get("topic")}] ${f.get("name")}`;
         const body = `${f.get("message")}\n\n— ${f.get("name")} (${f.get("email")})`;
-        window.location.href = `mailto:${CONTACT.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        window.location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
         setSent(true);
       }}
       className="rounded-[2rem] bg-white p-6 ring-1 ring-[#041627]/5 shadow-[0_40px_70px_-45px_rgb(4_22_39/0.55)] sm:p-10"
@@ -96,7 +97,7 @@ export function ContactForm() {
             </span>
           </button>
         </Magnetic>
-        <p className="text-xs text-slate-500">{sent ? "เปิดโปรแกรมอีเมลแล้ว — กดส่งในโปรแกรมอีเมลของคุณ" : `ข้อความจะถูกส่งผ่านอีเมลถึง ${CONTACT.email}`}</p>
+        <p className="text-xs text-slate-500">{sent ? "เปิดโปรแกรมอีเมลแล้ว — กดส่งในโปรแกรมอีเมลของคุณ" : `ข้อความจะถูกส่งผ่านอีเมลถึง ${email}`}</p>
       </div>
     </form>
   );

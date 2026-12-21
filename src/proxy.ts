@@ -16,7 +16,7 @@ const PUBLIC_PATHS = [
   "/news",
   // หมวดของเว็บสมาคมฯ (src/app/(fa)) — เปิดได้โดยไม่ต้องล็อกอิน
   "/highlights",
-  "/chang-suek",
+  "/thailand-national-football-team",
   "/jersey",
   "/fifa-congress",
   "/about",
@@ -34,12 +34,10 @@ export const KNOWN_SECTIONS = [
   "about",
   "academies",
   "admin",
-  "announcements",
   "api",
   "apply",
   "audit",
   "calendar",
-  "chang-suek",
   "coach-center",
   "coaches",
   "contact",
@@ -48,6 +46,7 @@ export const KNOWN_SECTIONS = [
   "dashboard",
   "documents",
   "errors",
+  "fa-admin",
   "fifa-congress",
   "g15",
   "g15-womens-series",
@@ -73,6 +72,7 @@ export const KNOWN_SECTIONS = [
   "staff-access",
   "talent-id",
   "technical",
+  "thailand-national-football-team",
   "training-centre",
   "users",
   "verify",
@@ -104,8 +104,8 @@ export function proxy(request: NextRequest) {
     // หน้าสมัครอบรมของแต่ละรุ่น — คนที่ยังไม่มีบัญชีสมัคร + สร้างบัญชีได้ในฟอร์มเดียว
     pathname.startsWith("/apply/") ||
     pathname.startsWith("/news/") ||
-    // ช้างศึก (ทีมชาติไทยทุกชุด) — หน้าทีม /chang-suek/<ทีม> ทำเนียบโค้ช เครดิต
-    pathname.startsWith("/chang-suek/") ||
+    // ฟุตบอลทีมชาติไทย (ทีมชาติไทยทุกชุด) — หน้าทีม /thailand-national-football-team/<ทีม> ทำเนียบโค้ช เครดิต
+    pathname.startsWith("/thailand-national-football-team/") ||
     // Talent ID: หน้าแรก · หน้าอีเวนต์ · สมัคร/เข้าสู่ระบบนักกีฬา · เข้าสู่ระบบสเกาต์ (/talent-id/manage · /talent-id/me · /talent-id/scout ต้องล็อกอิน)
     pathname === "/talent-id" ||
     pathname.startsWith("/talent-id/events/") ||
@@ -118,6 +118,9 @@ export function proxy(request: NextRequest) {
     pathname.startsWith("/sign/") ||
     // หน้าเข้าสู่ระบบเจ้าหน้าที่ (ลิงก์ลับ) — key ผิดหน้าเพจตอบ 404 เอง (lib/auth/staff-login.ts)
     pathname.startsWith("/staff-access/") ||
+    // หลังบ้านเว็บ FA Thailand: หน้าเข้าสู่ระบบ (ลิงก์ลับ — key ผิดตอบ 404) + หน้าแจ้งว่ายังไม่ได้เข้าสู่ระบบ
+    pathname.startsWith("/fa-admin/access/") ||
+    pathname === "/fa-admin/signed-out" ||
     G15_PUBLIC_PATHS.includes(pathname) ||
     pathname.startsWith("/g15-womens-series/teams/") ||
     pathname.startsWith("/g15-womens-series/matches/") ||
@@ -149,7 +152,8 @@ export function proxy(request: NextRequest) {
   if (!request.cookies.has("session_token")) {
     // เส้นทางของผู้ฝึกสอน (/me และย่อยๆ) ให้เด้งไปหน้าเข้าสู่ระบบของผู้ฝึกสอนโดยเฉพาะ แยกจากผู้ดูแลระบบ/เจ้าหน้าที่
     // หน้าของนักกีฬา Talent ID → หน้าเข้าสู่ระบบนักกีฬา
-    const loginPath = pathname === "/me" || pathname.startsWith("/me/") ? "/coach-center/login" : pathname.startsWith("/talent-id/me") ? "/talent-id/login" : pathname.startsWith("/talent-id/scout") ? "/talent-id/scout/login" : pathname.startsWith("/instructor") && !pathname.startsWith("/instructors") ? "/instructor/login" : "/login";
+    // หลังบ้านเว็บ FA Thailand ไม่ใช้หน้า /login ของฝ่ายเทคนิค
+    const loginPath = pathname === "/fa-admin" || pathname.startsWith("/fa-admin/") ? "/fa-admin/signed-out" : pathname === "/me" || pathname.startsWith("/me/") ? "/coach-center/login" : pathname.startsWith("/talent-id/me") ? "/talent-id/login" : pathname.startsWith("/talent-id/scout") ? "/talent-id/scout/login" : pathname.startsWith("/instructor") && !pathname.startsWith("/instructors") ? "/instructor/login" : "/login";
     return NextResponse.redirect(new URL(loginPath, request.url));
   }
 

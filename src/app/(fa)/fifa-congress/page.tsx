@@ -2,7 +2,8 @@ import { PageHead, PageNav, PageShell, SectionTitle, WRAP, faCover } from "@/com
 import { Count, Parallax, Rv, Tilt } from "@/components/fa-home/FaMotion";
 import { NewsCard, h } from "@/components/fa-home/ui";
 import fx from "@/components/fa-home/fa.module.css";
-import { FA_ARTICLES, faArticleHref } from "@/lib/fa-articles";
+import { faArticleHref } from "@/lib/fa-articles";
+import { faNewsList } from "@/lib/fa-cms/store";
 import { faMeta, faNewsDate, section } from "@/lib/fa-home";
 
 export const metadata = faMeta({ title: "FIFA Congress และความร่วมมือระหว่างประเทศ", description: section("fifa").desc, path: "/fifa-congress" });
@@ -16,8 +17,11 @@ const PILLARS = [
 // ฟุตบอลไทยบนเวทีโลก: ตัวเลขนับขึ้น (สมาชิกฟีฟ่าลำดับที่ 37 · ปีที่เข้าร่วม FIFA/AFC/AFF) · 3 ด้านความร่วมมือ · ข่าวที่เกี่ยวข้อง (ข่าวทางการ)
 const RELATED = ["6dWl3", "8Mx8u", "TeCgs"];
 
-export default function FifaCongressPage() {
-  const related = RELATED.map((id) => FA_ARTICLES.find((a) => a.id === id)).filter((a) => !!a);
+export const revalidate = 300;
+
+export default async function FifaCongressPage() {
+  const all = await faNewsList();
+  const related = RELATED.map((id) => all.find((a) => a.id === id)).filter((a) => !!a);
   return (
     <PageShell>
       <PageHead id="fifa" title="FIFA Congress" intro="ขับเคลื่อนนโยบายธรรมาภิบาล โครงการพัฒนาโครงสร้างพื้นฐาน สิทธิประโยชน์สมาชิก และโครงการเยาวชนร่วมกับ FIFA และ AFC อย่างต่อเนื่อง" image={faCover("6dWl3")} />

@@ -33,7 +33,6 @@ export default function robots(): MetadataRoute.Robots {
         "/talent-id/me",
         "/talent-id/scout",
         "/calendar",
-        "/announcements",
         "/admin",
         "/setup",
       ],

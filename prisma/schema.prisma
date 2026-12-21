@@ -1211,3 +1211,45 @@ model NationalMatch {
   @@index([category, matchDate])
   @@map("national_matches")
 }
+
+// ===== เว็บ FA Thailand (หน้าแรก / · ข่าว · ฟุตบอลทีมชาติไทย /chang-suek) — จัดการที่ /fa-admin แยกจากระบบจัดการฝ่ายเทคนิค =====
+
+// ข่าวของสมาคมฯ (ที่อยู่ /news/fa-<slug> · ข่าวทีมชาติเปิดใน /chang-suek/news/<slug> ด้วย)
+// ข่าวเดิมที่ดึงมาจาก fathailand.org ถูกนำเข้าตอนสร้างตาราง (slug เดิม เช่น b89Yd) · ข่าวใหม่ได้ slug สุ่ม 5 ตัว
+// category: fa = ข่าวสมาคมฯ · men = ฟุตบอลชาย ทีมชาติไทย · women = ฟุตบอลหญิง ทีมชาติไทย
+// blocks: เนื้อข่าวเรียงเป็นชิ้น [{ p } | { h } | { img: { src, w, h } } | { tags: [] }] (แบบเดียวกับ src/lib/fa-articles.ts)
+// highlight = ปักไว้ที่ "เรื่องเด่น" (หน้าแรก + /highlights) ได้สูงสุด 3 ข่าว — ช่องที่ไม่ได้ปักสุ่มจากข่าวอื่น
+// heroSlide = ขึ้นสไลด์ส่วนบนของหน้าแรก · published = false คือซ่อนไว้ (ฉบับร่าง) คนทั่วไปไม่เห็น
+model FaNews {
+  id          Int      @id @default(autoincrement())
+  slug        String   @unique
+  title       String
+  category    String   @default("fa")
+  blocks      Json     @default("[]")
+  coverUrl    String?  @map("cover_url")
+  coverW      Int?     @map("cover_w")
+  coverH      Int?     @map("cover_h")
+  thumbUrl    String?  @map("thumb_url")
+  linkUrl     String?  @map("link_url")
+  publishedAt DateTime @map("published_at")
+  highlight   Boolean  @default(false)
+  heroSlide   Boolean  @default(false) @map("hero_slide")
+  published   Boolean  @default(true)
+  updatedBy   String?  @map("updated_by")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@index([published, publishedAt])
+  @@map("fa_news")
+}
+
+// เนื้อหาอื่นของเว็บ FA Thailand เป็นเอกสาร JSON ต่อหัวข้อ: แถบเมนู · ทีมชาติแต่ละชุด (team:<slug>) · ลำดับทีม · ทำเนียบโค้ช · ตัวเลขเด่น · ลิงก์สำคัญ · เอกสาร · ติดต่อ
+// ยังไม่มีแถว = ใช้ค่าเริ่มต้นในโค้ด (src/lib/fa-cms/defaults.ts) · บันทึกจากหน้าแอดมินครั้งแรกจึงสร้างแถว
+model FaContent {
+  key       String   @id
+  data      Json
+  updatedBy String?  @map("updated_by")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("fa_content")
+}

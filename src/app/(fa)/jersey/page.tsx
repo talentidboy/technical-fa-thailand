@@ -24,9 +24,9 @@ export default function JerseyPage() {
   const photos = GALLERY.map((g) => ({ ...g, src: faCover(g.id) })).filter((g) => g.src);
   return (
     <PageShell>
-      <PageHead id="jersey" title="ชุดแข่งขันทีมชาติไทย" intro="ช้างศึกทุกชุดในสนามจริง ทั้งชุดใหญ่ชาย ชุดใหญ่หญิง และทีมเยาวชน จากการแข่งขันล่าสุดของทีมชาติไทย" image={faCover("dimKH")} />
+      <PageHead id="jersey" title="ชุดแข่งขันทีมชาติไทย" intro="ฟุตบอลทีมชาติไทยทุกชุดในสนามจริง ทั้งชุดใหญ่ชาย ชุดใหญ่หญิง และทีมเยาวชน จากการแข่งขันล่าสุดของทีมชาติไทย" image={faCover("dimKH")} />
       <section className={`${WRAP} pt-16 sm:pt-24`}>
-        <SectionTitle kicker="On The Pitch" title="ช้างศึกในชุดแข่งขัน" className="mb-12" />
+        <SectionTitle kicker="On The Pitch" title="ฟุตบอลทีมชาติไทยในชุดแข่งขัน" className="mb-12" />
         <ul className="columns-1 gap-5 sm:columns-2 lg:columns-3 [&>li]:mb-5 [&>li]:break-inside-avoid">
           {photos.map((g, i) => (
             <li key={g.id}>
@@ -63,8 +63,8 @@ export default function JerseyPage() {
                   </span>
                 </Link>
               </Magnetic>
-              <Link href="/chang-suek" className="inline-flex min-h-13 items-center rounded-full px-6 text-sm font-semibold ring-1 ring-white/35 transition-colors hover:bg-white hover:text-[#041627]">
-                ทีมชาติไทย ช้างศึก
+              <Link href="/thailand-national-football-team" className="inline-flex min-h-13 items-center rounded-full px-6 text-sm font-semibold ring-1 ring-white/35 transition-colors hover:bg-white hover:text-[#041627]">
+                ฟุตบอลทีมชาติไทย
               </Link>
             </div>
           </div>

@@ -7,7 +7,7 @@ import { BrandLogo } from "@/components/brand/BrandLogo";
 import { display } from "@/components/typefaces/display";
 import { logout } from "@/app/login/actions";
 import { DEPARTMENTS, departmentHref } from "./departments";
-import { ArrowLeft, ArrowRight, CalendarDays, ChevronDown, ListChecks, Lock, LogOut, Megaphone, Menu, Settings, UserCog, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, CalendarDays, ChevronDown, ListChecks, Lock, LogOut, Menu, Settings, UserCog, X } from "lucide-react";
 
 export type HeaderUser = { email: string; roleLabel: string; isAdmin: boolean; isStaff: boolean };
 export type HeaderEvent = { id: number; title: string; color: string; when: string };
@@ -16,7 +16,6 @@ const LINKS = [
   { href: "/coach-center", label: "อบรมผู้ฝึกสอน" },
   { href: "/academies", label: "อคาเดมี" },
   { href: "/g15-womens-series", label: "G15" },
-  { href: "/technical#news", label: "ข่าวประกาศ" },
 ];
 
 // หัวเว็บหน้าแรก: โปร่งใสบนภาพฮีโร่ → เลื่อนลงแล้วเป็นแถบขาว · เมนูหมวดงาน · เมนูผู้ใช้ · เมนูมือถือ
@@ -164,7 +163,6 @@ export function HomeHeader({ user, events }: { user: HeaderUser | null; events: 
           <div className="py-1.5 text-sm">
             {user.isStaff && <MenuLink href="/admin" icon={<ListChecks className="h-4 w-4" />} label="ระบบจัดการ" />}
             <MenuLink href="/dashboard" icon={<ArrowRight className="h-4 w-4" />} label="แดชบอร์ดศูนย์อบรมผู้ฝึกสอน" />
-            {user.isStaff && <MenuLink href="/announcements" icon={<Megaphone className="h-4 w-4" />} label="จัดการข่าวประกาศ" />}
             {user.isAdmin && <MenuLink href="/users" icon={<UserCog className="h-4 w-4" />} label="ผู้ใช้งานระบบ" />}
             {user.isStaff && <MenuLink href="/calendar" icon={<CalendarDays className="h-4 w-4" />} label="ปฏิทินกิจกรรม" />}
           </div>

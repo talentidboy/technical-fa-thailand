@@ -1,20 +1,23 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { CopyLinkButton } from "@/components/course/CopyLinkButton";
 import { ArticleHero, PageShell, SectionTitle, WRAP, readMinutes } from "@/components/fa-home/FaPage";
 import { Rv } from "@/components/fa-home/FaMotion";
 import { NewsCard, h } from "@/components/fa-home/ui";
 import fx from "@/components/fa-home/fa.module.css";
-import { FA_ARTICLES, faArticleHref, type FaArticle, type FaBlock, type FaImage } from "@/lib/fa-articles";
+import { faArticleHref, type FaArticle, type FaBlock, type FaImage } from "@/lib/fa-articles";
+import type { FaNewsMeta } from "@/lib/fa-cms/store";
 import { faNewsDate } from "@/lib/fa-home";
+import { NT_MEN, NT_WOMEN } from "@/lib/nt-labels";
 
-// หน้าอ่านข่าวทางการของสมาคมฯ (/news/fa-<id>) — แบบหน้าอ่านข่าวช้างศึก: ภาพปกเต็มกว้าง (ซูมช้า + parallax) หัวข่าวตัวใหญ่
+// หน้าอ่านข่าวทางการของสมาคมฯ (/news/fa-<id>) — แบบหน้าอ่านข่าวฟุตบอลทีมชาติไทย: ภาพปกเต็มกว้าง (ซูมช้า + parallax) หัวข่าวตัวใหญ่
 // เนื้อข่าวคอลัมน์อ่านง่ายบนพื้นสว่าง · ย่อหน้าแรกมีเส้นทอง · ภาพหลายภาพติดกันจัดเป็นตาราง (เปิดม่านขึ้น) · ข่าวหมวดเดียวกัน
 type Part = { kind: "text"; b: Exclude<FaBlock, { img: FaImage }> } | { kind: "gallery"; imgs: FaImage[] };
-const TAG_TH = (t?: string | null) => (t === "National Team Women" ? "ทีมชาติหญิง" : t === "National Team Men" ? "ทีมชาติชาย" : "ข่าวสมาคมฯ");
+const TAG_TH = (t?: string | null) => (t === "National Team Women" ? NT_WOMEN : t === "National Team Men" ? NT_MEN : "ข่าวสมาคมฯ");
 
-export function FaArticleView({ a }: { a: FaArticle }) {
+// all = ข่าวที่เผยแพร่ทั้งหมด (ใช้เลือกข่าวอื่นๆ ท้ายหน้า) · link = ลิงก์ที่เกี่ยวข้องที่ใส่ไว้ในหลังบ้าน
+export function FaArticleView({ a, all, link }: { a: FaArticle; all: FaNewsMeta[]; link?: string | null }) {
   const parts: Part[] = [];
   for (const b of a.blocks) {
     if ("img" in b) {
@@ -24,8 +27,8 @@ export function FaArticleView({ a }: { a: FaArticle }) {
     } else parts.push({ kind: "text", b });
   }
   const tag = TAG_TH(a.tag);
-  const same = FA_ARTICLES.filter((x) => x.id !== a.id && (x.tag ?? null) === (a.tag ?? null));
-  const others = (same.length >= 3 ? same : FA_ARTICLES.filter((x) => x.id !== a.id)).slice(0, 3);
+  const same = all.filter((x) => x.id !== a.id && (x.tag ?? null) === (a.tag ?? null));
+  const others = (same.length >= 3 ? same : all.filter((x) => x.id !== a.id)).slice(0, 3);
   const text = a.blocks.map((b) => ("p" in b ? b.p : "h" in b ? b.h : "")).join("");
   let firstP = true;
 
@@ -72,6 +75,12 @@ export function FaArticleView({ a }: { a: FaArticle }) {
             );
           })}
         </div>
+
+        {link && (
+          <a href={link} target="_blank" rel="noopener noreferrer" className="mt-10 inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-[#041627] ring-1 ring-[#041627]/15 transition-colors hover:bg-[#F2F5F9]">
+            ลิงก์ที่เกี่ยวข้อง <ArrowUpRight className="h-4 w-4" />
+          </a>
+        )}
 
         <div className="mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-[#041627]/10 pt-8">
           <Link href="/news" className={`${fx.uline} inline-flex min-h-11 items-center gap-2 text-sm font-bold text-[#041627]`}>

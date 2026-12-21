@@ -1,7 +1,8 @@
 import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/prisma";
 import { SITE_URL } from "@/lib/seo";
-import { FA_ARTICLES, faArticleHref } from "@/lib/fa-articles";
+import { faArticleHref } from "@/lib/fa-articles";
+import { faNewsList } from "@/lib/fa-cms/store";
 import { CS_TEAMS } from "@/lib/changsuek";
 import { currentLicence, licenceState, showPublicly } from "@/lib/academy";
 import { COURSES, TOPICS, topicHref } from "@/lib/data-centre/catalog";
@@ -17,11 +18,11 @@ const STATIC: { path: string; priority: number; changeFrequency: MetadataRoute.S
   { path: "/verify", priority: 0.6, changeFrequency: "monthly" },
   { path: "/news", priority: 0.7, changeFrequency: "weekly" },
   { path: "/highlights", priority: 0.6, changeFrequency: "monthly" },
-  { path: "/chang-suek", priority: 0.8, changeFrequency: "weekly" },
-  { path: "/chang-suek/teams", priority: 0.7, changeFrequency: "monthly" },
-  { path: "/chang-suek/coaches", priority: 0.6, changeFrequency: "monthly" },
-  { path: "/chang-suek/matches", priority: 0.7, changeFrequency: "weekly" },
-  { path: "/chang-suek/news", priority: 0.7, changeFrequency: "weekly" },
+  { path: "/thailand-national-football-team", priority: 0.8, changeFrequency: "weekly" },
+  { path: "/thailand-national-football-team/teams", priority: 0.7, changeFrequency: "monthly" },
+  { path: "/thailand-national-football-team/coaches", priority: 0.6, changeFrequency: "monthly" },
+  { path: "/thailand-national-football-team/matches", priority: 0.7, changeFrequency: "weekly" },
+  { path: "/thailand-national-football-team/news", priority: 0.7, changeFrequency: "weekly" },
   { path: "/jersey", priority: 0.6, changeFrequency: "monthly" },
   { path: "/fifa-congress", priority: 0.6, changeFrequency: "monthly" },
   { path: "/about", priority: 0.6, changeFrequency: "monthly" },
@@ -49,23 +50,22 @@ const STATIC: { path: string; priority: number; changeFrequency: MetadataRoute.S
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const url = (p: string) => `${SITE_URL}${p}`;
   const now = new Date();
-  const [academies, news, articles, teams, matches] = await Promise.all([
+  const [academies, articles, teams, matches] = await Promise.all([
     prisma.academy.findMany({ select: { id: true, active: true, updatedAt: true, licences: true } }),
-    prisma.announcement.findMany({ select: { id: true, createdAt: true } }),
     prisma.trainingArticle.findMany({ select: { id: true, createdAt: true } }),
     prisma.g15Team.findMany({ select: { id: true } }),
     prisma.g15Match.findMany({ select: { id: true } }),
-  ]).catch(() => [[], [], [], [], []] as const);
+  ]).catch(() => [[], [], [], []] as const);
+  const news = await faNewsList();
 
   return [
     ...STATIC.map((s) => ({ url: url(s.path), changeFrequency: s.changeFrequency, priority: s.priority })),
     ...academies
       .filter((a) => showPublicly(a.active, licenceState(currentLicence(a.licences), now)))
       .map((a) => ({ url: url(`/academies/${a.id}`), lastModified: a.updatedAt, changeFrequency: "monthly" as const, priority: 0.6 })),
-    ...news.map((n) => ({ url: url(`/news/${n.id}`), lastModified: n.createdAt, priority: 0.6 })),
-    ...CS_TEAMS.map((t) => ({ url: url(`/chang-suek/${t.slug}`), priority: 0.7 })),
-    ...FA_ARTICLES.filter((a) => a.tag).map((a) => ({ url: url(`/chang-suek/news/${a.id}`), lastModified: new Date(`${a.date}T12:00:00+07:00`), priority: 0.6 })),
-    ...FA_ARTICLES.map((a) => ({ url: url(faArticleHref(a.id)), lastModified: new Date(`${a.date}T12:00:00+07:00`), priority: 0.6 })),
+    ...CS_TEAMS.map((t) => ({ url: url(`/thailand-national-football-team/${t.slug}`), priority: 0.7 })),
+    ...news.filter((a) => a.tag).map((a) => ({ url: url(`/thailand-national-football-team/news/${a.id}`), lastModified: new Date(`${a.date}T12:00:00+07:00`), priority: 0.6 })),
+    ...news.map((a) => ({ url: url(faArticleHref(a.id)), lastModified: new Date(`${a.date}T12:00:00+07:00`), priority: 0.6 })),
     ...articles.map((a) => ({ url: url(`/training-centre/${a.id}`), lastModified: a.createdAt, priority: 0.6 })),
     ...[...TOPICS.map((t) => t.slug), ...COURSES.filter((c) => c.playlist).map((c) => c.slug)].map((slug) => ({ url: url(topicHref(slug)), changeFrequency: "monthly" as const, priority: 0.6 })),
     ...teams.map((t) => ({ url: url(`/g15-womens-series/teams/${t.id}`), changeFrequency: "weekly" as const, priority: 0.5 })),

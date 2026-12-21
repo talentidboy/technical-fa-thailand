@@ -21,7 +21,8 @@ export async function createSystemUser(formData: FormData) {
     redirect("/users?error=invalid_input");
   }
   // ADMIN กับ STAFF ใช้ทางเข้าเดียวกัน → อีเมลห้ามซ้ำกันในสองบทบาทนี้ (ซ้ำกับบัญชีโค้ช/อคาเดมีได้)
-  if (await prisma.systemUser.findFirst({ where: { email, role: { in: ["ADMIN", "STAFF"] } }, select: { id: true } })) {
+  // ADMIN ใช้ทางเข้าหลังบ้านเว็บ FA Thailand ร่วมกับ FA_STAFF ด้วย → อีเมลแอดมินห้ามซ้ำกับเจ้าหน้าที่เว็บ FA Thailand
+  if (await prisma.systemUser.findFirst({ where: { email, role: { in: role === "ADMIN" ? ["ADMIN", "STAFF", "FA_STAFF"] : ["ADMIN", "STAFF"] } }, select: { id: true } })) {
     redirect("/users?error=email_taken");
   }
 

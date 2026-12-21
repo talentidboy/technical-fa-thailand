@@ -4,12 +4,17 @@ import { PageHead, PageNav, PageShell, SectionTitle, WRAP, faCover } from "@/com
 import { Rv } from "@/components/fa-home/FaMotion";
 import { h } from "@/components/fa-home/ui";
 import fx from "@/components/fa-home/fa.module.css";
-import { CONTACT, DOCUMENTS, faMeta, section } from "@/lib/fa-home";
+import { faMeta, section } from "@/lib/fa-home";
+import { faContact, faDocuments } from "@/lib/fa-cms/store";
 
 export const metadata = faMeta({ title: section("documents").th, description: section("documents").desc, path: "/documents" });
 
 // เอกสารและระเบียบ — แถวใหญ่ (พื้นทองกวาดขึ้นเมื่อชี้) · ยังไม่มีไฟล์ในเว็บ: กดแล้วเปิดอีเมลขอเอกสารจากสมาคมฯ (ใส่ href ใน src/lib/fa-home.ts เมื่อมีไฟล์ จะเป็นลิงก์ดาวน์โหลดแทน)
-export default function DocumentsPage() {
+export const revalidate = 300;
+
+// รายการเอกสารแก้ได้ที่หลังบ้านเว็บ FA Thailand (/fa-admin/content/documents)
+export default async function DocumentsPage() {
+  const [CONTACT, DOCUMENTS] = await Promise.all([faContact(), faDocuments()]);
   return (
     <PageShell>
       <PageHead id="documents" title="เอกสารและระเบียบ" image={faCover("b89Yd")} />
@@ -19,7 +24,7 @@ export default function DocumentsPage() {
           {DOCUMENTS.map((d, i) => {
             const href = d.href ?? `mailto:${CONTACT.email}?subject=${encodeURIComponent(`ขอเอกสาร: ${d.title}`)}`;
             return (
-              <li key={d.code}>
+              <li key={`${d.code}-${i}`}>
                 <Rv v="left" delay={i * 90}>
                   <a
                     href={href}

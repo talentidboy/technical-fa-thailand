@@ -6,7 +6,8 @@ import { display } from "@/components/typefaces/federation";
 import { PrivacyButton } from "@/components/fa-home/FaChrome";
 import { Kicker, Magnetic, Parallax, ScrollProgress, Split } from "@/components/fa-home/FaMotion";
 import fx from "@/components/fa-home/fa.module.css";
-import { CONTACT, SECTIONS, THAI_LEAGUE_URL, section, type SectionId } from "@/lib/fa-home";
+import { SECTIONS, THAI_LEAGUE_URL, section, type SectionId } from "@/lib/fa-home";
+import { faContact } from "@/lib/fa-cms/store";
 import { FA_ARTICLES } from "@/lib/fa-articles";
 import { OfficialPartners } from "@/components/OfficialPartners";
 
@@ -169,7 +170,8 @@ export function PageNav({ id }: { id: SectionId }) {
 }
 
 // ท้ายเว็บ: แถบผู้สนับสนุน (พื้นเทาต่อลงไปใต้มุมโค้ง) · คอลัมน์ลิงก์บนพื้นน้ำเงินเข้ม · บรรทัดลิขสิทธิ์ + นโยบายคุ้มครองข้อมูล
-export function FaFooter() {
+export async function FaFooter() {
+  const CONTACT = await faContact();
   return (
     <footer className="mt-16 bg-[#dfe0e2]">
       <OfficialPartners />

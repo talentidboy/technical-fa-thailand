@@ -8,7 +8,7 @@ const TABS: { key: Category; label: string }[] = [
   { key: "men", label: "ฟุตบอลชาย" },
   { key: "women", label: "ฟุตบอลหญิง" },
 ];
-export const listHref = (category: Category) => (category === "men" ? "/chang-suek/match-center" : "/chang-suek/match-center?c=women");
+export const listHref = (category: Category) => (category === "men" ? "/thailand-national-football-team/match-center" : "/thailand-national-football-team/match-center?c=women");
 
 export function CategoryPills({ active }: { active: Category }) {
   return (
@@ -55,7 +55,7 @@ function Row({ team, upcoming }: { team: CardTeam; upcoming: boolean }) {
 function Card({ m }: { m: MatchCardData }) {
   const code = FINISHED.includes(m.status) ? m.status : m.upcoming && m.status !== "PST" ? m.time : m.status === "PST" ? "เลื่อน" : m.status === "รอผล" ? "รอผล" : m.statusText;
   return (
-    <Link href={`/chang-suek/match-center/${m.id}`} className="block rounded-2xl bg-[#1E1E1E] p-4 hover:bg-[#272727] sm:p-5">
+    <Link href={`/thailand-national-football-team/match-center/${m.id}`} className="block rounded-2xl bg-[#1E1E1E] p-4 hover:bg-[#272727] sm:p-5">
       <span className="block truncate text-xs text-white/55">{[m.league, m.round].filter(Boolean).join(" · ")}</span>
       <span className="mt-4 flex items-stretch gap-3">
         <span className="min-w-0 flex-1 space-y-3">

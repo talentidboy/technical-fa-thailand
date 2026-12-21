@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { createSession, verifyPassword } from "@/lib/auth";
 import { clearFailedLogins, loginLocked, recordFailedLogin } from "@/lib/auth/login-guard";
-import { STAFF_DEVICE_COOKIE, staffLoginKey } from "@/lib/auth/staff-login";
+import { FA_DEVICE_COOKIE, STAFF_DEVICE_COOKIE, faLoginKey, staffLoginKey } from "@/lib/auth/staff-login";
 
 // บัญชีแต่ละประเภทแยกกันคนละส่วน คนละทางเข้า — อีเมลเดียวกันมีได้หลายบัญชี (คนละประเภท) แต่ละหน้าหาเฉพาะบัญชีประเภทของตัวเอง
 // coach   = ศูนย์อบรมผู้ฝึกสอน (/coach-center/login) → หน้าของฉัน
@@ -12,15 +12,18 @@ import { STAFF_DEVICE_COOKIE, staffLoginKey } from "@/lib/auth/staff-login";
 // player  = นักกีฬา Talent ID (/talent-id/login) → หน้าของนักกีฬา
 // scout   = สเกาต์ Talent ID (/talent-id/scout/login) → อีเวนต์ที่ได้รับมอบหมาย
 // instructor = วิทยากรศูนย์อบรมผู้ฝึกสอน (/instructor/login) → พอร์ทัลวิทยากร
-export type SignInAudience = "coach" | "academy" | "staff" | "player" | "scout" | "instructor";
+// fa      = ลิงก์ลับของหลังบ้านเว็บ FA Thailand (แอดมิน + เจ้าหน้าที่เว็บ FA Thailand) → /fa-admin
+export type SignInAudience = "coach" | "academy" | "staff" | "player" | "scout" | "instructor" | "fa";
 
-const HOME: Record<SignInAudience, string> = { coach: "/me", academy: "/academies/portal", staff: "/admin", player: "/talent-id/me", scout: "/talent-id/scout", instructor: "/instructor" };
+const HOME: Record<SignInAudience, string> = { coach: "/me", academy: "/academies/portal", staff: "/admin", player: "/talent-id/me", scout: "/talent-id/scout", instructor: "/instructor", fa: "/fa-admin" };
 
 // ไม่พบบัญชี → ยังตรวจรหัสกับค่านี้ ให้เวลาตอบเท่ากับรหัสผิด (เดาจากเวลาไม่ได้ว่าอีเมลนี้มีบัญชีหรือไม่)
 const DUMMY_HASH = "$2b$10$KfX0alNChtqz843xFt/qdOdWYgBBD6G.vMIS2nYdI0B6DW.e3fw.u";
 
 function findAccount(email: string, audience: SignInAudience) {
   if (audience === "staff") return prisma.systemUser.findFirst({ where: { email, role: { in: ["ADMIN", "STAFF"] } } });
+  // อีเมลหนึ่งเป็นได้ทั้ง ADMIN และ FA_STAFF ไม่ได้ (หน้าเพิ่มผู้ใช้ของหลังบ้าน FA Thailand กันไว้) — ADMIN มาก่อนเผื่อมีข้อมูลเก่าซ้ำ
+  if (audience === "fa") return prisma.systemUser.findFirst({ where: { email, role: { in: ["ADMIN", "FA_STAFF"] } }, orderBy: { role: "asc" } });
   return prisma.systemUser.findUnique({ where: { email_role: { email, role: ({ coach: "COACH", academy: "ACADEMY", player: "PLAYER", scout: "SCOUT", instructor: "INSTRUCTOR" } as const)[audience] } } });
 }
 
@@ -48,6 +51,15 @@ export async function signIn(formData: FormData, loginPath: string, audience: Si
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
       path: "/login",
+      maxAge: 60 * 60 * 24 * 365,
+    });
+  }
+  if (audience === "fa") {
+    (await cookies()).set(FA_DEVICE_COOKIE, faLoginKey(), {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/fa-admin",
       maxAge: 60 * 60 * 24 * 365,
     });
   }

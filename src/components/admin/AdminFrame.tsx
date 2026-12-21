@@ -24,9 +24,8 @@ export function AdminFrame({
 
 export type { AdminNavItem };
 
-// เมนูหมวด "ทั่วไป" (ข่าว / ปฏิทิน / ผู้ใช้งาน) ใช้ร่วมกันสามหน้า
+// เมนูหมวด "ทั่วไป" (ปฏิทิน / ผู้ใช้งาน) ใช้ร่วมกัน · ข่าวประกาศของฝ่ายเทคนิคยกเลิกแล้ว (2026-12-21) — ข่าวอยู่ที่ระบบจัดการเว็บ FA Thailand
 export const GENERAL_ITEMS = (isAdmin: boolean): AdminNavItem[] => [
-  { href: "/announcements", label: "ข่าวประกาศ", icon: "megaphone" },
   { href: "/calendar", label: "ปฏิทินงาน", icon: "calendar" },
   ...(isAdmin ? [{ href: "/users", label: "ผู้ใช้งานระบบ", icon: "users" as const }] : []),
 ];

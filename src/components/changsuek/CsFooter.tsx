@@ -2,15 +2,16 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { display } from "@/components/typefaces/federation";
-import { CS_TEAMS, CS_UPDATED } from "@/lib/changsuek";
+import type { CsTeam } from "@/lib/changsuek";
 import { THAI_LEAGUE_URL } from "@/lib/fa-home";
 import { OfficialPartners } from "@/components/OfficialPartners";
+import { NT_NAME, NT_NAME_EN } from "@/lib/nt-labels";
 
 const h = display.className;
 const GROUPS = ["ฟุตบอลชาย", "ฟุตบอลหญิง", "ฟุตซอล", "ฟุตบอลชายหาด"];
 
-// ท้ายเว็บของ "ช้างศึก": แถบผู้สนับสนุนด้านบน · คำว่า CHANGSUEK ตัวโตโปร่ง · ตรา + ลิงก์ทีมทุกชุด + เมนู + เว็บในเครือ (กลับเว็บสมาคมฯ)
-export function CsFooter() {
+// ท้ายเว็บของ "ฟุตบอลทีมชาติไทย": แถบผู้สนับสนุนด้านบน · ตรา + ลิงก์ทีมทุกชุด + เมนู + เว็บในเครือ (กลับเว็บสมาคมฯ)
+export function CsFooter({ teams: CS_TEAMS, updated: CS_UPDATED }: { teams: CsTeam[]; updated: string }) {
   return (
     <footer className="relative isolate mt-24 overflow-hidden bg-[#030912] text-white/65">
       <OfficialPartners />
@@ -18,11 +19,11 @@ export function CsFooter() {
 
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 text-sm sm:px-6 lg:grid-cols-12">
         <div className="lg:col-span-4">
-          <Link href="/chang-suek" className="flex items-center gap-3">
+          <Link href="/thailand-national-football-team" className="flex items-center gap-3">
             <Image src="/changsuek/crest.webp" alt="" width={48} height={63} className="h-16 w-auto" />
             <span>
-              <span className={`${h} block text-3xl font-semibold uppercase leading-none text-white`}>ช้างศึก</span>
-              <span className="mt-1 block text-[10px] font-semibold uppercase tracking-[0.22em] text-[#CDBB7E]">Thailand National Teams</span>
+              <span className={`${h} block text-2xl font-semibold uppercase leading-none text-white`}>{NT_NAME}</span>
+              <span className="mt-1 block text-[10px] font-semibold uppercase tracking-[0.22em] text-[#CDBB7E]">{NT_NAME_EN}</span>
             </span>
           </Link>
           <p className="mt-5 max-w-sm leading-relaxed">ทีมชาติไทยทุกชุด ภายใต้สมาคมกีฬาฟุตบอลแห่งประเทศไทย ในพระบรมราชูปถัมภ์</p>
@@ -33,11 +34,11 @@ export function CsFooter() {
         <div className="grid grid-cols-2 gap-8 sm:grid-cols-4 lg:col-span-8">
           {GROUPS.slice(0, 2).map((g) => (
             <div key={g}>
-              <p className={`${h} text-sm font-semibold uppercase text-[#CDBB7E]`}>{g}</p>
+              <p className={`${h} text-sm font-semibold uppercase text-[#CDBB7E]`}>{g} ทีมชาติไทย</p>
               <ul className="mt-3 space-y-2">
                 {CS_TEAMS.filter((t) => t.group === g).map((t) => (
                   <li key={t.slug}>
-                    <Link href={`/chang-suek/${t.slug}`} className="transition-colors hover:text-white">
+                    <Link href={`/thailand-national-football-team/${t.slug}`} className="transition-colors hover:text-white">
                       {t.short}
                     </Link>
                   </li>
@@ -50,18 +51,18 @@ export function CsFooter() {
             <ul className="mt-3 space-y-2">
               {CS_TEAMS.filter((t) => GROUPS.slice(2).includes(t.group)).map((t) => (
                 <li key={t.slug}>
-                  <Link href={`/chang-suek/${t.slug}`} className="transition-colors hover:text-white">
+                  <Link href={`/thailand-national-football-team/${t.slug}`} className="transition-colors hover:text-white">
                     {t.short}
                   </Link>
                 </li>
               ))}
             </ul>
-            <p className={`${h} mt-6 text-sm font-semibold uppercase text-[#CDBB7E]`}>ช้างศึก</p>
+            <p className={`${h} mt-6 text-sm font-semibold uppercase text-[#CDBB7E]`}>{NT_NAME}</p>
             <ul className="mt-3 space-y-2">
               {[
-                ["/chang-suek/matches", "โปรแกรม-ผล"],
-                ["/chang-suek/news", "ข่าว"],
-                ["/chang-suek/coaches", "ทำเนียบโค้ช"],
+                ["/thailand-national-football-team/matches", "โปรแกรม-ผล"],
+                ["/thailand-national-football-team/news", "ข่าว"],
+                ["/thailand-national-football-team/coaches", "ทำเนียบโค้ช"],
               ].map(([href, l]) => (
                 <li key={href}>
                   <Link href={href} className="transition-colors hover:text-white">

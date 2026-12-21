@@ -1,4 +1,4 @@
-// อ่านข้อมูลสำหรับหน้า /chang-suek/match-center (ฝั่งเซิร์ฟเวอร์เท่านั้น — หน้าจอ import จาก ./view)
+// อ่านข้อมูลสำหรับหน้า /thailand-national-football-team/match-center (ฝั่งเซิร์ฟเวอร์เท่านั้น — หน้าจอ import จาก ./view)
 // ข้อมูลเปลี่ยนวันละครั้ง จึงเก็บผลไว้ใช้ซ้ำ และล้างทันทีเมื่อ sync เสร็จ (revalidateTag ใน /api/cron/sync-matches)
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";

@@ -67,9 +67,23 @@ export async function getSessionUser() {
 // การตัดที่จุดนี้จุดเดียวจึงกันบัญชีอคาเดมีไม่ให้เข้าข้อมูลส่วนอื่นได้ทั้งหมด · พอร์ทัลอคาเดมีใช้ getAcademyUser()
 // บัญชีนักกีฬา (PLAYER) และสเกาต์ (SCOUT) ของ Talent ID ก็เช่นกัน — ใช้ได้เฉพาะ /talent-id/me และ /talent-id/scout (lib/talent-id/data.ts)
 // บัญชีวิทยากร (INSTRUCTOR) ใช้ได้เฉพาะพอร์ทัลวิทยากร /instructor (getInstructorUser)
+// บัญชีเจ้าหน้าที่เว็บ FA Thailand (FA_STAFF) ใช้ได้เฉพาะหลังบ้านเว็บสมาคมฯ /fa-admin (getFaUser) — แยกจากระบบจัดการฝ่ายเทคนิค
 export async function getCurrentUser() {
   const user = await getSessionUser();
-  return user && !["ACADEMY", "PLAYER", "SCOUT", "INSTRUCTOR"].includes(user.role) ? user : null;
+  return user && !["ACADEMY", "PLAYER", "SCOUT", "INSTRUCTOR", "FA_STAFF"].includes(user.role) ? user : null;
+}
+
+// หลังบ้านเว็บ FA Thailand (/fa-admin): ผู้ดูแลระบบ (ADMIN) หรือเจ้าหน้าที่เว็บ FA Thailand (FA_STAFF) — เจ้าหน้าที่ฝ่ายเทคนิค (STAFF) เข้าไม่ได้
+export const FA_ROLES = ["ADMIN", "FA_STAFF"];
+export async function getFaUser() {
+  const user = await getSessionUser();
+  return user && FA_ROLES.includes(user.role) ? user : null;
+}
+
+export async function requireFaUser() {
+  const user = await getFaUser();
+  if (!user) redirect("/fa-admin/signed-out");
+  return user;
 }
 
 // บัญชีวิทยากร + ข้อมูลวิทยากรที่ผูกไว้ (พอร์ทัล /instructor) — วิทยากรที่ถูกพักงานเข้าไม่ได้

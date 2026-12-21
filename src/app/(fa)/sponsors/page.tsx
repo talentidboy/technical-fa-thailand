@@ -4,12 +4,16 @@ import { ArrowRight } from "lucide-react";
 import { PageHead, PageNav, PageShell, SectionTitle, WRAP, faCover } from "@/components/fa-home/FaPage";
 import { Rv, Tilt } from "@/components/fa-home/FaMotion";
 import { h } from "@/components/fa-home/ui";
-import { SPONSORS, faMeta, section } from "@/lib/fa-home";
+import { faMeta, section } from "@/lib/fa-home";
+import { faSponsors } from "@/lib/fa-cms/store";
 
 export const metadata = faMeta({ title: section("sponsors").th, description: section("sponsors").desc, path: "/sponsors" });
 
-// ผู้สนับสนุนอย่างเป็นทางการ — โลโก้ใหญ่ เปิดม่านขึ้นทีละใบ เอียงตามเมาส์ (รายการอยู่ที่ SPONSORS ใน src/lib/fa-home.ts)
-export default function SponsorsPage() {
+// ผู้สนับสนุนอย่างเป็นทางการ — โลโก้ใหญ่ เปิดม่านขึ้นทีละใบ เอียงตามเมาส์ (รายการแก้ได้ที่หลังบ้านเว็บ FA Thailand /fa-admin/content/sponsors)
+export const revalidate = 300;
+
+export default async function SponsorsPage() {
+  const SPONSORS = await faSponsors();
   return (
     <PageShell>
       <PageHead id="sponsors" title="ผู้สนับสนุนอย่างเป็นทางการ" image={faCover("Sw-ZQ")}>
