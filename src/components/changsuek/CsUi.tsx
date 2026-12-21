@@ -152,79 +152,29 @@ export function FixtureRow({ f, team }: { f: CsFixture; team?: string }) {
   );
 }
 
-// ภาพบุคคล: ไม่มีภาพ = เงาคน + ตราทีมชาติไทยจางๆ
-function Portrait({ p, sizes, className = "" }: { p: CsPerson; sizes: string; className?: string }) {
-  return p.photo ? (
-    <Image src={p.photo.src} alt={p.name} fill sizes={sizes} className={`object-cover object-top ${className}`} />
-  ) : (
-    <>
-      <Image src={CREST} alt="" aria-hidden width={110} height={145} className="absolute right-3 top-3 w-12 opacity-20" />
-      <UserRound aria-hidden className={`absolute bottom-0 left-1/2 h-[78%] w-[78%] -translate-x-1/2 translate-y-[14%] text-white/[0.09] ${className}`} strokeWidth={1.1} />
-    </>
-  );
-}
-
-// การ์ดนักเตะ: เลขเสื้อตัวโตด้านหลัง · ชี้แล้วเลขเลื่อน ภาพยกขึ้น และแถบสถิติโผล่ (ไม่ใช้ scale ทั้งใบ)
+// การ์ดนักเตะ: แบบเดียวกันทุกทีม (กรอบแดง · ภาพไดคัดโผล่ออกนอกกรอบ · ไม่มีภาพ = เงาคน) — ดู PlayerPop
 export function PlayerCard({ p, sizes = "(min-width: 1024px) 16rem, 45vw" }: { p: CsPlayer; sizes?: string }) {
-  const a = age(p.dob);
-  // ภาพไดคัด (ภาพทางการของสมาคมฯ) → การ์ดโผล่ออกนอกกรอบ
-  if (p.photo?.cut) return <PlayerPop p={p} sizes={sizes} age={a} posLabel={p.pos ? POS_LABEL[p.pos] : "ไม่ระบุตำแหน่ง"} font={h} />;
-  return (
-    <article className={`${fx.shine} group relative h-full overflow-hidden rounded-[1.5rem] bg-linear-to-b from-[#12294A] to-[#0A1829] ring-1 ring-white/10 transition-[box-shadow] duration-300 hover:shadow-[0_30px_60px_-30px_rgb(210_31_60/0.55)] hover:ring-[#D21F3C]/60`}>
-      <div className="relative aspect-4/5 overflow-hidden">
-        <div className={`absolute inset-0 z-10 transition-transform duration-500 ${fx.ease} group-hover:-translate-y-1.5`}>
-          <Portrait p={p} sizes={sizes} />
-        </div>
-        {/* เลขเสื้อตัวโตทับมุมบนซ้าย (มีภาพ = ตัวขาวบนเงาไล่ · ไม่มีภาพ = ตัวแดง) */}
-        {p.photo && <div aria-hidden className="absolute inset-x-0 top-0 z-20 h-2/5 bg-linear-to-b from-[#050E1A]/70 to-transparent" />}
-        {p.no && (
-          <span aria-hidden className={`${h} absolute left-3 top-1 z-20 select-none text-[5.5rem] font-semibold leading-none transition-transform duration-500 ${fx.ease} group-hover:translate-x-1.5 ${p.photo ? "text-white/95 drop-shadow-[0_4px_16px_rgb(0_0_0/0.5)]" : "text-[#D21F3C]"}`}>
-            {p.no}
-          </span>
-        )}
-        <div className="absolute inset-x-0 bottom-0 z-20 h-1/2 bg-linear-to-t from-[#0A1829] via-[#0A1829]/40 to-transparent" />
-        {p.captain && (
-          <span title={p.captain === "captain" ? "กัปตันทีม" : "รองกัปตัน"} className="absolute right-3 top-3 z-30 flex h-8 min-w-8 items-center justify-center rounded-full bg-[#CDBB7E] px-2 text-xs font-bold text-[#050E1A]">
-            {p.captain === "captain" ? "C" : "VC"}
-          </span>
-        )}
-        {/* สถิติโผล่ตอนชี้ */}
-        {(a != null || p.caps != null) && (
-          <dl className={`absolute inset-x-3 bottom-3 z-30 grid translate-y-3 grid-cols-3 gap-1 rounded-xl bg-[#050E1A]/80 p-2 text-center opacity-0 backdrop-blur-md transition-[opacity,transform] duration-300 ${fx.ease} group-hover:translate-y-0 group-hover:opacity-100`}>
-            {[
-              ["อายุ", a],
-              ["นัด", p.caps],
-              ["ประตู", p.goals],
-            ].map(([k, v]) => (
-              <div key={k as string}>
-                <dd className={`${h} text-lg font-semibold leading-none`}>{v ?? "–"}</dd>
-                <dt className="mt-0.5 text-[10px] text-white/55">{k}</dt>
-              </div>
-            ))}
-          </dl>
-        )}
-      </div>
-      <div className="relative z-30 px-4 pb-4">
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-[#CDBB7E]">{p.pos ? POS_LABEL[p.pos] : "ไม่ระบุตำแหน่ง"}</p>
-        <p className={`${h} mt-0.5 text-lg font-semibold uppercase leading-snug`}>{p.name}</p>
-        {p.club && <p className="mt-0.5 line-clamp-1 text-xs text-white/55">{p.club}</p>}
-      </div>
-    </article>
-  );
+  return <PlayerPop p={p} sizes={sizes} age={age(p.dob)} posLabel={p.pos ? POS_LABEL[p.pos] : "ไม่ระบุตำแหน่ง"} font={h} />;
 }
 
+// การ์ดทีมงาน: รูปทรงเดียวกับกรอบการ์ดนักเตะ แต่เป็นสีกรมท่า · ตำแหน่ง/ชื่ออยู่ใต้กรอบ · ไม่มีภาพ = เงาคน + ตรา
 export function StaffCard({ p, role }: { p: CsPerson; role: string }) {
   return (
-    <article className="group relative h-full overflow-hidden rounded-[1.5rem] bg-white/[0.04] ring-1 ring-white/10 transition-colors duration-300 hover:bg-white/[0.08]">
-      <div className="relative aspect-4/5 overflow-hidden bg-linear-to-b from-[#12294A] to-[#0A1829]">
-        <div className={`absolute inset-0 transition-transform duration-500 ${fx.ease} group-hover:-translate-y-1`}>
-          <Portrait p={p} sizes="(min-width: 1024px) 13rem, 40vw" />
-        </div>
-        <div className="absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-t from-[#0A1829] to-transparent" />
+    <article className="group h-full">
+      <div className="relative aspect-[40/41] overflow-hidden rounded-[1.75rem] bg-[radial-gradient(ellipse_at_50%_8%,#2c5694_0%,#173867_40%,#0c2244_78%,#081830_100%)] shadow-[0_24px_50px_-26px_rgb(0_0_0/0.85)] ring-1 ring-white/15">
+        <span aria-hidden className="absolute inset-0 bg-[repeating-linear-gradient(120deg,transparent_0_18px,rgb(255_255_255/0.04)_18px_19px)]" />
+        {p.photo ? (
+          <Image src={p.photo.src} alt={p.name} fill sizes="(min-width: 1024px) 13rem, 40vw" className={`object-cover object-top transition-transform duration-700 ${fx.ease} group-hover:scale-[1.04] motion-reduce:transition-none`} />
+        ) : (
+          <>
+            <Image src={CREST} alt="" aria-hidden width={110} height={145} className="absolute left-4 top-4 w-8 opacity-80" />
+            <UserRound aria-hidden className="absolute -bottom-[8%] left-1/2 h-[78%] w-[78%] -translate-x-1/2 text-white/25" strokeWidth={1.1} />
+          </>
+        )}
       </div>
-      <div className="px-4 pb-4 pt-1">
+      <div className="mt-4 px-1">
         <p className="text-[11px] font-semibold text-[#CDBB7E]">{role}</p>
-        <p className={`${h} mt-0.5 font-semibold uppercase leading-snug`}>{p.name}</p>
+        <p className={`${h} mt-0.5 text-base font-semibold uppercase leading-snug`}>{p.name}</p>
       </div>
     </article>
   );

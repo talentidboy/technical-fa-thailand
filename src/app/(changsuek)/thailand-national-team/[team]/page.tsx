@@ -3,16 +3,16 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { ArrowDown, ArrowRight, ChevronDown, Repeat2 } from "lucide-react";
 import { Reveal } from "@/components/g15/Reveal";
-import { Carousel, CountUp, FormGuide, PositionFilter, Tabs } from "@/components/changsuek/CsMotion";
+import { Carousel, FormGuide, PositionFilter, Tabs } from "@/components/changsuek/CsMotion";
 import { CsLineup } from "@/components/changsuek/CsLineup";
-import { CrestMark, PitchLines } from "@/components/changsuek/CsTeamArt";
+import { BadgeCrest, PitchLines } from "@/components/changsuek/CsTeamArt";
 import { CREST, Crumbs, CsShell, CsTitle, FixtureRow, MatchCard, POS_LABEL, PlayerCard, StaffCard, csNewsHref, formOf, h, headCoach, nextOf, resultsOf } from "@/components/changsuek/CsUi";
 import fx from "@/components/changsuek/cs.module.css";
 import { CS_TEAMS } from "@/lib/changsuek";
 import { faNtNews, faNtUpdated, faTeam } from "@/lib/fa-cms/store";
 import { csBadge, csCat, csTeamPhoto, csTitle, lineupOf } from "@/lib/changsuek-media";
 import { faMeta, faNewsDate } from "@/lib/fa-home";
-import { NT_MEN, NT_NAME, NT_NEWS, NT_WOMEN, ntTag } from "@/lib/nt-labels";
+import { NT_NAME, NT_NEWS, ntTag } from "@/lib/nt-labels";
 
 export const revalidate = 3600;
 export const dynamicParams = false;
@@ -36,7 +36,8 @@ const HERO_BG = {
 } as const;
 
 // หน้าทีมชาติแต่ละชุด — ไม่มีโมชันตกแต่ง
-// ส่วนบน: ชุดที่มีภาพไดคัด = แถวนักเตะตัวใหญ่หลังป้ายชุดตัวโต (ภาพทีมย้ายไปคู่กับตัวเลขสรุป) · ชุดอื่น = ป้ายชุดตัวโต + ภาพทีม (หรือตราช้างศึก)
+// ทุกทีมโครงเดียวกัน (ผู้ใช้ขอ 2026-12-21): ส่วนบน = ชื่อทีมกลางจอ + แถวนักเตะภาพไดคัด (ถ้ามีครบ 5) หรือป้ายชุดตัวโต + ตรา · ภาพทีมอยู่คู่กับตัวเลขสรุป
+// การ์ดนักเตะแบบเดียวกันทุกทีม (กรอบแดง · ไม่มีภาพ = เงาคน)
 // · นัดถัดไป/ผลล่าสุด · ตัวเลขนับขึ้น · นักเตะกรองตามตำแหน่ง · ทีมงาน · โปรแกรม/ผล (แท็บ) · ประวัติการเรียกตัว · ทำเนียบโค้ช · ข่าว
 // รายชื่อทีม (ที่อยู่หน้า) คงที่ตามโค้ด · นักเตะชุดปัจจุบัน = รอบเรียกตัวล่าสุด · แก้ได้ที่หลังบ้านเว็บ FA Thailand (/fa-admin/teams)
 export default async function TeamPage({ params }: { params: Promise<{ team: string }> }) {
@@ -62,7 +63,6 @@ export default async function TeamPage({ params }: { params: Promise<{ team: str
   const photo = csTeamPhoto(t);
   const lineup = lineupOf(t);
   const poster = lineup.length >= 5;
-  const line1 = cat === "women" ? NT_WOMEN : cat === "men" ? NT_MEN : t.key === "wfutsal" ? "ฟุตซอลหญิง ทีมชาติไทย" : "ทีมชาติไทย";
   const stats = [
     { k: "นักเตะชุดล่าสุด", v: t.players.length, show: t.players.length > 0 },
     { k: "ชนะ", v: wdl.W, show: results.length > 0, c: "text-emerald-400" },
@@ -115,51 +115,20 @@ export default async function TeamPage({ params }: { params: Promise<{ team: str
             </Link>
           </div>
 
-          {poster ? (
-            /* แบบโปสเตอร์: ชื่อทีม · นักเตะตัวใหญ่หลังป้ายชุด · โค้ช/ฟอร์ม/ปุ่ม เรียงกลาง */
-            <div className="pb-16 sm:pb-24">
-              <div className="mt-8 text-center">
-                <p className="flex items-center justify-center gap-3 text-sm font-semibold text-[#CDBB7E]">
-                  <span aria-hidden className="h-1.5 w-8 -skew-x-[24deg] bg-[#D21F3C]" />
-                  {NT_NAME} · {t.group}
-                  <span aria-hidden className="h-1.5 w-8 -skew-x-[24deg] bg-[#D21F3C]" />
-                </p>
-                <h1 className={`${h} mt-4 text-4xl font-semibold leading-snug sm:text-6xl`}>{csTitle(t)}</h1>
-                {t.squadNote && <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-white/60 sm:text-base">ชุดล่าสุด: {t.squadNote}</p>}
-              </div>
-              <div className="mt-6 sm:mt-8">
-                <CsLineup players={lineup} href="#squad" word={badge} priority />
-              </div>
-              <div className="flex flex-wrap items-center justify-center gap-3">{meta}</div>
+          {/* ทุกทีมโครงเดียวกัน: ชื่อทีมกลางจอ · ภาพหลัก (แถวนักเตะภาพไดคัด หรือ ป้ายชุด + ตรา) · โค้ช/ฟอร์ม/ปุ่ม */}
+          <div className="pb-16 sm:pb-20">
+            <div className="mt-8 text-center">
+              <p className="flex items-center justify-center gap-3 text-sm font-semibold text-[#CDBB7E]">
+                <span aria-hidden className="h-1.5 w-8 -skew-x-[24deg] bg-[#D21F3C]" />
+                {NT_NAME} · {t.group}
+                <span aria-hidden className="h-1.5 w-8 -skew-x-[24deg] bg-[#D21F3C]" />
+              </p>
+              <h1 className={`${h} mt-4 text-4xl font-semibold leading-snug sm:text-6xl`}>{csTitle(t)}</h1>
+              {t.squadNote && <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-white/60 sm:text-base">ชุดล่าสุด: {t.squadNote}</p>}
             </div>
-          ) : (
-            <div className="grid gap-14 pb-14 pt-12 sm:pb-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,34rem)] lg:items-center">
-              <div>
-                <p className="flex items-center gap-3 text-sm font-semibold text-[#CDBB7E]">
-                  <span aria-hidden className="h-1.5 w-10 -skew-x-[24deg] bg-[#D21F3C]" />
-                  {NT_NAME} · {t.group}
-                </p>
-                <h1 className={`${h} mt-6 font-semibold uppercase`}>
-                  <span className="block text-2xl leading-relaxed text-white/90 sm:text-4xl">{line1}</span>
-                  <span className="mt-3 block text-6xl leading-[1.05] sm:text-8xl lg:text-[6.5rem]">
-                    <span className="bg-[linear-gradient(100deg,#b79f5a,#f4e7b5_35%,#cdbb7e_65%,#f4e7b5)] bg-clip-text text-transparent">{badge}</span>
-                  </span>
-                </h1>
-                {t.squadNote && <p className="mt-6 max-w-xl leading-relaxed text-white/70">ชุดล่าสุด: {t.squadNote}</p>}
-                <div className="mt-8 flex flex-wrap items-center gap-3">{meta}</div>
-              </div>
-              {photo ? (
-                <div className="relative pb-3 pr-3 sm:pb-4 sm:pr-4">
-                  <span aria-hidden className="absolute inset-0 left-6 top-6 rounded-[2rem] bg-[#D21F3C]" />
-                  <div className="relative aspect-4/3 overflow-hidden rounded-[2rem] ring-1 ring-white/15">
-                    <Image src={photo} alt={`ภาพ${t.name}`} fill priority sizes="(min-width: 1024px) 34rem, 100vw" className="object-cover object-[50%_25%]" />
-                  </div>
-                </div>
-              ) : (
-                <CrestMark className="mx-auto w-full max-w-[18rem] sm:max-w-[26rem]" />
-              )}
-            </div>
-          )}
+            <div className="mt-6 sm:mt-8">{poster ? <CsLineup players={lineup} href="#squad" word={badge} priority /> : <BadgeCrest word={badge} />}</div>
+            <div className="flex flex-wrap items-center justify-center gap-3">{meta}</div>
+          </div>
         </div>
       </section>
 
@@ -176,8 +145,8 @@ export default async function TeamPage({ params }: { params: Promise<{ team: str
           </div>
         )}
 
-        {/* ===== ตัวเลขสรุป (แบบโปสเตอร์: คู่กับภาพทีม) ===== */}
-        {poster && photo ? (
+        {/* ===== ตัวเลขสรุป (ทีมที่มีภาพทีม: คู่กับภาพ) ===== */}
+        {photo ? (
           <div className="grid gap-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-center lg:gap-16">
             <figure>
               <div className="relative aspect-16/10 overflow-hidden rounded-[1.75rem] ring-1 ring-white/10">
@@ -329,17 +298,15 @@ export default async function TeamPage({ params }: { params: Promise<{ team: str
                 }
               />
             </Reveal>
-            <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-10 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
               {news.map((a, i) => (
                 <Reveal key={a.id} delay={i * 70}>
-                  <Link href={csNewsHref(a.id)} className="group block overflow-hidden rounded-[1.5rem] bg-white/[0.04] ring-1 ring-white/[0.08] transition-colors hover:bg-white/[0.08]">
-                    <span className="relative block aspect-16/10 overflow-hidden bg-white/10">
-                      {a.thumb && <Image src={a.thumb} alt="" fill sizes="(min-width: 1024px) 26rem, 50vw" className={`object-cover transition-transform duration-700 ${fx.ease} group-hover:scale-105`} />}
+                  <Link href={csNewsHref(a.id)} className="group block">
+                    <span className="relative block aspect-16/10 overflow-hidden rounded-2xl bg-white/10">
+                      {a.thumb && <Image src={a.thumb} alt="" fill sizes="(min-width: 1024px) 26rem, 50vw" className={`object-cover transition-transform duration-700 ${fx.ease} group-hover:scale-[1.04]`} />}
                     </span>
-                    <span className="block p-5">
-                      <span className="text-xs text-[#CDBB7E]">{faNewsDate(a.date)}</span>
-                      <span className="mt-1 line-clamp-3 block font-semibold leading-snug">{a.title}</span>
-                    </span>
+                    <span className="mt-4 block text-xs text-white/55">{faNewsDate(a.date)}</span>
+                    <span className="mt-1.5 line-clamp-3 block text-[17px] font-semibold leading-snug transition-colors group-hover:text-[#E3C46B]">{a.title}</span>
                   </Link>
                 </Reveal>
               ))}
@@ -355,14 +322,14 @@ export default async function TeamPage({ params }: { params: Promise<{ team: str
   );
 }
 
+// ตัวเลขสรุป: แถบเดียวแบ่งช่อง (แบบเดียวกับหน้าหลักทีมชาติ)
 function StatList({ stats, cols }: { stats: { k: string; v: number | null; c?: string; d?: string }[]; cols: string }) {
   return (
-    <dl className={`grid gap-x-6 gap-y-10 ${cols}`}>
+    <dl className={`grid gap-px overflow-hidden rounded-[1.75rem] bg-white/10 ring-1 ring-white/10 ${cols}`}>
       {stats.map((s) => (
-        <div key={s.k} className="flex flex-col-reverse">
-          <dt className="mt-3 text-sm text-white/55">{s.k}</dt>
-          <dd className={`${h} text-6xl font-semibold leading-none sm:text-7xl ${s.c ?? ""}`}>{s.v != null ? <CountUp to={s.v} /> : s.d}</dd>
-          <span aria-hidden className="mb-5 h-1 bg-linear-to-r from-[#D21F3C] to-transparent" />
+        <div key={s.k} className="flex flex-col-reverse justify-end gap-2 bg-[#08162A] p-6 sm:p-7">
+          <dt className="text-sm text-white/55">{s.k}</dt>
+          <dd className={`${h} text-5xl font-semibold leading-none sm:text-6xl ${s.c ?? ""}`}>{s.v ?? s.d}</dd>
         </div>
       ))}
     </dl>

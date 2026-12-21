@@ -64,3 +64,29 @@ export function TeamArt({ cat, badge }: { cat: CsCat; badge: string }) {
     </div>
   );
 }
+
+// ส่วนบนของหน้าทีมที่ยังไม่มีภาพไดคัดนักเตะ: ป้ายชุดตัวโต (แบบเดียวกับแถวนักเตะ) + ตราทีมชาติวางทับครึ่งล่างของคำ · เส้นปิดด้านล่าง
+// ให้ทุกทีมมีหน้าตาส่วนบนแบบเดียวกัน (ชุดใหญ่ชายใช้แถวนักเตะ CsLineup แทนตรา)
+export function BadgeCrest({ word }: { word: string }) {
+  // มือถือ: คำสั้น (U17) ตัวโตขึ้นไม่ให้ตราบังหมด · คำยาวเล็กลงไม่ให้ล้นจอ
+  const size =
+    word.length <= 3
+      ? { text: "text-[38vw] sm:text-[20vw] xl:text-[14.5rem]", pad: "pt-[24vw] sm:pt-[9vw] xl:pt-[6.5rem]" }
+      : word.length <= 6
+        ? { text: "text-[24vw] sm:text-[20vw] xl:text-[14.5rem]", pad: "pt-[15vw] sm:pt-[9vw] xl:pt-[6.5rem]" }
+        : { text: "text-[17vw] sm:text-[13.5vw] xl:text-[11.5rem]", pad: "pt-[11vw] sm:pt-[6.5vw] xl:pt-[5.5rem]" };
+  return (
+    <div className={`relative isolate overflow-x-clip ${size.pad}`}>
+      <span
+        aria-hidden
+        className={`${h} absolute inset-x-0 -top-[1.2vw] -z-10 select-none whitespace-nowrap bg-[linear-gradient(to_bottom,rgb(205_187_126/0.55),rgb(205_187_126/0.05)_80%)] bg-clip-text text-center font-semibold uppercase leading-[0.9] text-transparent xl:-top-4 ${size.text}`}
+      >
+        {word}
+      </span>
+      <div className="flex h-[min(12rem,36vw)] items-end justify-center sm:h-[min(19rem,25vw)]">
+        <Image src="/changsuek/crest.webp" alt="ตราฟุตบอลทีมชาติไทย" width={487} height={640} className="h-full w-auto" />
+      </div>
+      <div aria-hidden className="mt-10 h-12 border-t border-white/15 sm:h-14" />
+    </div>
+  );
+}

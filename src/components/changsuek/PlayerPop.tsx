@@ -2,10 +2,12 @@
 
 import { useRef } from "react";
 import Image from "next/image";
+import { UserRound } from "lucide-react";
 import type { CsPlayer } from "@/lib/changsuek";
 
-// การ์ดนักเตะแบบภาพไดคัด: ปกติตัวนักเตะอยู่ในกรอบ · ชี้แล้วตัวขยายโผล่ทะลุขอบบนของกรอบ + การ์ดเอียงตามเมาส์ (สามมิติ)
-// ใช้กับภาพที่ photo.cut = true เท่านั้น (พื้นโปร่ง) · ผู้ใช้ที่ตั้งลดการเคลื่อนไหว: ไม่เอียง ไม่มีทรานซิชัน
+// การ์ดนักเตะแบบเดียวกันทุกทีม: กรอบแดงช้างศึก · เลขเสื้อตัวโต · ชื่อ/ตำแหน่ง/สังกัดอยู่ใต้กรอบ
+// ภาพไดคัด (photo.cut) = ตัวนักเตะโผล่ทะลุขอบบนเมื่อชี้ · ภาพธรรมดา = ภาพอยู่ในกรอบ · ไม่มีภาพ = เงาคนสีขาว + ตราทีมชาติ
+// การ์ดเอียงตามเมาส์ (สามมิติ) · ผู้ใช้ที่ตั้งลดการเคลื่อนไหว: ไม่เอียง ไม่มีทรานซิชัน
 const NOISE =
   "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E\")";
 const EASE = "ease-[cubic-bezier(0.16,1,0.3,1)]";
@@ -59,17 +61,32 @@ export function PlayerPop({ p, sizes, age, posLabel, font }: { p: CsPlayer; size
             <span aria-hidden className="absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100" style={{ background: "radial-gradient(circle at var(--gx,50%) var(--gy,30%), rgb(255 255 255 / 0.28), transparent 48%)" }} />
           </div>
 
-          {/* ตัวนักเตะ: ตัดตามกรอบ · ชี้แล้วเปิดขอบบน + ยกออกมาด้านหน้า */}
-          <div
-            className={`pointer-events-none absolute inset-0 transition-[clip-path,transform] duration-700 ${EASE} [clip-path:inset(18%_0_0_0_round_1.75rem)] group-hover:[clip-path:inset(-12%_0_0_0_round_1.75rem)] group-hover:[transform:translateZ(70px)] motion-reduce:transition-none`}
-          >
-            <div className={`absolute inset-x-0 bottom-0 top-[22%] flex origin-bottom justify-center transition-transform duration-700 ${EASE} group-hover:scale-[1.18] motion-reduce:transition-none`}>
-              {/* กล่องเท่าสัดส่วนภาพ → ไล่จางขอบไหล่ซ้าย/ขวาที่ภาพต้นฉบับตัดไว้ ให้กลืนกับกรอบ */}
-              <div className="relative h-full max-w-full drop-shadow-[0_20px_26px_rgb(0_0_0/0.45)]" style={{ aspectRatio: size ? `${size[0]} / ${size[1]}` : "2 / 3" }}>
-                <Image src={p.photo!.src} alt={p.name} fill sizes={sizes} className="object-cover object-bottom [mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]" />
+          {p.photo?.cut ? (
+            <>
+              {/* ตัวนักเตะ: ตัดตามกรอบ · ชี้แล้วเปิดขอบบน + ยกออกมาด้านหน้า */}
+              <div
+                className={`pointer-events-none absolute inset-0 transition-[clip-path,transform] duration-700 ${EASE} [clip-path:inset(18%_0_0_0_round_1.75rem)] group-hover:[clip-path:inset(-12%_0_0_0_round_1.75rem)] group-hover:[transform:translateZ(70px)] motion-reduce:transition-none`}
+              >
+                <div className={`absolute inset-x-0 bottom-0 top-[22%] flex origin-bottom justify-center transition-transform duration-700 ${EASE} group-hover:scale-[1.18] motion-reduce:transition-none`}>
+                  {/* กล่องเท่าสัดส่วนภาพ → ไล่จางขอบไหล่ซ้าย/ขวาที่ภาพต้นฉบับตัดไว้ ให้กลืนกับกรอบ */}
+                  <div className="relative h-full max-w-full drop-shadow-[0_20px_26px_rgb(0_0_0/0.45)]" style={{ aspectRatio: size ? `${size[0]} / ${size[1]}` : "2 / 3" }}>
+                    <Image src={p.photo!.src} alt={p.name} fill sizes={sizes} className="object-cover object-bottom [mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]" />
+                  </div>
+                </div>
               </div>
+            </>
+          ) : p.photo ? (
+            /* ภาพธรรมดา: อยู่ในกรอบ ชิดด้านบน */
+            <div className="absolute inset-x-0 bottom-0 overflow-hidden rounded-[1.75rem]" style={{ top: TOP }}>
+              <Image src={p.photo.src} alt={p.name} fill sizes={sizes} className={`object-cover object-top transition-transform duration-700 ${EASE} group-hover:scale-[1.04] motion-reduce:transition-none`} />
             </div>
-          </div>
+          ) : (
+            /* ไม่มีภาพ: เงาคนสีขาวจางๆ + ตราทีมชาติมุมซ้ายบน */
+            <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 overflow-hidden rounded-[1.75rem]" style={{ top: TOP }}>
+              <Image src="/changsuek/crest.webp" alt="" width={487} height={640} className="absolute left-4 top-4 w-8 opacity-80" />
+              <UserRound className="absolute -bottom-[8%] left-1/2 h-[78%] w-[78%] -translate-x-1/2 text-white/30" strokeWidth={1.1} />
+            </div>
+          )}
 
           {p.captain && (
             <span
