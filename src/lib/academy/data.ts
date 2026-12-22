@@ -29,7 +29,7 @@ export const matchesQuery = (a: { nameEn: string; nameTh: string | null; aliases
 export async function loadStaff(academyId: number, now = new Date()) {
   const staff = await prisma.academyStaff.findMany({
     where: { academyId },
-    include: { coach: { include: { licenseRecords: { select: { licenseType: true, expireDate: true } } } } },
+    include: { coach: { include: { licenseRecords: { select: { licenseType: true, expireDate: true } } } }, documents: { select: { id: true, fileName: true, size: true }, orderBy: { id: "asc" } } },
     orderBy: { id: "asc" },
   });
   return staff.map((s) => ({ ...s, verifiedLicence: s.coach ? verifiedCoachLicence(s.coach.licenseRecords, now) : null }));

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -16,12 +17,12 @@ import { Coin, LEVEL_TEXT } from "@/components/academy/PortalUi";
 import { academyPoster } from "@/components/typefaces/academy";
 import { CategorySection, TopicTile, buildTopics, pct } from "@/components/academy/ApplicationTopics";
 import { deleteDraft, submitApplication } from "../../actions";
-import { ArrowLeft, ArrowRight, Check, FileText, Lock, MessageSquareWarning, Send, TriangleAlert } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, FileText, ImagePlus, Lock, MessageSquareWarning, Send, TriangleAlert } from "lucide-react";
 
 export const metadata: Metadata = { title: "ใบสมัคร | พอร์ทัลอคาเดมี" };
 
 // ขั้นตอนของใบสมัคร (ตามคู่มือระบบเดิม): กรอกเอกสาร → สมาคมฯ ตรวจสอบ → ผลการพิจารณา
-const STEPS = ["กรอกเอกสาร", "สมาคมฯ ตรวจสอบ", "ผลการพิจารณา"];
+const STEPS = ["กรอกเอกสาร", "ส่งแล้ว · สมาคมฯ ตรวจ", "อนุมัติ / ไม่อนุมัติ"];
 const stepOf = (status: string) => (status === "SUBMITTED" ? 1 : status === "APPROVED" || status === "REJECTED" ? 2 : 0);
 
 // หน้ารวมใบสมัคร: หัวใบสมัคร + ขั้นตอน + ความคืบหน้า → หมวดใหญ่ 3 หมวด แต่ละหมวดมีไทล์หัวข้อ (กดเพื่อกรอกหัวข้อนั้น) → ส่งใบสมัคร
@@ -35,6 +36,8 @@ export default async function PortalApplicationPage({ params }: { params: Promis
   });
   if (!app || !isLevel(app.level)) notFound();
 
+  const level = app.level;
+  const academy = member.academy;
   const editable = EDITABLE_STATUSES.includes(app.status);
   const check = await loadCheckData(member.academyId);
   const auto = autoChecks(app.level, check.staff, check.teams);
@@ -59,24 +62,45 @@ export default async function PortalApplicationPage({ params }: { params: Promis
 
       {/* หัวใบสมัคร */}
       <section className="overflow-hidden rounded-3xl bg-white ring-1 ring-slate-200">
-        <div className="flex flex-wrap items-center gap-4 border-b border-slate-100 p-5 sm:p-6">
-          <Coin level={app.level} className="w-16 flex-none" />
-          <div className="min-w-0 flex-1">
-            <p className="text-sm font-semibold" style={{ color: LEVEL_TEXT[app.level] }}>
-              {APPLICATION_KINDS[app.kind]}
-            </p>
-            <h1 className={`${academyPoster.className} text-2xl font-bold leading-tight text-[#0b1220] sm:text-3xl`}>FAT {LEVEL_META[app.level].label} Level Academy</h1>
-            <p className="mt-0.5 text-sm text-slate-500">
-              {member.academy.nameEn} · เริ่ม {thaiDate(app.createdAt)}
-              {app.submittedAt && ` · ส่งล่าสุด ${thaiDate(app.submittedAt)}`}
-            </p>
+        {/* ซ้าย: โลโก้ + ชื่อไทย/อังกฤษ · ขวา: เหรียญและระดับที่ขอ (แบบระบบเดิม) */}
+        <div className="flex flex-col gap-6 bg-[#e6f3fc] p-5 sm:p-7 md:flex-row md:items-center">
+          <div className="flex min-w-0 flex-1 items-center gap-4 sm:gap-6">
+            {academy.logoUrl ? (
+              <span className="relative h-24 w-24 flex-none overflow-hidden rounded-full bg-white ring-4 ring-white sm:h-32 sm:w-32">
+                <Image src={academy.logoUrl} alt={`โลโก้ ${academy.nameEn}`} fill sizes="128px" className="object-contain p-3" />
+              </span>
+            ) : (
+              <Link
+                href="/academies/portal/profile#logo"
+                className="flex h-24 w-24 flex-none flex-col items-center justify-center gap-1 rounded-full border-2 border-dashed border-[#1e96dc] bg-white text-center text-xs font-bold text-[#0b6cb0] hover:bg-[#ffd426] hover:text-[#0b1220] sm:h-32 sm:w-32 sm:text-sm"
+              >
+                <ImagePlus className="h-6 w-6" />
+                ใส่โลโก้
+              </Link>
+            )}
+            <div className="min-w-0">
+              <h1 className="text-2xl font-bold leading-tight text-[#0b1220] sm:text-4xl">{academy.nameTh || academy.nameEn}</h1>
+              {academy.nameTh && <p className={`${academyPoster.className} mt-1 text-base text-slate-600 sm:text-xl`}>{academy.nameEn}</p>}
+              <p className="mt-2 text-sm text-slate-500">
+                {APPLICATION_KINDS[app.kind]} · เริ่ม {thaiDate(app.createdAt)}
+                {app.submittedAt && ` · ส่งล่าสุด ${thaiDate(app.submittedAt)}`}
+              </p>
+            </div>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-none flex-col gap-3 md:items-center">
+            <p className="flex items-center gap-3">
+              <Coin level={app.level} className="w-20 flex-none" />
+              <span className={`${academyPoster.className} text-3xl font-bold sm:text-4xl`} style={{ color: LEVEL_TEXT[app.level] }}>
+                {LEVEL_META[app.level].label}
+              </span>
+            </p>
+            <div className="flex flex-wrap items-center gap-2">
             <span className={`rounded-full px-3 py-1 text-sm font-semibold ring-1 ${status.tone}`}>{status.label}</span>
             <Link href={`${base}/full`} className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3.5 py-2 text-sm font-semibold text-[#0b1220] ring-1 ring-slate-300 hover:bg-[#f4f8fc]">
               <FileText className="h-4 w-4 text-[#1e96dc]" />
               ดูใบสมัครแบบเต็ม
             </Link>
+            </div>
           </div>
         </div>
 
@@ -146,9 +170,9 @@ export default async function PortalApplicationPage({ params }: { params: Promis
 
       {/* หมวดใหญ่ → หัวข้อ (กดไทล์เพื่อกรอกหัวข้อนั้น) */}
       {categories.map((cat) => (
-        <CategorySection key={cat.no} no={cat.no} th={cat.th} done={cat.filled} total={cat.total}>
+        <CategorySection key={cat.no} no={cat.no} th={cat.th} done={cat.filled} total={cat.total} unit="ข้อ">
           {cat.topics.map((t) => (
-            <TopicTile key={t.code} href={`${base}/topic/${t.code}`} code={t.code} th={t.th} en={t.en} done={t.filled} total={t.total} tone={t.tone} />
+            <TopicTile key={t.code} href={`${base}/topic/${t.code}`} code={t.code} th={t.th} en={t.en} done={t.filled} total={t.total} tone={t.tone} color={LEVEL_META[level].hex} />
           ))}
         </CategorySection>
       ))}
@@ -170,7 +194,13 @@ export default async function PortalApplicationPage({ params }: { params: Promis
                 )}
               </>
             ) : (
-              <p className="font-semibold">กรอกครบทุกข้อแล้ว — ส่งให้สมาคมฯ ตรวจได้เลย</p>
+              <p className="font-semibold">กรอกครบทุกข้อแล้ว{academy.logoUrl && " — ส่งให้สมาคมฯ ตรวจได้เลย"}</p>
+            )}
+            {!academy.logoUrl && (
+              <Link href="/academies/portal/profile#logo" className="mt-0.5 flex w-fit items-center gap-1 text-xs font-semibold text-[#ffd426] hover:underline">
+                ต้องใส่โลโก้อคาเดมีก่อนส่ง
+                <ArrowRight className="h-3 w-3" />
+              </Link>
             )}
           </div>
           {app.status === "DRAFT" && (
@@ -185,7 +215,7 @@ export default async function PortalApplicationPage({ params }: { params: Promis
             <input type="hidden" name="id" value={app.id} />
             <ConfirmSubmit
               message="ส่งใบสมัครให้สมาคมฯ ตรวจใช่ไหม? ระหว่างรอตรวจจะแก้ไขไม่ได้"
-              disabled={filled < total}
+              disabled={filled < total || !academy.logoUrl}
               className="inline-flex items-center gap-2 rounded-xl bg-[#ffd426] px-5 py-2.5 text-sm font-bold text-[#0b1220] hover:bg-[#ffe066] disabled:cursor-not-allowed disabled:bg-white/15 disabled:text-white/50"
             >
               <Send className="h-4 w-4" />

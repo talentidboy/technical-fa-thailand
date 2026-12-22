@@ -10,6 +10,7 @@ import { autoChecks } from "@/lib/academy/checks";
 import { loadCheckData } from "@/lib/academy/data";
 import { docsEnabled } from "@/lib/academy/docs";
 import { evidenceStates } from "@/lib/academy/inputs";
+import { evidencePrefill } from "@/lib/academy/prefill";
 import { Coin } from "@/components/academy/PortalUi";
 import { academyPoster } from "@/components/typefaces/academy";
 import { EvidenceCard } from "@/components/academy/EvidenceCard";
@@ -32,7 +33,9 @@ export default async function PortalApplicationFullPage({ params }: { params: Pr
 
   const editable = EDITABLE_STATUSES.includes(app.status);
   const check = await loadCheckData(member.academyId);
-  const auto = autoChecks(app.level, check.staff, check.teams);
+  const level = app.level;
+  const auto = autoChecks(level, check.staff, check.teams);
+  const prefill = evidencePrefill(member.academy, check);
   const byCode = new Map(app.evidence.map((e) => [e.criterion, e]));
   const items = criteriaList(app.level).filter((c) => byCode.has(c.code));
   const states = evidenceStates(app.level, app.evidence.map((e) => ({ criterion: e.criterion, note: e.note, docCount: e.documents.length })), auto, docsEnabled());
@@ -118,7 +121,7 @@ export default async function PortalApplicationFullPage({ params }: { params: Pr
                   </span>
                 </h3>
                 {t.items.map((c) => (
-                  <EvidenceCard key={c.code} c={c} e={byCode.get(c.code)!} {...states.get(c.code)!} auto={auto[c.code]} editable={editable} canUpload={docsEnabled()} showStatus={app.status !== "DRAFT"} />
+                  <EvidenceCard key={c.code} c={c} e={byCode.get(c.code)!} {...states.get(c.code)!} level={level} prefill={prefill[c.code]} auto={auto[c.code]} editable={editable} canUpload={docsEnabled()} showStatus={app.status !== "DRAFT"} />
                 ))}
               </div>
             );

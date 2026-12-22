@@ -3,6 +3,7 @@ import type { AcademyLevel } from "./";
 
 export const STAFF_ROLES: Record<string, string> = {
   HEAD: "หัวหน้าอคาเดมี",
+  COORDINATOR: "ผู้ประสานงาน",
   COACH: "ผู้ฝึกสอน",
   ASSISTANT: "ผู้ช่วยผู้ฝึกสอน",
   GK_COACH: "ผู้ฝึกสอนผู้รักษาประตู",
@@ -11,6 +12,10 @@ export const STAFF_ROLES: Record<string, string> = {
   ADMIN: "เจ้าหน้าที่ / เลขานุการ",
   OTHER: "อื่น ๆ",
 };
+// บุคลากรแบ่ง 2 ส่วน: ส่วนบริหาร (ผู้ประสานงาน) · ส่วนเทคนิค (ผู้ฝึกสอนแต่ละรุ่น)
+export const OFFICE_ROLES = ["HEAD", "COORDINATOR", "ADMIN", "OTHER"];
+export const TECH_ROLES = ["COACH", "ASSISTANT", "GK_COACH", "FITNESS", "MEDICAL"];
+export const ageList = (v: string | null) => (v ? v.split(",").map(Number).filter(Boolean) : []);
 export const LICENCE_LEVELS: Record<string, string> = { PRO: "AFC Pro", A: "AFC A", B: "AFC B", C: "AFC C", G: "FAT G Diploma", OTHER: "อื่น ๆ" };
 export const LICENCE_RANK: Record<string, number> = { G: 1, C: 2, B: 3, A: 4, PRO: 5 };
 export const POSITIONS: Record<string, string> = { GK: "ผู้รักษาประตู", DF: "กองหลัง", MF: "กองกลาง", FW: "กองหน้า" };

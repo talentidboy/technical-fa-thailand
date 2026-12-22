@@ -6,9 +6,9 @@ import { parseId } from "@/lib/route-id";
 import { APPLICATION_KINDS, APPLICATION_STATUS } from "@/lib/academy/portal";
 import { LEVEL_META, isLevel, thaiDate, bangkokDay } from "@/lib/academy";
 import { criteriaList } from "@/lib/academy/criteria";
-import { autoChecks, LICENCE_LEVELS, STAFF_ROLES, teamCheck } from "@/lib/academy/checks";
+import { ageList, autoChecks, LICENCE_LEVELS, STAFF_ROLES, teamCheck } from "@/lib/academy/checks";
 import { loadStaff, loadTeams } from "@/lib/academy/data";
-import { inputSpec, itemState } from "@/lib/academy/inputs";
+import { criterionTitle, inputSpec, itemState, rowFileIds } from "@/lib/academy/inputs";
 import { docsEnabled } from "@/lib/academy/docs";
 import { ResultForm } from "@/components/ui/ResultForm";
 import { ConfirmSubmit } from "@/components/ui/ConfirmSubmit";
@@ -17,9 +17,9 @@ import { AcademyCrest } from "@/components/academy/AcademyCrest";
 import { LEVEL_TEXT } from "@/components/academy/PortalUi";
 import { academyPoster } from "@/components/typefaces/academy";
 import { CategorySection, TOPIC_ICON, TOPIC_TONE, TopicTile, pct, type TopicTone } from "@/components/academy/ApplicationTopics";
-import { AutoCheckBox, DocumentLink, EvidenceStatusChip } from "@/components/academy/EvidenceBits";
+import { AutoCheckBox, DocumentLink, EvidenceStatusChip, StaffCertificate } from "@/components/academy/EvidenceBits";
 import { EvidenceReview } from "@/components/academy/EvidenceReview";
-import { AnswerList, ModeBadge } from "@/components/academy/EvidenceFields";
+import { AnswerList, SpecBadges } from "@/components/academy/EvidenceFields";
 import { fieldClass } from "@/components/academy/AcademyShell";
 import { approveApplication, passAllPending, rejectApplication, reopenApplication, requestFix } from "../../review-actions";
 import {
@@ -298,8 +298,15 @@ export default async function ReviewApplicationPage({ params, searchParams }: { 
         <ul className="space-y-2 text-sm">
           {staff.map((s) => (
             <li key={s.id} className="flex items-center gap-1.5">
-              <span className="min-w-0 flex-1 truncate text-slate-700">
-                {s.name} <span className="text-xs text-slate-400">· {STAFF_ROLES[s.role] ?? s.role}</span>
+              <span className="min-w-0 flex-1 text-slate-700">
+                <span className="block truncate">
+                  {s.name}{" "}
+                  <span className="text-xs text-slate-400">
+                    · {STAFF_ROLES[s.role] ?? s.role}
+                    {s.ageGroups && ` · ${ageList(s.ageGroups).map((n) => `U${n}`).join(", ")}`}
+                  </span>
+                </span>
+                <StaffCertificate staff={s} />
               </span>
               {s.verifiedLicence ? (
                 <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-emerald-700" title="ยืนยันจากฐานข้อมูลผู้ฝึกสอน">
@@ -340,6 +347,9 @@ export default async function ReviewApplicationPage({ params, searchParams }: { 
   const reviewCard = (c: (typeof items)[number]) => {
     const e = byCode.get(c.code)!;
     const spec = inputSpec(c.code, level);
+    const title = criterionTitle(c, level);
+    const inRows = new Set(rowFileIds(spec, e.note));
+    const loose = e.documents.filter((d) => !inRows.has(d.id));
     const st = itemState(spec, { note: e.note, docCount: e.documents.length }, auto[c.code], docsEnabled());
     return (
       <article key={c.code} id={`c-${c.code}`} className={`scroll-mt-24 rounded-2xl border border-l-4 border-slate-200 bg-white p-5 ${BORDER[e.status] ?? BORDER.PENDING}`}>
@@ -347,10 +357,10 @@ export default async function ReviewApplicationPage({ params, searchParams }: { 
           <div className="min-w-0 flex-1">
             <p className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#0b6cb0]">
               ข้อ {c.code}
-              <ModeBadge mode={spec.mode} />
+              <SpecBadges spec={spec} />
             </p>
-            <p className="mt-1 font-semibold text-[#0b1220]">{c.th}</p>
-            <p className="text-xs text-slate-400">{c.en}</p>
+            <p className="mt-1 font-semibold text-[#0b1220]">{title.th}</p>
+            <p className="text-xs text-slate-400">{title.en}</p>
           </div>
           <EvidenceStatusChip status={e.status} />
         </div>
@@ -358,10 +368,10 @@ export default async function ReviewApplicationPage({ params, searchParams }: { 
         <div className="mt-3 space-y-2">
           <p className="text-xs font-semibold text-slate-500">สิ่งที่อคาเดมีส่งมา</p>
           {auto[c.code] && <AutoCheckBox check={auto[c.code]} />}
-          <AnswerList spec={spec} note={e.note} />
-          {e.documents.length > 0 && (
+          <AnswerList spec={spec} note={e.note} tidLinks />
+          {loose.length > 0 && (
             <ul className="space-y-1">
-              {e.documents.map((d) => (
+              {loose.map((d) => (
                 <li key={d.id}>
                   <DocumentLink doc={d} />
                 </li>

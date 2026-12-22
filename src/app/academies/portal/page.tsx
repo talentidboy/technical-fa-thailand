@@ -8,7 +8,8 @@ import { loadCheckData } from "@/lib/academy/data";
 import { Card, TONES, type Tone } from "@/components/academy/ManageUi";
 import { Coin, LEVEL_TEXT } from "@/components/academy/PortalUi";
 import { academyPoster } from "@/components/typefaces/academy";
-import { ArrowRight, Bell, Check, CheckCircle2, Clock, ExternalLink, FileCheck2, Gauge, ListChecks, Shirt, Trophy, Users, XCircle, type LucideIcon } from "lucide-react";
+import { AcademyCrest } from "@/components/academy/AcademyCrest";
+import { ArrowRight, Bell, Building2, Check, CheckCircle2, Clock, ExternalLink, FileCheck2, Gauge, ImagePlus, ListChecks, Shirt, Trophy, Users, XCircle, type LucideIcon } from "lucide-react";
 
 export const metadata: Metadata = { title: "พอร์ทัลอคาเดมี | Academy Licensing" };
 
@@ -80,8 +81,16 @@ export default async function AcademyPortalHome() {
   const span = current?.approvedAt && current.expiresAt ? current.expiresAt.getTime() - current.approvedAt.getTime() : 0;
   const used = span ? Math.min(100, Math.max(0, ((now.getTime() - current!.approvedAt!.getTime()) / span) * 100)) : 0;
 
+  const info = [
+    { label: "โลโก้", ok: !!academy.logoUrl },
+    { label: "จังหวัด", ok: !!academy.province },
+    { label: "ที่อยู่", ok: !!academy.address },
+    { label: "ช่องทางติดต่อ", ok: !!(academy.phone || academy.email) },
+  ];
+  const lacking = info.filter((i) => !i.ok).map((i) => i.label);
+
   const steps = [
-    { done: !!(academy.province && academy.address && (academy.phone || academy.email)), label: "กรอกข้อมูลอคาเดมี", hint: "จังหวัด ที่อยู่ ช่องทางติดต่อ", href: "/academies/portal/profile" },
+    { done: info.every((i) => i.ok), label: "กรอกข้อมูลอคาเดมี", hint: lacking.length ? `ยังขาด: ${lacking.join(" · ")}` : "ครบแล้ว", href: "/academies/portal/profile" },
     { done: hasHead, label: "เพิ่มบุคลากร", hint: hasHead ? `มีหัวหน้าอคาเดมีแล้ว · ${academy._count.staff} คน` : "ต้องมีหัวหน้าอคาเดมีอย่างน้อย 1 คน", href: "/academies/portal/staff" },
     { done: academy._count.teams > 0, label: "สร้างทีม", hint: `${academy._count.teams} ทีม`, href: "/academies/portal/teams" },
     { done: players > 0, label: "กรอกรายชื่อนักเตะ", hint: `${players} คน`, href: "/academies/portal/teams" },
@@ -96,11 +105,20 @@ export default async function AcademyPortalHome() {
   const next = steps.find((s) => !s.done);
 
   const tiles: { label: string; value: React.ReactNode; hint: string; href: string; icon: LucideIcon; tone: Tone; warn?: boolean }[] = [
+    {
+      label: "ข้อมูลอคาเดมี",
+      value: `${info.length - lacking.length}/${info.length}`,
+      hint: lacking.length ? `ยังขาด: ${lacking.join(" · ")}` : "ข้อมูลครบแล้ว",
+      warn: lacking.length > 0,
+      href: "/academies/portal/profile",
+      icon: Building2,
+      tone: "amber",
+    },
     { label: "บุคลากร", value: academy._count.staff, hint: hasHead ? "มีหัวหน้าอคาเดมีแล้ว" : "ยังไม่มีหัวหน้าอคาเดมี", warn: !hasHead, href: "/academies/portal/staff", icon: Users, tone: "violet" },
     { label: "ทีม", value: academy._count.teams, hint: academy._count.teams ? `ผ่านเกณฑ์จำนวนนักเตะ ${teamsOk}/${academy._count.teams} ทีม` : "ยังไม่มีทีม", warn: teamsOk < academy._count.teams || !academy._count.teams, href: "/academies/portal/teams", icon: Shirt, tone: "emerald" },
     { label: "นักเตะ", value: players, hint: `ผู้รักษาประตู ${keepers} คน`, href: "/academies/portal/teams", icon: Trophy, tone: "orange" },
     {
-      label: "ใบสมัคร",
+      label: "Academy Licensing",
       value: academy._count.applications,
       hint: openApp ? `กำลังดำเนินการ: ${APPLICATION_STATUS[openApp.status].label}` : "ไม่มีใบที่ค้างอยู่",
       warn: openApp?.status === "NEEDS_FIX",
@@ -118,7 +136,18 @@ export default async function AcademyPortalHome() {
         <span aria-hidden className="absolute -bottom-16 -left-12 -z-10 h-40 w-40 rounded-full border-2 border-dashed border-white/50" />
         <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
           <div className="flex min-w-0 flex-col gap-5 sm:flex-row sm:items-center">
-            <Coin level={level} className="w-24 flex-none drop-shadow-[0_6px_0_rgb(11_18_32/0.25)] sm:w-32" />
+            {academy.logoUrl ? (
+              <AcademyCrest name={academy.nameEn} logoUrl={academy.logoUrl} level={level} size="lg" className="sm:h-32! sm:w-32!" />
+            ) : (
+              <Link
+                href="/academies/portal/profile#logo"
+                className="flex h-28 w-28 flex-none flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-[#0b1220]/40 bg-white text-center text-sm font-bold text-[#0b1220] hover:bg-[#ffd426] sm:h-32 sm:w-32"
+              >
+                <ImagePlus className="h-7 w-7" />
+                ใส่โลโก้อคาเดมี
+                <span className="text-xs font-semibold text-red-700">จำเป็น</span>
+              </Link>
+            )}
             <div className="min-w-0">
               <p className="text-[11px] font-bold uppercase tracking-[0.24em]">Academy Portal</p>
               <h1 className={`${P} mt-1 text-3xl font-extrabold leading-tight sm:text-4xl`}>{academy.nameEn}</h1>
@@ -184,7 +213,7 @@ export default async function AcademyPortalHome() {
       </section>
 
       {/* ตัวเลขหลัก — กดเข้าไปจัดการได้ทันที */}
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
         {tiles.map(({ label, value, hint, href, icon: Icon, tone, warn }) => (
           <Link key={label} href={href} className={`group flex flex-col rounded-2xl border border-t-4 border-slate-200 bg-white p-4 shadow-[0_1px_2px_rgb(15_23_42/0.04)] transition hover:-translate-y-0.5 hover:shadow-md sm:p-5 ${TONES[tone].bar}`}>
             <span className="flex items-center gap-2 text-sm font-bold text-[#0b1220]">
@@ -278,7 +307,7 @@ export default async function AcademyPortalHome() {
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card
-          title="ใบสมัคร"
+          title="Academy Licensing"
           icon={FileCheck2}
           flush
           actions={

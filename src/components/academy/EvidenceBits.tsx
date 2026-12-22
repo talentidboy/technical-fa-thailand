@@ -32,3 +32,17 @@ export function DocumentLink({ doc }: { doc: { id: number; fileName: string; siz
     </a>
   );
 }
+
+// ใบเซอร์ของบุคลากรที่ไม่พบในฐานข้อมูลผู้ฝึกสอน — ให้เจ้าหน้าที่เปิดตรวจ
+export function StaffCertificate({ staff }: { staff: { coachId: number | null; certificateNo: string | null; documents: { id: number; fileName: string; size: number }[] } }) {
+  const unverified = !staff.coachId && !!staff.certificateNo;
+  if (!unverified && !staff.documents.length) return null;
+  return (
+    <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+      {unverified && <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-800">รอสมาคมฯ ตรวจใบเซอร์ · เลขที่ {staff.certificateNo}</span>}
+      {staff.documents.map((d) => (
+        <DocumentLink key={d.id} doc={d} />
+      ))}
+    </span>
+  );
+}

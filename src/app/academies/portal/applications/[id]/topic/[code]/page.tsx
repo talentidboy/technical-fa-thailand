@@ -9,7 +9,8 @@ import { criteriaList } from "@/lib/academy/criteria";
 import { autoChecks } from "@/lib/academy/checks";
 import { loadCheckData } from "@/lib/academy/data";
 import { docsEnabled } from "@/lib/academy/docs";
-import { evidenceStates } from "@/lib/academy/inputs";
+import { criterionTitle, evidenceStates } from "@/lib/academy/inputs";
+import { evidencePrefill } from "@/lib/academy/prefill";
 import { academyPoster } from "@/components/typefaces/academy";
 import { EvidenceCard } from "@/components/academy/EvidenceCard";
 import { TOPIC_ICON, TOPIC_TONE, buildTopics, pct } from "@/components/academy/ApplicationTopics";
@@ -31,7 +32,9 @@ export default async function PortalTopicPage({ params }: { params: Promise<{ id
 
   const editable = EDITABLE_STATUSES.includes(app.status);
   const check = await loadCheckData(member.academyId);
-  const auto = autoChecks(app.level, check.staff, check.teams);
+  const level = app.level;
+  const auto = autoChecks(level, check.staff, check.teams);
+  const prefill = evidencePrefill(member.academy, check);
   const byCode = new Map(app.evidence.map((e) => [e.criterion, e]));
   const items = criteriaList(app.level).filter((c) => byCode.has(c.code));
   const states = evidenceStates(app.level, app.evidence.map((e) => ({ criterion: e.criterion, note: e.note, docCount: e.documents.length })), auto, docsEnabled());
@@ -83,7 +86,7 @@ export default async function PortalTopicPage({ params }: { params: Promise<{ id
         {/* แบบฟอร์มของแต่ละข้อ */}
         <div className="min-w-0 space-y-4">
           {topic.items.map((c) => (
-            <EvidenceCard key={c.code} c={c} e={byCode.get(c.code)!} {...states.get(c.code)!} auto={auto[c.code]} editable={editable} canUpload={docsEnabled()} showStatus={reviewed} />
+            <EvidenceCard key={c.code} c={c} e={byCode.get(c.code)!} {...states.get(c.code)!} level={level} prefill={prefill[c.code]} auto={auto[c.code]} editable={editable} canUpload={docsEnabled()} showStatus={reviewed} />
           ))}
         </div>
 
@@ -111,7 +114,7 @@ export default async function PortalTopicPage({ params }: { params: Promise<{ id
                       <span className="mt-0.5 flex-none">{mark}</span>
                       <span className="min-w-0">
                         <span className="block text-xs font-semibold text-[#0b6cb0]">ข้อ {c.code}</span>
-                        <span className="line-clamp-2 text-slate-700">{c.th}</span>
+                        <span className="line-clamp-2 text-slate-700">{criterionTitle(c, level).th}</span>
                       </span>
                     </a>
                   </li>

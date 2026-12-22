@@ -43,20 +43,17 @@ export default async function PortalProfilePage() {
         </Card>
 
         <Card title="โลโก้อคาเดมี" icon={ImageIcon} tone="sky">
-        <div className="flex flex-wrap items-center gap-4">
+        <div id="logo" className="flex scroll-mt-24 flex-wrap items-center gap-4">
           <span className="relative flex h-20 w-20 flex-none items-center justify-center overflow-hidden rounded-2xl bg-[#f4f8fc] ring-1 ring-slate-200">
             {a.logoUrl ? <Image src={a.logoUrl} alt="โลโก้อคาเดมี" fill sizes="80px" className="object-contain p-1" /> : <span className="text-xs text-slate-400">โลโก้</span>}
           </span>
           <label className="flex min-w-0 flex-1 flex-col gap-1.5">
-            <span className="text-sm font-medium text-slate-700">โลโก้ (JPG / PNG / WEBP)</span>
-            <input name="logo" type="file" accept="image/jpeg,image/png,image/webp" className={`${fieldClass} file:mr-3 file:rounded-md file:border-0 file:bg-[#1e96dc] file:px-3 file:py-1 file:text-xs file:font-semibold file:text-white`} />
+            <span className="text-sm font-medium text-slate-700">
+              โลโก้ (JPG / PNG / WEBP)<span className="text-red-500"> *</span>
+            </span>
+            <input name="logo" type="file" required={!a.logoUrl} accept="image/jpeg,image/png,image/webp" className={`${fieldClass} file:mr-3 file:rounded-md file:border-0 file:bg-[#1e96dc] file:px-3 file:py-1 file:text-xs file:font-semibold file:text-white`} />
           </label>
-          {a.logoUrl && (
-            <label className="flex items-center gap-2 text-sm text-slate-600">
-              <input type="checkbox" name="removeLogo" className="h-4 w-4 rounded border-slate-300" />
-              ลบโลโก้
-            </label>
-          )}
+          <p className="w-full text-xs text-slate-500">ทุกอคาเดมีต้องใส่โลโก้ — ใช้ในหน้าภาพรวม ใบสมัคร และทำเนียบสาธารณะ{a.logoUrl && " · เลือกไฟล์ใหม่เพื่อเปลี่ยน"}</p>
         </div>
         </Card>
 

@@ -797,6 +797,11 @@ model AcademyStaff {
   phone     String?
   email     String?
   note      String?
+  // รุ่นอายุที่ดูแล คั่นด้วยจุลภาค เช่น "10,12" (เฉพาะส่วนเทคนิค)
+  ageGroups     String?           @map("age_groups")
+  // เลขที่ใบอนุญาตที่แจ้ง แต่ไม่พบในฐานข้อมูลผู้ฝึกสอน — รอสมาคมฯ ตรวจจากใบเซอร์ที่แนบ (documents)
+  certificateNo String?           @map("certificate_no")
+  documents     AcademyDocument[]
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
@@ -885,6 +890,8 @@ model AcademyDocument {
   academy    Academy          @relation(fields: [academyId], references: [id], onDelete: Cascade)
   evidenceId Int?             @map("evidence_id")
   evidence   AcademyEvidence? @relation(fields: [evidenceId], references: [id], onDelete: Cascade)
+  staffId    Int?             @map("staff_id") // ใบเซอร์ของบุคลากร
+  staff      AcademyStaff?    @relation(fields: [staffId], references: [id], onDelete: Cascade)
   fileKey    String           @map("file_key")
   fileName   String           @map("file_name")
   mime       String
@@ -894,6 +901,7 @@ model AcademyDocument {
 
   @@index([academyId])
   @@index([evidenceId])
+  @@index([staffId])
   @@map("academy_documents")
 }
 

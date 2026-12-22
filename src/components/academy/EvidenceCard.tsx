@@ -2,11 +2,12 @@ import Link from "next/link";
 import type { CriterionItem } from "@/lib/academy/criteria";
 import type { AutoCheck } from "@/lib/academy/checks";
 import { DOC_ACCEPT } from "@/lib/academy/docs";
-import { legacyText, parseAnswers, type InputSpec, type ItemState } from "@/lib/academy/inputs";
+import { criterionTitle, legacyText, parseAnswers, rowFileIds, type InputSpec, type ItemState, type Row } from "@/lib/academy/inputs";
+import type { AcademyLevel } from "@/lib/academy";
 import { ResultForm } from "@/components/ui/ResultForm";
 import { ConfirmSubmit } from "@/components/ui/ConfirmSubmit";
 import { AutoCheckBox, DocumentLink, EvidenceStatusChip } from "@/components/academy/EvidenceBits";
-import { AnswerList, FormFields, ModeBadge } from "@/components/academy/EvidenceFields";
+import { AnswerList, FormFields, SpecBadges } from "@/components/academy/EvidenceFields";
 import { fieldClass } from "@/components/academy/AcademyShell";
 import { deleteDocument, saveEvidence } from "@/app/academies/portal/actions";
 import { ArrowRight, CircleAlert, Paperclip, Save, Trash2, Upload } from "lucide-react";
@@ -23,6 +24,8 @@ type Evidence = {
 export function EvidenceCard({
   c,
   e,
+  level,
+  prefill,
   spec,
   state,
   auto,
@@ -32,6 +35,9 @@ export function EvidenceCard({
 }: {
   c: CriterionItem;
   e: Evidence;
+  level: AcademyLevel;
+  // ค่าเริ่มต้นจากข้อมูลอคาเดมี/บุคลากร/ทีม (เฉพาะช่องที่ยังไม่เคยบันทึก)
+  prefill?: Record<string, string | Row[]>;
   spec: InputSpec;
   state: ItemState;
   auto?: AutoCheck;
@@ -46,9 +52,27 @@ export function EvidenceCard({
     : state.started
       ? { cls: "bg-amber-50 text-amber-800", label: "ยังไม่ครบ" }
       : { cls: "bg-slate-100 text-slate-500", label: "ยังไม่ได้กรอก" };
-  const docs = e.documents.length > 0 && (
+  // ไฟล์ที่แนบอยู่ในแถว (บัตรประชาชน / ใบรับรอง) แสดงในแถวนั้นแล้ว
+  const inRows = new Set(rowFileIds(spec, e.note));
+  const loose = e.documents.filter((d) => !inRows.has(d.id));
+  const title = criterionTitle(c, level);
+  const orFile = spec.mode === "form" && canUpload ? (spec.files?.replaces ?? []) : [];
+  const picker = canUpload && (
+    <label className="flex cursor-pointer flex-wrap items-center gap-2 rounded-lg bg-white px-3 py-2 ring-1 ring-slate-200 hover:ring-violet-300">
+      <Upload className="h-4 w-4 text-violet-600" />
+      <input
+        name="files"
+        type="file"
+        multiple
+        accept={DOC_ACCEPT}
+        aria-label={`แนบเอกสารข้อ ${c.code}`}
+        className="min-w-0 flex-1 text-xs text-slate-600 file:mr-2 file:rounded-md file:border-0 file:bg-[#0b1220] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white"
+      />
+    </label>
+  );
+  const docs = loose.length > 0 && (
     <ul className="space-y-1.5">
-      {e.documents.map((d) => (
+      {loose.map((d) => (
         <li key={d.id} className="flex items-center gap-2">
           <DocumentLink doc={d} />
           {editable && (
@@ -73,10 +97,10 @@ export function EvidenceCard({
         <div className="min-w-0 flex-1">
           <p className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#0b6cb0]">
             ข้อ {c.code}
-            <ModeBadge mode={spec.mode} />
+            <SpecBadges spec={spec} />
           </p>
-          <p className="mt-1 font-semibold text-[#0b1220]">{c.th}</p>
-          <p className="text-xs text-slate-400">{c.en}</p>
+          <p className="mt-1 font-semibold text-[#0b1220]">{title.th}</p>
+          <p className="text-xs text-slate-400">{title.en}</p>
         </div>
         {showStatus ? <EvidenceStatusChip status={e.status} /> : <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${chip.cls}`}>{chip.label}</span>}
       </div>
@@ -112,7 +136,12 @@ export function EvidenceCard({
           {docs}
         </div>
       )}
-      {editable && spec.mode !== "file" && docs && <div className="mt-3">{docs}</div>}
+      {editable && spec.mode !== "file" && docs && (
+        <div className="mt-3 rounded-xl bg-violet-50/60 px-3.5 py-3">
+          <p className="mb-1.5 text-xs font-semibold text-slate-600">ไฟล์ที่แนบแล้ว</p>
+          {docs}
+        </div>
+      )}
 
       {editable ? (
         <ResultForm action={saveEvidence} className="mt-4 space-y-3">
@@ -126,27 +155,23 @@ export function EvidenceCard({
                   {old}
                 </p>
               )}
-              <FormFields fields={spec.fields} code={c.code} answers={parseAnswers(e.note)} />
+              <FormFields fields={spec.fields} code={c.code} answers={parseAnswers(e.note)} evidenceId={e.id} canUpload={canUpload} prefill={prefill} orFile={orFile} />
+              {spec.files && (
+                <div className="space-y-2 rounded-xl border border-dashed border-violet-200 bg-violet-50/40 p-3.5">
+                  <p className="text-xs font-semibold text-slate-600">
+                    แนบไฟล์: {spec.files.hint}
+                    {orFile.length ? <span className="font-normal text-violet-700"> (แนบแทนการกรอกได้)</span> : canUpload && <span className="text-red-500"> *</span>}
+                  </p>
+                  {picker || <p className="text-xs text-amber-700">ระบบแนบไฟล์ยังไม่เปิดใช้งาน — บันทึกส่วนอื่นไว้ก่อน แล้วแนบไฟล์ภายหลังได้</p>}
+                  {canUpload && <p className="text-xs text-slate-500">PDF รูปภาพ Word หรือ Excel · ไม่เกิน 4MB ต่อไฟล์ · แนบได้หลายไฟล์</p>}
+                </div>
+              )}
             </>
           )}
 
           {spec.mode === "file" && (
             <div className="space-y-3">
-              {canUpload ? (
-                <label className="flex cursor-pointer flex-wrap items-center gap-2 rounded-lg bg-white px-3 py-2 ring-1 ring-slate-200 hover:ring-violet-300">
-                  <Upload className="h-4 w-4 text-violet-600" />
-                  <input
-                    name="files"
-                    type="file"
-                    multiple
-                    accept={DOC_ACCEPT}
-                    aria-label={`แนบเอกสารข้อ ${c.code}`}
-                    className="min-w-0 flex-1 text-xs text-slate-600 file:mr-2 file:rounded-md file:border-0 file:bg-[#0b1220] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white"
-                  />
-                </label>
-              ) : (
-                <p className="text-xs text-amber-700">ระบบแนบไฟล์ยังไม่เปิดใช้งาน — อธิบายเอกสารที่มี (หรือใส่ลิงก์) ไว้ในช่องด้านล่างแทนได้</p>
-              )}
+              {picker || <p className="text-xs text-amber-700">ระบบแนบไฟล์ยังไม่เปิดใช้งาน — อธิบายเอกสารที่มี (หรือใส่ลิงก์) ไว้ในช่องด้านล่างแทนได้</p>}
               <div>
                 <label htmlFor={`note-${c.code}`} className="mb-1 block text-xs font-semibold text-slate-600">
                   {canUpload ? (

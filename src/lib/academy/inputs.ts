@@ -3,6 +3,7 @@
 // คำตอบแบบกรอกเก็บเป็น JSON ในช่อง note ของ academy_evidence ({"v":1,"a":{...}}) — ไม่ต้องเพิ่มคอลัมน์ในฐานข้อมูล
 // ข้อความเดิมที่ไม่ใช่ JSON (ใบสมัครก่อนเปลี่ยนรูปแบบ) ยังแสดงให้เห็น แต่ต้องกรอกตามช่องใหม่จึงนับว่าครบ
 import type { AcademyLevel } from "./";
+import { mapHref } from "./map-link";
 
 export type Field =
   | { key: string; type: "text" | "textarea" | "email" | "tel" | "date"; label: string; placeholder?: string; optional?: boolean }
@@ -11,15 +12,40 @@ export type Field =
   | { key: string; type: "checks"; label: string; options: string[]; optional?: boolean }
   | { key: string; type: "yesno"; label: string; optional?: boolean }
   // ตารางโปรแกรมการแข่งขัน (ตามคำแนะนำการกรอกโปรแกรมแมตช์): 1 แถว = 1 ทีม 1 รายการ
-  | { key: string; type: "games"; label: string; optional?: boolean };
+  | { key: string; type: "games"; label: string; optional?: boolean }
+  | { key: string; type: "province"; label: string; optional?: boolean }
+  // ตำแหน่งบน Google Maps: ลิงก์แชร์ หรือพิกัด "ละติจูด, ลองจิจูด"
+  | { key: string; type: "map"; label: string; optional?: boolean }
+  // รายการเพิ่มได้หลายแถว (สนาม / เจ้าหน้าที่ / รุ่นอายุ ...) — item = คำนำหน้าแถว เช่น "สนามที่" · add = ข้อความบนปุ่มเพิ่ม
+  | { key: string; type: "rows"; label: string; item: string; add: string; cols: Col[]; optional?: boolean };
 
-export type InputSpec = { mode: "auto" } | { mode: "file"; hint: string } | { mode: "form"; fields: Field[] };
+// ช่องในแต่ละแถว · file = อัปโหลดทันทีที่เลือก แล้วเก็บรหัสเอกสารไว้ในแถว · tid = รหัส Talent ID (ตรวจกับฐานข้อมูลตอนบันทึก)
+export type Col = {
+  key: string;
+  label: string;
+  kind: "text" | "number" | "select" | "days" | "file" | "tid";
+  options?: string[];
+  optional?: boolean;
+  placeholder?: string;
+  unit?: string;
+  min?: number;
+  max?: number;
+  hint?: string;
+};
+export type RowFile = { id: number; name: string };
+export type Row = Record<string, string | string[] | RowFile>;
+
+// ไฟล์แนบของข้อแบบกรอกข้อมูล · replaces = ช่องที่ใช้ไฟล์แทนการกรอกได้ (กรอก หรือ แนบไฟล์ อย่างใดอย่างหนึ่ง)
+export type FormFiles = { hint: string; replaces?: string[] };
+
+export type InputSpec = { mode: "auto" } | { mode: "file"; hint: string } | { mode: "form"; fields: Field[]; files?: FormFiles };
 
 export type GameRow = { team: string; gender: string; event: string; matches: number };
-export type Answer = string | string[] | GameRow[];
+export type Answer = string | string[] | GameRow[] | Row[];
 export type Answers = Record<string, Answer>;
 
 export const GAME_TEAMS = ["U8", "U10", "U12", "U13", "U14", "U15", "U16", "U17", "U18", "U19", "U21"];
+export const DAYS = ["จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์", "เสาร์", "อาทิตย์"];
 export const GAME_GENDERS = ["ชาย", "หญิง", "ผสม"];
 
 const FREQ = ["ทุกสัปดาห์", "ทุก 2 สัปดาห์", "ทุกเดือน", "ทุก 3 เดือน", "ปีละ 2 ครั้ง", "ปีละครั้ง"];
@@ -32,6 +58,7 @@ const sel = (key: string, label: string, options: string[]): Field => ({ key, ty
 const checks = (key: string, label: string, options: string[]): Field => ({ key, type: "checks", label, options });
 const file = (hint: string): InputSpec => ({ mode: "file", hint });
 const form = (...fields: Field[]): InputSpec => ({ mode: "form", fields });
+const formFiles = (files: FormFiles, ...fields: Field[]): InputSpec => ({ mode: "form", fields, files });
 
 type Spec = InputSpec | { byLevel: Partial<Record<AcademyLevel, InputSpec>>; other: InputSpec };
 
@@ -41,11 +68,15 @@ const SPECS: Record<string, Spec> = {
     num("founded", "ปีที่ก่อตั้ง", "พ.ศ.", 2400, 2700),
     sel("legal", "สถานะของอคาเดมี", ["นิติบุคคล (บริษัท / สมาคม / มูลนิธิ)", "อคาเดมีของสโมสร", "อคาเดมีของโรงเรียน / สถานศึกษา", "ยังไม่เป็นนิติบุคคล"]),
     t("venue", "สถานที่ฝึกซ้อมหลัก", { placeholder: "เช่น สนามกีฬากลางจังหวัด" }),
+    { key: "province", type: "province", label: "จังหวัด" },
+    area("address", "ที่อยู่", { placeholder: "เลขที่ ถนน ตำบล/แขวง อำเภอ/เขต รหัสไปรษณีย์" }),
+    { key: "map", type: "map", label: "ตำแหน่งบน Google Maps", optional: true },
     area("summary", "ข้อมูลโดยย่อของอคาเดมี", { placeholder: "ลักษณะเด่น จำนวนนักกีฬา กลุ่มอายุที่รับ" }),
   ),
   "1.1.2": form(
-    t("owner", "ชื่อผู้เป็นเจ้าของอคาเดมี"),
-    sel("ownerType", "ประเภทเจ้าของ", ["บุคคล", "บริษัท / นิติบุคคล", "สโมสรฟุตบอล", "สถานศึกษา"]),
+    sel("title", "คำนำหน้า", ["นาย", "นาง", "นางสาว"]),
+    t("firstName", "ชื่อผู้เป็นเจ้าของอคาเดมี"),
+    t("lastName", "นามสกุล"),
     area("purpose", "จุดประสงค์ในการทำอคาเดมี"),
   ),
   "1.1.3": { byLevel: { BRONZE: { mode: "auto" } }, other: file("สัญญาจ้างหัวหน้าอคาเดมี (ระบบตรวจใบอนุญาตผู้ฝึกสอนจากรายชื่อบุคลากรให้แล้ว)") },
@@ -54,8 +85,18 @@ const SPECS: Record<string, Spec> = {
     other: form(area("approach", "แนวทางในการพัฒนานักฟุตบอล")),
   },
   "1.2.1": form(
-    num("count", "จำนวนเจ้าหน้าที่สนับสนุน", "คน", 1),
-    checks("roles", "หน้าที่ที่มีผู้รับผิดชอบ", ["ธุรการ / เลขานุการ", "การเงิน / บัญชี", "ประชาสัมพันธ์ / สื่อ", "ดูแลสนามและอุปกรณ์", "การแพทย์ / กายภาพ", "ประสานงานผู้ปกครอง"]),
+    {
+      key: "people",
+      type: "rows",
+      label: "เจ้าหน้าที่สนับสนุน",
+      item: "คนที่",
+      add: "เพิ่มเจ้าหน้าที่",
+      cols: [
+        { key: "name", label: "ชื่อ-นามสกุล", kind: "text" },
+        { key: "duty", label: "หน้าที่", kind: "select", options: ["ธุรการ / เลขานุการ", "การเงิน / บัญชี", "ประชาสัมพันธ์ / สื่อ", "ดูแลสนามและอุปกรณ์", "การแพทย์ / กายภาพ", "ประสานงานผู้ปกครอง", "อื่น ๆ"] },
+        { key: "idCard", label: "รูปบัตรประชาชน", kind: "file", hint: "เห็นเฉพาะอคาเดมีและสมาคมฯ · ควรขีดทับ “ใช้สำหรับ Academy Licensing เท่านั้น”" },
+      ],
+    },
   ),
   "1.2.2": form(t("name", "ชื่อ-นามสกุล เลขานุการ"), { key: "phone", type: "tel", label: "เบอร์โทรศัพท์" }, { key: "email", type: "email", label: "อีเมล", optional: true }),
   "1.2.3": file("ผังองค์กรคณะผู้บริหาร (PDF หรือรูปภาพ)"),
@@ -70,12 +111,22 @@ const SPECS: Record<string, Spec> = {
   },
   "1.4.3": form(checks("sources", "แหล่งที่มาของงบประมาณ", FUNDING), area("sponsors", "ผู้สนับสนุนหลัก", { optional: true })),
   "1.5.1": form(
-    num("pitches", "จำนวนสนามที่ใช้ฝึกซ้อม/แข่งขัน", "สนาม", 1),
-    sel("size", "ขนาดสนามหลัก", ["มาตรฐาน 11 คน (100–110 × 64–75 ม.)", "ฟุตบอล 7–8 คน", "ฟุตซอล / สนามเล็ก"]),
-    sel("surface", "พื้นสนาม", ["หญ้าจริง", "หญ้าเทียม"]),
-    sel("own", "การใช้สนาม", ["เป็นเจ้าของ", "เช่า / ใช้ร่วมกับหน่วยงานอื่น"]),
+    {
+      key: "pitches",
+      type: "rows",
+      label: "สนามที่ใช้ฝึกซ้อม/แข่งขัน",
+      item: "สนามที่",
+      add: "เพิ่มสนาม",
+      cols: [
+        { key: "name", label: "ชื่อสนาม / สถานที่", kind: "text" },
+        { key: "size", label: "ขนาดสนาม", kind: "select", options: ["มาตรฐาน 11 คน (100–110 × 64–75 ม.)", "ฟุตบอล 7–8 คน", "ฟุตซอล / สนามเล็ก"] },
+        { key: "surface", label: "พื้นสนาม", kind: "select", options: ["หญ้าจริง", "หญ้าเทียม", "อื่น ๆ"] },
+        { key: "own", label: "การใช้สนาม", kind: "select", options: ["เป็นเจ้าของ", "เช่า / ใช้ร่วมกับหน่วยงานอื่น"] },
+      ],
+    },
   ),
-  "1.5.2": form(
+  "1.5.2": formFiles(
+    { hint: "รูปถ่ายอุปกรณ์ที่ใช้ฝึกซ้อม/แข่งขัน" },
     checks("items", "อุปกรณ์ที่มีเพียงพอ", ["ลูกฟุตบอลตามรุ่นอายุ", "ประตูมาตรฐาน ยึดแน่นหนา", "กรวย / มาร์คเกอร์", "เสื้อเอี๊ยม", "อุปกรณ์ปฐมพยาบาล", "อุปกรณ์ผู้รักษาประตู"]),
     area("safety", "การตรวจและดูแลความปลอดภัยของอุปกรณ์"),
   ),
@@ -87,7 +138,7 @@ const SPECS: Record<string, Spec> = {
   // ===== หมวด 2 โปรแกรมการฝึกสอน =====
   "2.1.1": form(checks("ages", "ช่วงอายุที่พัฒนา", GAME_TEAMS.slice(0, 10)), area("note", "การแบ่งกลุ่มตามช่วงอายุ", { optional: true })),
   "2.1.2": file("แผนการพัฒนานักฟุตบอลระดับเยาวชน"),
-  "2.2.1": form(area("policy", "นโยบายในการคัดเลือกนักฟุตบอล")),
+  "2.2.1": formFiles({ hint: "ไฟล์นโยบายในการคัดเลือกนักฟุตบอล", replaces: ["policy"] }, area("policy", "นโยบายในการคัดเลือกนักฟุตบอล")),
   "2.2.2": form(t("period", "ช่วงเวลาที่เปิดคัดเลือกในแต่ละปี", { placeholder: "เช่น เมษายน และ ตุลาคม" }), area("steps", "ขั้นตอนการคัดเลือก")),
   "2.2.3": file("รายงานข้อมูล/ผลการคัดเลือกนักฟุตบอล"),
   "2.3.1": file("หลักสูตรการฝึกสอน (เนื้อหาและเป้าหมาย)"),
@@ -96,33 +147,70 @@ const SPECS: Record<string, Spec> = {
   "2.4.1": form({ key: "games", type: "games", label: "โปรแกรมการแข่งขันของแต่ละทีม" }),
   "2.4.2": form(area("fit", "ความเหมาะสมของโปรแกรมการแข่งขันต่อช่วงอายุ")),
   "2.4.3": form(area("guide", "แนวทางการกำหนดจำนวนเกมการแข่งขันของนักฟุตบอล")),
-  "2.5.1": form(
+  "2.5.1": formFiles(
+    { hint: "รูปถ่ายหรือไฟล์ตัวอย่างการให้ข้อเสนอแนะแก่นักฟุตบอล" },
     checks("ways", "วิธีให้ข้อเสนอแนะแก่นักฟุตบอล", ["พูดคุยรายบุคคล", "ประชุมทีม", "วิดีโอวิเคราะห์", "เอกสาร / รายงานพัฒนาการ", "กลุ่ม LINE / แอปพลิเคชัน"]),
     sel("freq", "ความถี่", ["หลังการฝึกทุกครั้ง", ...FREQ.slice(0, 4)]),
   ),
   "2.5.2": file("เอกสารการประเมินนักฟุตบอล"),
   "2.6.1": form(
-    num("perWeek", "จำนวนการฝึกซ้อมต่อสัปดาห์", "ครั้ง", 2, 14),
-    checks("days", "วันที่ฝึกซ้อม", ["จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์", "เสาร์", "อาทิตย์"]),
-    num("minutes", "ระยะเวลาต่อครั้ง", "นาที", 30, 300),
+    {
+      key: "teams",
+      type: "rows",
+      label: "โปรแกรมฝึกซ้อมของแต่ละรุ่นอายุ",
+      item: "รุ่นที่",
+      add: "เพิ่มรุ่นอายุ",
+      cols: [
+        { key: "team", label: "รุ่นอายุ / ทีม", kind: "text", placeholder: "เช่น U12" },
+        { key: "minutes", label: "ระยะเวลาต่อครั้ง", kind: "number", unit: "นาที", min: 30, max: 300 },
+        { key: "days", label: "วันที่ฝึกซ้อม (อย่างน้อย 2 วันต่อสัปดาห์)", kind: "days", min: 2 },
+      ],
+    },
   ),
   "2.6.2": form(area("plan", "การจัดสรรโปรแกรมการฝึกซ้อมให้เหมาะสมกับนักฟุตบอล")),
   "2.6.3": form(sel("freq", "ความถี่ในการทดสอบสมรรถภาพ", FREQ.slice(3)), area("tests", "รายการทดสอบ", { placeholder: "เช่น วิ่ง 30 เมตร, Yo-Yo test, กระโดดไกล" })),
-  "2.7.1": form(area("policy", "นโยบายและขั้นตอนการปล่อยตัวนักกีฬา")),
+  "2.7.1": formFiles(
+    { hint: "ไฟล์นโยบายและขั้นตอนการปล่อยตัวนักกีฬา", replaces: ["policy"] },
+    area("policy", "นโยบายและขั้นตอนการปล่อยตัวนักกีฬา"),
+    t("approver", "ผู้มีอำนาจอนุมัติ", { placeholder: "ชื่อ-นามสกุล" }),
+    t("approverRole", "ตำแหน่งของผู้มีอำนาจอนุมัติ", { placeholder: "เช่น หัวหน้าอคาเดมี" }),
+  ),
   "2.7.2": form(sel("freq", "ความถี่ในการประเมินทีมงาน", FREQ.slice(2)), area("method", "วิธีการประเมิน")),
-  "2.8.1": form(num("players", "นักฟุตบอลที่ได้รับการคัดเลือก (ทีมชาติ / ภูมิภาค / สโมสรอาชีพ)", "คน"), area("results", "ผลงานและนักฟุตบอลที่ประสบความสำเร็จ")),
+  "2.8.1": form(num("players", "นักฟุตบอลที่ได้รับการคัดเลือก (ทีมชาติ / ภูมิภาค / สโมสรอาชีพ)", "คน"), area("results", "ผลงานและนักฟุตบอลที่ประสบความสำเร็จ"), {
+    key: "talents",
+    type: "rows",
+    label: "รายชื่อนักฟุตบอล และ Talent ID",
+    item: "คนที่",
+    add: "เพิ่ม Talent ID",
+    optional: true,
+    cols: [
+      { key: "name", label: "ชื่อ-นามสกุล", kind: "text" },
+      { key: "tid", label: "รหัส Talent ID", kind: "tid", placeholder: "TID-00001", optional: true, hint: "ชื่อต้องตรงกับในระบบ Talent ID · ยังไม่มีรหัสเว้นว่างได้" },
+      { key: "level", label: "ได้รับการคัดเลือกไปที่", kind: "select", options: ["ทีมชาติ", "ทีมภูมิภาค / จังหวัด", "สโมสรอาชีพ", "อื่น ๆ"] },
+    ],
+  }),
   "2.8.2": file("รายงานผลการดำเนินงานประจำปี"),
   "2.8.3": form(num("players", "นักฟุตบอลที่ได้ร่วมฝึก/แข่งกับทีมชุดใหญ่", "คน"), area("detail", "รายละเอียด")),
 
   // ===== หมวด 3 สุขภาพและสวัสดิการ =====
-  "3.1.1": file("ใบรับรองการอบรมปฐมพยาบาลเบื้องต้นของผู้ฝึกสอน"),
+  "3.1.1": form({
+    key: "coaches",
+    type: "rows",
+    label: "ผู้ฝึกสอนที่ผ่านการอบรมปฐมพยาบาลเบื้องต้น",
+    item: "คนที่",
+    add: "เพิ่มผู้ฝึกสอน",
+    cols: [
+      { key: "name", label: "ชื่อ-นามสกุล", kind: "text" },
+      { key: "certificate", label: "ใบรับรองการอบรม", kind: "file" },
+    ],
+  }),
   "3.1.2": form(sel("freq", "ความถี่ในการตรวจสุขภาพนักกีฬา", ["ปีละครั้ง", "ปีละ 2 ครั้ง", "ก่อนเริ่มฤดูกาล"]), t("clinic", "สถานพยาบาลที่ตรวจ")),
   "3.1.3": form(
     checks("support", "การสนับสนุนทางการแพทย์ที่มี", ["ชุดปฐมพยาบาลประจำสนาม", "ผู้ดูแลปฐมพยาบาลขณะฝึก/แข่ง", "ข้อตกลงกับโรงพยาบาลใกล้เคียง", "ประกันอุบัติเหตุนักกีฬา", "เครื่อง AED"]),
     t("hospital", "โรงพยาบาล/สถานพยาบาลที่ประสานงาน"),
   ),
   "3.1.4": file("โปรแกรมพัฒนาศักยภาพเพื่อป้องกันอาการบาดเจ็บ"),
-  "3.2.1": form(t("who", "ผู้ให้คำแนะนำด้านจิตวิทยา", { placeholder: "เช่น ผู้ฝึกสอน นักจิตวิทยาการกีฬา" }), area("approach", "แนวทางการให้คำแนะนำ")),
+  "3.2.1": formFiles({ hint: "เอกสารการให้คำแนะนำด้านจิตวิทยา", replaces: ["who", "approach"] }, t("who", "ผู้ให้คำแนะนำด้านจิตวิทยา", { placeholder: "เช่น ผู้ฝึกสอน นักจิตวิทยาการกีฬา" }), area("approach", "แนวทางการให้คำแนะนำ")),
   "3.3.1": file("นโยบายการคุ้มครองเยาวชน"),
   "3.3.2": form(area("guide", "การแนะนำหลักการใช้ชีวิตประจำวันแก่นักฟุตบอล")),
   "3.4.1": form(t("school", "สถานศึกษาที่ร่วมมือ"), area("detail", "รูปแบบความร่วมมือ")),
@@ -145,6 +233,11 @@ export function inputSpec(code: string, level: AcademyLevel): InputSpec {
   return "byLevel" in s ? (s.byLevel[level] ?? s.other) : s;
 }
 
+// ข้อความหัวข้อในใบสมัครที่ต่างจากตารางเกณฑ์ (ระดับใบอนุญาตที่ต้องการบอกไว้ในผลตรวจของระบบแล้ว)
+export function criterionTitle(c: { code: string; th: string; en: string }, level: AcademyLevel) {
+  return c.code === "1.1.3" && level === "BRONZE" ? { th: "หัวหน้าอคาเดมี", en: "Head of the Academy" } : { th: c.th, en: c.en };
+}
+
 export const MODE_LABEL: Record<InputSpec["mode"], string> = { auto: "ระบบตรวจให้", file: "แนบไฟล์", form: "กรอกข้อมูล" };
 
 // อ่านคำตอบ: JSON รุ่นใหม่ → object · ข้อความเดิม → null (ใช้ legacyText)
@@ -159,6 +252,32 @@ export function parseAnswers(note: string | null): Answers | null {
 }
 export const legacyText = (note: string | null) => (note && !parseAnswers(note) ? note : null);
 export const encodeAnswers = (a: Answers) => JSON.stringify({ v: 1, a });
+
+export const isRowFile = (v: unknown): v is RowFile => !!v && typeof v === "object" && !Array.isArray(v) && Number.isInteger((v as RowFile).id);
+const rowsOf = (v: Answer | undefined) => (Array.isArray(v) ? (v as Row[]) : []);
+
+// รหัสเอกสารที่แนบอยู่ในแถว (ไม่นับเป็นไฟล์แนบรวมของข้อ)
+export function rowFileIds(spec: InputSpec, note: string | null): number[] {
+  const a = parseAnswers(note);
+  if (spec.mode !== "form" || !a) return [];
+  return spec.fields.flatMap((f) => (f.type === "rows" ? rowsOf(a[f.key]).flatMap((r) => Object.values(r).filter(isRowFile).map((x) => x.id)) : []));
+}
+
+// ข้อนี้มีการแนบไฟล์ด้วยหรือไม่ (แสดงป้าย "แนบไฟล์" คู่กับ "กรอกข้อมูล")
+export const wantsFiles = (spec: InputSpec) => spec.mode === "form" && (!!spec.files || spec.fields.some((f) => f.type === "rows" && f.cols.some((c) => c.kind === "file")));
+
+// ช่องในแถวที่ยังไม่ครบ · docsOn = false → ไม่บังคับช่องไฟล์
+function missingCells(f: Extract<Field, { type: "rows" }>, rows: Row[], docsOn: boolean): string[] {
+  return rows.flatMap((r, i) => {
+    const lack = f.cols.filter((c) => {
+      const v = r[c.key];
+      if (c.kind === "file") return !c.optional && docsOn && !isRowFile(v);
+      if (c.kind === "days") return !c.optional && (Array.isArray(v) ? v.length : 0) < (c.min ?? 1);
+      return !c.optional && !v;
+    });
+    return lack.length ? [`${f.item} ${i + 1}: ${lack.map((c) => c.label).join(", ")}`] : [];
+  });
+}
 
 const hasValue = (v: Answer | undefined) => (Array.isArray(v) ? v.length > 0 : !!v && String(v).trim() !== "");
 
@@ -175,9 +294,41 @@ export function itemState(spec: InputSpec, e: { note: string | null; docCount: n
   const missing: string[] = [];
   if (auto && !auto.ok) missing.push("ข้อมูลบุคลากร/ทีมยังไม่ครบตามเกณฑ์");
   if (spec.mode === "file" && !(e.docCount > 0 || (!docsOn && !!e.note?.trim()))) missing.push(docsOn ? "ไฟล์แนบ" : "คำอธิบาย");
-  if (spec.mode === "form") missing.push(...missingFields(spec, parseAnswers(e.note)).map((f) => f.label));
+  if (spec.mode === "form") {
+    const answers = parseAnswers(e.note);
+    const hasFile = e.docCount - rowFileIds(spec, e.note).length > 0;
+    const swap = docsOn ? (spec.files?.replaces ?? []) : [];
+    const lack = missingFields(spec, answers).filter((f) => !(hasFile && swap.includes(f.key)));
+    missing.push(...lack.map((f) => (swap.includes(f.key) ? `${f.label} (หรือแนบไฟล์)` : f.label)));
+    if (spec.files && !spec.files.replaces && docsOn && !hasFile) missing.push("ไฟล์แนบ");
+    for (const f of spec.fields) if (f.type === "rows") missing.push(...missingCells(f, rowsOf(answers?.[f.key]), docsOn));
+  }
   const started = spec.mode === "auto" ? !!auto : e.docCount > 0 || !!e.note;
   return { filled: missing.length === 0, started, missing };
+}
+
+function cleanRow(cols: Col[], r: Row, where: string): Row {
+  const row: Row = {};
+  for (const c of cols) {
+    const v = r[c.key];
+    if (c.kind === "file") {
+      if (isRowFile(v)) row[c.key] = { id: v.id, name: String(v.name ?? "").slice(0, 200) };
+    } else if (c.kind === "days") {
+      const days = Array.isArray(v) ? DAYS.filter((d) => v.includes(d)) : [];
+      if (days.length) row[c.key] = days;
+    } else {
+      const s = typeof v === "string" ? v.trim().slice(0, 300) : "";
+      if (!s) continue;
+      if (c.kind === "select") {
+        if (c.options?.includes(s)) row[c.key] = s;
+      } else if (c.kind === "number") {
+        const n = Number(s);
+        if (!Number.isFinite(n) || (c.min != null && n < c.min) || (c.max != null && n > c.max)) throw new Error(`${where}: “${c.label}” ต้องเป็นตัวเลข ${c.min ?? 0}–${c.max ?? "…"}`);
+        row[c.key] = String(n);
+      } else row[c.key] = c.kind === "tid" ? s.toUpperCase() : s;
+    }
+  }
+  return row;
 }
 
 // คำตอบจากฟอร์ม (ชื่อช่อง f_<key>) → ตรวจชนิดข้อมูล · บันทึกบางส่วนได้ (ความครบตรวจตอนส่ง)
@@ -204,9 +355,26 @@ export function answersFromForm(spec: InputSpec, formData: FormData): Answers {
       if (clean.length) out[f.key] = clean;
       continue;
     }
+    if (f.type === "rows") {
+      let rows: unknown;
+      try {
+        rows = JSON.parse(String(formData.get(name) ?? "[]"));
+      } catch {
+        throw new Error(`ข้อมูล “${f.label}” ไม่ถูกต้อง`);
+      }
+      const clean = (Array.isArray(rows) ? rows : []).slice(0, 100).flatMap((r: unknown, i) => {
+        const row = cleanRow(f.cols, (r ?? {}) as Row, `${f.item} ${i + 1}`);
+        return Object.keys(row).length ? [row] : [];
+      });
+      if (clean.length) out[f.key] = clean;
+      continue;
+    }
     const raw = String(formData.get(name) ?? "").trim();
     if (!raw) continue;
-    if (f.type === "number") {
+    if (f.type === "map") {
+      if (!mapHref(raw)) throw new Error("ตำแหน่งต้องเป็นลิงก์จาก Google Maps หรือพิกัด เช่น 13.7563, 100.5018");
+      out[f.key] = raw.slice(0, 1000);
+    } else if (f.type === "number") {
       const n = Number(raw);
       if (!Number.isFinite(n)) throw new Error(`“${f.label}” ต้องเป็นตัวเลข`);
       if (f.min != null && n < f.min) throw new Error(`“${f.label}” ต้องไม่น้อยกว่า ${f.min.toLocaleString()}`);
@@ -227,7 +395,7 @@ export function answersFromForm(spec: InputSpec, formData: FormData): Answers {
 }
 
 // คำตอบสำหรับแสดงผล (หน้าตรวจของแอดมิน / ใบสมัครที่ส่งแล้ว)
-export function answerRows(spec: InputSpec, answers: Answers | null): { label: string; value: string; games?: GameRow[] }[] {
+export function answerRows(spec: InputSpec, answers: Answers | null): { label: string; value: string; games?: GameRow[]; rows?: { cols: Col[]; items: Row[]; item: string }; href?: string }[] {
   if (spec.mode !== "form" || !answers) return [];
   return spec.fields
     .filter((f) => hasValue(answers[f.key]))
@@ -237,6 +405,8 @@ export function answerRows(spec: InputSpec, answers: Answers | null): { label: s
         const rows = v as GameRow[];
         return { label: f.label, value: `${rows.reduce((n, r) => n + r.matches, 0)} แมตช์`, games: rows };
       }
+      if (f.type === "rows") return { label: f.label, value: `${rowsOf(v).length} รายการ`, rows: { cols: f.cols, items: rowsOf(v), item: f.item } };
+      if (f.type === "map") return { label: f.label, value: "เปิดใน Google Maps", href: mapHref(String(v)) ?? undefined };
       if (Array.isArray(v)) return { label: f.label, value: (v as string[]).join(", ") };
       if (f.type === "number") return { label: f.label, value: f.unit === "พ.ศ." ? `พ.ศ. ${v}` : `${Number(v).toLocaleString()}${f.unit ? ` ${f.unit}` : ""}` };
       if (f.type === "date") return { label: f.label, value: new Date(`${v}T00:00:00+07:00`).toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "numeric" }) };

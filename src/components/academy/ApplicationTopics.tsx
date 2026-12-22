@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
 import {
   CalendarRange,
-  ChevronRight,
+  ChevronDown,
   ClipboardCheck,
   ClipboardList,
   Dumbbell,
@@ -18,6 +18,7 @@ import {
   Search,
   Shirt,
   ShieldCheck,
+  SquarePen,
   TrendingUp,
   Trophy,
   Users,
@@ -110,7 +111,7 @@ export const pct = (a: number, b: number) => (b ? Math.round((a / b) * 100) : 0)
 
 // ===== ชิ้นส่วนหน้าตาเดียวกันทั้งฝั่งอคาเดมีและหลังบ้าน =====
 
-// หัวหมวดใหญ่ (แถบดำ เลขหมวดพื้นเหลือง) + เปอร์เซ็นต์ของหมวด + ไทล์หัวข้อด้านใน
+// หัวหมวดใหญ่ (แถบกรมท่า เลขหมวดพื้นเหลือง กดเพื่อย่อ/ขยาย) + เปอร์เซ็นต์ของหมวด + ไทล์หัวข้อด้านใน
 export function CategorySection({
   no,
   th,
@@ -131,8 +132,8 @@ export function CategorySection({
 }) {
   const p = pct(done, total);
   return (
-    <section aria-labelledby={`cat-${no}`} className="overflow-hidden rounded-3xl bg-white ring-1 ring-slate-200">
-      <div className="flex flex-wrap items-center gap-3 bg-[#0b1220] px-5 py-3.5 text-white sm:px-6">
+    <details open aria-labelledby={`cat-${no}`} className="group/cat overflow-hidden rounded-3xl bg-white ring-1 ring-slate-200">
+      <summary className="flex cursor-pointer list-none flex-wrap items-center gap-3 bg-[#0b3a5e] px-5 py-3.5 text-white sm:px-6 [&::-webkit-details-marker]:hidden">
         <span className="flex h-8 w-8 flex-none items-center justify-center rounded-lg bg-[#ffd426] text-base font-bold text-[#0b1220]">{no}</span>
         <h2 id={`cat-${no}`} className="min-w-0 flex-1 font-bold">
           หมวดที่ {no} · {th}
@@ -146,37 +147,38 @@ export function CategorySection({
             ({done}/{total}
             {unit && ` ${unit}`})
           </span>
+          <ChevronDown className="h-5 w-5 transition-transform group-open/cat:rotate-180" />
         </span>
-      </div>
+      </summary>
       <ul className={`grid gap-3 p-4 sm:grid-cols-2 sm:p-5 ${cols === 3 ? "lg:grid-cols-3" : ""}`}>{children}</ul>
-    </section>
+    </details>
   );
 }
 
 // ไทล์หัวข้อ: ไอคอน + ชื่อไทย/อังกฤษ + แถบความคืบหน้า + ป้ายสถานะ
-export function TopicTile({ href, code, th, en, done, total, tone, label }: { href: string; code: string; th: string; en: string; done: number; total: number; tone: TopicTone; label?: string }) {
+export function TopicTile({ href, code, th, en, done, total, tone, label, color }: { href: string; code: string; th: string; en: string; done: number; total: number; tone: TopicTone; label?: string; color?: string }) {
   const Icon = TOPIC_ICON[code] ?? ClipboardList;
   const t = TOPIC_TONE[tone];
   return (
     <li>
       <Link href={href} className="group flex h-full items-center gap-3 rounded-2xl p-3.5 ring-1 ring-slate-200 transition hover:bg-[#f4f8fc] hover:ring-[#1e96dc]">
-        <span className={`flex h-12 w-12 flex-none items-center justify-center rounded-xl ${t.icon}`}>
-          <Icon className="h-6 w-6" />
+        <span className={`flex h-14 w-14 flex-none items-center justify-center rounded-full ${color ? "text-white" : t.icon}`} style={color ? { background: color } : undefined}>
+          <Icon className="h-7 w-7" />
         </span>
         <span className="min-w-0 flex-1">
           <span className="block truncate font-bold leading-snug text-[#0b1220]">{th}</span>
           <span className="block truncate text-xs text-slate-400">{en}</span>
           <span className="mt-1.5 flex items-center gap-2">
-            <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-100">
-              <span className={`block h-full rounded-full ${t.bar}`} style={{ width: `${pct(done, total)}%` }} />
+            <span className="h-2 flex-1 overflow-hidden rounded-full bg-emerald-100">
+              <span className={`block h-full rounded-full ${color ? "bg-emerald-500" : t.bar}`} style={{ width: `${pct(done, total)}%` }} />
             </span>
-            <span className="text-xs tabular-nums text-slate-500">
+            <span className="text-sm font-bold tabular-nums text-[#0b1220]">
               {done}/{total}
             </span>
           </span>
           <span className={`mt-1.5 inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold ${t.chip}`}>{label ?? t.label}</span>
         </span>
-        <ChevronRight className="h-5 w-5 flex-none text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-[#1e96dc]" />
+        <SquarePen className="h-5 w-5 flex-none text-[#0b3a5e] group-hover:text-[#1e96dc]" />
       </Link>
     </li>
   );

@@ -6,7 +6,8 @@ import { parseId } from "@/lib/route-id";
 import { getProvinceOptions } from "@/lib/geo/thai-address";
 import { LEVEL_META, LICENCE_STATUS, currentLicence, daysUntil, isLevel, levelRank, licenceState, showPublicly, thaiDate } from "@/lib/academy";
 import { APPLICATION_KINDS, APPLICATION_STATUS } from "@/lib/academy/portal";
-import { LICENCE_LEVELS, POSITIONS, STAFF_ROLES, autoChecks, teamCheck } from "@/lib/academy/checks";
+import { StaffCertificate } from "@/components/academy/EvidenceBits";
+import { ageList, LICENCE_LEVELS, POSITIONS, STAFF_ROLES, autoChecks, teamCheck } from "@/lib/academy/checks";
 import { loadStaff, loadTeams } from "@/lib/academy/data";
 import { ResultForm } from "@/components/ui/ResultForm";
 import { ConfirmSubmit } from "@/components/ui/ConfirmSubmit";
@@ -462,6 +463,7 @@ export default async function AcademyManagePage({ params, searchParams }: { para
                         <span className="block font-medium text-slate-900">{s.name}</span>
                         <span className="block text-xs text-slate-500">
                           {STAFF_ROLES[s.role] ?? s.role}
+                          {s.ageGroups && ` · ${ageList(s.ageGroups).map((n) => `U${n}`).join(", ")}`}
                           {s.coach && (
                             <>
                               {" · "}
@@ -471,6 +473,7 @@ export default async function AcademyManagePage({ params, searchParams }: { para
                             </>
                           )}
                         </span>
+                        <StaffCertificate staff={s} />
                       </span>
                       {s.verifiedLicence ? (
                         <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700" title="ยืนยันจากฐานข้อมูลผู้ฝึกสอน">

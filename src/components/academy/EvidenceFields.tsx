@@ -1,7 +1,11 @@
 import { Cog, Paperclip, PenLine } from "lucide-react";
-import { answerRows, legacyText, parseAnswers, type Answers, type Field, type GameRow, type InputSpec } from "@/lib/academy/inputs";
+import { answerRows, isRowFile, legacyText, parseAnswers, wantsFiles, type Answers, type Col, type Field, type GameRow, type InputSpec, type Row } from "@/lib/academy/inputs";
+import { DOC_ACCEPT } from "@/lib/academy/docs";
+import thailandMap from "@/lib/geo/thailand-map.json";
 import { fieldClass } from "@/components/academy/AcademyShell";
 import { GamesField } from "@/components/academy/GamesField";
+import { RowsField } from "@/components/academy/RowsField";
+import { MapField } from "@/components/academy/MapField";
 
 // ป้ายบอกรูปแบบของข้อ: กรอกข้อมูล / แนบไฟล์ / ระบบตรวจให้
 export const MODE_UI: Record<InputSpec["mode"], { label: string; Icon: typeof PenLine; cls: string }> = {
@@ -20,19 +24,52 @@ export function ModeBadge({ mode, className = "" }: { mode: InputSpec["mode"]; c
   );
 }
 
-const wide = (f: Field) => f.type === "textarea" || f.type === "checks" || f.type === "games";
+// ป้ายของข้อ — ข้อแบบกรอกข้อมูลที่มีไฟล์แนบด้วย แสดงสองป้าย
+export const SpecBadges = ({ spec }: { spec: InputSpec }) => (
+  <>
+    <ModeBadge mode={spec.mode} />
+    {wantsFiles(spec) && <ModeBadge mode="file" />}
+  </>
+);
+
+const PROVINCES = thailandMap.provinces.map((p) => p.th).sort((a, b) => a.localeCompare(b, "th"));
+
+const wide = (f: Field) => ["textarea", "checks", "games", "rows", "map"].includes(f.type);
 
 // ช่องกรอกของข้อแบบ "กรอกข้อมูล" (ชื่อช่อง f_<key>) — แต่ละข้อมีช่องต่างกันตามเนื้อหาเกณฑ์
-export function FormFields({ fields, code, answers }: { fields: Field[]; code: string; answers: Answers | null }) {
+// prefill = ค่าเริ่มต้นของช่องที่ยังไม่เคยบันทึก · orFile = ช่องที่แนบไฟล์แทนการกรอกได้
+export function FormFields({
+  fields,
+  code,
+  answers,
+  evidenceId,
+  canUpload,
+  prefill,
+  orFile = [],
+}: {
+  fields: Field[];
+  code: string;
+  answers: Answers | null;
+  evidenceId: number;
+  canUpload: boolean;
+  prefill?: Record<string, string | Row[]>;
+  orFile?: string[];
+}) {
   return (
     <div className="grid gap-x-4 gap-y-3 sm:grid-cols-2">
       {fields.map((f) => {
         const id = `f-${code}-${f.key}`;
-        const v = answers?.[f.key];
+        const v = answers?.[f.key] ?? prefill?.[f.key];
         const label = (
           <>
             {f.label}
-            {f.optional ? <span className="font-normal text-slate-400"> (ไม่บังคับ)</span> : <span className="text-red-500"> *</span>}
+            {f.optional ? (
+              <span className="font-normal text-slate-400"> (ไม่บังคับ)</span>
+            ) : orFile.includes(f.key) ? (
+              <span className="font-normal text-violet-700"> (กรอก หรือแนบไฟล์แทน)</span>
+            ) : (
+              <span className="text-red-500"> *</span>
+            )}
           </>
         );
         if (f.type === "checks" || f.type === "yesno") {
@@ -58,6 +95,13 @@ export function FormFields({ fields, code, answers }: { fields: Field[]; code: s
             </fieldset>
           );
         }
+        if (f.type === "rows")
+          return (
+            <fieldset key={f.key} className="sm:col-span-2">
+              <legend className="mb-1.5 text-xs font-semibold text-slate-600">{label}</legend>
+              <RowsField name={`f_${f.key}`} id={id} cols={f.cols} item={f.item} add={f.add} initial={Array.isArray(v) ? (v as Row[]) : []} evidenceId={evidenceId} accept={DOC_ACCEPT} canUpload={canUpload} />
+            </fieldset>
+          );
         return (
           <div key={f.key} className={wide(f) ? "sm:col-span-2" : ""}>
             <label htmlFor={id} className="mb-1.5 block text-xs font-semibold text-slate-600">
@@ -67,12 +111,14 @@ export function FormFields({ fields, code, answers }: { fields: Field[]; code: s
               <GamesField name={`f_${f.key}`} id={id} initial={Array.isArray(v) ? (v as GameRow[]) : []} />
             ) : f.type === "textarea" ? (
               <textarea id={id} name={`f_${f.key}`} rows={3} defaultValue={typeof v === "string" ? v : ""} placeholder={f.placeholder} className={fieldClass} />
-            ) : f.type === "select" ? (
+            ) : f.type === "map" ? (
+              <MapField name={`f_${f.key}`} id={id} initial={typeof v === "string" ? v : ""} />
+            ) : f.type === "select" || f.type === "province" ? (
               <select id={id} name={`f_${f.key}`} defaultValue={typeof v === "string" ? v : ""} className={fieldClass}>
                 <option value="" disabled>
                   — เลือก —
                 </option>
-                {f.options.map((o) => (
+                {(f.type === "province" ? PROVINCES : f.options).map((o) => (
                   <option key={o}>{o}</option>
                 ))}
               </select>
@@ -100,8 +146,32 @@ export function FormFields({ fields, code, answers }: { fields: Field[]; code: s
   );
 }
 
+function CellValue({ col, value, tidLinks }: { col: Col; value: Row[string] | undefined; tidLinks: boolean }) {
+  if (value === undefined) return <span className="text-slate-400">–</span>;
+  if (isRowFile(value))
+    return (
+      <a href={`/academies/docs/${value.id}`} target="_blank" rel="noopener noreferrer" className="break-all text-indigo-700 hover:underline">
+        {value.name}
+      </a>
+    );
+  if (Array.isArray(value)) return <>{value.join(", ")}</>;
+  if (col.kind === "tid" && tidLinks)
+    return (
+      <a href={`/talent-id/manage/players/${encodeURIComponent(value)}`} target="_blank" rel="noopener noreferrer" className="text-indigo-700 hover:underline">
+        {value}
+      </a>
+    );
+  return (
+    <>
+      {value}
+      {col.unit && ` ${col.unit}`}
+    </>
+  );
+}
+
 // คำตอบที่อคาเดมีกรอก (อ่านอย่างเดียว) — หน้าตรวจของสมาคมฯ และใบสมัครที่ส่งแล้ว
-export function AnswerList({ spec, note }: { spec: InputSpec; note: string | null }) {
+// tidLinks = ลิงก์รหัส Talent ID ไปหน้านักกีฬา (เฉพาะเจ้าหน้าที่สมาคมฯ)
+export function AnswerList({ spec, note, tidLinks = false }: { spec: InputSpec; note: string | null; tidLinks?: boolean }) {
   const rows = spec.mode === "form" ? answerRows(spec, parseAnswers(note)) : [];
   const text = spec.mode === "form" ? legacyText(note) : note;
   if (!rows.length && !text) return null;
@@ -113,7 +183,27 @@ export function AnswerList({ spec, note }: { spec: InputSpec; note: string | nul
             <div key={r.label} className="grid gap-0.5 px-3 py-2 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-3">
               <dt className="text-xs font-medium text-slate-500 sm:text-sm">{r.label}</dt>
               <dd className="whitespace-pre-line text-slate-800">
-                {r.games ? (
+                {r.rows ? (
+                  <ol className="space-y-2">
+                    {r.rows.items.map((row, i) => (
+                      <li key={i} className="rounded-lg bg-white px-3 py-2 ring-1 ring-slate-200">
+                        <p className="text-xs font-bold text-slate-500">
+                          {r.rows!.item} {i + 1}
+                        </p>
+                        {r.rows!.cols.map((c) => (
+                          <p key={c.key}>
+                            <span className="text-xs text-slate-500">{c.label}: </span>
+                            <CellValue col={c} value={row[c.key]} tidLinks={tidLinks} />
+                          </p>
+                        ))}
+                      </li>
+                    ))}
+                  </ol>
+                ) : r.href ? (
+                  <a href={r.href} target="_blank" rel="noopener noreferrer" className="text-indigo-700 hover:underline">
+                    {r.value}
+                  </a>
+                ) : r.games ? (
                   <table className="w-full text-left text-xs">
                     <tbody>
                       {r.games.map((g, i) => (

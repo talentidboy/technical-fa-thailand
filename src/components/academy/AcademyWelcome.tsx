@@ -180,14 +180,14 @@ export function AcademyWelcome({ status }: { status: Status }) {
                       FAT {LEVEL_META[status.level].label}
                     </span>
                     {status.expires && <> · หมดอายุ {status.expires}</>}
-                    <span className="block text-xs text-slate-500">ต่ออายุหรือขอเลื่อนระดับได้ที่ปุ่ม “ใบสมัคร”</span>
+                    <span className="block text-xs text-slate-500">ต่ออายุหรือขอเลื่อนระดับได้ที่เมนู “Academy Licensing”</span>
                   </p>
                 </div>
               ) : (
                 <p className="mt-2 text-lg font-bold text-[#0b1220]">
                   {status.openApplication ? `มีใบสมัคร ${status.openApplication} ที่กำลังดำเนินการ` : "ยังไม่ได้สมัครใบอนุญาต"}
                   <span className="mt-1 block text-sm font-normal text-slate-500">
-                    {status.openApplication ? "ทำต่อได้ที่ปุ่ม “ใบสมัคร”" : "คำแนะนำนี้บอกว่าใบอนุญาตคืออะไร ต้องเตรียมอะไร และสมัครอย่างไร"}
+                    {status.openApplication ? "ทำต่อได้ที่เมนู “Academy Licensing”" : "คำแนะนำนี้บอกว่าใบอนุญาตคืออะไร ต้องเตรียมอะไร และสมัครอย่างไร"}
                   </span>
                 </p>
               )}
@@ -353,7 +353,7 @@ export function AcademyWelcome({ status }: { status: Status }) {
           <ol className="space-y-3">
             {[
               { icon: Users, t: "กรอกข้อมูลอคาเดมี บุคลากร และทีม", d: "ระบบใช้ตรวจบางเกณฑ์ให้อัตโนมัติ เช่น ใบอนุญาตผู้ฝึกสอน จำนวนทีม" },
-              { icon: Award, t: "กดปุ่ม “ใบสมัคร” แล้วเลือกระดับ", d: "การ์ดแต่ละระดับบอกว่าต้องมีอะไรบ้าง" },
+              { icon: Award, t: "กดเมนู “Academy Licensing” แล้วเลือกระดับ", d: "การ์ดแต่ละระดับบอกว่าต้องมีอะไรบ้าง" },
               { icon: FileCheck2, t: "กรอกทีละหัวข้อจนครบ 100%", d: "แต่ละข้อมีป้ายบอกว่าต้องกรอกข้อมูลหรือแนบไฟล์ — ต้องครบทุกข้อจึงจะส่งได้ บันทึกไว้ทำต่อภายหลังได้" },
               { icon: Send, t: "ส่งใบสมัคร แล้วรอสมาคมฯ ตรวจ", d: "ถ้ามีข้อต้องแก้ จะแจ้งรายข้อ — แก้แล้วส่งฉบับแก้ไขกลับมา" },
               { icon: ShieldCheck, t: "อนุมัติ → ได้ใบอนุญาตและขึ้นทำเนียบ", d: "ได้รับแจ้งเตือนในพอร์ทัลและอีเมล" },
@@ -408,7 +408,7 @@ export function AcademyWelcome({ status }: { status: Status }) {
           </ul>
           <p className="flex items-center gap-2 rounded-2xl bg-[#fff8d6] p-4 text-sm text-[#5c4a00]">
             <MapIcon className="h-5 w-5 flex-none" />
-            พร้อมแล้ว กด “รับทราบ” แล้วเริ่มจากเมนู “ข้อมูลอคาเดมี” หรือปุ่ม “ใบสมัคร” ด้านขวาของแถบเมนู
+            พร้อมแล้ว กด “รับทราบ” แล้วเริ่มจากการ์ด “ข้อมูลอคาเดมี” ในหน้าภาพรวม หรือปุ่ม “Academy Licensing” บนแถบเมนู
           </p>
         </div>
       ),
