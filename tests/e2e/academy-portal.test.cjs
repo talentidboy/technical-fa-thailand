@@ -504,6 +504,20 @@ module.exports = {
     await approve.getByRole("button", { name: "อนุมัติ", exact: true }).click();
     check("อนุมัติ → ออกใบอนุญาต Bronze", await until(async () => (await one(`select level, status, licence_no from academy_licences where academy_id=$1`, [nsId]))?.licence_no === "FAT-B-0001"));
     check("ใบสมัครอนุมัติแล้ว + ผูกใบอนุญาต", !!(await one(`select 1 from academy_applications where id=$1 and status='APPROVED' and licence_id is not null`, [appId])));
+    const certId = (await one(`select id from academy_licences where academy_id=$1`, [nsId])).id;
+    const cert = async (p) => {
+      const r = await p.request.get(`${BASE}/academies/certificate/${certId}`);
+      return { status: r.status(), pdf: (await r.body()).subarray(0, 5).toString() === "%PDF-" };
+    };
+    const [certOwner, certAdmin, certPublic] = [await cert(ac), await cert(ad), await cert(pub)];
+    check("ใบประกาศ PDF: อคาเดมีเจ้าของและแอดมินเปิดได้", certOwner.pdf && certAdmin.pdf, JSON.stringify([certOwner, certAdmin]));
+    check("ใบประกาศ PDF: คนทั่วไปได้ 404", certPublic.status === 404, certPublic.status);
+    await ac.goto(`${BASE}/academies/portal`, { waitUntil: "networkidle" });
+    check("พอร์ทัลมีปุ่มใบประกาศ", (await ac.locator(`a[href="/academies/certificate/${certId}"]`).count()) === 1);
+    await ac.screenshot({ path: path.join(ctx.artifactsDir, "academy-certificate-button.png") });
+    await sql(`update academy_licences set status='REVOKED' where id=$1`, [certId]);
+    check("ใบอนุญาตถูกระงับ → เปิดใบประกาศไม่ได้", (await cert(ac)).status === 404);
+    await sql(`update academy_licences set status='ACTIVE' where id=$1`, [certId]);
     check("แจ้งเตือนอคาเดมี: ได้รับใบอนุญาต", !!(await one(`select 1 from academy_notices where academy_id=$1 and title like '%ยินดีด้วย%'`, [nsId])));
     await pub.goto(`${BASE}/academies?province=${encodeURIComponent("ขอนแก่น")}#directory`, { waitUntil: "networkidle" });
     check("อนุมัติแล้วขึ้นทำเนียบสาธารณะ", (await pub.locator("#directory").innerText()).includes("New Star Academy"));

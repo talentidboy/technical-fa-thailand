@@ -9,7 +9,8 @@ import { Card, TONES, type Tone } from "@/components/academy/ManageUi";
 import { Coin, LEVEL_TEXT } from "@/components/academy/PortalUi";
 import { academyPoster } from "@/components/typefaces/academy";
 import { AcademyCrest } from "@/components/academy/AcademyCrest";
-import { ArrowRight, Bell, Building2, Check, CheckCircle2, Clock, ExternalLink, FileCheck2, Gauge, ImagePlus, ListChecks, Shirt, Trophy, Users, XCircle, type LucideIcon } from "lucide-react";
+import { certificateHref, certificateReady } from "@/lib/academy/certificate";
+import { Award, ArrowRight, Bell, Building2, Check, CheckCircle2, Clock, ExternalLink, FileCheck2, Gauge, ImagePlus, ListChecks, Shirt, Trophy, Users, XCircle, type LucideIcon } from "lucide-react";
 
 export const metadata: Metadata = { title: "พอร์ทัลอคาเดมี | Academy Licensing" };
 
@@ -173,6 +174,12 @@ export default async function AcademyPortalHome() {
                     </div>
                   )}
                 </div>
+              )}
+              {certificateReady(current) && (
+                <a href={certificateHref(current.id)} target="_blank" rel="noopener" className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#0b1220] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#1b2230]">
+                  <Award className="h-4 w-4 text-[#ffd426]" />
+                  ใบประกาศ (PDF)
+                </a>
               )}
             </div>
           </div>

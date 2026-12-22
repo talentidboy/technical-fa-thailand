@@ -178,7 +178,7 @@ export default async function ReviewApplicationPage({ params, searchParams }: { 
               <ResultForm action={approveApplication} className="space-y-2">
                 <input type="hidden" name="id" value={app.id} />
                 <label className="block text-xs font-semibold text-slate-600">
-                  วันหมดอายุ (ไม่บังคับ)
+                  วันหมดอายุ (ต้องใส่ถ้าจะออกใบประกาศ — เพิ่มภายหลังได้)
                   <input name="expiresAt" type="date" min={bangkokDay(new Date())} className={`${fieldClass} mt-1 py-2`} />
                 </label>
                 <label className="block text-xs font-semibold text-slate-600">

@@ -17,7 +17,8 @@ import { Coin, LEVEL_TEXT } from "@/components/academy/PortalUi";
 import { academyPoster } from "@/components/typefaces/academy";
 import { CategorySection, TopicTile, buildTopics, pct } from "@/components/academy/ApplicationTopics";
 import { deleteDraft, submitApplication } from "../../actions";
-import { ArrowLeft, ArrowRight, Check, FileText, ImagePlus, Lock, MessageSquareWarning, Send, TriangleAlert } from "lucide-react";
+import { certificateHref, certificateReady } from "@/lib/academy/certificate";
+import { Award, ArrowLeft, ArrowRight, Check, FileText, ImagePlus, Lock, MessageSquareWarning, Send, TriangleAlert } from "lucide-react";
 
 export const metadata: Metadata = { title: "ใบสมัคร | พอร์ทัลอคาเดมี" };
 
@@ -48,6 +49,7 @@ export default async function PortalApplicationPage({ params }: { params: Promis
   // ข้อแรกที่ยังไม่ครบ (ปุ่ม "ไปข้อที่ยังไม่ครบ")
   const firstGap = items.find((c) => !states.get(c.code)?.state.filled);
   const status = APPLICATION_STATUS[app.status];
+  const licence = app.licenceId ? await prisma.academyLicence.findFirst({ where: { id: app.licenceId, academyId: member.academyId } }) : null;
   const step = stepOf(app.status);
   const percent = pct(filled, total);
   const toFix = app.evidence.filter((e) => e.status === "FIX" || e.status === "FAIL").length;
@@ -144,13 +146,19 @@ export default async function PortalApplicationPage({ params }: { params: Promis
           </div>
         </div>
 
-        {(app.decisionNote || (editable && !docsEnabled()) || (app.status === "NEEDS_FIX" && toFix > 0)) && (
+        {(app.decisionNote || certificateReady(licence) || (editable && !docsEnabled()) || (app.status === "NEEDS_FIX" && toFix > 0)) && (
           <div className="space-y-2 border-t border-slate-100 p-5 sm:px-6">
             {app.status === "NEEDS_FIX" && toFix > 0 && (
               <p className="flex gap-2 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
                 <MessageSquareWarning className="mt-0.5 h-4 w-4 flex-none" />
                 สมาคมฯ ขอให้แก้ไข {toFix} ข้อ — หัวข้อที่มีป้าย “ต้องแก้ไข” ด้านล่าง แก้แล้วกด “ส่งฉบับแก้ไข”
               </p>
+            )}
+            {certificateReady(licence) && (
+              <a href={certificateHref(licence.id)} target="_blank" rel="noopener" className="inline-flex items-center gap-2 self-start rounded-xl bg-[#0b1220] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#1b2230]">
+                <Award className="h-4 w-4 text-[#ffd426]" />
+                ใบประกาศ (PDF)
+              </a>
             )}
             {app.decisionNote && (
               <p className={`flex gap-2 rounded-xl p-3 text-sm ${app.status === "APPROVED" ? "bg-emerald-50 text-emerald-800" : "bg-amber-50 text-amber-800"}`}>

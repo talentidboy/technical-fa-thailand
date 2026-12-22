@@ -19,7 +19,8 @@ import { deleteAcademy, deleteLicence, reactivateLicence, toggleAcademyActive, u
 import { AcademyFields, LicenceFields } from "../fields";
 import { AcademyAccounts } from "@/components/academy/AcademyAccounts";
 import { HISTORY_TYPES, HistoryMini, HistoryTimeline, historyType, type HistoryType } from "@/components/academy/HistoryTimeline";
-import { BadgeCheck, Building2, CheckCircle2, ExternalLink, Eye, EyeOff, FileCheck2, Gavel, Globe, History, LayoutGrid, Phone, RotateCcw, Save, Shirt, Trash2, TriangleAlert, Users } from "lucide-react";
+import { certificateHref, certificateReady } from "@/lib/academy/certificate";
+import { Award, BadgeCheck, Building2, CheckCircle2, ExternalLink, Eye, EyeOff, FileCheck2, Gavel, Globe, History, LayoutGrid, Phone, RotateCcw, Save, Shirt, Trash2, TriangleAlert, Users } from "lucide-react";
 
 const TABS = ["overview", "info", "licences", "people", "applications", "accounts", "history"] as const;
 type Tab = (typeof TABS)[number];
@@ -419,6 +420,14 @@ export default async function AcademyManagePage({ params, searchParams }: { para
                           อนุมัติ {thaiDate(l.approvedAt)} · หมดอายุ {thaiDate(l.expiresAt)}
                           {l.note && <span className="block text-amber-700">{l.note}</span>}
                         </span>
+                        {certificateReady(l) ? (
+                          <a href={certificateHref(l.id)} target="_blank" rel="noopener" className={btn.secondary}>
+                            <Award className="h-4 w-4" />
+                            ใบประกาศ (PDF)
+                          </a>
+                        ) : (
+                          l.status !== "REVOKED" && <span className="text-xs text-slate-500">ใส่ระดับ วันที่อนุมัติ และวันหมดอายุให้ครบเพื่อออกใบประกาศ</span>
+                        )}
                         <ResultForm action={deleteLicence} quiet>
                           <input type="hidden" name="id" value={l.id} />
                           <ConfirmSubmit
