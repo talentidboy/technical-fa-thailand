@@ -293,6 +293,14 @@ export function FaHero({ slides, brand, interval = 7000 }: { slides: FaSlide[]; 
     [i, n],
   );
   const s = slides[i];
+  // ยังไม่มีข่าวที่มีภาพปก → แถบกรมท่าเตี้ย ๆ มีชื่อสมาคมฯ (หัวเว็บโปร่งใสต้องมีพื้นเข้มรองรับ)
+  if (!s) {
+    return (
+      <section className="flex min-h-[20rem] flex-col justify-end bg-[#041627] text-white">
+        <h1 className={`${h} mx-auto w-full max-w-7xl px-4 pb-10 pt-28 text-[1.45rem] font-semibold leading-[1.36] sm:px-6 sm:text-[1.95rem]`}>{brand}</h1>
+      </section>
+    );
+  }
   const stopped = paused || reduced;
   const btn = "flex h-10 w-10 flex-none items-center justify-center rounded-full ring-1 ring-white/30 transition-colors hover:bg-white hover:text-[#041627]";
 

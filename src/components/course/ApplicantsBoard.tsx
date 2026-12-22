@@ -1,5 +1,6 @@
 "use client";
 
+import { Thumb } from "@/components/ui/Thumb";
 import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { Check, X, RotateCcw, AlertTriangle, Phone, Mail, Loader2, Merge, UserRound } from "lucide-react";
@@ -129,8 +130,7 @@ export function ApplicantsBoard({ sessionId, rows }: { sessionId: number; rows: 
                         className="mt-3 h-5 w-5 flex-none rounded border-slate-300 accent-indigo-600 disabled:opacity-30"
                       />
                       {r.photoUrl ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img width={44} height={44} loading="lazy" decoding="async" src={r.photoUrl} alt="" className="h-11 w-11 flex-none rounded-full object-cover ring-2 ring-white" />
+                        <Thumb width={44} height={44} loading="lazy" decoding="async" src={r.photoUrl} alt="" className="h-11 w-11 flex-none rounded-full object-cover ring-2 ring-white" />
                       ) : (
                         <span className="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-slate-100 text-slate-400">
                           <UserRound className="h-5 w-5" />

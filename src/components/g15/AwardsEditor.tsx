@@ -1,5 +1,6 @@
 "use client";
 
+import { Thumb } from "@/components/ui/Thumb";
 import { useEffect, useMemo, useState } from "react";
 import { Search, X, Plus, Trophy, Medal, Award, Users, Sparkles, RefreshCw, Check, UserPlus } from "lucide-react";
 import { TeamBadge } from "./TeamBadge";
@@ -34,8 +35,7 @@ function Avatar({ p, size = "md", ring = "ring-slate-200" }: { p: Pick<Person, "
   const box = { sm: "h-9 w-9 text-sm", md: "h-12 w-12 text-base", lg: "h-14 w-14 text-lg" }[size];
   if (!p) return <span className={`flex ${box} flex-none items-center justify-center rounded-full border-2 border-dashed border-slate-300 text-slate-400`}><Plus className="h-5 w-5" /></span>;
   if (p.photoUrl) {
-    // eslint-disable-next-line @next/next/no-img-element
-    return <img src={p.photoUrl} alt="" width={{ sm: 36, md: 48, lg: 56 }[size]} height={{ sm: 36, md: 48, lg: 56 }[size]} decoding="async" className={`${box} flex-none rounded-full object-cover ring-2 ${ring}`} />;
+    return <Thumb src={p.photoUrl} alt="" width={{ sm: 36, md: 48, lg: 56 }[size]} height={{ sm: 36, md: 48, lg: 56 }[size]} decoding="async" className={`${box} flex-none rounded-full object-cover ring-2 ${ring}`} />;
   }
   return (
     <span className={`flex ${box} flex-none items-center justify-center rounded-full bg-g15-50 font-mono font-black text-g15-700 ring-2 ${ring}`}>

@@ -1,3 +1,4 @@
+import { Thumb } from "@/components/ui/Thumb";
 import { coachInitial } from "@/lib/coach/name";
 import Link from "next/link";
 import { requireCoach } from "@/lib/auth";
@@ -107,8 +108,7 @@ export default async function CoachSettingsPage({ searchParams }: { searchParams
               <input type="hidden" name="from" value="settings" />
               <div className="flex flex-wrap items-center gap-4">
                 {coach.photoUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img width={80} height={80} src={coach.photoUrl} alt="" className="h-20 w-20 rounded-2xl object-cover ring-1 ring-slate-200" />
+                  <Thumb width={80} height={80} src={coach.photoUrl} alt="" className="h-20 w-20 rounded-2xl object-cover ring-1 ring-slate-200" />
                 ) : (
                   <span className="flex h-20 w-20 items-center justify-center rounded-2xl bg-indigo-50 text-3xl font-bold text-indigo-700">
                     {coachInitial(coach)}

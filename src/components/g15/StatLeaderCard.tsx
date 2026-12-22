@@ -1,5 +1,6 @@
 "use client";
 
+import { Thumb } from "@/components/ui/Thumb";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
@@ -134,8 +135,7 @@ export function StatLeaderCard({
                   ) : (
                   <span className="relative h-11 w-11 flex-none overflow-hidden rounded-full bg-linear-to-b from-g15-200 to-g15-500">
                     {r.photoUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img width={64} height={80} decoding="async" src={r.photoUrl} alt="" loading="lazy" className="h-[125%] w-full object-cover object-top" />
+                      <Thumb width={64} height={80} decoding="async" src={r.photoUrl} alt="" loading="lazy" className="h-[125%] w-full object-cover object-top" />
                     ) : (
                       <UserRound className="absolute bottom-0 left-1/2 h-4/5 w-4/5 -translate-x-1/2 text-white/70" />
                     )}

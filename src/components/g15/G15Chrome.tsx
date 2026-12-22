@@ -3,6 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
+import { publicPath } from "@/lib/guest-pages";
 import { G15_IMAGE_URL } from "@/lib/brand";
 import { withStage, DEFAULT_STAGE, type G15Stage } from "@/lib/g15/stage";
 import { HomeButton } from "@/components/ui/HomeButton";
@@ -26,7 +27,7 @@ const headerButton =
 // stage — รอบที่กำลังดูอยู่ ลิงก์เมนูจะพารอบนั้นติดไปด้วย (ดูรอบภูมิภาคอยู่ กดไปหน้าสถิติก็ยังเป็นรอบภูมิภาค)
 // โทรศัพท์ (< md): เมนูย้ายไปเป็นแถบไอคอนติดขอบล่างจอ แบบแอปทั่วไป — ไม่ต้องปัดเมนูด้านบนหาหน้าที่ซ่อนอยู่
 export function G15Chrome({ user, stage = DEFAULT_STAGE }: { user: { role: string } | null; stage?: G15Stage }) {
-  const pathname = usePathname();
+  const pathname = publicPath(usePathname());
   const canManage = user?.role === "ADMIN" || user?.role === "STAFF";
   const isActive = (href: string) => (href === "/g15-womens-series" ? pathname === href : pathname.startsWith(href));
 

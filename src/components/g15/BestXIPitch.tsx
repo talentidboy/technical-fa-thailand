@@ -1,3 +1,4 @@
+import { Thumb } from "@/components/ui/Thumb";
 import Link from "next/link";
 import { displayCompact as display } from "@/components/typefaces/site";
 import { UserRound } from "lucide-react";
@@ -77,8 +78,7 @@ function PlayerCard({ pos, player }: { pos: string; player: BestXIPick["player"]
             </div>
             <span className="absolute right-[1cqw] top-[1cqw] flex h-[5cqw] w-[5cqw] items-center justify-center overflow-hidden rounded-full bg-white p-[0.3cqw] shadow sm:right-[0.8cqw] sm:top-[0.8cqw] sm:h-[3.6cqw] sm:w-[3.6cqw]">
               {player.team.logoUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img width={32} height={32} loading="lazy" decoding="async" src={player.team.logoUrl} alt={player.team.name} className="h-full w-full object-contain" />
+                <Thumb width={64} height={64} loading="lazy" decoding="async" src={player.team.logoUrl} alt={player.team.name} className="h-full w-full object-contain" />
               ) : (
                 <span className="text-[2cqw] font-black text-g15-700 sm:text-[1.4cqw]">{player.team.name.charAt(0)}</span>
               )}

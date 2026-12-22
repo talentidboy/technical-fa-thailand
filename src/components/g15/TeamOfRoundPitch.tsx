@@ -1,3 +1,4 @@
+import { Thumb } from "@/components/ui/Thumb";
 import Link from "next/link";
 import { Star } from "lucide-react";
 import { TeamBadge } from "./TeamBadge";
@@ -52,8 +53,7 @@ export function TeamOfRoundPitch({ picks, title }: { picks: TeamOfRoundPick[]; t
                         {/* ตัดขอบวงกลมเฉพาะรูป — โลโก้ทีมที่มุมล่างขวาต้องล้นออกนอกวงได้ */}
                         {p.photoUrl ? (
                           <span className="absolute inset-0 overflow-hidden rounded-full">
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img width={64} height={80} loading="lazy" decoding="async" src={p.photoUrl} alt="" className="h-[125%] w-full object-cover object-top" />
+                            <Thumb width={64} height={80} loading="lazy" decoding="async" src={p.photoUrl} alt="" className="h-[125%] w-full object-cover object-top" />
                           </span>
                         ) : (
                           p.jerseyNumber ?? "-"

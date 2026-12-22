@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { requireUser, hashPassword, type CurrentUser } from "@/lib/auth";
@@ -16,6 +16,7 @@ async function attempt(fn: (user: CurrentUser) => Promise<void>): Promise<FormRe
     if (user.role !== "ADMIN" && user.role !== "STAFF") throw new Error("เฉพาะผู้ดูแลระบบและเจ้าหน้าที่เท่านั้นที่ทำรายการนี้ได้");
     await fn(user);
     revalidatePath("/academies", "layout");
+    updateTag("public"); // หน้า /academies และ /technical อ่านผ่าน publicDb
     return { ok: true };
   } catch (err) {
     unstable_rethrow(err);

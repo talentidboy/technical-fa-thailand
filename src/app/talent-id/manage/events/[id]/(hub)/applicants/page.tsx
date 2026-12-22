@@ -40,7 +40,7 @@ export default async function ApplicantsPage({ params, searchParams }: { params:
           }
         : {}),
     },
-    include: { player: true },
+    include: { player: { omit: { extra: true } } },
     orderBy: [{ status: "asc" }, { createdAt: "asc" }],
   });
 

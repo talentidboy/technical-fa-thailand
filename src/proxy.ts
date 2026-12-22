@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { GUEST_PREFIX, hasGuestPage, publicPath } from "@/lib/guest-pages";
 
 const PUBLIC_PATHS = [
   "/",
@@ -51,6 +52,7 @@ export const KNOWN_SECTIONS = [
   "g15",
   "g15-womens-series",
   "grassroots-football",
+  "guest",
   "highlights",
   "instructor",
   "instructors",
@@ -84,6 +86,22 @@ export function proxy(request: NextRequest) {
   // พิมพ์ตัวใหญ่ (/Technical, /TECHNICAL) → ที่อยู่จริงตัวเล็ก แทนที่จะขึ้น "ไม่พบหน้านี้"
   if (pathname.toLowerCase() === "/technical" && pathname !== "/technical") {
     return NextResponse.redirect(new URL("/technical", request.url), 308);
+  }
+
+  // หน้าฉบับผู้ชมทั่วไป (lib/guest-pages.ts) เป็นที่อยู่ภายใน — พิมพ์ตรงๆ พากลับไปที่อยู่จริง
+  if (pathname === GUEST_PREFIX || pathname.startsWith(`${GUEST_PREFIX}/`)) {
+    return NextResponse.redirect(new URL(pathname === GUEST_PREFIX ? "/" : publicPath(pathname), request.url), 308);
+  }
+
+  // ไม่ได้ล็อกอิน + ไม่มีตัวกรอง → หน้าที่สร้างไว้ล่วงหน้า (ชุดทดสอบเขียนฐานข้อมูลตรงแล้วเปิดดูทันที จึงใช้หน้าสดเสมอ ยกเว้นตั้ง TEST_GUEST_PAGES)
+  if (
+    hasGuestPage(pathname) &&
+    (request.method === "GET" || request.method === "HEAD") &&
+    !request.nextUrl.search &&
+    !request.cookies.has("session_token") &&
+    (!process.env.TEST_DB_SCHEMA || process.env.TEST_GUEST_PAGES)
+  ) {
+    return NextResponse.rewrite(new URL(`${GUEST_PREFIX}${pathname}`, request.url));
   }
 
   // หน้าย่อยสาธารณะของ G15 (ไม่รวม /g15-womens-series/manage ซึ่งต้องล็อกอิน)

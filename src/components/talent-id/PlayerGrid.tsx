@@ -1,5 +1,6 @@
 "use client";
 
+import { Thumb } from "@/components/ui/Thumb";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, ArrowUpRight, Columns3, Download, Merge, Pencil, Search, Trash2, Undo2, X } from "lucide-react";
@@ -679,8 +680,7 @@ export function PlayerGrid({ rows, sources, gender }: { rows: GridRow[]; sources
                       {c.key === "firstName" && (
                         <span className="mr-2 h-6 w-6 flex-none overflow-hidden rounded-full bg-tid-raised">
                           {r.photo && (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img width={32} height={32} decoding="async" src={r.photo} alt="" loading="lazy" className="h-full w-full object-cover" />
+                            <Thumb width={32} height={32} decoding="async" src={r.photo} alt="" loading="lazy" className="h-full w-full object-cover" />
                           )}
                         </span>
                       )}

@@ -1,0 +1,4 @@
+// /play-and-learn ฉบับผู้ชมที่ไม่ได้ล็อกอิน — สร้างไว้ล่วงหน้า (อธิบายใน src/lib/guest-pages.ts)
+export { default, metadata } from "@/app/play-and-learn/page";
+export const dynamic = "force-static";
+export const revalidate = 60;

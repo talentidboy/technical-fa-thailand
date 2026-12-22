@@ -1,3 +1,4 @@
+import { Thumb } from "@/components/ui/Thumb";
 import { REGION_STYLE, DEFAULT_REGION_STYLE, parseRegionGroup } from "@/lib/g15/region";
 
 const SIZE_CLASSES = {
@@ -22,8 +23,7 @@ export function TeamBadge({
 
   if (team.logoUrl) {
     return (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img src={team.logoUrl} alt="" width={PX[size]} height={PX[size]} decoding="async" className={`${box} flex-none rounded-full object-cover ring-1 ring-slate-200`} />
+      <Thumb src={team.logoUrl} alt="" width={PX[size]} height={PX[size]} decoding="async" className={`${box} flex-none rounded-full object-cover ring-1 ring-slate-200`} />
     );
   }
   return (

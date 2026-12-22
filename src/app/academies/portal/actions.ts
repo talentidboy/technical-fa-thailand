@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect, unstable_rethrow } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { audit, changedFields } from "@/lib/audit";
@@ -22,6 +22,7 @@ async function attempt(fn: (ctx: Ctx) => Promise<void>): Promise<FormResult> {
     const ctx = await requireAcademy();
     await fn(ctx);
     revalidatePath("/academies", "layout");
+    updateTag("public"); // หน้า /academies และ /technical อ่านผ่าน publicDb
     return { ok: true };
   } catch (err) {
     unstable_rethrow(err);

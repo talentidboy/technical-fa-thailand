@@ -11,7 +11,7 @@ import { Card, Empty, EntryStatusPill, Field, T, tf } from "@/components/talent-
 export default async function TeamsPage({ params }: { params: Promise<{ id: string }> }) {
   const ev = await hubEvent((await params).id);
   const print = `/talent-id/manage/events/${ev.id}/print`;
-  const entries = await prisma.talentEntry.findMany({ where: { eventId: ev.id, status: { in: ON_LIST } }, include: { player: true }, orderBy: [{ team: "asc" }, { shirtNo: "asc" }, { id: "asc" }] });
+  const entries = await prisma.talentEntry.findMany({ where: { eventId: ev.id, status: { in: ON_LIST } }, include: { player: { omit: { extra: true } } }, orderBy: [{ team: "asc" }, { shirtNo: "asc" }, { id: "asc" }] });
   const teamCount = Math.max(ev.teamCount, ...entries.map((e) => e.team ?? 0));
   // สรุปแต่ละทีม: จำนวนคนต่อตำแหน่ง (ดูว่าทีมสมดุลไหม) · แถวสุดท้าย = ยังไม่มีทีม
   const teamRows = [...Array.from({ length: teamCount }, (_, k) => k + 1), 0]

@@ -11,7 +11,7 @@ export default async function ScoutPage({ params }: { params: Promise<{ id: stri
   const user = await requireStaff();
   const ev = await hubEvent((await params).id);
   const note = <Callout className="mb-6">ผลประเมินแยกจากโปรไฟล์นักกีฬา และระบบตรวจสิทธิ์ฝั่งเซิร์ฟเวอร์ — บัญชีนักกีฬาเปิดข้อมูลส่วนนี้ไม่ได้ · สเกาต์เห็นและประเมินได้เฉพาะอีเวนต์ที่ได้รับมอบหมาย</Callout>;
-  const entries = await prisma.talentEntry.findMany({ where: { eventId: ev.id, status: { in: ON_LIST } }, include: { player: true, evaluations: true }, orderBy: [{ bib: "asc" }, { id: "asc" }] });
+  const entries = await prisma.talentEntry.findMany({ where: { eventId: ev.id, status: { in: ON_LIST } }, include: { player: { omit: { extra: true } }, evaluations: true }, orderBy: [{ bib: "asc" }, { id: "asc" }] });
   const rows: ScoutRow[] = entries.map((e) => {
     const mine = e.evaluations.find((x) => x.scoutId === user.id);
     return {

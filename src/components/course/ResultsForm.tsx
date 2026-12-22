@@ -1,5 +1,6 @@
 "use client";
 
+import { Thumb } from "@/components/ui/Thumb";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, BadgeCheck, Loader2, UserRound } from "lucide-react";
@@ -132,8 +133,7 @@ export function ResultsForm({
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
                   <span className="w-6 flex-none text-right text-xs tabular-nums text-slate-400">{idx + 1}</span>
                   {r.photoUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img width={40} height={40} loading="lazy" decoding="async" src={r.photoUrl} alt="" className="h-10 w-10 flex-none rounded-full object-cover" />
+                    <Thumb width={40} height={40} loading="lazy" decoding="async" src={r.photoUrl} alt="" className="h-10 w-10 flex-none rounded-full object-cover" />
                   ) : (
                     <span className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-slate-100 text-slate-400">
                       <UserRound className="h-5 w-5" />

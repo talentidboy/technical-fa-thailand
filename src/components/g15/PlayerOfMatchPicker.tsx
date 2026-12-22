@@ -1,5 +1,6 @@
 "use client";
 
+import { Thumb } from "@/components/ui/Thumb";
 import { useOptimistic, useState, useTransition } from "react";
 import { Loader2, Star, UserRound, X, AlertCircle, Check } from "lucide-react";
 import { TeamBadge } from "./TeamBadge";
@@ -54,8 +55,7 @@ export function PlayerOfMatchPicker({
       <div className="flex items-center gap-4 rounded-xl bg-linear-to-r from-g15-900 via-g15-700 to-g15-600 p-4 text-white">
         <div className="relative h-16 w-14 flex-none overflow-hidden rounded-xl bg-white/10">
           {chosen?.photoUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={chosen.photoUrl} alt="" width={96} height={120} className="absolute inset-0 h-full w-full object-cover object-top" />
+            <Thumb src={chosen.photoUrl} alt="" width={96} height={120} className="absolute inset-0 h-full w-full object-cover object-top" />
           ) : (
             <UserRound className="absolute inset-0 m-auto h-7 w-7 text-white/40" />
           )}
@@ -129,8 +129,7 @@ export function PlayerOfMatchPicker({
                     >
                       <div className={`relative aspect-3/4 w-full ${active ? "bg-g15-700" : "bg-g15-50"}`}>
                         {p.photoUrl ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img width={96} height={120} decoding="async" src={p.photoUrl} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover object-top" />
+                          <Thumb width={96} height={120} decoding="async" src={p.photoUrl} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover object-top" />
                         ) : (
                           <UserRound className={`absolute inset-0 m-auto h-8 w-8 ${active ? "text-white/40" : "text-g15-200"}`} />
                         )}

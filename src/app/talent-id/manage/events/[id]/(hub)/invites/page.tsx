@@ -16,7 +16,7 @@ export default async function InvitesPage({ params, searchParams }: { params: Pr
   const ev = await hubEvent(id);
   const find = (sp.find ?? "").trim();
   const [invites, candidates, sources] = await Promise.all([
-    prisma.talentEntry.findMany({ where: { eventId: ev.id, status: { in: ["SELECTED", "CONFIRMED", "DECLINED"] } }, include: { player: true }, orderBy: [{ selectedAt: "desc" }, { id: "desc" }] }),
+    prisma.talentEntry.findMany({ where: { eventId: ev.id, status: { in: ["SELECTED", "CONFIRMED", "DECLINED"] } }, include: { player: { omit: { extra: true } } }, orderBy: [{ selectedAt: "desc" }, { id: "desc" }] }),
     find
       ? prisma.talentPlayer.findMany({
           where: {

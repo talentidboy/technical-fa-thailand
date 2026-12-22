@@ -15,8 +15,8 @@ const clock = (d: Date) => d.toLocaleTimeString("th-TH", { timeZone: "Asia/Bangk
 export default async function CheckInPage({ params }: { params: Promise<{ id: string }> }) {
   const ev = await hubEvent((await params).id);
   const [arrived, missing] = await Promise.all([
-    prisma.talentEntry.findMany({ where: { eventId: ev.id, checkedInAt: { not: null } }, include: { player: true }, orderBy: { checkedInAt: "desc" } }),
-    prisma.talentEntry.findMany({ where: { eventId: ev.id, checkedInAt: null, status: { in: ON_LIST } }, include: { player: true }, orderBy: [{ team: "asc" }, { shirtNo: "asc" }, { id: "asc" }] }),
+    prisma.talentEntry.findMany({ where: { eventId: ev.id, checkedInAt: { not: null } }, include: { player: { omit: { extra: true } } }, orderBy: { checkedInAt: "desc" } }),
+    prisma.talentEntry.findMany({ where: { eventId: ev.id, checkedInAt: null, status: { in: ON_LIST } }, include: { player: { omit: { extra: true } } }, orderBy: [{ team: "asc" }, { shirtNo: "asc" }, { id: "asc" }] }),
   ]);
   const expected = arrived.length + missing.length;
 

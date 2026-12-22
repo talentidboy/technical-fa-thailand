@@ -113,13 +113,14 @@ export function HeroSlider({ slides, interval = 6500 }: { slides: HeroSlide[]; i
   const go = useCallback((d: number) => setI((x) => (x + d + n) % n), [n]);
   // โหลดภาพเฉพาะสไลด์ที่เห็น + สไลด์ถัดไป (เดิมโหลดภาพเต็มจอครบทุกสไลด์ตั้งแต่เปิดหน้า) — สไลด์ที่โหลดแล้วเก็บไว้ไม่โหลดซ้ำ
   const [loaded, setLoaded] = useState<ReadonlySet<number>>(() => new Set([0, 1 % Math.max(n, 1)]));
-  if (!loaded.has(i) || !loaded.has((i + 1) % n)) setLoaded(new Set([...loaded, i, (i + 1) % n]));
+  if (n > 0 && (!loaded.has(i) || !loaded.has((i + 1) % n))) setLoaded(new Set([...loaded, i, (i + 1) % n]));
   useEffect(() => {
     if (paused || reduced || n < 2) return;
     const t = window.setTimeout(() => go(1), interval);
     return () => window.clearTimeout(t);
   }, [i, paused, reduced, n, interval, go]);
   const s = slides[i];
+  if (!s) return <div aria-hidden className="h-24" />; // ยังไม่มีข่าวที่มีภาพปก — เว้นที่ให้หัวเว็บ
   return (
     <div className="relative isolate min-h-[82svh] overflow-hidden lg:min-h-svh" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)} aria-roledescription="carousel">
       {slides.map((sl, k) => (

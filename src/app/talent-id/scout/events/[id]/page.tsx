@@ -17,7 +17,7 @@ export default async function ScoutEvent({ params }: { params: Promise<{ id: str
   if (!ev) notFound();
   const entries = await prisma.talentEntry.findMany({
     where: { eventId: id, status: { in: [...ON_LIST] } },
-    include: { player: true, evaluations: { where: { scoutId: user.id } } },
+    include: { player: { omit: { extra: true } }, evaluations: { where: { scoutId: user.id } } },
     orderBy: [{ bib: "asc" }, { id: "asc" }],
   });
   const rows: ScoutRow[] = entries.map((e) => {

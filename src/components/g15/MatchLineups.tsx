@@ -1,3 +1,4 @@
+import { Thumb } from "@/components/ui/Thumb";
 import { formatMinute } from "@/lib/g15/clock";
 import Link from "next/link";
 import { ArrowDown, ArrowUp, UserRound } from "lucide-react";
@@ -109,8 +110,7 @@ function TeamLineup({
         >
           <span className="relative h-10 w-10 flex-none overflow-hidden rounded-full bg-linear-to-b from-g15-300 to-g15-600 ring-2 ring-white shadow-sm">
             {l.player.photoUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img width={64} height={80} decoding="async" src={l.player.photoUrl} alt="" loading="lazy" className="h-[125%] w-full object-cover object-top" />
+              <Thumb width={64} height={80} decoding="async" src={l.player.photoUrl} alt="" loading="lazy" className="h-[125%] w-full object-cover object-top" />
             ) : (
               <UserRound className="absolute bottom-0 left-1/2 h-4/5 w-4/5 -translate-x-1/2 text-white/60" />
             )}

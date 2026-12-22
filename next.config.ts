@@ -55,6 +55,8 @@ const nextConfig: NextConfig = {
     ];
   },
   images: {
+    // รูปที่ย่อแล้วเก็บไว้ 31 วัน (ค่าเริ่มต้น 4 ชม. แล้วย่อใหม่) — ไฟล์อัปโหลดชื่อสุ่มไม่ซ้ำ เปลี่ยนรูป = ที่อยู่ใหม่เสมอ
+    minimumCacheTTL: 2_678_400,
     remotePatterns: [
       {
         protocol: "https",

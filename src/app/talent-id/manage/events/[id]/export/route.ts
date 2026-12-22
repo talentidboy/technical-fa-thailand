@@ -22,7 +22,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 
   const entries = await prisma.talentEntry.findMany({
     where: { eventId: id },
-    include: { player: true, evaluations: { include: { scout: { select: { email: true, talentScout: { select: { name: true } } } } } } },
+    include: { player: { omit: { extra: true } }, evaluations: { include: { scout: { select: { email: true, talentScout: { select: { name: true } } } } } } },
     orderBy: [{ team: "asc" }, { shirtNo: "asc" }, { id: "asc" }],
   });
 

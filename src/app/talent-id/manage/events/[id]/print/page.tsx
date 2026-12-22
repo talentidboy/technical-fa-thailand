@@ -20,7 +20,7 @@ export default async function PrintPage({ params, searchParams }: { params: Prom
   if (!ev) notFound();
   const entries = await prisma.talentEntry.findMany({
     where: { eventId: id, status: { in: ON_LIST } },
-    include: { player: true },
+    include: { player: { omit: { extra: true } } },
     orderBy: [{ team: "asc" }, { shirtNo: "asc" }, { id: "asc" }],
   });
   const teams = [...new Set(entries.map((e) => e.team ?? 0))].sort((a, b) => (a || 99) - (b || 99));

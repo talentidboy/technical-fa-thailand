@@ -16,6 +16,8 @@ import { isPos, posRank } from "./nt";
 
 export const FA_TAG = "fa";
 const TTL = 300;
+// ชุดทดสอบใช้ฐานข้อมูลแยก — ไม่เก็บผลซ้ำ ไม่งั้นข้อมูลทดสอบค้างใน .next/cache ไปโผล่ตอน build ครั้งถัดไป
+const cached: typeof unstable_cache = process.env.TEST_DB_SCHEMA ? (fn) => fn : unstable_cache;
 
 const bkkDate = (d: Date | string) => new Date(d).toLocaleDateString("en-CA", { timeZone: "Asia/Bangkok" });
 const TAGS = { men: "National Team Men", women: "National Team Women" } as const;
@@ -34,7 +36,7 @@ const legacyList = (): FaNewsMeta[] =>
     .sort((a, b) => b.date.localeCompare(a.date))
     .map((a) => ({ id: a.id, title: a.title, date: a.date, tag: a.tag, cover: a.cover, thumb: a.thumb, highlight: LEGACY_HIGHLIGHT.includes(a.id), hero: LEGACY_HERO.includes(a.id) }));
 
-const listCached = unstable_cache(
+const listCached = cached(
   async (): Promise<FaNewsMeta[]> => {
     const rows = await prisma.faNews.findMany({
       where: { published: true },
@@ -71,7 +73,7 @@ export const faNtNews = async () => (await faNewsList()).filter((a) => a.tag);
 
 export async function faNewsArticle(slug: string): Promise<FaNewsFull | null> {
   try {
-    return await unstable_cache(
+    return await cached(
       async (): Promise<FaNewsFull | null> => {
         const r = await prisma.faNews.findFirst({ where: { slug, published: true } });
         if (!r) return null;
@@ -125,7 +127,7 @@ export async function faHeroSlides(): Promise<FaNewsMeta[]> {
 // ---------- เนื้อหาอื่น (fa_content) ----------
 
 type Row = { key: string; data: unknown; updatedAt: string };
-const rowsCached = unstable_cache(
+const rowsCached = cached(
   async (): Promise<Row[]> => (await prisma.faContent.findMany()).map((r) => ({ key: r.key, data: r.data, updatedAt: r.updatedAt.toISOString() })),
   ["fa-content-rows"],
   { revalidate: TTL, tags: [FA_TAG] },
@@ -186,7 +188,7 @@ export async function faCoaches(): Promise<CsCoach[]> {
 type NtTeamData = { players: CsPlayer[]; callups: CsCallup[]; squadNote: string | null };
 type NtData = { teams: Record<string, NtTeamData>; updated: string | null };
 
-const ntCached = unstable_cache(
+const ntCached = cached(
   async (): Promise<NtData> => {
     const rounds = await prisma.ntCallup.findMany({
       orderBy: [{ startsOn: "asc" }, { id: "asc" }],

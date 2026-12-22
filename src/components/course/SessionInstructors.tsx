@@ -1,3 +1,4 @@
+import { Thumb } from "@/components/ui/Thumb";
 import Link from "next/link";
 import { ResultForm } from "@/components/ui/ResultForm";
 import { Chip, btn, inputCls, inputSmCls } from "@/components/admin/ui";
@@ -28,8 +29,7 @@ const fmt = (d: Date) => d.toLocaleDateString("th-TH", { timeZone: "Asia/Bangkok
 
 function Avatar({ src, name }: { src: string | null; name: string }) {
   return src ? (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img width={40} height={40} loading="lazy" decoding="async" src={src} alt="" className="h-10 w-10 flex-none rounded-full object-cover" />
+    <Thumb width={40} height={40} loading="lazy" decoding="async" src={src} alt="" className="h-10 w-10 flex-none rounded-full object-cover" />
   ) : (
     <span aria-label={name} className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-slate-100 text-slate-400">
       <UserRound className="h-5 w-5" />

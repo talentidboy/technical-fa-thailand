@@ -21,7 +21,7 @@ export default async function ResultsPage({ params, searchParams }: { params: Pr
   const [entries, targets] = await Promise.all([
     prisma.talentEntry.findMany({
       where: { eventId: ev.id, evaluations: { some: {} } },
-      include: { player: true, evaluations: { include: { scout: { select: { email: true, talentScout: { select: { name: true } } } } } } },
+      include: { player: { omit: { extra: true } }, evaluations: { include: { scout: { select: { email: true, talentScout: { select: { name: true } } } } } } },
     }),
     prisma.talentEvent.findMany({
       where: { gender: ev.gender, id: { not: ev.id }, status: { not: "DONE" } },
