@@ -5,10 +5,13 @@
 import type { AcademyLevel } from "./";
 import { mapHref } from "./map-link";
 
+// ความกว้างของช่องบนจอใหญ่ (เต็มแถว = 12) · ไม่ระบุ = ครึ่งแถว
+type Span = 3 | 4 | 5;
+
 export type Field =
-  | { key: string; type: "text" | "textarea" | "email" | "tel" | "date"; label: string; placeholder?: string; optional?: boolean }
+  | { key: string; type: "text" | "textarea" | "email" | "tel" | "date"; label: string; placeholder?: string; optional?: boolean; span?: Span }
   | { key: string; type: "number"; label: string; unit?: string; min?: number; max?: number; optional?: boolean }
-  | { key: string; type: "select"; label: string; options: string[]; optional?: boolean }
+  | { key: string; type: "select"; label: string; options: string[]; optional?: boolean; span?: Span }
   | { key: string; type: "checks"; label: string; options: string[]; optional?: boolean }
   | { key: string; type: "yesno"; label: string; optional?: boolean }
   // ตารางโปรแกรมการแข่งขัน (ตามคำแนะนำการกรอกโปรแกรมแมตช์): 1 แถว = 1 ทีม 1 รายการ
@@ -50,11 +53,11 @@ export const GAME_GENDERS = ["ชาย", "หญิง", "ผสม"];
 
 const FREQ = ["ทุกสัปดาห์", "ทุก 2 สัปดาห์", "ทุกเดือน", "ทุก 3 เดือน", "ปีละ 2 ครั้ง", "ปีละครั้ง"];
 const FUNDING = ["ค่าสมัคร / ค่าเรียน", "ผู้สนับสนุน (สปอนเซอร์)", "สโมสรต้นสังกัด", "หน่วยงานรัฐ / ท้องถิ่น", "สถานศึกษา", "ทุนส่วนตัวของเจ้าของ", "อื่น ๆ"];
-type Extra = { placeholder?: string; optional?: boolean };
+type Extra = { placeholder?: string; optional?: boolean; span?: Span };
 const t = (key: string, label: string, extra: Extra = {}): Field => ({ key, type: "text", label, ...extra });
 const area = (key: string, label: string, extra: Extra = {}): Field => ({ key, type: "textarea", label, ...extra });
 const num = (key: string, label: string, unit?: string, min = 0, max?: number): Field => ({ key, type: "number", label, unit, min, max });
-const sel = (key: string, label: string, options: string[]): Field => ({ key, type: "select", label, options });
+const sel = (key: string, label: string, options: string[], span?: Span): Field => ({ key, type: "select", label, options, span });
 const checks = (key: string, label: string, options: string[]): Field => ({ key, type: "checks", label, options });
 const file = (hint: string): InputSpec => ({ mode: "file", hint });
 const form = (...fields: Field[]): InputSpec => ({ mode: "form", fields });
@@ -74,9 +77,9 @@ const SPECS: Record<string, Spec> = {
     area("summary", "ข้อมูลโดยย่อของอคาเดมี", { placeholder: "ลักษณะเด่น จำนวนนักกีฬา กลุ่มอายุที่รับ" }),
   ),
   "1.1.2": form(
-    sel("title", "คำนำหน้า", ["นาย", "นาง", "นางสาว"]),
-    t("firstName", "ชื่อผู้เป็นเจ้าของอคาเดมี"),
-    t("lastName", "นามสกุล"),
+    sel("title", "คำนำหน้า", ["นาย", "นาง", "นางสาว"], 3),
+    t("firstName", "ชื่อผู้เป็นเจ้าของอคาเดมี", { span: 5 }),
+    t("lastName", "นามสกุล", { span: 4 }),
     area("purpose", "จุดประสงค์ในการทำอคาเดมี"),
   ),
   "1.1.3": { byLevel: { BRONZE: { mode: "auto" } }, other: file("สัญญาจ้างหัวหน้าอคาเดมี (ระบบตรวจใบอนุญาตผู้ฝึกสอนจากรายชื่อบุคลากรให้แล้ว)") },

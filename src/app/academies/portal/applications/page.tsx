@@ -7,6 +7,9 @@ import { LEVEL_SUMMARY, criteriaCount } from "@/lib/academy/criteria";
 import { ResultForm } from "@/components/ui/ResultForm";
 import { Card, btn } from "@/components/academy/ManageUi";
 import { Coin, LEVEL_TEXT, PortalTitle } from "@/components/academy/PortalUi";
+import { LevelSwitch } from "@/components/academy/LevelSwitch";
+import { levelProgress } from "@/lib/academy/level-progress";
+import { loadCheckData } from "@/lib/academy/data";
 import { LevelCompare } from "@/components/academy/LevelCompare";
 import { createApplication } from "../actions";
 import { ChevronRight, FilePlus2, History } from "lucide-react";
@@ -19,6 +22,7 @@ export default async function PortalApplicationsPage() {
     where: { id: member.academyId },
     include: { licences: true, applications: { orderBy: { createdAt: "desc" }, include: { evidence: { select: { status: true } } } } },
   });
+  const progress = await levelProgress(member.academyId, await loadCheckData(member.academyId));
   const current = currentLicence(academy.licences);
   const state = licenceState(current, new Date());
   const holding = current && state !== "revoked" && state !== "expired" && isLevel(current.level) ? current.level : null;
@@ -28,6 +32,8 @@ export default async function PortalApplicationsPage() {
   return (
     <div className="space-y-6">
       <PortalTitle title="Academy Licensing" description="ขอใบอนุญาตใหม่ ต่ออายุ หรือเลื่อนระดับ — กรอกข้อมูลและแนบไฟล์ตามเกณฑ์ของระดับที่ขอให้ครบทุกข้อ แล้วส่งให้สมาคมฯ ตรวจ" />
+
+      <LevelSwitch levels={progress} />
 
       {open ? (
         <Link href={`/academies/portal/applications/${open.id}`} className="flex items-center gap-3 rounded-2xl bg-[#1e96dc] p-5 text-[#0b1220] shadow-[0_4px_0_#0b6cb0] hover:bg-[#2ea3e6]">

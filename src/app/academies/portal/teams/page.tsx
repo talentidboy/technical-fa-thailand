@@ -5,11 +5,12 @@ import { loadTeams } from "@/lib/academy/data";
 import { teamCheck, minPlayers } from "@/lib/academy/checks";
 import { ResultForm } from "@/components/ui/ResultForm";
 import { GENDERS, TeamFields } from "@/components/academy/TeamFields";
-import { addTeam } from "../actions";
+import { ConfirmSubmit } from "@/components/ui/ConfirmSubmit";
+import { addTeam, deleteTeam } from "../actions";
 import { Card, btn } from "@/components/academy/ManageUi";
 import { PortalTitle, Progress } from "@/components/academy/PortalUi";
 import { academyPoster } from "@/components/typefaces/academy";
-import { ChevronRight, CheckCircle2, Plus, TriangleAlert } from "lucide-react";
+import { ChevronRight, CheckCircle2, Plus, Trash2, TriangleAlert } from "lucide-react";
 
 export const metadata: Metadata = { title: "ทีมและนักเตะ | พอร์ทัลอคาเดมี" };
 
@@ -32,8 +33,8 @@ export default async function PortalTeamsPage() {
             const c = teamCheck({ name: t.name, ageGroup: t.ageGroup, players: t.players });
             const gk = t.players.filter((p) => p.position === "GK").length;
             return (
-              <li key={t.id}>
-                <Link href={`/academies/portal/teams/${t.id}`} className={`group flex h-full flex-col rounded-2xl border border-t-4 border-slate-200 bg-white p-5 shadow-[0_1px_2px_rgb(15_23_42/0.04)] transition hover:-translate-y-0.5 hover:shadow-md ${c.ok ? "border-t-emerald-500" : "border-t-amber-400"}`}>
+              <li key={t.id} className="relative">
+                <Link href={`/academies/portal/teams/${t.id}`} className={`group flex h-full flex-col rounded-2xl border border-t-4 border-slate-200 bg-white p-5 pb-14 shadow-[0_1px_2px_rgb(15_23_42/0.04)] transition hover:-translate-y-0.5 hover:shadow-md ${c.ok ? "border-t-emerald-500" : "border-t-amber-400"}`}>
                   <div className="flex items-center justify-between">
                     <p className={`${academyPoster.className} text-2xl font-bold text-[#0b1220]`}>{t.name}</p>
                     <ChevronRight className="h-4 w-4 text-slate-300 group-hover:text-[#1e96dc]" />
@@ -49,6 +50,18 @@ export default async function PortalTeamsPage() {
                     </span>
                   </p>
                 </Link>
+                {/* ปุ่มลบอยู่นอกลิงก์ของการ์ด */}
+                <ResultForm action={deleteTeam} quiet className="absolute bottom-3 right-3">
+                  <input type="hidden" name="id" value={t.id} />
+                  <ConfirmSubmit
+                    message={`ลบทีม ${t.name} และรายชื่อนักเตะทั้งหมด ${t.players.length} คนใช่ไหม?`}
+                    ariaLabel={`ลบทีม ${t.name}`}
+                    className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-sm font-semibold text-red-600 hover:bg-red-50"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                    ลบทีม
+                  </ConfirmSubmit>
+                </ResultForm>
               </li>
             );
           })}

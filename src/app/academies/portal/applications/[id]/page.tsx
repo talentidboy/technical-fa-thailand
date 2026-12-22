@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
 import { parseId } from "@/lib/route-id";
-import { requireAcademy, APPLICATION_KINDS, APPLICATION_STATUS, EDITABLE_STATUSES } from "@/lib/academy/portal";
+import { requireAcademy, APPLICATION_KINDS, APPLICATION_STATUS, EDITABLE_STATUSES, OPEN_STATUSES } from "@/lib/academy/portal";
 import { LEVEL_META, isLevel, thaiDate } from "@/lib/academy";
 import { criteriaList } from "@/lib/academy/criteria";
 import { autoChecks } from "@/lib/academy/checks";
@@ -15,6 +15,8 @@ import { ResultForm } from "@/components/ui/ResultForm";
 import { ConfirmSubmit } from "@/components/ui/ConfirmSubmit";
 import { Coin, LEVEL_TEXT } from "@/components/academy/PortalUi";
 import { academyPoster } from "@/components/typefaces/academy";
+import { LevelSwitch } from "@/components/academy/LevelSwitch";
+import { levelProgress } from "@/lib/academy/level-progress";
 import { CategorySection, TopicTile, buildTopics, pct } from "@/components/academy/ApplicationTopics";
 import { deleteDraft, submitApplication } from "../../actions";
 import { certificateHref, certificateReady } from "@/lib/academy/certificate";
@@ -53,6 +55,7 @@ export default async function PortalApplicationPage({ params }: { params: Promis
   const step = stepOf(app.status);
   const percent = pct(filled, total);
   const toFix = app.evidence.filter((e) => e.status === "FIX" || e.status === "FAIL").length;
+  const levels = OPEN_STATUSES.includes(app.status) ? await levelProgress(member.academyId, check) : null;
   const base = `/academies/portal/applications/${app.id}`;
 
   return (
@@ -61,6 +64,8 @@ export default async function PortalApplicationPage({ params }: { params: Promis
         <ArrowLeft className="h-4 w-4" />
         ใบสมัครทั้งหมด
       </Link>
+
+      {levels && <LevelSwitch levels={levels} active={level} />}
 
       {/* หัวใบสมัคร */}
       <section className="overflow-hidden rounded-3xl bg-white ring-1 ring-slate-200">

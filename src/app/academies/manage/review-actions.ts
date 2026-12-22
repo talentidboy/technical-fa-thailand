@@ -6,7 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { requireUser, hashPassword, type CurrentUser } from "@/lib/auth";
 import { audit } from "@/lib/audit";
 import { notifyAcademy, APPLICATION_KINDS } from "@/lib/academy/portal";
-import { isLevel, parseFormDate, LEVEL_META } from "@/lib/academy";
+import { isLevel, parseFormDate, yearEnd, LEVEL_META } from "@/lib/academy";
 import { nextLicenceNo } from "@/lib/academy/data";
 import type { FormResult } from "@/components/ui/ResultForm";
 
@@ -191,7 +191,7 @@ export async function approveApplication(formData: FormData) {
           tier: optional(formData, "tier"),
           licenceNo,
           approvedAt: now,
-          expiresAt,
+          expiresAt: expiresAt ?? yearEnd(now),
           note: `อนุมัติจากใบสมัคร #${app.id} (${APPLICATION_KINDS[app.kind]})`,
         },
       });

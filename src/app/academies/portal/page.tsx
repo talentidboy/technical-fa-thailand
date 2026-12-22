@@ -8,6 +8,8 @@ import { loadCheckData } from "@/lib/academy/data";
 import { Card, TONES, type Tone } from "@/components/academy/ManageUi";
 import { Coin, LEVEL_TEXT } from "@/components/academy/PortalUi";
 import { academyPoster } from "@/components/typefaces/academy";
+import { LevelSwitch, levelHref } from "@/components/academy/LevelSwitch";
+import { levelProgress } from "@/lib/academy/level-progress";
 import { AcademyCrest } from "@/components/academy/AcademyCrest";
 import { certificateHref, certificateReady } from "@/lib/academy/certificate";
 import { Award, ArrowRight, Bell, Building2, Check, CheckCircle2, Clock, ExternalLink, FileCheck2, Gauge, ImagePlus, ListChecks, Shirt, Trophy, Users, XCircle, type LucideIcon } from "lucide-react";
@@ -70,6 +72,7 @@ export default async function AcademyPortalHome() {
     loadCheckData(member.academyId),
     prisma.academyNotice.findMany({ where: { academyId: member.academyId }, orderBy: { createdAt: "desc" }, take: 4 }),
   ]);
+  const levels = await levelProgress(member.academyId, check);
   const current = currentLicence(academy.licences);
   const state = licenceState(current, now);
   const level = current && isLevel(current.level) ? current.level : null;
@@ -236,6 +239,11 @@ export default async function AcademyPortalHome() {
         ))}
       </div>
 
+      <section aria-labelledby="levels-title">
+        <h2 id="levels-title" className="mb-3 font-bold text-[#0b1220]">เลือกเหรียญเพื่อเปิดหน้ากรอกเอกสาร</h2>
+        <LevelSwitch levels={levels} />
+      </section>
+
       <div className="grid gap-6 lg:grid-cols-2">
         <Card title="ขั้นตอนสู่ใบอนุญาต" icon={ListChecks} flush>
           <ol className="space-y-1 p-3">
@@ -274,10 +282,12 @@ export default async function AcademyPortalHome() {
               <thead>
                 <tr className="text-left text-xs text-slate-500">
                   <th className="py-2 font-medium">เกณฑ์</th>
-                  {ACADEMY_LEVELS.map((l) => (
-                    <th key={l} className="w-18 py-2 text-center font-bold" style={{ color: LEVEL_TEXT[l] }}>
-                      <Coin level={l} className="mx-auto mb-0.5 w-7" />
-                      {LEVEL_META[l].label}
+                  {levels.map((p) => (
+                    <th key={p.level} className="w-18 py-2 text-center font-bold" style={{ color: LEVEL_TEXT[p.level] }}>
+                      <Link href={levelHref(p)} className="block rounded-lg py-1 hover:bg-[#e6f3fc]">
+                        <Coin level={p.level} className="mx-auto mb-0.5 w-7" />
+                        {LEVEL_META[p.level].label}
+                      </Link>
                     </th>
                   ))}
                 </tr>

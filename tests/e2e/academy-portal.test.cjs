@@ -192,6 +192,12 @@ module.exports = {
     await submit(teamForm, "เพิ่มทีม");
     const teamId = (await one(`select id from academy_teams where academy_id=$1`, [nsId]))?.id;
     check("เพิ่มทีม U12 (ชื่อทีมตั้งอัตโนมัติ)", !!teamId && (await one(`select name from academy_teams where id=$1`, [teamId])).name === "U12");
+    // ลบทีมได้จากหน้ารวมทีม โดยไม่กระทบทีมอื่น
+    const spare = (await one(`insert into academy_teams (academy_id, name, age_group, gender, updated_at) values ($1, 'U8 ทดสอบลบ', 8, 'GIRLS', now()) returning id`, [nsId])).id;
+    await ac.goto(`${BASE}/academies/portal/teams`, { waitUntil: "networkidle" });
+    await ac.getByRole("button", { name: "ลบทีม U8 ทดสอบลบ" }).click();
+    await ac.getByRole("button", { name: "ลบทีม U8 ทดสอบลบ" }).waitFor({ state: "detached" });
+    check("ลบทีมจากหน้ารวมทีมได้ ทีมอื่นยังอยู่", !(await one(`select 1 from academy_teams where id=$1`, [spare])) && !!(await one(`select 1 from academy_teams where id=$1`, [teamId])));
     await ac.goto(`${BASE}/academies/portal/teams/${teamId}`, { waitUntil: "networkidle" });
     check("ก่อนยืนยันความยินยอม: ยังไม่มีฟอร์มกรอกนักเตะ", (await ac.getByRole("button", { name: "เพิ่มนักเตะ" }).count()) === 0);
     const consent = formWith(ac, "ยืนยัน");
@@ -229,6 +235,28 @@ module.exports = {
     check("หน้ารวมใบสมัคร: แยกหมวดใหญ่ + ไทล์หัวข้อ + เปอร์เซ็นต์", (await ac.locator("main").innerText()).includes("หมวดที่ 1") && (await ac.getByRole("link", { name: /การบริหาร/ }).count()) >= 1 && (await ac.locator("main").innerText()).includes("%"));
     await ac.goto(topicUrl("1.1.3"), { waitUntil: "networkidle" });
     check("ข้อที่ระบบตรวจได้แสดงผลตรวจอัตโนมัติ", (await ac.locator('[id="c-1.1.3"]').innerText()).includes("ระบบตรวจจากข้อมูลบุคลากร"));
+    await ac.goto(appUrl, { waitUntil: "networkidle" });
+    // เลือกเหรียญ: ระดับที่ยื่นอยู่ → หน้ากรอก + บอกว่ากรอกถึงไหน · ระดับอื่น → ดูข้อที่ต้องกรอก
+    const snap = async (name) => {
+      await ac.setViewportSize({ width: 1536, height: 695 });
+      await ac.screenshot({ path: path.join(ctx.artifactsDir, `academy-${name}.png`), fullPage: true });
+    };
+    await ac.goto(`${BASE}/academies/portal`, { waitUntil: "networkidle" });
+    const medals = ac.getByRole("navigation", { name: "เลือกระดับใบอนุญาต" });
+    check("ภาพรวม: เหรียญ Bronze บอกความคืบหน้าและเปิดหน้ากรอก", /กรอกแล้ว \d+\/\d+ ข้อ/.test(await medals.innerText()) && (await medals.getByRole("link", { name: /Bronze/ }).getAttribute("href")) === `/academies/portal/applications/${appId}`, await medals.innerText());
+    await snap("levels-overview");
+    await medals.getByRole("link", { name: /Gold/ }).click();
+    await ac.waitForURL(/applications\/level\/gold$/);
+    await ac.getByRole("heading", { name: /ข้อที่ต้องกรอก ระดับ Gold/ }).waitFor();
+    const goldText = await ac.locator("main").innerText();
+    check("เหรียญ Gold → เห็นข้อที่ต้องกรอก แต่เริ่มซ้อนใบที่ค้างไม่ได้", goldText.includes("ปรัชญาในการทำอคาเดมี") && goldText.includes("ยื่นได้ครั้งละ 1 ระดับ") && (await ac.getByRole("button", { name: /เริ่มใบสมัคร/ }).count()) === 0);
+    await snap("level-gold");
+    await ac.goto(topicUrl("1.1.2"), { waitUntil: "networkidle" });
+    const boxes = await Promise.all(["title", "firstName", "lastName"].map((k) => ac.locator(`[id="c-1.1.2"] [name="f_${k}"]`).boundingBox()));
+    check("ข้อ 1.1.2: คำนำหน้า ชื่อ นามสกุล อยู่บรรทัดเดียวกัน ช่องคำนำหน้าแคบสุด", boxes.every((b) => Math.abs(b.y - boxes[0].y) < 3) && boxes[0].width < boxes[2].width && boxes[0].width < boxes[1].width, JSON.stringify(boxes));
+    await snap("owner-name");
+    await ac.goto(`${BASE}/academies/portal/teams`, { waitUntil: "networkidle" });
+    await snap("teams");
     await ac.goto(appUrl, { waitUntil: "networkidle" });
     const AUTO = ["1.1.3", "1.3.1", "1.6.1", "1.6.2"];
     const manual = evidence.filter((e) => !AUTO.includes(e.criterion));
@@ -388,7 +416,7 @@ module.exports = {
     await claimForm.locator('[name="consent"]').check();
     await claimForm.getByRole("button", { name: "สมัครบัญชี" }).click();
     await claim.waitForURL(/\/academies\/portal$/, { timeout: 60_000 });
-    check("ขอสิทธิ์ดูแล → หน้ารออนุมัติ", (await claim.locator("main").innerText()).includes("รอสมาคมฯ อนุมัติ"));
+    check("ขอสิทธิ์ดูแล → หน้ารออนุมัติ", await claim.locator("main").getByText("รอสมาคมฯ อนุมัติ").first().waitFor({ timeout: 30_000 }).then(() => true, () => false));
     check("ขอสิทธิ์ดูแล: สถานะรออนุมัติ", (await one(`select status from academy_members where academy_id=$1`, [goldId]))?.status === "PENDING");
     await claim.goto(`${BASE}/academies/portal/staff`, { waitUntil: "networkidle" });
     check("รออนุมัติ → เข้าหน้าบุคลากรไม่ได้", new URL(claim.url()).pathname === "/academies/portal");
@@ -500,10 +528,11 @@ module.exports = {
     await ad.reload({ waitUntil: "networkidle" });
     const approve = formWith(ad, "อนุมัติ");
     await approve.locator('[name="licenceNo"]').fill("FAT-B-0001");
-    await approve.locator('[name="expiresAt"]').fill(day(ctx.thaiMidnight(365)));
     await approve.getByRole("button", { name: "อนุมัติ", exact: true }).click();
     check("อนุมัติ → ออกใบอนุญาต Bronze", await until(async () => (await one(`select level, status, licence_no from academy_licences where academy_id=$1`, [nsId]))?.licence_no === "FAT-B-0001"));
     check("ใบสมัครอนุมัติแล้ว + ผูกใบอนุญาต", !!(await one(`select 1 from academy_applications where id=$1 and status='APPROVED' and licence_id is not null`, [appId])));
+    const dates = await one(`select to_char(approved_at + interval '7 hours', 'YYYY') y, to_char(expires_at + interval '7 hours', 'YYYY-MM-DD') e from academy_licences where academy_id=$1`, [nsId]);
+    check("ไม่ใส่วันหมดอายุ → 31 ธ.ค. ของปีที่อนุมัติ", dates.e === `${dates.y}-12-31`, JSON.stringify(dates));
     const certId = (await one(`select id from academy_licences where academy_id=$1`, [nsId])).id;
     const cert = async (p) => {
       const r = await p.request.get(`${BASE}/academies/certificate/${certId}`);

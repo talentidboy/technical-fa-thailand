@@ -5,7 +5,7 @@ import { redirect, unstable_rethrow } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { requireUser, type CurrentUser } from "@/lib/auth";
 import { audit, changedFields } from "@/lib/audit";
-import { ISSUE_KINDS, bangkokDay, currentLicence, isLevel, parseFormDate, LEVEL_META } from "@/lib/academy";
+import { ISSUE_KINDS, bangkokDay, yearEnd, currentLicence, isLevel, parseFormDate, LEVEL_META } from "@/lib/academy";
 import { nextLicenceNo } from "@/lib/academy/data";
 import { saveUploadedPhoto } from "@/lib/upload";
 import { removeStoredDocument } from "@/lib/academy/docs";
@@ -99,6 +99,7 @@ export async function createAcademy(formData: FormData): Promise<FormResult> {
     const data = { ...readAcademy(formData), logoUrl: await saveUploadedPhoto(logoFile(formData)) };
     const licence = readLicence(formData);
     if (isLevel(licence.level) && !licence.licenceNo) licence.licenceNo = await nextLicenceNo(licence.level, licence.approvedAt ?? new Date());
+    if (licence.approvedAt) licence.expiresAt ??= yearEnd(licence.approvedAt);
     const academy = await prisma.academy.create({
       data: {
         ...data,
@@ -209,6 +210,7 @@ export async function issueLicence(formData: FormData) {
     if (!isLevel(level)) throw new Error("กรุณาเลือกระดับ");
     const approvedAt = input.approvedAt ?? parseFormDate(bangkokDay(new Date()))!;
     if (input.expiresAt && input.expiresAt <= approvedAt) throw new Error("วันหมดอายุต้องอยู่หลังวันที่อนุมัติ");
+    const expiresAt = input.expiresAt ?? yearEnd(approvedAt);
     const licenceNo = input.licenceNo ?? (await nextLicenceNo(level, approvedAt));
     if (await prisma.academyLicence.findFirst({ where: { licenceNo } })) throw new Error(`เลขที่ใบอนุญาต ${licenceNo} ถูกใช้แล้ว`);
     const origin = kind === "RENEW" ? "ต่ออายุจากใบเดิม" : kind === "CHANGE" ? `เปลี่ยนระดับจาก ${levelText(current!.level)}` : null;
@@ -216,12 +218,12 @@ export async function issueLicence(formData: FormData) {
     await prisma.$transaction(async (tx) => {
       if (current) await tx.academyLicence.updateMany({ where: { academyId, status: "ACTIVE" }, data: { status: "SUPERSEDED" } });
       await tx.academyLicence.create({
-        data: { academyId, level, tier: input.tier, licenceNo, approvedAt, expiresAt: input.expiresAt, note: [origin, input.note].filter(Boolean).join(" · ") || null },
+        data: { academyId, level, tier: input.tier, licenceNo, approvedAt, expiresAt, note: [origin, input.note].filter(Boolean).join(" · ") || null },
       });
     });
     await audit(user.email, "ACADEMY_LICENCE_ADD", {
       summary: `${ISSUE_KINDS[kind]} ${levelText(level)} ให้ ${academy.nameEn} (${licenceNo})`,
-      details: { academyId, kind, level, licenceNo, approvedAt, expiresAt: input.expiresAt, replacedLicenceId: current?.id ?? null },
+      details: { academyId, kind, level, licenceNo, approvedAt, expiresAt, replacedLicenceId: current?.id ?? null },
     });
   });
 }

@@ -94,7 +94,7 @@ export function LicenceFields({ licence }: { licence?: AcademyLicence }) {
       </label>
       <Text label="ลีกของสโมสร" name="tier" defaultValue={licence?.tier} placeholder="T1 / T2 / T3" />
       <Text label="วันที่อนุมัติ" name="approvedAt" type="date" defaultValue={licence?.approvedAt ? bangkokDay(licence.approvedAt) : undefined} />
-      <Text label="วันหมดอายุ" name="expiresAt" type="date" defaultValue={licence?.expiresAt ? bangkokDay(licence.expiresAt) : undefined} />
+      <Text label={licence ? "วันหมดอายุ" : "วันหมดอายุ (เว้นว่าง = 31 ธ.ค. ของปีที่อนุมัติ)"} name="expiresAt" type="date" defaultValue={licence?.expiresAt ? bangkokDay(licence.expiresAt) : undefined} />
       <Text label="เลขที่ใบอนุญาต" name="licenceNo" defaultValue={licence?.licenceNo} placeholder={licence ? undefined : "เว้นว่าง = ออกเลขอัตโนมัติ"} />
       <Text label="หมายเหตุของใบอนุญาต" name="licenceNote" defaultValue={licence?.note} />
     </div>
