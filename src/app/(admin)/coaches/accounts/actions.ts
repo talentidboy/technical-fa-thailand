@@ -12,6 +12,17 @@ function revalidate() {
   revalidatePath("/coaches/accounts");
 }
 
+// ตัวเลือก "เลือกผู้ฝึกสอน" ในฟอร์มสร้างบัญชี: โค้ชที่ยังไม่มีบัญชี (หลายพันคน) — โหลดหลังหน้าขึ้นแล้ว ไม่ฝังมากับ HTML ของหน้า
+export async function coachesWithoutLoginOptions(): Promise<{ value: string; label: string }[]> {
+  await requireAdmin();
+  const rows = await prisma.coach.findMany({
+    where: { systemUser: null },
+    orderBy: { nameTh: "asc" },
+    select: { id: true, nameTh: true, surnameTh: true, nameEn: true, familyNameEn: true },
+  });
+  return rows.map((c) => ({ value: String(c.id), label: coachName(c) }));
+}
+
 export async function createCoachAccount(formData: FormData) {
   const admin = await requireAdmin();
 

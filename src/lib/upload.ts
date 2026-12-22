@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { timedFetch } from "@/lib/timed-fetch";
 import crypto from "node:crypto";
 
 const BUCKET = "uploads";
@@ -13,7 +14,8 @@ function storage() {
   // ใช้กุญแจฝั่งเซิร์ฟเวอร์ (service role) ถ้ามี — เมื่อตั้งแล้วปิดสิทธิ์อัปโหลดของ anon ที่ bucket "uploads" ได้ ไม่ให้ใครใช้กุญแจสาธารณะอัปไฟล์เอง
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !key) throw new Error("ระบบอัปโหลดรูปยังไม่ได้ตั้งค่า (NEXT_PUBLIC_SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY)");
-  client ??= createClient(url, key);
+  // อัปโหลด/ลบไฟล์รอได้นานสุด 30 วินาที (ไฟล์ไม่เกิน 4MB)
+  client ??= createClient(url, key, { global: { fetch: timedFetch(30_000) } });
   return client.storage.from(BUCKET);
 }
 

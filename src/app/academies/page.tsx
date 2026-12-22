@@ -8,7 +8,7 @@ import { publicDb } from "@/lib/cached-db";
 import { LEVEL_SUMMARY, criteriaCount } from "@/lib/academy/criteria";
 import { StateChip } from "@/components/academy/AcademyUi";
 import { CriteriaExplorer } from "@/components/academy/CriteriaExplorer";
-import { ThailandMap } from "@/components/academy/ThailandMap";
+import { ThailandMapLazy } from "@/components/academy/ThailandMapLazy";
 import { InfoDialog } from "@/components/academy/InfoDialog";
 import { PublicFooter, PublicHeader } from "@/components/academy/PublicChrome";
 import { COIN, Podium } from "@/components/academy/Podium";
@@ -204,7 +204,7 @@ export default async function AcademiesPage({
         {/* ===== แผนที่ ===== */}
         <div className="bg-white">
           <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-[minmax(0,30rem)_minmax(0,1fr)] lg:py-20">
-            <ThailandMap academies={all.map((a) => ({ id: a.id, nameEn: a.nameEn, nameTh: a.nameTh, province: a.province, level: a.level }))} />
+            <ThailandMapLazy academies={all.map((a) => ({ id: a.id, nameEn: a.nameEn, nameTh: a.nameTh, province: a.province, level: a.level }))} />
             <InView>
               <h2 className={`${P} text-4xl font-extrabold leading-tight text-(--ink) sm:text-5xl`}>
                 <span className={theme.line}>

@@ -280,12 +280,15 @@ export function FaHero({ slides, brand, interval = 7000 }: { slides: FaSlide[]; 
   const reduced = useReducedMotion();
   const touch = useRef<number | null>(null);
   const n = slides.length;
+  // โหลดภาพเฉพาะสไลด์ที่เห็น + สไลด์ถัดไป (เดิมโหลดภาพเต็มจอครบทุกสไลด์ตั้งแต่เปิดหน้า) — สไลด์ที่โหลดแล้วเก็บไว้ไม่โหลดซ้ำ
+  const [loaded, setLoaded] = useState<ReadonlySet<number>>(() => new Set([0, 1 % Math.max(n, 1)]));
   const go = useCallback(
     (to: number) => {
       const next = (to + n) % n;
       if (next === i) return;
       setPrev(i);
       setI(next);
+      setLoaded((l) => (l.has(next) && l.has((next + 1) % n) ? l : new Set([...l, next, (next + 1) % n])));
     },
     [i, n],
   );
@@ -311,7 +314,7 @@ export function FaHero({ slides, brand, interval = 7000 }: { slides: FaSlide[]; 
       {/* ภาพ: สไลด์ใหม่กวาดเข้าจากขวาทับสไลด์เดิม */}
       {slides.map((sl, k) => (
         <div key={sl.href} aria-hidden className={`absolute inset-0 overflow-hidden ${k === i ? `z-[-8] ${prev !== null ? fx.slideIn : ""}` : k === prev ? "z-[-9]" : "z-[-10] opacity-0"}`}>
-          <Image src={sl.image} alt="" fill priority={k === 0} sizes="100vw" className={`object-cover ${k === i ? fx.heroZoom : ""}`} />
+          {loaded.has(k) && <Image src={sl.image} alt="" fill priority={k === 0} sizes="100vw" className={`object-cover ${k === i ? fx.heroZoom : ""}`} />}
         </div>
       ))}
       {/* เงาเฉพาะขอบบน (เมนู) และครึ่งล่าง (หัวข่าว) — กลางภาพไม่มีอะไรทับ */}

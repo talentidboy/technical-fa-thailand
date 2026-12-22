@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { prisma } from "@/lib/prisma";
+import { publicDb } from "@/lib/cached-db";
 import { getCurrentUser } from "@/lib/auth";
 import { dataCenterBg } from "@/lib/section-images";
 import boardPhoto from "@/assets/sections/data-centre-board.jpg";
@@ -37,8 +37,9 @@ export default async function DataKnowledgeCentrePage({ searchParams }: { search
   const activeArea = AREAS.some((a) => a.key === area) ? area : undefined;
 
   const [articles, byArea] = await Promise.all([
-    prisma.trainingArticle.findMany({ where: activeArea ? { area: activeArea } : undefined, orderBy: { createdAt: "desc" } }),
-    prisma.trainingArticle.groupBy({ by: ["area"], _count: { _all: true } }),
+    // บทความเปลี่ยนเฉพาะตอนแอดมินเพิ่ม/ลบ (แล้ว updateTag("public")) — เก็บผลไว้ 60 วินาที
+    publicDb.trainingArticle.findMany({ where: activeArea ? { area: activeArea } : undefined, orderBy: { createdAt: "desc" } }),
+    publicDb.trainingArticle.groupBy({ by: ["area"], _count: { _all: true } }),
   ]);
   const totalCount = byArea.reduce((n, a) => n + a._count._all, 0);
   const [lead, ...rest] = articles;

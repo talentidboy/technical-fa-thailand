@@ -94,7 +94,7 @@ export function LogoPasteField({
       >
         {showUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={showUrl} alt="" className="h-10 w-10 flex-none rounded-lg object-cover ring-1 ring-slate-200" />
+          <img width={40} height={40} src={showUrl} alt="" className="h-10 w-10 flex-none rounded-lg object-cover ring-1 ring-slate-200" />
         ) : (
           <ImagePlus className="h-5 w-5 flex-none text-slate-400" />
         )}

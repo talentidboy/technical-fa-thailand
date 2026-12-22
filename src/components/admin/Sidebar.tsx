@@ -18,6 +18,7 @@ import {
   PenLine,
   CalendarCheck,
   Star,
+  Gauge,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { display } from "@/components/typefaces/display";
@@ -94,6 +95,7 @@ export function Sidebar({
         { href: "/reports", label: "รายงานการอบรม", icon: BarChart3 },
         { href: "/audit", label: "บันทึกการแก้ไข", icon: History, adminOnly: true },
         { href: "/errors", label: "บันทึกข้อผิดพลาด", icon: Bug, badge: errorCount, adminOnly: true },
+        { href: "/dashboard/web-vitals", label: "ความเร็วจากผู้ใช้จริง", icon: Gauge, adminOnly: true },
       ],
     },
   ]

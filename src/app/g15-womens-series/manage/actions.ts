@@ -987,10 +987,9 @@ export async function controlMatchClock(formData: FormData): Promise<ActionResul
     const id = Number(formData.get("id"));
     const op = String(formData.get("op") ?? "");
     const now = pressedAt(formData);
-    const match = await prisma.g15Match.findUnique({ where: { id } });
+    // ถามนัดกับจำนวนลูกจุดโทษพร้อมกัน (ปุ่มนี้กดระหว่างแข่งสด)
+    const [match, kickCount] = await Promise.all([prisma.g15Match.findUnique({ where: { id } }), prisma.g15PenaltyKick.count({ where: { matchId: id } })]);
     if (!match) throw new Error("ไม่พบนัดการแข่งขัน");
-
-    const kickCount = await prisma.g15PenaltyKick.count({ where: { matchId: id } });
 
     if (op === "UNDO" && match.clockPhase === "PENALTIES") {
       if (kickCount > 0) throw new Error("มีการบันทึกลูกจุดโทษแล้ว — กด \"ย้อนลูกล่าสุด\" ให้หมดก่อน แล้วค่อยย้อนขั้น");

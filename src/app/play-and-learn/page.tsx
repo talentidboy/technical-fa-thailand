@@ -1,7 +1,7 @@
 import { Fragment } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { prisma } from "@/lib/prisma";
+import { publicDb } from "@/lib/cached-db";
 import { getCurrentUser } from "@/lib/auth";
 import { videoEmbed } from "@/lib/g15/video";
 import {
@@ -189,8 +189,9 @@ const SCHEDULE = [
 export default async function PlayAndLearnPage() {
   const [user, centers, items, s] = await Promise.all([
     getCurrentUser(),
-    prisma.playAndLearnCenter.findMany({ orderBy: [{ sortOrder: "asc" }, { id: "asc" }] }),
-    prisma.playAndLearnItem.findMany({ orderBy: [{ sortOrder: "asc" }, { id: "asc" }] }),
+    // เนื้อหาเปลี่ยนเฉพาะตอนแอดมินแก้ (แก้แล้ว updateTag("public") ได้ข้อมูลใหม่ทันที) — เก็บผลไว้ 60 วินาที
+    publicDb.playAndLearnCenter.findMany({ orderBy: [{ sortOrder: "asc" }, { id: "asc" }] }),
+    publicDb.playAndLearnItem.findMany({ orderBy: [{ sortOrder: "asc" }, { id: "asc" }] }),
     loadPlSettings(),
   ]);
   const canManage = user?.role === "ADMIN" || user?.role === "STAFF";

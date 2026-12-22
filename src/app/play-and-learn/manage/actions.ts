@@ -2,7 +2,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { saveUploadedPdf, saveUploadedPhoto } from "@/lib/upload";
 import { videoEmbed } from "@/lib/g15/video";
 import { DEFAULT_PASSPORT, PL_KINDS, PL_SETTING_DEFAULTS, PL_SETTING_KEYS, isRequired, type PlField, type PlKind } from "@/lib/play-and-learn";
@@ -23,6 +23,7 @@ async function attempt(fn: () => Promise<void>): Promise<PlResult> {
     await fn();
     revalidatePath("/play-and-learn");
     revalidatePath("/play-and-learn/manage");
+    updateTag("public"); // หน้า /play-and-learn อ่านผ่าน publicDb
     return { ok: true };
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : "บันทึกไม่สำเร็จ" };

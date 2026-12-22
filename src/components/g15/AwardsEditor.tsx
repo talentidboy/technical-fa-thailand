@@ -35,7 +35,7 @@ function Avatar({ p, size = "md", ring = "ring-slate-200" }: { p: Pick<Person, "
   if (!p) return <span className={`flex ${box} flex-none items-center justify-center rounded-full border-2 border-dashed border-slate-300 text-slate-400`}><Plus className="h-5 w-5" /></span>;
   if (p.photoUrl) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={p.photoUrl} alt="" className={`${box} flex-none rounded-full object-cover ring-2 ${ring}`} />;
+    return <img src={p.photoUrl} alt="" width={{ sm: 36, md: 48, lg: 56 }[size]} height={{ sm: 36, md: 48, lg: 56 }[size]} decoding="async" className={`${box} flex-none rounded-full object-cover ring-2 ${ring}`} />;
   }
   return (
     <span className={`flex ${box} flex-none items-center justify-center rounded-full bg-g15-50 font-mono font-black text-g15-700 ring-2 ${ring}`}>

@@ -4,7 +4,6 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { Camera, CameraOff, CheckCircle2, Search, XCircle } from "lucide-react";
-import jsQR from "jsqr";
 import { talentFont } from "@/components/typefaces/talent";
 import { checkIn, type CheckInResult } from "@/app/talent-id/manage/actions";
 import { entryStatusLabel, posLabel } from "@/lib/talent-id/constants";
@@ -60,6 +59,8 @@ export function QrScanner({ eventId }: { eventId: number }) {
       await v.play();
       const Native = (window as unknown as { BarcodeDetector?: new (o: { formats: string[] }) => Detector }).BarcodeDetector;
       const detector = Native ? new Native({ formats: ["qr_code"] }) : null;
+      // ตัวอ่าน QR สำรอง (jsQR) โหลดเฉพาะเครื่องที่ไม่มี BarcodeDetector (เช่น iPhone) ตอนเปิดกล้อง — ไม่อยู่ใน JavaScript ก้อนแรกของหน้า
+      const jsQR = detector ? null : (await import("jsqr")).default;
       canvas.current ??= document.createElement("canvas");
       looping.current = true;
       const tick = async () => {
@@ -67,7 +68,7 @@ export function QrScanner({ eventId }: { eventId: number }) {
         let value: string | null = null;
         try {
           if (detector) value = (await detector.detect(v))[0]?.rawValue ?? null;
-          else if (v.videoWidth) {
+          else if (jsQR && v.videoWidth) {
             const c = canvas.current!;
             c.width = v.videoWidth;
             c.height = v.videoHeight;

@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, ChevronDown, CornerDownLeft, Menu, Search, X } from "lucide-react";
+import { useSearchIndex } from "@/components/site-search/useSearchIndex";
 import { display } from "@/components/typefaces/federation";
 import fx from "./cs.module.css";
 import { teamColumns, type NavTeam } from "@/lib/fa-nav";
@@ -25,7 +26,7 @@ const NAV = [
   { href: "/thailand-national-team/coaches", label: "ทำเนียบโค้ช" },
 ];
 
-export function CsChrome({ teams, search }: { teams: NavTeam[]; search: CsSearchItem[] }) {
+export function CsChrome({ teams }: { teams: NavTeam[] }) {
   const teamSlugs = teams.map((t) => t.slug);
   const path = usePathname();
   const router = useRouter();
@@ -33,6 +34,11 @@ export function CsChrome({ teams, search }: { teams: NavTeam[]; search: CsSearch
   const [open, setOpen] = useState<"menu" | "search" | null>(null);
   const [q, setQ] = useState("");
   const [sel, setSel] = useState(0);
+  // รายการค้นหา (~650 รายการ) โหลดเมื่อเปิดช่องค้นหา (หรือชี้ที่ปุ่มค้นหา) — เดิมฝังมากับทุกหน้า ≈ ครึ่งหนึ่งของ HTML
+  const { items: search, load: loadSearch } = useSearchIndex<CsSearchItem>("/api/search/nt");
+  useEffect(() => {
+    if (open === "search") loadSearch();
+  }, [open, loadSearch]);
 
   const active = (href: string) => {
     if (href === "/thailand-national-team") return path === "/thailand-national-team";
@@ -86,7 +92,7 @@ export function CsChrome({ teams, search }: { teams: NavTeam[]; search: CsSearch
   const results = useMemo(() => {
     const t = q.trim().toLowerCase();
     if (!t) return [];
-    return search.filter((s) => `${s.title} ${s.sub}`.toLowerCase().includes(t)).slice(0, 14);
+    return (search ?? []).filter((s) => `${s.title} ${s.sub}`.toLowerCase().includes(t)).slice(0, 14);
   }, [q, search]);
 
   return (
@@ -161,6 +167,8 @@ export function CsChrome({ teams, search }: { teams: NavTeam[]; search: CsSearch
                 setSel(0);
                 setOpen("search");
               }}
+              onPointerEnter={loadSearch}
+              onFocus={loadSearch}
               aria-label="ค้นหานักเตะ ทีม และข่าว"
               title="ค้นหา (Ctrl+K)"
               className="flex h-11 w-11 items-center justify-center rounded-full text-white/80 ring-1 ring-white/15 transition-colors hover:bg-white/10 hover:text-white"
@@ -250,7 +258,7 @@ export function CsChrome({ teams, search }: { teams: NavTeam[]; search: CsSearch
                   </div>
                 </div>
               ) : results.length === 0 ? (
-                <p className="p-6 text-sm text-white/50">ไม่พบ “{q.trim()}”</p>
+                <p className="p-6 text-sm text-white/50">{search ? `ไม่พบ “${q.trim()}”` : "กำลังโหลด…"}</p>
               ) : (
                 <ul>
                   {results.map((r, i) => (

@@ -86,7 +86,7 @@ export function ImageInput({
     return (
       <span className="flex items-center gap-1">
         <label title={value ? "เปลี่ยนรูป" : "อัปโหลดรูป"} className={`relative flex flex-none cursor-pointer items-center justify-center overflow-hidden border border-dashed border-slate-300 bg-slate-50 hover:border-slate-400 ${box} ${busy ? "pointer-events-none" : ""}`}>
-          {busy ? <Loader2 className="h-4 w-4 animate-spin text-slate-400" /> : value ? <img src={value} alt="" className="h-full w-full object-cover" /> : <ImageIcon className="h-4 w-4 text-slate-300" />}
+          {busy ? <Loader2 className="h-4 w-4 animate-spin text-slate-400" /> : value ? <img src={value} alt="" width={40} height={40} className="h-full w-full object-cover" /> : <ImageIcon className="h-4 w-4 text-slate-300" />}
           {input}
         </label>
         {value && !busy && (
@@ -101,7 +101,7 @@ export function ImageInput({
   return (
     <div className="flex items-start gap-4">
       <label className={`relative flex flex-none cursor-pointer items-center justify-center overflow-hidden border border-dashed border-slate-300 bg-slate-50 hover:border-slate-400 ${box} ${busy ? "pointer-events-none" : ""}`}>
-        {busy ? <Loader2 className="h-5 w-5 animate-spin text-slate-400" /> : value ? <img src={value} alt="" className={`h-full w-full ${shape === "face" ? "object-cover object-top" : "object-contain"}`} /> : <ImageIcon className="h-6 w-6 text-slate-300" />}
+        {busy ? <Loader2 className="h-5 w-5 animate-spin text-slate-400" /> : value ? <img src={value} alt="" width={shape === "face" ? 80 : 160} height={96} className={`h-full w-full ${shape === "face" ? "object-cover object-top" : "object-contain"}`} /> : <ImageIcon className="h-6 w-6 text-slate-300" />}
         {input}
       </label>
       <div className="min-w-0 flex-1 space-y-2 pt-1">
@@ -309,7 +309,7 @@ function CardList({ f, items, set }: { f: Extract<Field, { type: "list" }>; item
                 <div className="flex items-center gap-3 px-3 py-2">
                   <button type="button" onClick={() => setOpen(isOpen ? null : i)} aria-expanded={isOpen} className="flex min-h-12 min-w-0 flex-1 items-center gap-3 rounded-md px-1 text-left hover:bg-slate-50">
                     <span className="w-6 flex-none text-right text-xs tabular-nums text-slate-400">{i + 1}</span>
-                    {"photo" in it && <span className="flex h-10 w-10 flex-none items-center justify-center overflow-hidden rounded-full bg-slate-100">{photo ? <img src={photo} alt="" className="h-full w-full object-cover object-top" /> : null}</span>}
+                    {"photo" in it && <span className="flex h-10 w-10 flex-none items-center justify-center overflow-hidden rounded-full bg-slate-100">{photo ? <img src={photo} alt="" width={40} height={40} loading="lazy" className="h-full w-full object-cover object-top" /> : null}</span>}
                     <span className="min-w-0 flex-1">
                       <span className={`block truncate text-sm font-medium ${labelOf(f.fields, it) ? "text-slate-900" : "italic text-slate-400"}`}>{labelOf(f.fields, it) || `${f.item}ใหม่`}</span>
                       {sub(it) && <span className="block truncate text-xs text-slate-500">{sub(it)}</span>}

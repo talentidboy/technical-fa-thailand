@@ -94,7 +94,7 @@ export default async function FaNewsList({ searchParams }: { searchParams: Promi
                   <span className="flex h-14 w-20 flex-none items-center justify-center overflow-hidden rounded-md bg-slate-100">
                     {img ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={img} alt="" className="h-full w-full object-cover" loading="lazy" />
+                      <img width={96} height={64} decoding="async" src={img} alt="" className="h-full w-full object-cover" loading="lazy" />
                     ) : (
                       <ImageIcon className="h-4 w-4 text-slate-300" />
                     )}

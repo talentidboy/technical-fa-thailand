@@ -35,9 +35,11 @@ export async function registerInterest(fd: FormData): Promise<FormResult> {
   const sessionId = Number(fd.get("sessionId"));
   const note = String(fd.get("note") ?? "").trim().slice(0, 300) || null;
   try {
-    const session = await prisma.courseSession.findUnique({ where: { id: sessionId } });
+    const [session, existing] = await Promise.all([
+      prisma.courseSession.findUnique({ where: { id: sessionId } }),
+      prisma.courseSessionInstructor.findUnique({ where: { sessionId_instructorId: { sessionId, instructorId: instructor.id } } }),
+    ]);
     if (!session || !sessionOpenForInstructors(session)) throw new Error("รุ่นนี้ปิดรับวิทยากรแล้ว");
-    const existing = await prisma.courseSessionInstructor.findUnique({ where: { sessionId_instructorId: { sessionId, instructorId: instructor.id } } });
     if (existing && existing.status !== "INTERESTED") {
       throw new Error(existing.status === "ASSIGNED" ? "ท่านได้รับมอบหมายรุ่นนี้แล้ว" : "รุ่นนี้แอดมินเลือกวิทยากรครบแล้ว");
     }

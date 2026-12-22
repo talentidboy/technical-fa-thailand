@@ -184,7 +184,7 @@ export default async function CoachHomePage({
               <div className="flex items-center gap-4 sm:gap-5">
                 {coach.photoUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={coach.photoUrl} alt="" className="h-20 w-20 flex-none rounded-2xl object-cover ring-2 ring-white/20 sm:h-24 sm:w-24" />
+                  <img width={96} height={96} src={coach.photoUrl} alt="" className="h-20 w-20 flex-none rounded-2xl object-cover ring-2 ring-white/20 sm:h-24 sm:w-24" />
                 ) : (
                   <div className="flex h-20 w-20 flex-none items-center justify-center rounded-2xl bg-white/10 text-3xl font-bold text-amber-300 ring-2 ring-white/15 sm:h-24 sm:w-24">
                     {coachInitial(coach)}

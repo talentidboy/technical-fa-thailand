@@ -27,7 +27,7 @@ export function CsPageHead({ crumb, eyebrow, title, sub, children, crumbs }: { c
               </p>
             )}
           </div>
-          <Image src={CREST} alt="" aria-hidden width={487} height={640} className="hidden w-24 lg:block" />
+          <Image src={CREST} alt="" aria-hidden width={96} height={126} className="hidden w-24 lg:block" />
         </div>
         {children && <div className="mt-10">{children}</div>}
       </div>

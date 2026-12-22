@@ -6,6 +6,8 @@ const SIZE_CLASSES = {
   lg: { box: "h-16 w-16 sm:h-20 sm:w-20", text: "text-2xl" },
   xl: { box: "h-24 w-24 sm:h-28 sm:w-28", text: "text-5xl" },
 } as const;
+// ขนาดจริงที่แสดง (px) สำหรับ width/height ของรูป — ใหญ่สุดของแต่ละขนาด
+const PX = { sm: 24, md: 32, lg: 80, xl: 112 } as const;
 
 export function TeamBadge({
   team,
@@ -21,7 +23,7 @@ export function TeamBadge({
   if (team.logoUrl) {
     return (
       // eslint-disable-next-line @next/next/no-img-element
-      <img src={team.logoUrl} alt="" className={`${box} flex-none rounded-full object-cover ring-1 ring-slate-200`} />
+      <img src={team.logoUrl} alt="" width={PX[size]} height={PX[size]} decoding="async" className={`${box} flex-none rounded-full object-cover ring-1 ring-slate-200`} />
     );
   }
   return (

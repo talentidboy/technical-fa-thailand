@@ -27,7 +27,18 @@ const adapter = testSchema
   ? new PrismaPg(testPool(testSchema), { schema: testSchema })
   : new PrismaPg({ connectionString: process.env.DATABASE_URL, max: 5, idleTimeoutMillis: 10_000 });
 
-export const prisma = globalForPrisma.prisma ?? new PrismaClient({ adapter });
+// คำสั่งที่ช้าเกิน SLOW_QUERY_MS → เขียน log "[db-slow]" (ดูได้ที่ Vercel → Logs) · บันทึกเฉพาะรูปคำสั่ง ไม่บันทึกค่าที่ส่งไป (กันข้อมูลส่วนตัวหลุดลง log)
+const SLOW_QUERY_MS = 200;
+
+function createClient() {
+  const client = new PrismaClient({ adapter, log: [{ emit: "event", level: "query" }] });
+  client.$on("query", (e) => {
+    if (e.duration >= SLOW_QUERY_MS) console.warn(`[db-slow] ${Math.round(e.duration)}ms ${e.query.replace(/\s+/g, " ").slice(0, 400)}`);
+  });
+  return client;
+}
+
+export const prisma = globalForPrisma.prisma ?? createClient();
 
 if (process.env.NODE_ENV !== "production") {
   globalForPrisma.prisma = prisma;

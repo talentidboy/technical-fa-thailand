@@ -33,6 +33,8 @@ export async function GET(request: NextRequest) {
   await Promise.all([
     prisma.session.deleteMany({ where: { expiresAt: { lt: now } } }),
     prisma.loginAttempt.deleteMany({ where: { createdAt: { lt: new Date(now.getTime() - 86_400_000) } } }),
+    // ค่าความเร็วจากผู้ใช้จริงเก็บไว้ 90 วัน
+    prisma.webVital.deleteMany({ where: { createdAt: { lt: new Date(now.getTime() - 90 * 86_400_000) } } }).catch(() => 0),
   ]);
 
   // ===== 1) ใบอนุญาตใกล้หมด / เพิ่งหมด (ดูเฉพาะใบระดับสูงสุดของแต่ละสาย) =====

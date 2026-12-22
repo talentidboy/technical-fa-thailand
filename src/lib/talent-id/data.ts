@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { cookies } from "next/headers";
 import QRCode from "qrcode";
 import { redirect } from "next/navigation";
@@ -7,12 +8,13 @@ import { dobPassword, isGender, isNationalId, POSITION_ORDER, type Gender } from
 
 // ---------- บัญชีนักกีฬา (SystemUser role PLAYER) ----------
 // บัญชีนักกีฬาใช้ได้เฉพาะส่วน /talent-id/me — ระบบหลักถือว่า "ยังไม่ได้ล็อกอิน" (lib/auth getCurrentUser ตัดออก)
-export async function getPlayerUser() {
+// cache: layout + หน้าในคำขอเดียวถามฐานข้อมูลครั้งเดียว
+export const getPlayerUser = cache(async function getPlayerUser() {
   const user = await getSessionUser();
   if (!user || user.role !== "PLAYER") return null;
   const player = await prisma.talentPlayer.findUnique({ where: { userId: user.id } });
   return { user, player };
-}
+});
 
 export async function requirePlayer() {
   const me = await getPlayerUser();
@@ -21,12 +23,12 @@ export async function requirePlayer() {
 }
 
 // ---------- บัญชีสเกาต์ (SystemUser role SCOUT) ----------
-export async function getScoutUser() {
+export const getScoutUser = cache(async function getScoutUser() {
   const user = await getSessionUser();
   if (!user || user.role !== "SCOUT") return null;
   const scout = await prisma.talentScout.findUnique({ where: { userId: user.id } });
   return scout ? { user, scout } : null;
-}
+});
 export async function requireScout() {
   const me = await getScoutUser();
   if (!me) redirect("/talent-id/scout/login");

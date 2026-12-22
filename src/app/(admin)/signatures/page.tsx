@@ -83,7 +83,7 @@ export default async function SignaturesPage() {
               <p className="mt-2 text-sm font-semibold text-slate-700">{c.title}</p>
               <div className="mt-3 flex h-20 w-full items-end justify-center">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`/signatures/image/${c.id ?? `default-${c.slot}`}`} alt={`ลายเซ็น ${c.name}`} className="max-h-full max-w-[85%] object-contain" />
+                <img loading="lazy" decoding="async" src={`/signatures/image/${c.id ?? `default-${c.slot}`}`} alt={`ลายเซ็น ${c.name}`} className="max-h-full max-w-[85%] object-contain" />
               </div>
               <span className="mt-1 h-px w-40 bg-slate-400" />
               <p className="mt-2 text-sm font-semibold text-slate-900">{c.name}</p>
@@ -110,7 +110,7 @@ export default async function SignaturesPage() {
                   <div className="flex h-14 w-36 flex-none items-center justify-center rounded-md border border-slate-100 bg-slate-50/60">
                     {withImage.has(r.id) ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={`/signatures/image/${r.id}`} alt="" className="max-h-12 max-w-32 object-contain" />
+                      <img loading="lazy" decoding="async" src={`/signatures/image/${r.id}`} alt="" className="max-h-12 max-w-32 object-contain" />
                     ) : (
                       <span className="text-xs text-slate-400">ยังไม่ได้เซ็น</span>
                     )}

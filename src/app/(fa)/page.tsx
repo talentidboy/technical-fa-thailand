@@ -165,7 +165,7 @@ export default async function FaThailandHome() {
         <div className={`${WRAP} pt-20 sm:pt-28`}>
           <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-7">
             <div className="flex items-center gap-5 sm:gap-6">
-              <Image src={CREST} alt="ตราฟุตบอลทีมชาติไทย" width={487} height={640} className="w-14 flex-none sm:w-[4.5rem]" />
+              <Image src={CREST} alt="ตราฟุตบอลทีมชาติไทย" width={72} height={95} className="w-14 flex-none sm:w-[4.5rem]" />
               <div>
                 <Kicker light>{NT_NAME_EN}</Kicker>
                 <h2 className={`${h} mt-3 text-[2.1rem] font-bold leading-tight sm:text-5xl`}>{NT_NAME}</h2>

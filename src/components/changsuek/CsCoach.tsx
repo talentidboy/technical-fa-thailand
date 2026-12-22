@@ -22,7 +22,7 @@ export function CoachPhoto({ name, src, sizes, priority = false }: { name: strin
     <Image src={src} alt={name} fill priority={priority} sizes={sizes} className={`object-cover object-top transition-transform duration-700 ${fx.ease} group-hover:scale-[1.04]`} />
   ) : (
     <span className="absolute inset-0 flex items-center justify-center">
-      <Image src={CREST} alt="" aria-hidden width={487} height={640} className="absolute right-4 top-4 w-9 opacity-15" />
+      <Image src={CREST} alt="" aria-hidden width={36} height={47} className="absolute right-4 top-4 w-9 opacity-15" />
       <span aria-hidden className={`${h} flex h-20 w-20 items-center justify-center rounded-full bg-white/[0.07] text-4xl font-semibold text-white/60`}>
         {initialOf(name)}
       </span>

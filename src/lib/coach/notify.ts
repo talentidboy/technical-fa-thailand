@@ -19,7 +19,23 @@ const SITE = () => process.env.NEXT_PUBLIC_SITE_URL || PRODUCTION_URL;
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
 // สร้างหลายรายการ (ข้ามรายการที่ key ซ้ำ) — คืน id ที่สร้างใหม่
+// ปกติเขียนครั้งเดียวทั้งชุด (createMany + ข้าม key ซ้ำในฐานข้อมูล) แทนถาม/เขียนทีละรายการ · ถ้าทั้งชุดล้มค่อยทำทีละรายการแบบเดิม
 export async function createNotifications(items: NotificationInput[]) {
+  if (items.length === 0) return [];
+  try {
+    const rows = await prisma.notification.createManyAndReturn({
+      data: items.map((n) => ({ coachId: n.coachId, type: n.type, title: n.title, body: n.body ?? null, href: n.href ?? null, key: n.key ?? null })),
+      skipDuplicates: true,
+      select: { id: true },
+    });
+    return rows.map((r) => r.id);
+  } catch (err) {
+    console.error("[notify] สร้างการแจ้งเตือนทั้งชุดไม่สำเร็จ — ลองทีละรายการ", err);
+  }
+  return createNotificationsOneByOne(items);
+}
+
+async function createNotificationsOneByOne(items: NotificationInput[]) {
   const created: number[] = [];
   for (const n of items) {
     try {
@@ -70,6 +86,8 @@ export async function sendNotificationEmails(ids?: number[], limit = 80) {
       const link = n.href ? `${SITE()}${n.href}` : `${SITE()}/me`;
       await sendEmail({
         to,
+        // กันส่งซ้ำ: ถ้ารอบก่อนหมดเวลารอแต่ Resend ส่งไปแล้ว รอบลองใหม่จะไม่ส่งฉบับที่สอง
+        idempotencyKey: `notification-${n.id}`,
         subject: `[FA Thailand] ${n.title}`,
         html: `<p>เรียน คุณ${esc(n.coach.nameTh?.trim() || n.coach.nameEn || "ผู้ฝึกสอน")}</p><p><b>${esc(n.title)}</b></p>${
           n.body ? `<p>${esc(n.body)}</p>` : ""

@@ -252,10 +252,14 @@ export async function saveEvidence(formData: FormData) {
     }
     const files = spec.mode === "file" ? formData.getAll("files").filter((f): f is File => f instanceof File && f.size > 0) : [];
     if (files.length && !docsEnabled()) throw new Error("ระบบแนบเอกสารยังไม่พร้อมใช้งาน — กรอกคำอธิบายไว้ก่อน แล้วแนบภายหลัง");
-    for (const f of files) {
-      const stored = await storeDocument(f, member.academyId);
-      await prisma.academyDocument.create({ data: { academyId: member.academyId, evidenceId: ev.id, uploadedBy: user.email, ...stored } });
+    // อัปโหลดทุกไฟล์พร้อมกัน แล้วบันทึกรายการไฟล์ครั้งเดียว (เดิมทีละไฟล์) — ไฟล์ที่สำเร็จเก็บไว้ ไฟล์ที่ล้มแจ้งข้อความเดิม
+    const results = await Promise.allSettled(files.map((f) => storeDocument(f, member.academyId)));
+    const stored = results.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []));
+    if (stored.length) {
+      await prisma.academyDocument.createMany({ data: stored.map((d) => ({ academyId: member.academyId, evidenceId: ev.id, uploadedBy: user.email, ...d })) });
     }
+    const failedUpload = results.find((r): r is PromiseRejectedResult => r.status === "rejected");
+    if (failedUpload) throw failedUpload.reason;
     await prisma.academyEvidence.update({ where: { id: ev.id }, data: { note: optional(formData, "note") } });
   });
 }

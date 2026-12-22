@@ -3,7 +3,7 @@
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
 import { saveUploadedPhoto } from "@/lib/upload";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 
 async function requireAdminOrStaff() {
   const user = await requireUser();
@@ -46,6 +46,7 @@ export async function createTrainingArticle(formData: FormData) {
 
   revalidatePath("/training-centre");
   revalidatePath("/training-centre/manage");
+  updateTag("public"); // หน้า /training-centre อ่านผ่าน publicDb
 }
 
 export async function deleteTrainingArticle(formData: FormData) {
@@ -56,4 +57,5 @@ export async function deleteTrainingArticle(formData: FormData) {
 
   revalidatePath("/training-centre");
   revalidatePath("/training-centre/manage");
+  updateTag("public"); // หน้า /training-centre อ่านผ่าน publicDb
 }

@@ -48,17 +48,27 @@ export function CallupEditor({ callup, entries: initial, pool: initialPool, gend
   const remove = async (e: Entry) => {
     if (!window.confirm(`เอา ${e.name} ออกจากรอบนี้?`)) return;
     setErr("");
-    const res = await removeFromNtCallup(callup.id, e.id);
-    if (!res.ok) return setErr(res.error);
+    // เอาออกจากรายการทันที (ไม่ต้องรอเซิร์ฟเวอร์) — ไม่สำเร็จค่อยใส่กลับที่เดิมพร้อมข้อความ
+    const at = entries.findIndex((x) => x.id === e.id);
     setEntries((xs) => xs.filter((x) => x.id !== e.id));
+    const res = await removeFromNtCallup(callup.id, e.id);
+    if (!res.ok) {
+      setEntries((xs) => (xs.some((x) => x.id === e.id) ? xs : [...xs.slice(0, at), e, ...xs.slice(at)]));
+      return setErr(res.error);
+    }
     router.refresh();
   };
 
   const patchEntry = async (e: Entry, patch: { no?: string | null; captain?: string | null }) => {
     setErr("");
-    const res = await setNtCallupEntry(callup.id, e.id, patch);
-    if (!res.ok) return setErr(res.error);
+    // เบอร์เสื้อ/กัปตันเปลี่ยนบนจอทันที — ไม่สำเร็จค่อยคืนค่าเดิมของแถวที่เกี่ยว (แถวนี้ + คนที่เคยเป็นกัปตันแบบเดียวกัน)
+    const before = new Map(entries.filter((x) => x.id === e.id || (patch.captain && x.captain === patch.captain)).map((x) => [x.id, x]));
     setEntries((xs) => xs.map((x) => (x.id === e.id ? { ...x, ...patch } : patch.captain && x.captain === patch.captain ? { ...x, captain: null } : x)));
+    const res = await setNtCallupEntry(callup.id, e.id, patch);
+    if (!res.ok) {
+      setEntries((xs) => xs.map((x) => before.get(x.id) ?? x));
+      return setErr(res.error);
+    }
   };
 
   const groups = [...POS_LIST.map((p) => ({ key: p.value as string, label: p.label })), { key: "none", label: "ไม่ระบุตำแหน่ง" }]
@@ -208,7 +218,7 @@ export function CallupEditor({ callup, entries: initial, pool: initialPool, gend
 }
 
 function Face({ src }: { src: string | null }) {
-  return <span className="flex h-10 w-10 flex-none items-center justify-center overflow-hidden rounded-full bg-slate-100">{src ? <img src={src} alt="" className="h-full w-full object-cover object-top" loading="lazy" /> : <UserRound className="h-4 w-4 text-slate-300" />}</span>;
+  return <span className="flex h-10 w-10 flex-none items-center justify-center overflow-hidden rounded-full bg-slate-100">{src ? <img src={src} alt="" width={40} height={40} decoding="async" className="h-full w-full object-cover object-top" loading="lazy" /> : <UserRound className="h-4 w-4 text-slate-300" />}</span>;
 }
 
 // ช่องเบอร์เสื้อ: บันทึกเมื่อออกจากช่อง (หรือกด Enter)

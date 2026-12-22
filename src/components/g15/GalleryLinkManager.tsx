@@ -144,7 +144,7 @@ export function GalleryLinkManager({
           <div className="relative aspect-video w-40 flex-none overflow-hidden rounded-xl bg-slate-100 ring-1 ring-slate-200">
             {shownCover ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={shownCover} alt="" className="h-full w-full object-cover" />
+              <img src={shownCover} alt="" width={160} height={90} className="h-full w-full object-cover" />
             ) : (
               <span className="flex h-full w-full items-center justify-center text-[11px] text-slate-400">ยังไม่มีรูปปก</span>
             )}

@@ -187,7 +187,10 @@ module.exports = {
     for (const url of ["/coaches/abc", "/coaches/99999999999", "/g15-womens-series/teams/abc", "/news/xyz", "/course-sessions/0", "/academies/manage/applications/abc", "/หน้าที่ไม่มีอยู่"]) {
       const res = await p.goto(BASE + encodeURI(url), { waitUntil: "networkidle" });
       const body = await p.locator("body").innerText();
-      check(`ลิงก์ผิด ${url} → 404 ภาษาไทย`, res && res.status() === 404 && body.includes(NOT_FOUND_TEXT) && !body.includes(ERROR_TEXT), String(res && res.status()));
+      // หน้าในระบบจัดการมีโครงหน้าตอนรอโหลด (loading.tsx) → ส่งหน้าแบบทยอย สถานะถูกกำหนด 200 ตั้งแต่ก่อนรู้ว่า "ไม่พบ"
+      // Next.js จึงแสดงหน้า "ไม่พบ" เดิมพร้อม <meta name="robots" content="noindex"> แทนสถานะ 404 (ผู้ใช้เห็นเหมือนเดิม)
+      const streamed404 = !!res && res.status() === 200 && (await p.locator('meta[name="robots"][content*="noindex"]').count()) > 0;
+      check(`ลิงก์ผิด ${url} → 404 ภาษาไทย`, res && (res.status() === 404 || streamed404) && body.includes(NOT_FOUND_TEXT) && !body.includes(ERROR_TEXT), String(res && res.status()));
     }
     // ผู้ฝึกสอนต่างชาติ (ไม่มีชื่อไทย) ต้องแสดงชื่ออังกฤษแทนช่องว่าง
     await p.goto(`${BASE}/coaches/${s.foreign}`, { waitUntil: "networkidle" });

@@ -131,13 +131,18 @@ export async function searchCoaches(sessionId: number, q: string): Promise<Coach
 export async function addParticipants(sessionId: number, coachIds: number[]): Promise<ActionResult> {
   const admin = await requireAdmin();
   return attempt(async () => {
-    for (const coachId of coachIds) {
-      await prisma.application.upsert({
-        where: { coachId_courseSessionId: { coachId, courseSessionId: sessionId } },
-        create: { coachId, courseSessionId: sessionId, status: "APPROVED", reviewedAt: new Date(), reviewedBy: admin.email, note: "เพิ่มโดยเจ้าหน้าที่" },
-        update: { status: "APPROVED", reviewedAt: new Date(), reviewedBy: admin.email },
-      });
-    }
+    // ทั้งชุดในคำสั่งเดียว (เดิม upsert ทีละคน): ใบสมัครที่มีอยู่แล้ว → อนุมัติ · ที่ยังไม่มี → สร้างใหม่
+    const now = new Date();
+    await prisma.$transaction([
+      prisma.application.updateMany({
+        where: { courseSessionId: sessionId, coachId: { in: coachIds } },
+        data: { status: "APPROVED", reviewedAt: now, reviewedBy: admin.email },
+      }),
+      prisma.application.createMany({
+        data: coachIds.map((coachId) => ({ coachId, courseSessionId: sessionId, status: "APPROVED" as const, reviewedAt: now, reviewedBy: admin.email, note: "เพิ่มโดยเจ้าหน้าที่" })),
+        skipDuplicates: true,
+      }),
+    ]);
     const label = await sessionLabel(sessionId);
     await audit(admin.email, "APPLICATION_ADD", { summary: `เพิ่มผู้เข้าอบรม ${coachIds.length} คน — ${label}`, details: { sessionId, coachIds } });
     await notifyCoaches(coachIds.map((coachId) => ({ coachId, type: "APPLICATION_APPROVED", title: `มีรายชื่อเข้าอบรม ${label}`, href: "/me/courses" })));
@@ -239,7 +244,12 @@ export async function confirmResults(input: {
           data: { status: "PASSED", licenseRecordId, reviewedAt: now, reviewedBy: admin.email, resultNote: note(app.id) },
         });
       }
-      for (const app of failed) {
+      // ไม่ผ่านที่ไม่มีหมายเหตุ → คำสั่งเดียวทั้งกลุ่ม · มีหมายเหตุ → ทีละคน (หมายเหตุต่างกัน)
+      const failedPlain = failed.filter((app) => !note(app.id)).map((app) => app.id);
+      if (failedPlain.length) {
+        await tx.application.updateMany({ where: { id: { in: failedPlain } }, data: { status: "FAILED", reviewedAt: now, reviewedBy: admin.email, resultNote: null } });
+      }
+      for (const app of failed.filter((a) => note(a.id))) {
         await tx.application.update({
           where: { id: app.id },
           data: { status: "FAILED", reviewedAt: now, reviewedBy: admin.email, resultNote: note(app.id) },
@@ -332,11 +342,8 @@ export async function mergeIntoExistingCoach(
           (a) => a.courseSessionId,
         ),
       );
-      const sourceApps = await tx.application.findMany({ where: { coachId: source.id } });
-      for (const a of sourceApps) {
-        if (targetSessions.has(a.courseSessionId)) await tx.application.delete({ where: { id: a.id } });
-        else await tx.application.update({ where: { id: a.id }, data: { coachId: target.id } });
-      }
+      await tx.application.deleteMany({ where: { coachId: source.id, courseSessionId: { in: [...targetSessions] } } });
+      await tx.application.updateMany({ where: { coachId: source.id }, data: { coachId: target.id } });
       if (source.systemUser) {
         await tx.systemUser.update({ where: { id: source.systemUser.id }, data: { coachId: null } });
       }

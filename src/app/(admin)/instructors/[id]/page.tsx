@@ -98,7 +98,7 @@ export default async function InstructorDetailPage({ params, searchParams }: { p
         <div className="flex flex-wrap items-start gap-6">
           {instructor.photoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={instructor.photoUrl} alt="" className="h-28 w-28 flex-none rounded-xl object-cover" />
+            <img width={112} height={112} src={instructor.photoUrl} alt="" className="h-28 w-28 flex-none rounded-xl object-cover" />
           ) : (
             <span className="flex h-28 w-28 flex-none items-center justify-center rounded-xl bg-slate-100 text-slate-400">
               <UserRound className="h-10 w-10" />

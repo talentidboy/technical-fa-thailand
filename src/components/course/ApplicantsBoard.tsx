@@ -130,7 +130,7 @@ export function ApplicantsBoard({ sessionId, rows }: { sessionId: number; rows: 
                       />
                       {r.photoUrl ? (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={r.photoUrl} alt="" className="h-11 w-11 flex-none rounded-full object-cover ring-2 ring-white" />
+                        <img width={44} height={44} loading="lazy" decoding="async" src={r.photoUrl} alt="" className="h-11 w-11 flex-none rounded-full object-cover ring-2 ring-white" />
                       ) : (
                         <span className="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-slate-100 text-slate-400">
                           <UserRound className="h-5 w-5" />

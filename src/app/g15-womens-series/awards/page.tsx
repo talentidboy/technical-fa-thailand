@@ -289,7 +289,7 @@ function CoachAwardCard({ def, rows, delay }: { def: AwardDef; rows: AwardRow[] 
         <div aria-hidden className={`pointer-events-none absolute -right-28 -top-28 h-80 w-80 ${ac.glow} opacity-60`} />
         {mark && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img aria-hidden src={mark} alt="" className="pointer-events-none absolute -bottom-12 -right-12 h-60 w-60 rounded-full object-cover opacity-[0.07] grayscale" />
+          <img width={240} height={240} loading="lazy" decoding="async" aria-hidden src={mark} alt="" className="pointer-events-none absolute -bottom-12 -right-12 h-60 w-60 rounded-full object-cover opacity-[0.07] grayscale" />
         )}
         <div className="relative flex flex-1 flex-col p-5 sm:p-6">
           <CardHeader def={def} ac={ac} />

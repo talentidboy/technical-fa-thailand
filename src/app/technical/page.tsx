@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { minuteNow, publicDb as prisma } from "@/lib/cached-db";
 import { getCurrentUser } from "@/lib/auth";
 import { showPublicly } from "@/lib/academy";
-import { ThailandMap } from "@/components/academy/ThailandMap";
+import { ThailandMapLazy } from "@/components/academy/ThailandMapLazy";
 import academyTheme from "@/components/academy/public.module.css";
 import { loadAcademies } from "@/lib/academy/data";
 import { COVER_URL } from "@/lib/brand";
@@ -184,7 +184,7 @@ export default async function HomePage() {
       <section className="bg-white px-4 py-14 sm:px-6 sm:py-24">
         <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 lg:grid-cols-[minmax(0,30rem)_minmax(0,1fr)] lg:gap-14">
           <div className={`${academyTheme.theme} rounded-3xl`}>
-            <ThailandMap academies={publicAcademies.map((a) => ({ id: a.id, nameEn: a.nameEn, nameTh: a.nameTh, province: a.province, level: a.level }))} />
+            <ThailandMapLazy academies={publicAcademies.map((a) => ({ id: a.id, nameEn: a.nameEn, nameTh: a.nameTh, province: a.province, level: a.level }))} />
           </div>
           <Reveal>
             <h2 className={`${h} text-xl font-semibold text-[#073c5e] sm:text-5xl`}>อคาเดมีทั่วประเทศ</h2>
@@ -319,7 +319,7 @@ function DepartmentTile({ d, href, locked, big, extra }: { d: Department; href: 
         {/* โลโก้คร่อมรอยต่อภาพกับพื้นสี */}
         <span className={`absolute -top-6 flex h-12 items-center justify-center rounded-xl bg-white px-2 shadow-lg ring-4 ring-(--tile) sm:-top-7 sm:h-14 sm:px-2.5 ${big ? "left-5 sm:left-8" : "left-3.5 sm:left-5"}`}>
           {d.logo ? (
-            <Image src={d.logo} alt="" className="h-6 w-auto sm:h-8" />
+            <Image src={d.logo} alt="" sizes="200px" className="h-6 w-auto sm:h-8" />
           ) : d.badge ? (
             <span className="relative h-8 w-8 sm:h-10 sm:w-10">
               <Image src={d.badge} alt="" fill sizes="40px" className="object-contain" />

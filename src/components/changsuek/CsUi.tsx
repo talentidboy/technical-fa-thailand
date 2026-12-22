@@ -167,7 +167,7 @@ export function StaffCard({ p, role }: { p: CsPerson; role: string }) {
           <Image src={p.photo.src} alt={p.name} fill sizes="(min-width: 1024px) 13rem, 40vw" className={`object-cover object-top transition-transform duration-700 ${fx.ease} group-hover:scale-[1.04] motion-reduce:transition-none`} />
         ) : (
           <>
-            <Image src={CREST} alt="" aria-hidden width={110} height={145} className="absolute left-4 top-4 w-8 opacity-80" />
+            <Image src={CREST} alt="" aria-hidden width={32} height={42} className="absolute left-4 top-4 w-8 opacity-80" />
             <UserRound aria-hidden className="absolute -bottom-[8%] left-1/2 h-[78%] w-[78%] -translate-x-1/2 text-white/25" strokeWidth={1.1} />
           </>
         )}

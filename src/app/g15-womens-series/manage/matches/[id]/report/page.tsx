@@ -204,7 +204,7 @@ export default async function G15MatchReportPage({ params }: { params: Promise<{
               </p>
             </div>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={G15_IMAGE_URL} alt="G15" className="h-14 w-14 object-contain" />
+            <img width={56} height={56} src={G15_IMAGE_URL} alt="G15" className="h-14 w-14 object-contain" />
           </header>
 
           <div className="mt-2 grid grid-cols-2 gap-x-6 text-[11px]">
@@ -224,7 +224,7 @@ export default async function G15MatchReportPage({ params }: { params: Promise<{
               <span className="text-[15px] font-bold leading-tight">{match.homeTeam.name}</span>
               {match.homeTeam.logoUrl && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={match.homeTeam.logoUrl} alt="" className="h-12 w-12 flex-none object-contain" />
+                <img width={48} height={48} src={match.homeTeam.logoUrl} alt="" className="h-12 w-12 flex-none object-contain" />
               )}
             </div>
             <div className="flex-none text-center">
@@ -238,7 +238,7 @@ export default async function G15MatchReportPage({ params }: { params: Promise<{
             <div className="flex min-w-0 flex-1 items-center gap-2">
               {match.awayTeam.logoUrl && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={match.awayTeam.logoUrl} alt="" className="h-12 w-12 flex-none object-contain" />
+                <img width={48} height={48} src={match.awayTeam.logoUrl} alt="" className="h-12 w-12 flex-none object-contain" />
               )}
               <span className="text-[15px] font-bold leading-tight">{match.awayTeam.name}</span>
             </div>

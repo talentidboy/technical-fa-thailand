@@ -5,6 +5,9 @@ import { prisma } from "@/lib/prisma";
 import { Sidebar } from "@/components/admin/Sidebar";
 import { AdminTopBar } from "@/components/admin/AdminTopBar";
 
+// แถบบนใช้แค่ชื่อผู้ฝึกสอน — ดึงเฉพาะช่องชื่อ ไม่ดึงทั้งแถว (ทุกหน้าในระบบจัดการโหลด layout นี้)
+const COACH_NAME = { nameTh: true, surnameTh: true, nameEn: true, familyNameEn: true } as const;
+
 export default async function AdminLayout({
   children,
 }: {
@@ -35,14 +38,14 @@ export default async function AdminLayout({
           where: { status: "PENDING" },
           orderBy: { createdAt: "desc" },
           take: 5,
-          include: { coach: true },
+          select: { id: true, createdAt: true, coach: { select: COACH_NAME } },
         })
       : Promise.resolve([]),
     prisma.licenseRecord.findMany({
       where: { expireDate: { gte: now, lte: ninetyDaysFromNow } },
       orderBy: { expireDate: "asc" },
       take: 5,
-      include: { coach: true },
+      select: { id: true, coachId: true, licenseType: true, expireDate: true, coach: { select: COACH_NAME } },
     }),
     prisma.licenseRecord.count({
       where: { expireDate: { gte: now, lte: ninetyDaysFromNow } },

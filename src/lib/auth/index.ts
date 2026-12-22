@@ -1,5 +1,6 @@
 import bcrypt from "bcryptjs";
 import crypto from "node:crypto";
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { prisma } from "../prisma";
@@ -40,14 +41,16 @@ export async function destroySession() {
 }
 
 // ผู้ใช้จาก session ทุกประเภท (ใช้ภายใน + Talent ID ตรวจบัญชีนักกีฬา) — ระบบหลักใช้ getCurrentUser()
-export async function getSessionUser() {
+// cache: ในคำขอเดียว layout + หน้า + ส่วนย่อยเรียกซ้ำได้โดยถามฐานข้อมูลครั้งเดียว (ข้ามคำขอไม่จำ — ล็อกเอาต์/ระงับบัญชีมีผลทันทีเหมือนเดิม)
+export const getSessionUser = cache(async function getSessionUser() {
   const cookieStore = await cookies();
   const token = cookieStore.get(COOKIE_NAME)?.value;
   if (!token) return null;
 
   const session = await prisma.session.findUnique({
     where: { sessionToken: token },
-    include: { user: { include: { coach: true } } },
+    // ทุกคำขอที่ล็อกอินผ่านจุดนี้ — ดึงแค่แถวผู้ใช้ (เดิมดึงประวัติผู้ฝึกสอนทั้งแถวมาด้วยแต่ไม่มีที่ใช้)
+    include: { user: true },
   });
 
   if (!session || session.expiresAt.getTime() < Date.now()) {
@@ -60,7 +63,7 @@ export async function getSessionUser() {
   }
 
   return session.user;
-}
+});
 
 // ผู้ใช้ของระบบหลัก (แอดมิน / เจ้าหน้าที่ / โค้ช)
 // บัญชีอคาเดมี (ACADEMY) ถือว่า "ยังไม่ได้ล็อกอิน" ในทุกส่วนของระบบหลัก — หน้าแอดมินหลายหน้ากันเฉพาะบทบาทโค้ช
@@ -87,12 +90,12 @@ export async function requireFaUser() {
 }
 
 // บัญชีวิทยากร + ข้อมูลวิทยากรที่ผูกไว้ (พอร์ทัล /instructor) — วิทยากรที่ถูกพักงานเข้าไม่ได้
-export async function getInstructorUser() {
+export const getInstructorUser = cache(async function getInstructorUser() {
   const user = await getSessionUser();
   if (!user || user.role !== "INSTRUCTOR") return null;
   const instructor = await prisma.instructor.findUnique({ where: { userId: user.id } });
   return instructor && instructor.isActive ? { user, instructor } : null;
-}
+});
 
 export async function requireInstructor() {
   const me = await getInstructorUser();
@@ -101,12 +104,12 @@ export async function requireInstructor() {
 }
 
 // บัญชีผู้ดูแลอคาเดมี + สถานะการเป็นผู้ดูแล (ใช้เฉพาะพอร์ทัล /academies/portal)
-export async function getAcademyUser() {
+export const getAcademyUser = cache(async function getAcademyUser() {
   const user = await getSessionUser();
   if (!user || user.role !== "ACADEMY") return null;
   const member = await prisma.academyMember.findUnique({ where: { userId: user.id }, include: { academy: true } });
   return member ? { user, member } : null;
-}
+});
 
 export type CurrentUser = NonNullable<
   Awaited<ReturnType<typeof getCurrentUser>>

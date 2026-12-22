@@ -126,7 +126,7 @@ export default async function InstructorsPage({ searchParams }: { searchParams: 
                       <Link href={`/instructors/${i.id}`} className="group flex items-center gap-3">
                         {i.photoUrl ? (
                           // eslint-disable-next-line @next/next/no-img-element
-                          <img src={i.photoUrl} alt="" className="h-10 w-10 flex-none rounded-full object-cover" />
+                          <img width={40} height={40} loading="lazy" decoding="async" src={i.photoUrl} alt="" className="h-10 w-10 flex-none rounded-full object-cover" />
                         ) : (
                           <span className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-slate-100 text-slate-400">
                             <UserRound className="h-5 w-5" />

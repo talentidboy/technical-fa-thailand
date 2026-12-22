@@ -189,7 +189,7 @@ function SystemCard({ a, d, pending }: { a: AdminArea; d: Department; pending: n
         )}
         <span className="absolute bottom-4 left-5 flex h-12 min-w-12 items-center justify-center rounded-xl bg-white px-2 shadow-md">
           {d.logo ? (
-            <Image src={d.logo} alt="" className="h-7 w-auto" />
+            <Image src={d.logo} alt="" sizes="180px" className="h-7 w-auto" />
           ) : d.badge ? (
             <span className="relative h-9 w-9">
               <Image src={d.badge} alt="" fill sizes="36px" className="object-contain" />

@@ -8,6 +8,7 @@ import { BrandLogo } from "@/components/brand/BrandLogo";
 import { display } from "@/components/typefaces/federation";
 import { PRIVACY, SECTIONS, THAI_LEAGUE_URL } from "@/lib/fa-home";
 import { DEFAULT_FA_NAV, NT_PAGES, teamColumns, type FaNavItem, type NavTeam } from "@/lib/fa-nav";
+import { useSearchIndex } from "@/components/site-search/useSearchIndex";
 
 export type SearchItem = { title: string; sub: string; href: string; kind: string };
 
@@ -29,13 +30,18 @@ export function PrivacyButton({ className = "" }: { className?: string }) {
 // หัวเว็บของเว็บสมาคมฯ (ทุกหน้าในกลุ่ม (fa)) — แบบเว็บสมาคมฟุตบอลต่างประเทศ:
 // สี: กรมท่า #0C3A5D · ขาว · ทอง #9B8740 (ตัวทองบนพื้นขาวใช้ #7D6B2C · บนพื้นกรมท่าใช้ #CDBB7E ให้อ่านง่าย) · ทรงมน: ปุ่มแคปซูล การ์ด/หน้าต่างมุมโค้งใหญ่ (แบบฝ่ายเทคนิค)
 // แถบน้ำเงินเข้ม (โลโก้ขาว + เมนูหลัก 5 อัน + ค้นหา + เมนูทั้งหมด) ติดด้านบนตลอด · ไม่มีลิงก์หมวดย่อยของฝ่ายเทคนิค · เมนูทั้งหมด (drawer) · ค้นหา · ป๊อปอัปประกาศ · นโยบายข้อมูล
-export function FaChrome({ search, nav = DEFAULT_FA_NAV, teams = [] }: { search: SearchItem[]; nav?: FaNavItem[]; teams?: NavTeam[] }) {
+export function FaChrome({ nav = DEFAULT_FA_NAV, teams = [] }: { nav?: FaNavItem[]; teams?: NavTeam[] }) {
   const path = usePathname();
   const [showTop, setShowTop] = useState(false);
   const [solid, setSolid] = useState(false); // เลื่อนลงแล้ว = แถบขาว (บนภาพส่วนบน = โปร่งใส)
   const [open, setOpen] = useState<"menu" | "search" | "privacy" | null>(null);
   const [q, setQ] = useState("");
   const input = useRef<HTMLInputElement>(null);
+  // รายการค้นหาโหลดเมื่อเปิดช่องค้นหา (หรือชี้ที่ปุ่มค้นหา) — ไม่ฝังมากับทุกหน้า
+  const { items: search, load: loadSearch } = useSearchIndex<SearchItem>("/api/search/fa");
+  useEffect(() => {
+    if (open === "search") loadSearch();
+  }, [open, loadSearch]);
 
   useEffect(() => {
     const onScroll = () => {
@@ -74,7 +80,7 @@ export function FaChrome({ search, nav = DEFAULT_FA_NAV, teams = [] }: { search:
   const results = useMemo(() => {
     const term = q.trim().toLowerCase();
     if (!term) return [];
-    return search.filter((s) => `${s.title} ${s.sub}`.toLowerCase().includes(term)).slice(0, 12);
+    return (search ?? []).filter((s) => `${s.title} ${s.sub}`.toLowerCase().includes(term)).slice(0, 12);
   }, [q, search]);
 
   return (
@@ -125,6 +131,8 @@ export function FaChrome({ search, nav = DEFAULT_FA_NAV, teams = [] }: { search:
             <button
               type="button"
               onClick={() => setOpen("search")}
+              onPointerEnter={loadSearch}
+              onFocus={loadSearch}
               aria-label="ค้นหา"
               className={`flex h-10 w-10 items-center justify-center rounded-full transition-colors ${solid ? "text-slate-600 ring-1 ring-slate-200 hover:bg-slate-100 hover:text-[#0C3A5D]" : "bg-white/10 text-white ring-1 ring-white/15 backdrop-blur-md hover:bg-white/20"}`}
             >
@@ -202,7 +210,7 @@ export function FaChrome({ search, nav = DEFAULT_FA_NAV, teams = [] }: { search:
             {!q.trim() ? (
               <p className="px-5 py-8 text-sm text-slate-500">พิมพ์คำค้นหาเพื่อดูรายการข่าวสารและเอกสารของสมาคมฯ</p>
             ) : results.length === 0 ? (
-              <p className="px-5 py-8 text-sm text-slate-500">ไม่พบรายการที่ตรงกับ “{q.trim()}”</p>
+              <p className="px-5 py-8 text-sm text-slate-500">{search ? `ไม่พบรายการที่ตรงกับ “${q.trim()}”` : "กำลังโหลด…"}</p>
             ) : (
               <ul className="divide-y divide-[#E6E1D3]">
                 {results.map((r) => (

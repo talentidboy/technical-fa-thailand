@@ -69,6 +69,9 @@ model LicenseRecord {
   application Application?
   renewals    LicenseRenewal[]
 
+  @@index([coachId])
+  @@index([instructorId])
+  @@index([expireDate])
   @@map("license_records")
 }
 
@@ -169,6 +172,7 @@ model InstructorEvaluation {
 
   @@unique([sessionId, instructorId, applicationId])
   @@index([instructorId])
+  @@index([applicationId])
   @@map("instructor_evaluations")
 }
 
@@ -206,6 +210,7 @@ model Employment {
   position  String?
   createdAt DateTime @default(now()) @map("created_at")
 
+  @@index([coachId])
   @@map("employments")
 }
 
@@ -279,6 +284,7 @@ model Session {
   expiresAt    DateTime   @map("expires_at")
   createdAt    DateTime   @default(now()) @map("created_at")
 
+  @@index([userId])
   @@map("sessions")
 }
 
@@ -294,6 +300,8 @@ model ProfileEditRequest {
   createdAt  DateTime  @default(now()) @map("created_at")
   resolvedAt DateTime? @map("resolved_at")
 
+  @@index([coachId])
+  @@index([status])
   @@map("profile_edit_requests")
 }
 
@@ -336,6 +344,7 @@ model CourseSession {
   instructors  CourseSessionInstructor[]
   evaluations  InstructorEvaluation[]
 
+  @@index([courseId])
   @@map("course_sessions")
 }
 
@@ -361,6 +370,8 @@ model Application {
   evaluations     InstructorEvaluation[]
 
   @@unique([coachId, courseSessionId])
+  @@index([courseSessionId])
+  @@index([status])
   @@map("applications")
 }
 
@@ -441,6 +452,7 @@ model G15Player {
 
   awards G15Award[]
 
+  @@index([teamId])
   @@map("g15_players")
 }
 
@@ -483,6 +495,7 @@ model G15Official {
 
   awards G15Award[]
 
+  @@index([teamId])
   @@map("g15_officials")
 }
 
@@ -551,6 +564,8 @@ model G15Match {
   galleryLinks  G15GalleryLink[]
   penaltyKicks  G15PenaltyKick[]
 
+  @@index([homeTeamId])
+  @@index([awayTeamId])
   @@map("g15_matches")
 }
 
@@ -586,6 +601,8 @@ model G15Lineup {
   createdAt DateTime  @default(now()) @map("created_at")
 
   @@unique([matchId, playerId])
+  @@index([teamId])
+  @@index([playerId])
   @@map("g15_lineups")
 }
 
@@ -611,6 +628,9 @@ model G15Goal {
   assistName     String?    @map("assist_name")
   createdAt      DateTime   @default(now()) @map("created_at")
 
+  @@index([matchId])
+  @@index([teamId])
+  @@index([playerId])
   @@map("g15_goals")
 }
 
@@ -630,6 +650,8 @@ model G15Substitution {
   playerOutNumber Int?     @map("player_out_number")
   createdAt       DateTime @default(now()) @map("created_at")
 
+  @@index([matchId])
+  @@index([teamId])
   @@map("g15_substitutions")
 }
 
@@ -651,6 +673,8 @@ model G15Card {
   reason       String?
   createdAt    DateTime @default(now()) @map("created_at")
 
+  @@index([matchId])
+  @@index([teamId])
   @@map("g15_cards")
 }
 
@@ -777,6 +801,7 @@ model AcademyStaff {
   updatedAt DateTime @updatedAt @map("updated_at")
 
   @@index([academyId])
+  @@index([coachId])
   @@map("academy_staff")
 }
 
@@ -944,6 +969,22 @@ model G15Award {
 
 // บันทึกข้อผิดพลาดของระบบ — SERVER = จาก instrumentation (หน้า/Server Action/API ที่ error), CLIENT = หน้าที่ผู้ใช้เห็นหน้าแจ้งข้อผิดพลาด
 // error เดิม (ข้อความ + หน้าเดียวกัน) ที่เกิดซ้ำภายใน 1 ชั่วโมงรวมเป็นแถวเดียวแล้วนับ count
+// ความเร็วจากผู้ใช้จริง (Core Web Vitals) — ไม่เก็บ IP / user agent / ผู้ใช้ / query string
+// path = รูปแบบหน้า (ตัวเลข/รหัสในที่อยู่ถูกแทนด้วย :id) · device = mobile/desktop จากขนาดจอ · ลบอัตโนมัติเมื่อเก่ากว่า 90 วัน (cron รายวัน)
+model WebVital {
+  id        Int      @id @default(autoincrement())
+  path      String   @db.VarChar(160)
+  metric    String   @db.VarChar(8)
+  value     Float
+  rating    String   @db.VarChar(20)
+  device    String   @db.VarChar(10)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@index([metric, createdAt])
+  @@map("web_vitals")
+}
+
 model ErrorLog {
   id          Int      @id @default(autoincrement())
   source      String
@@ -1127,6 +1168,7 @@ model TalentEvaluation {
   updatedAt  DateTime    @updatedAt @map("updated_at")
 
   @@unique([entryId, scoutId])
+  @@index([scoutId])
   @@map("talent_evaluations")
 }
 
@@ -1151,6 +1193,7 @@ model TalentEventScout {
   scout   TalentScout @relation(fields: [scoutId], references: [id], onDelete: Cascade)
 
   @@id([eventId, scoutId])
+  @@index([scoutId])
   @@map("talent_event_scouts")
 }
 

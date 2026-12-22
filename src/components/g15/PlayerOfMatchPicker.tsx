@@ -55,7 +55,7 @@ export function PlayerOfMatchPicker({
         <div className="relative h-16 w-14 flex-none overflow-hidden rounded-xl bg-white/10">
           {chosen?.photoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={chosen.photoUrl} alt="" className="absolute inset-0 h-full w-full object-cover object-top" />
+            <img src={chosen.photoUrl} alt="" width={96} height={120} className="absolute inset-0 h-full w-full object-cover object-top" />
           ) : (
             <UserRound className="absolute inset-0 m-auto h-7 w-7 text-white/40" />
           )}
@@ -130,7 +130,7 @@ export function PlayerOfMatchPicker({
                       <div className={`relative aspect-3/4 w-full ${active ? "bg-g15-700" : "bg-g15-50"}`}>
                         {p.photoUrl ? (
                           // eslint-disable-next-line @next/next/no-img-element
-                          <img src={p.photoUrl} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover object-top" />
+                          <img width={96} height={120} decoding="async" src={p.photoUrl} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover object-top" />
                         ) : (
                           <UserRound className={`absolute inset-0 m-auto h-8 w-8 ${active ? "text-white/40" : "text-g15-200"}`} />
                         )}

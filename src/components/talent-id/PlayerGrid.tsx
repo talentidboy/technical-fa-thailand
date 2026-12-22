@@ -680,7 +680,7 @@ export function PlayerGrid({ rows, sources, gender }: { rows: GridRow[]; sources
                         <span className="mr-2 h-6 w-6 flex-none overflow-hidden rounded-full bg-tid-raised">
                           {r.photo && (
                             // eslint-disable-next-line @next/next/no-img-element
-                            <img src={r.photo} alt="" loading="lazy" className="h-full w-full object-cover" />
+                            <img width={32} height={32} decoding="async" src={r.photo} alt="" loading="lazy" className="h-full w-full object-cover" />
                           )}
                         </span>
                       )}

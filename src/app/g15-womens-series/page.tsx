@@ -430,7 +430,7 @@ export default async function G15WomensSeriesPage({
                       className="group relative block min-h-72 flex-1 overflow-hidden rounded-2xl shadow-sm ring-1 ring-slate-200"
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src="/g15/player-profile-banner-v2-sm.webp" alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover object-[60%_50%]" />
+                      <img width={640} height={360} loading="lazy" decoding="async" src="/g15/player-profile-banner-v2-sm.webp" alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover object-[60%_50%]" />
                       <div aria-hidden className="absolute inset-0 bg-linear-to-b from-g15-950/70 via-g15-900/60 to-g15-950/85" />
                       <div className="relative flex h-full flex-col items-center justify-center gap-4 p-6 text-center text-white">
                         <div className="flex items-center gap-4">

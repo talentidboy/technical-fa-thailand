@@ -21,10 +21,13 @@ const delay = (sec: number) => ({ animationDelay: `${sec}s` });
 // หน้าอ่านบทความของ Data Knowledge Center — ชื่อเรื่องเลื่อนขึ้น ภาพเปิดออก เส้นมิ้นต์ใต้แถบบนบอกระยะที่อ่าน
 export default async function TrainingArticlePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const article = await prisma.trainingArticle.findUnique({ where: { id: parseId(id) ?? 0 } });
+  // ถามบทความนี้กับบทความล่าสุดพร้อมกัน (เดิมรอทีละคำสั่ง) — ดึงมา 6 แล้วตัดบทความนี้ออก ได้ 5 เรื่องเท่าเดิม
+  const [article, recent] = await Promise.all([
+    prisma.trainingArticle.findUnique({ where: { id: parseId(id) ?? 0 } }),
+    prisma.trainingArticle.findMany({ orderBy: { createdAt: "desc" }, take: 6 }),
+  ]);
   if (!article) notFound();
-
-  const otherArticles = await prisma.trainingArticle.findMany({ where: { id: { not: article.id } }, orderBy: { createdAt: "desc" }, take: 5 });
+  const otherArticles = recent.filter((a) => a.id !== article.id).slice(0, 5);
   const date = article.createdAt.toLocaleDateString("th-TH", { year: "numeric", month: "long", day: "numeric", timeZone: "Asia/Bangkok" });
   const area = areaOf(article.area);
   const topics = area ? topicsIn(area.key as AreaKey) : [];

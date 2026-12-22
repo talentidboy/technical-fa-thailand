@@ -135,7 +135,7 @@ export function RenewalBoard({ rows, mode, nowIso }: { rows: RenewalRow[]; mode:
                   />
                   {r.photoUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={r.photoUrl} alt="" className="h-10 w-10 flex-none rounded-full object-cover ring-1 ring-slate-200" />
+                    <img width={40} height={40} loading="lazy" decoding="async" src={r.photoUrl} alt="" className="h-10 w-10 flex-none rounded-full object-cover ring-1 ring-slate-200" />
                   ) : (
                     <span className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-slate-100 text-sm font-bold text-slate-500">
                       {r.name.replace(/^[เแโใไ]/, "").charAt(0)}

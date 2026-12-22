@@ -366,6 +366,8 @@ module.exports = {
     await bkk.screenshot({ path: path.join(ctx.artifactsDir, "academy-login.png") });
     await bkk.getByRole("button", { name: "เข้าสู่ระบบ" }).click();
     await bkk.waitForURL(/\/academies\/portal$/, { timeout: 30_000 }).catch(() => {});
+    // พอร์ทัลมีโครงหน้าตอนรอโหลด (loading.tsx) — ที่อยู่เปลี่ยนก่อน เนื้อหาตามมา รอชื่ออคาเดมีขึ้นก่อนตรวจ
+    await bkk.locator("main").getByText(/BANGKOK BRONZE ACADEMY/i).first().waitFor({ timeout: 15_000 }).catch(() => {});
     check("เข้าสู่ระบบอคาเดมีด้วยรหัสใหม่ → พอร์ทัล", new URL(bkk.url()).pathname === "/academies/portal" && (await bkk.locator("main").innerText()).toUpperCase().includes("BANGKOK BRONZE ACADEMY"));
 
     // ลบบัญชีอคาเดมี (ผู้ดูแลระบบ) — อคาเดมียังอยู่ · บัญชีที่ลบเข้าพอร์ทัลไม่ได้

@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { publicDb } from "@/lib/cached-db";
 import { coachCentreBg } from "@/lib/section-images";
 import { LIVE_APPLICATION_STATUSES } from "@/lib/course/workflow";
 import { coreProgramSteps, specialistPrograms } from "@/lib/coach/program";
@@ -55,8 +56,9 @@ export default async function CoachCenterPage() {
       },
       orderBy: [{ applicationDeadline: "asc" }, { startDate: "asc" }],
     }),
-    prisma.coach.count({ where: { licenseRecords: { some: {} } } }),
-    prisma.licenseRecord.count(),
+    // ตัวเลขสถิติ (ผู้ฝึกสอน/ใบอนุญาต) เก็บผลไว้ 60 วินาที · รุ่นที่เปิดรับและจำนวนผู้สมัครยังอ่านสดทุกครั้ง
+    publicDb.coach.count({ where: { licenseRecords: { some: {} } } }),
+    publicDb.licenseRecord.count(),
   ]);
   const now = new Date();
   const hasOpen = openSessions.length > 0;

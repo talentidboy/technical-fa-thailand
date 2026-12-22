@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { toPng } from "html-to-image";
 import { Download, Loader2 } from "lucide-react";
 import { G15_IMAGE_URL } from "@/lib/brand";
 import { BallIcon } from "./BallIcon";
@@ -58,6 +57,8 @@ export function ResultShareCard({ data, fileName }: { data: ShareCardData; fileN
     setBusy(true);
     setError(null);
     try {
+      // ตัวแปลงการ์ดเป็นรูปโหลดตอนกดบันทึกเท่านั้น (ไม่อยู่ใน JavaScript ก้อนแรกของหน้า)
+      const { toPng } = await import("html-to-image");
       const dataUrl = await toPng(cardRef.current, { width: SIZE, height: SIZE, pixelRatio: 1, cacheBust: true });
       const link = document.createElement("a");
       link.download = fileName;

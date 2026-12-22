@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { timedFetch } from "@/lib/timed-fetch";
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -31,7 +32,7 @@ function bucket() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) throw new Error("ระบบแนบเอกสารยังไม่พร้อมใช้งาน — รอผู้ดูแลระบบตั้งค่า");
-  client ??= createClient(url, key, { auth: { persistSession: false } });
+  client ??= createClient(url, key, { auth: { persistSession: false }, global: { fetch: timedFetch(30_000) } });
   return client.storage;
 }
 

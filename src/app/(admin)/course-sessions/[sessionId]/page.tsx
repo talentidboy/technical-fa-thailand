@@ -409,7 +409,7 @@ export default async function CourseSessionPage({
                   <div key={s.slot} className="flex flex-col items-center px-6 py-5 text-center">
                     <div className="flex h-14 w-full items-end justify-center">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={`/signatures/image/${s.id ?? `default-${s.slot}`}`} alt="" className="max-h-full max-w-[80%] object-contain" />
+                      <img loading="lazy" decoding="async" src={`/signatures/image/${s.id ?? `default-${s.slot}`}`} alt="" className="max-h-full max-w-[80%] object-contain" />
                     </div>
                     <span className="mt-1 h-px w-32 bg-slate-300" />
                     <p className="mt-2 text-sm font-semibold text-slate-900">{s.name}</p>

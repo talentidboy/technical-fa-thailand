@@ -9,13 +9,17 @@ import {
   sendCoachAccountEmail,
   deleteCoachAccount,
 } from "./actions";
-import { Field, SelectField } from "@/components/ui/FormField";
+import Link from "next/link";
+import { Field } from "@/components/ui/FormField";
+import { CoachWithoutLoginSelect } from "@/components/coach/CoachWithoutLoginSelect";
 import { UserPlus, Trash2, KeyRound, ShieldOff, ShieldCheck, Mail, Clock } from "lucide-react";
 
 function formatDateTime(date: Date | null) {
   if (!date) return "ยังไม่เคยเข้าสู่ระบบ";
   return date.toLocaleString("th-TH", { year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
 }
+
+const PAGE = 50;
 
 const ERROR_MESSAGE: Record<string, string> = {
   invalid_input: "กรุณาเลือกผู้ฝึกสอน กรอกอีเมล และรหัสผ่านอย่างน้อย 8 ตัวอักษร",
@@ -30,25 +34,25 @@ const ERROR_MESSAGE: Record<string, string> = {
 export default async function CoachAccountsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; sent?: string }>;
+  searchParams: Promise<{ error?: string; sent?: string; n?: string }>;
 }) {
   const user = await getCurrentUser();
   if (user?.role !== "ADMIN") redirect("/coaches");
 
-  const { error, sent } = await searchParams;
+  const { error, sent, n } = await searchParams;
   const errorMessage = error ? ERROR_MESSAGE[error] : null;
+  // บัญชีโค้ชมีเป็นพันบัญชี — แสดงทีละ PAGE บัญชี กด "โหลดเพิ่ม" แล้วต่อท้าย (เดิมวาดครบทุกบัญชีในหน้าเดียว)
+  const shown = Math.min(5000, Math.max(PAGE, Math.ceil((Number(n) || PAGE) / PAGE) * PAGE));
 
-  const [accounts, coachesWithoutLogin] = await Promise.all([
+  // รายชื่อโค้ชที่ยังไม่มีบัญชี (หลายพันคน) โหลดหลังหน้าขึ้นแล้วในช่องเลือก (CoachWithoutLoginSelect) ไม่ฝังมากับหน้า
+  const [accounts, total] = await Promise.all([
     prisma.systemUser.findMany({
       where: { role: "COACH" },
-      include: { coach: { select: { nameTh: true, surnameTh: true, nameEn: true, familyNameEn: true } } },
+      select: { id: true, email: true, isActive: true, lastLoginAt: true, coachId: true, coach: { select: { nameTh: true, surnameTh: true, nameEn: true, familyNameEn: true } } },
       orderBy: { createdAt: "desc" },
+      take: shown,
     }),
-    prisma.coach.findMany({
-      where: { systemUser: null },
-      orderBy: { nameTh: "asc" },
-      select: { id: true, nameTh: true, surnameTh: true, nameEn: true, familyNameEn: true },
-    }),
+    prisma.systemUser.count({ where: { role: "COACH" } }),
   ]);
 
   return (
@@ -77,15 +81,7 @@ export default async function CoachAccountsPage({
           <h2 className="font-semibold text-slate-900">สร้างบัญชีให้ผู้ฝึกสอน</h2>
         </div>
         <form action={createCoachAccount} className="grid grid-cols-1 gap-4 p-6 sm:grid-cols-3">
-          <SelectField
-            label="เลือกผู้ฝึกสอน"
-            name="coachId"
-            required
-            options={coachesWithoutLogin.map((c) => ({
-              value: String(c.id),
-              label: coachName(c),
-            }))}
-          />
+          <CoachWithoutLoginSelect label="เลือกผู้ฝึกสอน" name="coachId" required />
           <Field label="อีเมล" name="email" type="email" required />
           <Field label="รหัสผ่าน (อย่างน้อย 8 ตัวอักษร)" name="password" type="password" required />
           <div className="sm:col-span-3">
@@ -102,7 +98,7 @@ export default async function CoachAccountsPage({
 
       <div className="rounded-xl border border-slate-200 bg-white">
         <div className="border-b border-slate-100 px-6 py-4">
-          <h2 className="font-semibold text-slate-900">บัญชีผู้ฝึกสอนทั้งหมด ({accounts.length})</h2>
+          <h2 className="font-semibold text-slate-900">บัญชีผู้ฝึกสอนทั้งหมด ({total})</h2>
         </div>
         {accounts.length === 0 ? (
           <p className="px-6 py-16 text-center text-sm text-slate-400">ยังไม่มีบัญชีผู้ฝึกสอน</p>
@@ -191,6 +187,13 @@ export default async function CoachAccountsPage({
               </li>
             ))}
           </ul>
+        )}
+        {accounts.length < total && (
+          <div className="border-t border-slate-100 px-6 py-4 text-center">
+            <Link href={`/coaches/accounts?n=${shown + PAGE}`} scroll={false} className="inline-flex items-center rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50">
+              โหลดเพิ่ม ({(total - accounts.length).toLocaleString()} บัญชี)
+            </Link>
+          </div>
         )}
       </div>
     </div>

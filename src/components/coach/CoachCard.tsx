@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { toPng } from "html-to-image";
 import { Download, Shield } from "lucide-react";
 
 export function CoachCard({
@@ -26,6 +25,8 @@ export function CoachCard({
     if (!cardRef.current) return;
     setDownloading(true);
     try {
+      // ตัวแปลงการ์ดเป็นรูปโหลดตอนกดบันทึกเท่านั้น (ไม่อยู่ใน JavaScript ก้อนแรกของหน้า)
+      const { toPng } = await import("html-to-image");
       const dataUrl = await toPng(cardRef.current, { pixelRatio: 3 });
       const link = document.createElement("a");
       link.download = `coach-card-${afcId || name}.png`;
@@ -87,7 +88,7 @@ export function CoachCard({
             </p>
           </div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={qrDataUrl} alt="QR verify" className="h-20 w-20" />
+          <img width={80} height={80} src={qrDataUrl} alt="QR verify" className="h-20 w-20" />
         </div>
       </div>
 

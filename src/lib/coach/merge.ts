@@ -111,10 +111,8 @@ export async function mergeCoaches(sourceId: number, targetId: number) {
     await tx.notification.updateMany({ where: { coachId: source.id }, data: { coachId: target.id } });
     // ใบสมัครรุ่นเดียวกันซ้ำ → เก็บของ target
     const targetSessions = new Set((await tx.application.findMany({ where: { coachId: target.id }, select: { courseSessionId: true } })).map((a) => a.courseSessionId));
-    for (const a of await tx.application.findMany({ where: { coachId: source.id } })) {
-      if (targetSessions.has(a.courseSessionId)) await tx.application.delete({ where: { id: a.id } });
-      else await tx.application.update({ where: { id: a.id }, data: { coachId: target.id } });
-    }
+    await tx.application.deleteMany({ where: { coachId: source.id, courseSessionId: { in: [...targetSessions] } } });
+    await tx.application.updateMany({ where: { coachId: source.id }, data: { coachId: target.id } });
     if (source.systemUser) await tx.systemUser.update({ where: { id: source.systemUser.id }, data: { coachId: null } });
     await tx.coach.delete({ where: { id: source.id } }); // afcId (unique) ของ source หายไปก่อน แล้วจึงย้ายไป target ได้
     await tx.coach.update({ where: { id: target.id }, data: { ...fill, ...(moveAfc ? { afcId: source.afcId } : {}) } });

@@ -88,7 +88,7 @@ export function PlayersBrowser({ players, startNew }: { players: BrowserPlayer[]
             return (
               <li key={p.id}>
                 <button type="button" onClick={() => setEdit(p)} className="flex w-full items-center gap-4 px-4 py-3 text-left transition-colors hover:bg-slate-50 sm:px-5">
-                  <span className="flex h-12 w-12 flex-none items-center justify-center overflow-hidden rounded-full bg-slate-100">{p.photo ? <img src={p.photo} alt="" className="h-full w-full object-cover object-top" loading="lazy" /> : <UserRound className="h-5 w-5 text-slate-300" />}</span>
+                  <span className="flex h-12 w-12 flex-none items-center justify-center overflow-hidden rounded-full bg-slate-100">{p.photo ? <img src={p.photo} alt="" width={48} height={48} decoding="async" className="h-full w-full object-cover object-top" loading="lazy" /> : <UserRound className="h-5 w-5 text-slate-300" />}</span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-semibold text-slate-900">
                       {p.name}

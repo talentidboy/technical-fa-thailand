@@ -196,7 +196,7 @@ export default async function G15ManageTeamPage({
                       </span>
                       {p.photoUrl && (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={p.photoUrl} alt="" className="h-8 w-7 flex-none rounded-md bg-g15-600 object-contain object-bottom" />
+                        <img width={28} height={32} loading="lazy" decoding="async" src={p.photoUrl} alt="" className="h-8 w-7 flex-none rounded-md bg-g15-600 object-contain object-bottom" />
                       )}
                       <span className="min-w-0 flex-1 truncate text-sm font-medium text-slate-900">
                         {p.firstNameTh} {p.lastNameTh}
@@ -245,7 +245,7 @@ export default async function G15ManageTeamPage({
                           <span className="flex items-center gap-3">
                             {p.photoUrl ? (
                               // eslint-disable-next-line @next/next/no-img-element
-                              <img src={p.photoUrl} alt="" className="h-16 w-12 flex-none rounded-lg bg-g15-600 object-contain object-bottom" />
+                              <img width={48} height={64} loading="lazy" decoding="async" src={p.photoUrl} alt="" className="h-16 w-12 flex-none rounded-lg bg-g15-600 object-contain object-bottom" />
                             ) : (
                               <span className="flex h-16 w-12 flex-none items-center justify-center rounded-lg bg-slate-100 text-[10px] text-slate-400">ไม่มีรูป</span>
                             )}
@@ -363,7 +363,7 @@ export default async function G15ManageTeamPage({
                           <span className="flex items-center gap-3">
                             {o.photoUrl ? (
                               // eslint-disable-next-line @next/next/no-img-element
-                              <img src={o.photoUrl} alt="" className="h-16 w-12 flex-none rounded-lg bg-g15-600 object-contain object-bottom" />
+                              <img width={48} height={64} loading="lazy" decoding="async" src={o.photoUrl} alt="" className="h-16 w-12 flex-none rounded-lg bg-g15-600 object-contain object-bottom" />
                             ) : (
                               <span className="flex h-16 w-12 flex-none items-center justify-center rounded-lg bg-slate-100 text-[10px] text-slate-400">ไม่มีรูป</span>
                             )}

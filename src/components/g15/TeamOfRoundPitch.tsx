@@ -53,7 +53,7 @@ export function TeamOfRoundPitch({ picks, title }: { picks: TeamOfRoundPick[]; t
                         {p.photoUrl ? (
                           <span className="absolute inset-0 overflow-hidden rounded-full">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src={p.photoUrl} alt="" className="h-[125%] w-full object-cover object-top" />
+                            <img width={64} height={80} loading="lazy" decoding="async" src={p.photoUrl} alt="" className="h-[125%] w-full object-cover object-top" />
                           </span>
                         ) : (
                           p.jerseyNumber ?? "-"
