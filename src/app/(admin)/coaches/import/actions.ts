@@ -2,7 +2,7 @@
 
 import Papa from "papaparse";
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/lib/auth";
+import { requireCoachManager } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
@@ -12,7 +12,7 @@ function clean(value: unknown) {
 }
 
 export async function importCoachesCsv(formData: FormData) {
-  await requireAdmin();
+  await requireCoachManager();
 
   const file = formData.get("file") as File | null;
   if (!file || file.size === 0) {

@@ -1,3 +1,4 @@
+import { requireArea } from "@/lib/auth";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { ResultForm } from "@/components/ui/ResultForm";
@@ -12,6 +13,7 @@ const ANSWER: Record<string, [string, string]> = { SELECTED: ["รอตอบ�
 const when = (d: Date | null) => (d ? d.toLocaleDateString("th-TH", { timeZone: "Asia/Bangkok", day: "numeric", month: "short", year: "2-digit" }) : "—");
 
 export default async function InvitesPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Search> }) {
+  await requireArea("talent");
   const [{ id }, sp] = await Promise.all([params, searchParams]);
   const ev = await hubEvent(id);
   const find = (sp.find ?? "").trim();

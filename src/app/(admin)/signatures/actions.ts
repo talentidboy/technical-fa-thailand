@@ -3,7 +3,7 @@
 import crypto from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/lib/auth";
+import { requireCoachManager } from "@/lib/auth";
 import { audit } from "@/lib/audit";
 import { thaiDate } from "@/lib/license/renewal";
 import { validSignatureDataUrl } from "@/lib/license/signatures";
@@ -22,7 +22,7 @@ function revalidate() {
 // เพิ่มลายเซ็น: ใส่ชื่อ/ตำแหน่งว่าเป็นลายเซ็นของใคร แล้วเลือกวิธีใส่ลายเซ็น
 // method = draw (เซ็นบนจอนี้) · upload (อัปโหลดรูป) → imageData ต้องมี · link = สร้างลิงก์ให้เจ้าของเซ็นเอง (ยังไม่มีรูป)
 export async function createSignature(fd: FormData): Promise<FormResult> {
-  const admin = await requireAdmin();
+  const admin = await requireCoachManager();
   try {
     const slot = Number(fd.get("slot"));
     if (![1, 2, 3].includes(slot)) throw new Error("กรุณาเลือกช่องลายเซ็น");
@@ -70,7 +70,7 @@ export async function createSignature(fd: FormData): Promise<FormResult> {
 
 // สร้างลิงก์ใหม่ให้เจ้าของเซ็นเอง (ลิงก์เดิมหมดอายุ / ต้องการเซ็นใหม่) — ลายเซ็นเดิมยังใช้อยู่จนกว่าจะเซ็นใหม่ผ่านลิงก์
 export async function renewSignLink(fd: FormData): Promise<FormResult> {
-  const admin = await requireAdmin();
+  const admin = await requireCoachManager();
   const id = Number(fd.get("id"));
   try {
     const row = await prisma.certificateSignature.update({
@@ -86,7 +86,7 @@ export async function renewSignLink(fd: FormData): Promise<FormResult> {
 }
 
 export async function cancelSignLink(fd: FormData): Promise<FormResult> {
-  await requireAdmin();
+  await requireCoachManager();
   const id = Number(fd.get("id"));
   try {
     await prisma.certificateSignature.update({ where: { id }, data: { signToken: null, signTokenExpiresAt: null } });
@@ -99,7 +99,7 @@ export async function cancelSignLink(fd: FormData): Promise<FormResult> {
 
 // แก้วันที่เริ่มใช้ / ชื่อ / ตำแหน่ง
 export async function updateSignature(fd: FormData): Promise<FormResult> {
-  const admin = await requireAdmin();
+  const admin = await requireCoachManager();
   const id = Number(fd.get("id"));
   try {
     const title = String(fd.get("title") ?? "").trim();
@@ -121,7 +121,7 @@ export async function updateSignature(fd: FormData): Promise<FormResult> {
 }
 
 export async function deleteSignature(fd: FormData): Promise<FormResult> {
-  const admin = await requireAdmin();
+  const admin = await requireCoachManager();
   const id = Number(fd.get("id"));
   try {
     const row = await prisma.certificateSignature.delete({ where: { id } });

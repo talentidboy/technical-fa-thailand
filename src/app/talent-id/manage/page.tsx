@@ -1,3 +1,4 @@
+import { requireArea } from "@/lib/auth";
 import Link from "next/link";
 import { UserPlus } from "lucide-react";
 import { prisma } from "@/lib/prisma";
@@ -9,6 +10,7 @@ import { Figures, PageHead, T } from "@/components/talent-id/TidUi";
 
 // ภาพรวม: ตัวเลขของฐานข้อมูลที่เลือก (แถวเดียว) · อีเวนต์ที่ยังไม่จบเป็นกล่อง (กล่องบอกขั้นต่อไปของแต่ละอีเวนต์)
 export default async function TalentDashboard() {
+  await requireArea("talent");
   const gender = await adminGender();
   const live = { gender, status: { not: "DONE" } };
   const [players, openEvents, applied, waiting, events] = await Promise.all([

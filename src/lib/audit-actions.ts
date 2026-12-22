@@ -51,6 +51,7 @@ export const AUDIT_ACTIONS: Record<string, { label: string; tone: string }> = {
   FA_NEWS_DELETE: { label: "ลบข่าวเว็บ FA Thailand", tone: "bg-red-50 text-red-700" },
   FA_CONTENT_UPDATE: { label: "แก้ไขเนื้อหาเว็บ FA Thailand", tone: "bg-sky-50 text-sky-700" },
   FA_CONTENT_RESET: { label: "คืนค่าเนื้อหาเว็บ FA Thailand", tone: "bg-amber-50 text-amber-700" },
+  STAFF_USER: { label: "ผู้ใช้งานระบบและสิทธิ์", tone: "bg-indigo-50 text-indigo-700" },
   FA_USER: { label: "บัญชีเจ้าหน้าที่เว็บ FA Thailand", tone: "bg-indigo-50 text-indigo-700" },
   FA_NT_PLAYER: { label: "ฐานข้อมูลนักฟุตบอลทีมชาติไทย", tone: "bg-sky-50 text-sky-700" },
   FA_NT_CALLUP: { label: "รอบเรียกตัวทีมชาติไทย", tone: "bg-emerald-50 text-emerald-700" },

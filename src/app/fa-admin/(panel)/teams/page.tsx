@@ -1,3 +1,4 @@
+import { requireFaUser } from "@/lib/auth";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { prisma } from "@/lib/prisma";
@@ -11,6 +12,7 @@ const GROUPS = ["ฟุตบอลชาย", "ฟุตบอลหญิง",
 
 // เลือกทีม — การ์ดบอกรอบเรียกตัวล่าสุด (= รายชื่อชุดปัจจุบันบนหน้าเว็บ) · ปุ่มลัด "เรียกตัวรอบใหม่"
 export default async function FaTeamsPage() {
+  await requireFaUser();
   const rounds = await prisma.ntCallup.findMany({
     orderBy: [{ startsOn: "desc" }, { id: "desc" }],
     select: { id: true, team: true, title: true, period: true, _count: { select: { players: true } } },

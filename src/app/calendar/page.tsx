@@ -1,3 +1,4 @@
+import { can } from "@/lib/auth/permissions";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -21,7 +22,7 @@ export default async function CalendarPage({
   const currentUser = await getCurrentUser();
   if (
     !currentUser ||
-    (currentUser.role !== "ADMIN" && currentUser.role !== "STAFF")
+    (!can(currentUser, "calendar"))
   ) {
     redirect("/technical");
   }

@@ -1,3 +1,4 @@
+import { can } from "@/lib/auth/permissions";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { AdminFrame } from "@/components/admin/AdminFrame";
@@ -6,7 +7,7 @@ import { AdminFrame } from "@/components/admin/AdminFrame";
 export default async function TrainingManageLayout({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
-  if (user.role !== "ADMIN" && user.role !== "STAFF") redirect("/training-centre");
+  if (!can(user, "data")) redirect("/training-centre");
   return (
     <AdminFrame
       area="data"

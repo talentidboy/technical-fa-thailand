@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
-import { requireStaff } from "@/lib/auth";
+import { requireArea } from "@/lib/auth";
 import { saveStaffEvaluation } from "../actions";
 import { ASSIGNMENT_ROLE } from "@/lib/course/instructors";
 import { fmtScore, summarize } from "@/lib/course/evaluation";
@@ -14,7 +14,7 @@ const fmt = (d: Date | null) => (d ? d.toLocaleDateString("th-TH", { timeZone: "
 
 // ประเมินวิทยากร 2 ทาง: ผู้เข้าอบรมประเมินในหน้าของตัวเองหลังจบรุ่น (ไม่ระบุชื่อ) · เจ้าหน้าที่ประเมินจากหน้านี้ (คนละ 1 แบบต่อวิทยากรต่อรุ่น)
 export default async function EvaluationsPage({ searchParams }: { searchParams: Promise<{ instructor?: string; todo?: string }> }) {
-  const user = await requireStaff();
+  const user = await requireArea("coach");
   const sp = await searchParams;
   const instructorFilter = Number(sp.instructor) || null;
   const todoOnly = sp.todo === "1";

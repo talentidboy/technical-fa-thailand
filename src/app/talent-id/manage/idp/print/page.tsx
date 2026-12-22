@@ -1,3 +1,4 @@
+import { requireArea } from "@/lib/auth";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { adminGender } from "@/lib/talent-id/data";
@@ -26,6 +27,7 @@ export async function generateMetadata({ searchParams }: { searchParams: SP }) {
 
 // เอกสาร IDP สำหรับพิมพ์ / บันทึกเป็น PDF (A4 คนละหน้า) — ทีละคน ที่ติ๊กเลือก หรือทั้งหมดตามตัวกรองของหน้ารวม
 export default async function IdpPrint({ searchParams }: { searchParams: SP }) {
+  await requireArea("talent");
   const { f, rows } = await load(searchParams);
   const shown = rows.slice(0, MAX);
   const back = f.codes?.length === 1 ? `/talent-id/manage/idp/${f.codes[0]}?season=${f.season}` : `/talent-id/manage/idp?${filterQuery({ ...f, codes: [] })}`;

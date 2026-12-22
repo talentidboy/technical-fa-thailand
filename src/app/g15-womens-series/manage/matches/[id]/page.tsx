@@ -1,3 +1,4 @@
+import { can } from "@/lib/auth/permissions";
 import Link from "next/link";
 import { parseId } from "@/lib/route-id";
 import { notFound, redirect } from "next/navigation";
@@ -54,7 +55,7 @@ export default async function G15ManageMatchPage({
 }) {
   const currentUser = await getCurrentUser();
   if (!currentUser) redirect("/login");
-  if (currentUser.role !== "ADMIN" && currentUser.role !== "STAFF") {
+  if (!can(currentUser, "g15")) {
     redirect("/g15-womens-series");
   }
 

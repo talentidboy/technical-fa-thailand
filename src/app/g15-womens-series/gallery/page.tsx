@@ -1,4 +1,5 @@
 // อ่านผ่านตัวเก็บผลซ้ำ (30 วินาที) — รับคนดูพร้อมกันได้มาก · แอดมินบันทึกผลแล้วข้อมูลใหม่ขึ้นทันที (updateTag "g15")
+import { can } from "@/lib/auth/permissions";
 import { g15Db as prisma } from "@/lib/cached-db";
 import { getCurrentUser } from "@/lib/auth";
 import { formatMatchDateShort } from "@/lib/g15";
@@ -29,7 +30,7 @@ export default async function G15GalleryPage({
       include: { homeTeam: true, awayTeam: true },
     }),
   ]);
-  const canManage = user?.role === "ADMIN" || user?.role === "STAFF";
+  const canManage = can(user, "g15");
   const matchdays = matchdayMap(matches);
   const matchById = new Map(matches.map((m) => [m.id, m]));
   const matchLabel = (m: (typeof matches)[number]) =>
@@ -49,7 +50,7 @@ export default async function G15GalleryPage({
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <G15Chrome user={user} stage={stage} />
+      <G15Chrome user={user && { role: user.role, permissions: user.permissions }} stage={stage} />
 
       <section className="relative isolate overflow-hidden bg-linear-to-br from-g15-950 via-g15-800 to-g15-600 pb-20 pt-8 sm:pb-24">
         <div className="absolute inset-x-0 top-0 h-1.5 animate-shimmer-slide bg-linear-to-r from-amber-600 via-amber-200 via-50% to-amber-600 bg-size-[200%_100%]" />

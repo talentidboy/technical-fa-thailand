@@ -1,3 +1,4 @@
+import { can } from "@/lib/auth/permissions";
 import Link from "next/link";
 import { LOCKED_MESSAGE } from "@/lib/auth/login-guard";
 import { redirect } from "next/navigation";
@@ -28,7 +29,7 @@ const POINTS = [
 export default async function AcademyLoginPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   if (await getAcademyUser()) redirect("/academies/portal");
   const staff = await getCurrentUser();
-  if (staff && (staff.role === "ADMIN" || staff.role === "STAFF")) redirect("/academies/manage");
+  if (staff && (can(staff, "academy"))) redirect("/academies/manage");
   const { error } = await searchParams;
 
   return (

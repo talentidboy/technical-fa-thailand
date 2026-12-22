@@ -1,9 +1,11 @@
+import { requireFaUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { NewsEditor } from "@/components/fa-admin/NewsEditor";
 
 export const metadata = { title: "เขียนข่าว" };
 
 export default async function NewFaNews() {
+  await requireFaUser();
   const [highlight, hero] = await Promise.all([
     prisma.faNews.count({ where: { highlight: true, published: true } }),
     prisma.faNews.count({ where: { heroSlide: true, published: true } }),

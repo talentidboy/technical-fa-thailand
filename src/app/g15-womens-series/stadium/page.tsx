@@ -50,7 +50,7 @@ export default async function G15StadiumPage({
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <G15Chrome user={user} stage={stage} />
+      <G15Chrome user={user && { role: user.role, permissions: user.permissions }} stage={stage} />
 
       {/* ฮีโร่ไล่สีชุดเดียวกับหน้าอื่นๆ ของ G15 — เนื้อหาหลักลอยทับขอบล่างให้ภาษาภาพเป็นชุดเดียวกันทั้งเว็บ */}
       <section className="relative isolate overflow-hidden bg-linear-to-br from-g15-950 via-g15-800 to-g15-600 pb-20 pt-8 sm:pb-24">

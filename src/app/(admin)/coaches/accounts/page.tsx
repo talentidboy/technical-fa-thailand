@@ -1,3 +1,4 @@
+import { canManage } from "@/lib/auth/permissions";
 import { coachName } from "@/lib/coach/name";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -37,7 +38,7 @@ export default async function CoachAccountsPage({
   searchParams: Promise<{ error?: string; sent?: string; n?: string }>;
 }) {
   const user = await getCurrentUser();
-  if (user?.role !== "ADMIN") redirect("/coaches");
+  if (!user || !canManage(user, "coach")) redirect("/coaches");
 
   const { error, sent, n } = await searchParams;
   const errorMessage = error ? ERROR_MESSAGE[error] : null;
@@ -61,9 +62,9 @@ export default async function CoachAccountsPage({
         <h1 className="text-2xl font-semibold tracking-tight text-slate-900">บัญชีผู้ฝึกสอน</h1>
         <p className="mt-1 text-sm text-slate-500">
           สร้าง จัดการ และระงับบัญชีล็อกอินของผู้ฝึกสอน — บัญชี Admin/เจ้าหน้าที่จัดการแยกที่{" "}
-          <a href="/users" className="font-medium text-indigo-600 hover:text-indigo-700">
+          <Link href="/users" className="font-medium text-indigo-600 hover:text-indigo-700">
             ผู้ใช้งานระบบ
-          </a>
+          </Link>
         </p>
       </div>
 

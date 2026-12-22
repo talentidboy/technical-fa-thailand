@@ -1,3 +1,4 @@
+import { requireArea } from "@/lib/auth";
 import { getProvinceOptions } from "@/lib/geo/thai-address";
 import { ResultForm } from "@/components/ui/ResultForm";
 import { Card, PageBody, PageHeader, btn } from "@/components/academy/ManageUi";
@@ -5,7 +6,8 @@ import { createAcademy } from "../../actions";
 import { AcademyFields, LicenceFields } from "../../fields";
 import { BadgeCheck, Building2, Plus } from "lucide-react";
 
-export default function NewAcademyPage() {
+export default async function NewAcademyPage() {
+  await requireArea("academy");
   const provinces = getProvinceOptions().map((p) => p.nameTh);
   return (
     <>

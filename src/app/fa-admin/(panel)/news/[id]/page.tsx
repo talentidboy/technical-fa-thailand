@@ -1,3 +1,4 @@
+import { requireFaUser } from "@/lib/auth";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { NewsEditor } from "@/components/fa-admin/NewsEditor";
@@ -5,6 +6,7 @@ import { NewsEditor } from "@/components/fa-admin/NewsEditor";
 export const metadata = { title: "แก้ไขข่าว" };
 
 export default async function EditFaNews({ params }: { params: Promise<{ id: string }> }) {
+  await requireFaUser();
   const id = Number((await params).id);
   if (!Number.isInteger(id) || id <= 0) notFound();
   const n = await prisma.faNews.findUnique({ where: { id } });

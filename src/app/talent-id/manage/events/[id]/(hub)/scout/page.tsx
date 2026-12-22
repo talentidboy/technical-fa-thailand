@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { requireStaff } from "@/lib/auth";
+import { requireArea } from "@/lib/auth";
 import { averageGrade } from "@/lib/talent-id/data";
 import { ON_LIST, bibText, fullName } from "@/lib/talent-id/constants";
 import { ScoutBoard, type ScoutRow } from "@/components/talent-id/ScoutBoard";
@@ -8,7 +8,7 @@ import { Callout, Card, Empty } from "@/components/talent-id/TidUi";
 
 // ประเมินนักกีฬา (SCOUT ONLY · PRIVATE DATA): เกรด A–D · ดาวน่าจับตามอง · บันทึก · ค่าสเตตัส 1–20 — ข้อมูลลับ ไม่แสดงในหน้าของนักกีฬา
 export default async function ScoutPage({ params }: { params: Promise<{ id: string }> }) {
-  const user = await requireStaff();
+  const user = await requireArea("talent");
   const ev = await hubEvent((await params).id);
   const note = <Callout className="mb-6">ผลประเมินแยกจากโปรไฟล์นักกีฬา และระบบตรวจสิทธิ์ฝั่งเซิร์ฟเวอร์ — บัญชีนักกีฬาเปิดข้อมูลส่วนนี้ไม่ได้ · สเกาต์เห็นและประเมินได้เฉพาะอีเวนต์ที่ได้รับมอบหมาย</Callout>;
   const entries = await prisma.talentEntry.findMany({ where: { eventId: ev.id, status: { in: ON_LIST } }, include: { player: { omit: { extra: true } }, evaluations: true }, orderBy: [{ bib: "asc" }, { id: "asc" }] });

@@ -32,16 +32,19 @@ type NavItem = {
   label: string;
   icon: LucideIcon;
   badge?: number;
+  // เฉพาะผู้ที่จัดการข้อมูลได้ (canManage)
+  manage?: boolean;
   adminOnly?: boolean;
 };
 
 type NavGroup = { title: string; items: NavItem[] };
 
 // แถบเมนูของศูนย์อบรมผู้ฝึกสอน — จัดกลุ่มตามงาน: งานอบรม → วิทยากร → ผู้ฝึกสอน → รายงานและระบบ
-// โครงเดียวกับระบบจัดการทุกหมวด (SidebarShell + ทางออก ManageExits) · เจ้าหน้าที่ (STAFF) เห็นเฉพาะเมนูที่ไม่ใช่ adminOnly
+// โครงเดียวกับระบบจัดการทุกหมวด (SidebarShell + ทางออก ManageExits) · เจ้าหน้าที่ (STAFF) เห็นตามสิทธิ์: manage = ต้องได้สิทธิ์จัดการ · adminOnly = ผู้ดูแลระบบเท่านั้น
 export function Sidebar({
   email,
   role,
+  manager,
   pendingRequestCount = 0,
   renewalRequestCount = 0,
   errorCount = 0,
@@ -50,6 +53,7 @@ export function Sidebar({
 }: {
   email: string;
   role: string;
+  manager: boolean;
   pendingRequestCount?: number;
   renewalRequestCount?: number;
   errorCount?: number;
@@ -62,21 +66,21 @@ export function Sidebar({
   const isAdmin = role === "ADMIN";
   const roleLabel = role === "ADMIN" ? "ผู้ดูแลระบบ" : role === "STAFF" ? "เจ้าหน้าที่" : role;
 
-  const groups: NavGroup[] = [
+  const menu: NavGroup[] = [
     {
       title: "งานอบรม",
       items: [
         { href: "/dashboard", label: "ภาพรวม", icon: LayoutDashboard },
-        { href: "/course-sessions", label: "รุ่นอบรม", icon: BookOpen, badge: trainingCount, adminOnly: true },
-        { href: "/renewals", label: "ต่ออายุใบอนุญาต", icon: CalendarClock, badge: renewalRequestCount, adminOnly: true },
-        { href: "/signatures", label: "ลายเซ็นใบประกาศ", icon: PenLine, adminOnly: true },
+        { href: "/course-sessions", label: "รุ่นอบรม", icon: BookOpen, badge: trainingCount, manage: true },
+        { href: "/renewals", label: "ต่ออายุใบอนุญาต", icon: CalendarClock, badge: renewalRequestCount, manage: true },
+        { href: "/signatures", label: "ลายเซ็นใบประกาศ", icon: PenLine, manage: true },
       ],
     },
     {
       title: "วิทยากร",
       items: [
         { href: "/instructors", label: "รายชื่อและสถิติ", icon: GraduationCap },
-        { href: "/instructors/allocation", label: "จัดสรรวิทยากร", icon: CalendarCheck, badge: interestCount, adminOnly: true },
+        { href: "/instructors/allocation", label: "จัดสรรวิทยากร", icon: CalendarCheck, badge: interestCount, manage: true },
         { href: "/instructors/evaluations", label: "ประเมินวิทยากร", icon: Star },
       ],
     },
@@ -84,9 +88,9 @@ export function Sidebar({
       title: "ผู้ฝึกสอน",
       items: [
         { href: "/coaches", label: "รายชื่อผู้ฝึกสอน", icon: Users },
-        { href: "/coaches/accounts", label: "บัญชีผู้ฝึกสอน", icon: KeyRound, adminOnly: true },
-        { href: "/requests", label: "คำขอแก้ไขข้อมูล", icon: Inbox, badge: pendingRequestCount, adminOnly: true },
-        { href: "/coaches/data-check", label: "ตรวจข้อมูล", icon: ScanSearch, adminOnly: true },
+        { href: "/coaches/accounts", label: "บัญชีผู้ฝึกสอน", icon: KeyRound, manage: true },
+        { href: "/requests", label: "คำขอแก้ไขข้อมูล", icon: Inbox, badge: pendingRequestCount, manage: true },
+        { href: "/coaches/data-check", label: "ตรวจข้อมูล", icon: ScanSearch, manage: true },
       ],
     },
     {
@@ -98,8 +102,9 @@ export function Sidebar({
         { href: "/dashboard/web-vitals", label: "ความเร็วจากผู้ใช้จริง", icon: Gauge, adminOnly: true },
       ],
     },
-  ]
-    .map((g) => ({ ...g, items: g.items.filter((i) => isAdmin || !i.adminOnly) }))
+  ];
+  const groups = menu
+    .map((g) => ({ ...g, items: g.items.filter((i) => (isAdmin || !i.adminOnly) && (manager || !i.manage)) }))
     .filter((g) => g.items.length > 0);
 
   // เมนูที่ตรงที่สุด (ที่อยู่ยาวที่สุดที่ขึ้นต้นตรงกัน) — /instructors/allocation ไม่ทำให้ "รายชื่อและสถิติ" ติดไปด้วย
@@ -151,7 +156,7 @@ export function Sidebar({
   );
 
   return (
-    <SidebarShell brand={panelBrand} bar={brand} bg="#04223a" accent="#fbbf24" dot={isAdmin && pendingRequestCount + renewalRequestCount + trainingCount + interestCount > 0}>
+    <SidebarShell brand={panelBrand} bar={brand} bg="#04223a" accent="#fbbf24" dot={manager && pendingRequestCount + renewalRequestCount + trainingCount + interestCount > 0}>
       <div className="flex-none px-3 pt-1">
         <HubLink />
       </div>

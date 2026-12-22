@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { requireAdmin } from "@/lib/auth";
+import { requireCoachManager } from "@/lib/auth";
 
 const COLUMNS = [
   "nameTh",
@@ -18,7 +18,7 @@ const COLUMNS = [
 ];
 
 export async function GET() {
-  await requireAdmin();
+  await requireCoachManager();
 
   const csv = COLUMNS.join(",") + "\n";
   return new NextResponse(csv, {

@@ -1,3 +1,4 @@
+import { canManage } from "@/lib/auth/permissions";
 import { coachName } from "@/lib/coach/name";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -31,7 +32,7 @@ function formatChangeValue(field: string, value: string) {
 
 export default async function RequestsPage() {
   const user = await getCurrentUser();
-  if (user?.role !== "ADMIN") redirect("/dashboard");
+  if (!user || !canManage(user, "coach")) redirect("/dashboard");
 
   const requests = await prisma.profileEditRequest.findMany({
     orderBy: { createdAt: "desc" },

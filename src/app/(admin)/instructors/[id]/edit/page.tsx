@@ -1,3 +1,4 @@
+import { canManage } from "@/lib/auth/permissions";
 import { notFound, redirect } from "next/navigation";
 import { parseId } from "@/lib/route-id";
 import { prisma } from "@/lib/prisma";
@@ -13,7 +14,7 @@ export default async function EditInstructorPage({ params }: { params: Promise<{
   if (instructorId == null) notFound();
   const [instructor, user] = await Promise.all([prisma.instructor.findUnique({ where: { id: instructorId } }), getCurrentUser()]);
   if (!instructor) notFound();
-  if (user?.role !== "ADMIN") redirect(`/instructors/${instructorId}`);
+  if (!user || !canManage(user, "coach")) redirect(`/instructors/${instructorId}`);
 
   return (
     <div className="max-w-3xl">

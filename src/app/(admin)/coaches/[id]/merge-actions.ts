@@ -1,7 +1,7 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/lib/auth";
+import { requireCoachManager } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 import { audit } from "@/lib/audit";
 import { coachName } from "@/lib/coach/name";
@@ -12,7 +12,7 @@ export type MergeCandidate = { id: number; name: string; afcId: string | null; i
 
 // ค้นหาประวัติที่จะรวม (ชื่อ / AFC ID / เลขบัตร / รหัสในระบบ)
 export async function searchMergeCandidates(coachId: number, q: string): Promise<MergeCandidate[]> {
-  await requireAdmin();
+  await requireCoachManager();
   const text = q.trim();
   if (!text) return [];
   const ids = /^#?\d{1,7}$/.test(text) ? new Set([Number(text.replace("#", ""))]) : await searchCoachIds(text);
@@ -43,13 +43,13 @@ export async function searchMergeCandidates(coachId: number, q: string): Promise
 }
 
 export async function getMergePreview(sourceId: number, targetId: number) {
-  await requireAdmin();
+  await requireCoachManager();
   return previewMerge(sourceId, targetId);
 }
 
 // รวม source เข้า target แล้วลบ source — คืน id ของประวัติที่เก็บไว้
 export async function mergeCoachAction(sourceId: number, targetId: number): Promise<{ ok: true; targetId: number } | { ok: false; error: string }> {
-  const admin = await requireAdmin();
+  const admin = await requireCoachManager();
   try {
     const result = await mergeCoaches(sourceId, targetId);
     await audit(admin.email, "COACH_MERGE", {

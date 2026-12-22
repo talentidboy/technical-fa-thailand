@@ -1,3 +1,4 @@
+import { requireArea } from "@/lib/auth";
 import Link from "next/link";
 import { Printer, Shuffle } from "lucide-react";
 import { prisma } from "@/lib/prisma";
@@ -9,6 +10,7 @@ import { Card, Empty, EntryStatusPill, Field, T, tf } from "@/components/talent-
 
 // จัดทีมและพิมพ์ใบรายชื่อ (EVENT DAY PREPARATION): แบ่งทีมอัตโนมัติ (กระจายตำแหน่ง) · แก้ทีม/เบอร์/ตำแหน่งเอง · พิมพ์เอกสารวันงาน
 export default async function TeamsPage({ params }: { params: Promise<{ id: string }> }) {
+  await requireArea("talent");
   const ev = await hubEvent((await params).id);
   const print = `/talent-id/manage/events/${ev.id}/print`;
   const entries = await prisma.talentEntry.findMany({ where: { eventId: ev.id, status: { in: ON_LIST } }, include: { player: { omit: { extra: true } } }, orderBy: [{ team: "asc" }, { shirtNo: "asc" }, { id: "asc" }] });

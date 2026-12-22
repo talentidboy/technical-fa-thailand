@@ -1,7 +1,7 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/lib/auth";
+import { requireCoachManager } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 import { thaiYear } from "@/lib/course/training-report";
 import { audit } from "@/lib/audit";
@@ -16,7 +16,7 @@ const minus543 = (d: Date) => {
 
 // แก้ใบอนุญาตที่กรอกปีเป็น พ.ศ. (เช่น 2568) ให้เป็น ค.ศ. — ลบ 543 ปีจากวันที่ออกใบ (และวันหมดอายุถ้าเป็น พ.ศ. ด้วย)
 export async function fixBuddhistYears(): Promise<ActionResult> {
-  const admin = await requireAdmin();
+  const admin = await requireCoachManager();
   try {
     const records = await prisma.licenseRecord.findMany({
       where: { issueDate: { gte: new Date("2400-01-01T00:00:00Z") } },

@@ -1,7 +1,8 @@
+import { canManage } from "@/lib/auth/permissions";
 import { Thumb } from "@/components/ui/Thumb";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser, requireArea } from "@/lib/auth";
 import { createInstructor } from "./actions";
 import { instructorStats, pct } from "@/lib/course/instructors";
 import { fmtScore } from "@/lib/course/evaluation";
@@ -17,6 +18,7 @@ type Sort = "taught" | "score" | "name";
 
 // รายชื่อวิทยากร + สถิติการไปสอน (รุ่นที่สอน · ผู้เข้าอบรม · อัตราผ่าน · คะแนนประเมิน)
 export default async function InstructorsPage({ searchParams }: { searchParams: Promise<{ sort?: string; show?: string }> }) {
+  await requireArea("coach");
   const sp = await searchParams;
   const sort: Sort = sp.sort === "score" || sp.sort === "name" ? sp.sort : "taught";
   const showInactive = sp.show === "all";
@@ -24,7 +26,7 @@ export default async function InstructorsPage({ searchParams }: { searchParams: 
     prisma.instructor.findMany({ orderBy: { name: "asc" }, include: { user: { select: { isActive: true } } } }),
     getCurrentUser(),
   ]);
-  const isAdmin = user?.role === "ADMIN";
+  const isAdmin = canManage(user, "coach");
   const stats = await instructorStats();
 
   const rows = instructors

@@ -1,3 +1,4 @@
+import { requireArea } from "@/lib/auth";
 import Image from "next/image";
 import Link from "next/link";
 import { FileSpreadsheet, Printer } from "lucide-react";
@@ -15,6 +16,7 @@ export const metadata = { title: "IDP แผนพัฒนารายบุค
 // IDP ของทุกคน (ฐานข้อมูลชาย/หญิงตามที่เลือก) · เลือกอีเวนต์ = ทุกคนในอีเวนต์ รวมคนที่ยังไม่เริ่มกรอก
 // พิมพ์ / บันทึก PDF และ Excel: ทั้งหมดตามตัวกรอง หรือติ๊กเลือกรายคน
 export default async function IdpList({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  await requireArea("talent");
   const sp = await searchParams;
   const gender = await adminGender();
   const now = currentSeason();

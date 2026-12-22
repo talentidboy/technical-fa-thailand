@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/lib/auth";
+import { requireCoachManager } from "@/lib/auth";
 import { coachName } from "@/lib/coach/name";
 import { normalizeCertNo } from "@/lib/license/cert-no";
 import { LICENSE_TYPES, labelFor } from "@/lib/constants";
@@ -21,7 +21,7 @@ const badDates = (r: { issueDate: Date | null; expireDate: Date | null }, now: n
   !!r.issueDate && (r.issueDate.getTime() > now || (!!r.expireDate && r.expireDate <= r.issueDate));
 
 export default async function CoachDataCheckPage({ searchParams }: { searchParams: Promise<{ missing?: string; type?: string; page?: string }> }) {
-  await requireAdmin();
+  await requireCoachManager();
   const sp = await searchParams;
   const missing = sp.missing === "date" ? "date" : sp.missing === "bad" ? "bad" : "cert";
   const type = LICENSE_TYPES.some((t) => t.value === sp.type) || ["GK_I", "GK_II", "SC_I"].includes(sp.type ?? "") ? sp.type! : null;

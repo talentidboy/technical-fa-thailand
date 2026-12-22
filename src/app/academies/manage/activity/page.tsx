@@ -1,3 +1,4 @@
+import { requireArea } from "@/lib/auth";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { AUDIT_ACTIONS } from "@/lib/audit-actions";
@@ -9,6 +10,7 @@ const PAGE = 50;
 
 // บันทึกการแก้ไขทั้งหมดของ Academy Licensing (ใครทำอะไร เมื่อไร) — ไทม์ไลน์แยกตามวัน กรองตามประเภท
 export default async function ActivityPage({ searchParams }: { searchParams: Promise<{ type?: string; page?: string }> }) {
+  await requireArea("academy");
   const sp = await searchParams;
   const all = Object.keys(AUDIT_ACTIONS).filter((k) => k.startsWith("ACADEMY_"));
   const type = sp.type && sp.type in HISTORY_TYPES ? (sp.type as HistoryType) : null;

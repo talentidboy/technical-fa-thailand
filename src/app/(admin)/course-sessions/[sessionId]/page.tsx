@@ -1,9 +1,10 @@
+import { canManage } from "@/lib/auth/permissions";
 import { coachName } from "@/lib/coach/name";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { parseId } from "@/lib/route-id";
 import { prisma } from "@/lib/prisma";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser, requireArea } from "@/lib/auth";
 import { AFC_CERTIFICATE_LEVELS, CORE_LICENSE_PROGRESSION } from "@/lib/constants";
 import { getHighestCoreLevel, getNextCoreLevel } from "@/lib/license/rank";
 import { SESSION_STATUS, LIVE_APPLICATION_STATUSES, certificatePrefix, toDateInput } from "@/lib/course/workflow";
@@ -40,6 +41,7 @@ export default async function CourseSessionPage({
   params: Promise<{ sessionId: string }>;
   searchParams: Promise<{ tab?: string; created?: string; done?: string; error?: string }>;
 }) {
+  await requireArea("coach");
   const { sessionId } = await params;
   const sp = await searchParams;
   const id = parseId(sessionId);
@@ -398,7 +400,7 @@ export default async function CourseSessionPage({
                   <h2 className="normal-case text-[15px] font-semibold text-slate-900">ลายเซ็นบนใบประกาศของรุ่นนี้</h2>
                   <p className="text-xs text-slate-500">ตามวันที่ออกใบ {formatDate(issueOfBatch)}</p>
                 </div>
-                {user?.role === "ADMIN" && (
+                {canManage(user, "coach") && (
                   <Link href="/signatures" className={btn.small}>
                     จัดการลายเซ็น
                   </Link>

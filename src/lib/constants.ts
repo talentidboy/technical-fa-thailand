@@ -43,11 +43,6 @@ export const LICENSE_STATUS_OPTIONS = [
 ];
 
 // ใช้ในหน้า /users — จัดการเฉพาะบัญชี Admin/เจ้าหน้าที่เท่านั้น บัญชีผู้ฝึกสอนจัดการแยกที่ /coaches/accounts
-export const ADMIN_STAFF_ROLES = [
-  { value: "ADMIN", label: "ผู้ดูแลระบบ" },
-  { value: "STAFF", label: "เจ้าหน้าที่" },
-];
-
 export const COURSE_TYPES = [
   { value: "LICENSE", label: "หลักสูตรตามระดับใบอนุญาต" },
   { value: "GENERAL", label: "อบรมทั่วไป" },

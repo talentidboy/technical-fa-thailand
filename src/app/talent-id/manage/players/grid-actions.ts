@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@/generated/prisma/client";
-import { requireStaff } from "@/lib/auth";
+import { requireArea } from "@/lib/auth";
 import { audit } from "@/lib/audit";
 import { followDobPassword, syncPlayerLogin } from "@/lib/talent-id/data";
 import { fieldDef, isPlayerField, parsePlayerField, type FieldValue, type PlayerField } from "@/lib/talent-id/player-fields";
@@ -37,7 +37,7 @@ async function changeFor(id: number, field: PlayerField, value: FieldValue) {
 }
 
 export async function updatePlayerField(id: number, field: string, raw: string): Promise<CellResult> {
-  const user = await requireStaff();
+  const user = await requireArea("talent");
   try {
     if (!Number.isInteger(id) || !isPlayerField(field)) throw new Error("ข้อมูลไม่ถูกต้อง");
     const parsed = parsePlayerField(field, raw);
@@ -61,7 +61,7 @@ export async function updatePlayerField(id: number, field: string, raw: string):
 
 // ตั้งค่าช่องเดียวกันให้หลายคนพร้อมกัน (ตำแหน่ง สโมสร โรงเรียน จังหวัด เพศ ฯลฯ — ช่องที่ไม่ซ้ำกันรายคนเท่านั้น)
 export async function bulkUpdatePlayers(ids: number[], field: string, raw: string): Promise<BulkResult> {
-  const user = await requireStaff();
+  const user = await requireArea("talent");
   try {
     const list = cleanIds(ids);
     if (!list.length || !isPlayerField(field) || !("bulk" in fieldDef(field))) throw new Error("ข้อมูลไม่ถูกต้อง");
@@ -77,7 +77,7 @@ export async function bulkUpdatePlayers(ids: number[], field: string, raw: strin
 }
 
 export async function mergePlayerRows(keepId: number, dropIds: number[]): Promise<BulkResult> {
-  const user = await requireStaff();
+  const user = await requireArea("talent");
   try {
     const { keep, drops } = await mergePlayers(Number(keepId), cleanIds(dropIds));
     await audit(user.email, "TALENT_PLAYER_MERGE", {
@@ -92,7 +92,7 @@ export async function mergePlayerRows(keepId: number, dropIds: number[]): Promis
 }
 
 export async function deletePlayerRows(ids: number[]): Promise<BulkResult> {
-  const user = await requireStaff();
+  const user = await requireArea("talent");
   try {
     const list = cleanIds(ids);
     if (!list.length) throw new Error("ยังไม่ได้เลือกนักกีฬา");
@@ -119,7 +119,7 @@ export async function deleteOnePlayer(id: number): Promise<BulkResult> {
 }
 
 export async function markNotDuplicate(ids: number[]): Promise<BulkResult> {
-  await requireStaff();
+  await requireArea("talent");
   try {
     const list = cleanIds(ids);
     if (list.length < 2) throw new Error("ข้อมูลไม่ถูกต้อง");

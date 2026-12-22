@@ -1,3 +1,4 @@
+import { can } from "@/lib/auth/permissions";
 import { cache } from "react";
 import { cookies } from "next/headers";
 import QRCode from "qrcode";
@@ -39,7 +40,7 @@ export async function requireScout() {
 export async function evaluatorFor(eventId: number) {
   const user = await getSessionUser();
   if (!user) return null;
-  if (user.role === "ADMIN" || user.role === "STAFF") return user;
+  if (can(user, "talent")) return user;
   if (user.role !== "SCOUT") return null;
   const assigned = await prisma.talentEventScout.findFirst({ where: { eventId, scout: { userId: user.id } }, select: { eventId: true } });
   return assigned ? user : null;

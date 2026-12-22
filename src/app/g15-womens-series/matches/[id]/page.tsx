@@ -1,3 +1,4 @@
+import { can } from "@/lib/auth/permissions";
 import Link from "next/link";
 import { parseId } from "@/lib/route-id";
 import { notFound } from "next/navigation";
@@ -131,7 +132,7 @@ export default async function G15MatchDetailPage({
     teamPlayers.map((p) => [`${p.teamId}|${p.firstNameTh} ${p.lastNameTh}`, p.jerseyNumber!]),
   );
 
-  const canManage = user?.role === "ADMIN" || user?.role === "STAFF";
+  const canManage = can(user, "g15");
   const isFinished = match.status === "FINISHED" && match.homeScore != null && match.awayScore != null;
   const now = new Date();
   const live = isLive(match, now);
@@ -229,7 +230,7 @@ export default async function G15MatchDetailPage({
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <G15Chrome user={user} stage={stage} />
+      <G15Chrome user={user && { role: user.role, permissions: user.permissions }} stage={stage} />
       {/* กำลังแข่ง → ดึงสกอร์/เหตุการณ์ใหม่ทุก 10 วินาที (นาฬิกาเดินเองทุกวินาทีฝั่งเบราว์เซอร์)
           ช่วง 3 ชม. รอบเวลาเตะ (ยังไม่จบ) → เช็กทุก 30 วินาที คนที่เปิดหน้าค้างไว้ก่อนเตะจะเห็นเกมเริ่มเองโดยไม่ต้องรีเฟรช */}
       <LiveSync active={needsLiveSync(match, now)} matchId={match.id} />

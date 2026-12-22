@@ -1,3 +1,4 @@
+import { can } from "@/lib/auth/permissions";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
@@ -12,7 +13,7 @@ import { Award, ExternalLink, Sparkles } from "lucide-react";
 export default async function G15AwardsManagePage() {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
-  if (user.role !== "ADMIN" && user.role !== "STAFF") redirect("/g15-womens-series");
+  if (!can(user, "g15")) redirect("/g15-womens-series");
 
   const [teams, { awards, xi }, sugg] = await Promise.all([
     prisma.g15Team.findMany({

@@ -1,5 +1,6 @@
 "use server";
 
+import { can } from "@/lib/auth/permissions";
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect, unstable_rethrow } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -13,7 +14,7 @@ import type { FormResult } from "@/components/ui/ResultForm";
 
 async function requireAdminOrStaff() {
   const user = await requireUser();
-  if (user.role !== "ADMIN" && user.role !== "STAFF") throw new Error("เฉพาะผู้ดูแลระบบและเจ้าหน้าที่เท่านั้นที่ทำรายการนี้ได้");
+  if (!can(user, "academy")) throw new Error("เฉพาะผู้ดูแลระบบและเจ้าหน้าที่เท่านั้นที่ทำรายการนี้ได้");
   return user;
 }
 

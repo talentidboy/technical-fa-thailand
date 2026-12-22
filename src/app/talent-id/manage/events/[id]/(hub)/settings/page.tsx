@@ -1,3 +1,4 @@
+import { requireArea } from "@/lib/auth";
 import Link from "next/link";
 import { Copy, Trash2 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
@@ -10,6 +11,7 @@ import { Card, Field, Pill, T } from "@/components/talent-id/TidUi";
 
 // ตั้งค่าในกล่องอีเวนต์: แก้รายละเอียด · สเกาต์ประจำอีเวนต์ · ทำสำเนา (จัดรอบใหม่/จังหวัดอื่นด้วยค่าเดิม) · ลบ
 export default async function EventSettings({ params }: { params: Promise<{ id: string }> }) {
+  await requireArea("talent");
   const ev = await hubEvent((await params).id);
   const scouts = await prisma.talentScout.findMany({
     include: { user: { select: { email: true, isActive: true } }, events: { where: { eventId: ev.id }, select: { eventId: true } } },

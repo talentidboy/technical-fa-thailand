@@ -1,7 +1,7 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/lib/auth";
+import { requireCoachManager } from "@/lib/auth";
 import { audit, changedFields } from "@/lib/audit";
 import { saveUploadedPhoto } from "@/lib/upload";
 import { revalidatePath } from "next/cache";
@@ -46,7 +46,7 @@ function requireName(formData: FormData) {
 }
 
 export async function createCoach(formData: FormData) {
-  const admin = await requireAdmin();
+  const admin = await requireCoachManager();
   const { nameTh, surnameTh } = requireName(formData);
 
   const photoUrl = await saveUploadedPhoto(
@@ -69,7 +69,7 @@ export async function createCoach(formData: FormData) {
 }
 
 export async function updateCoach(formData: FormData) {
-  const admin = await requireAdmin();
+  const admin = await requireCoachManager();
 
   const id = Number(formData.get("id"));
   const { nameTh, surnameTh } = requireName(formData);
@@ -98,7 +98,7 @@ export async function updateCoach(formData: FormData) {
 }
 
 export async function deleteCoach(formData: FormData) {
-  const admin = await requireAdmin();
+  const admin = await requireCoachManager();
 
   const id = Number(formData.get("id"));
   // เก็บสำเนาข้อมูลก่อนลบ (ใบอนุญาตจะถูกลบตามไปด้วย)

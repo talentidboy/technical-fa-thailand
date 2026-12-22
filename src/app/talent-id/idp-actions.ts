@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@/generated/prisma/client";
-import { requireStaff } from "@/lib/auth";
+import { requireArea } from "@/lib/auth";
 import { audit } from "@/lib/audit";
 import type { FormResult } from "@/components/ui/ResultForm";
 import { requirePlayer } from "@/lib/talent-id/data";
@@ -61,7 +61,7 @@ export async function savePlayerIdp(fd: FormData): Promise<FormResult> {
 
 // intent: save บันทึก · review บันทึกและทำเครื่องหมายตรวจแล้ว · reopen เปิดให้นักกีฬาแก้อีกครั้ง
 export async function saveStaffIdp(fd: FormData): Promise<FormResult> {
-  const user = await requireStaff();
+  const user = await requireArea("talent");
   const code = text(fd, "code");
   const season = Number(text(fd, "season"));
   const intent = text(fd, "intent");
@@ -90,7 +90,7 @@ export async function saveStaffIdp(fd: FormData): Promise<FormResult> {
 }
 
 export async function deleteIdp(fd: FormData) {
-  const user = await requireStaff();
+  const user = await requireArea("talent");
   const id = Number(text(fd, "id"));
   const row = Number.isInteger(id) ? await prisma.talentIdp.findUnique({ where: { id }, include: { player: { select: { code: true, firstName: true, lastName: true } } } }) : null;
   if (row) {
@@ -104,7 +104,7 @@ export async function deleteIdp(fd: FormData) {
 
 // ลบ IDP หลายคนจากหน้ารวม (ปีเดียวกัน · เลือกด้วย Player ID) — คนที่ยังไม่มี IDP ข้ามไป
 export async function deleteIdps(fd: FormData): Promise<FormResult> {
-  const user = await requireStaff();
+  const user = await requireArea("talent");
   const season = Number(text(fd, "season"));
   const codes = [...new Set(fd.getAll("p").map(String).filter((c) => /^TID-\d+$/.test(c)))];
   if (!Number.isInteger(season) || !codes.length) return { ok: false, error: "ยังไม่ได้เลือกนักกีฬา" };

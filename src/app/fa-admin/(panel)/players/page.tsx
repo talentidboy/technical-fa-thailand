@@ -1,3 +1,4 @@
+import { requireFaUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { PlayersBrowser, type BrowserPlayer } from "@/components/fa-admin/nt/PlayersBrowser";
 import { CS_TEAMS } from "@/lib/changsuek";
@@ -7,6 +8,7 @@ export const metadata = { title: "นักฟุตบอล" };
 
 // ฐานข้อมูลนักฟุตบอลทีมชาติไทย (ทุกทีมใช้ร่วมกัน) — แก้ข้อมูลที่นี่แล้วหน้าทีมทุกชุดที่คนนั้นติดเปลี่ยนตาม
 export default async function FaPlayersPage({ searchParams }: { searchParams: Promise<{ new?: string }> }) {
+  await requireFaUser();
   const sp = await searchParams;
   const players = await prisma.ntPlayer.findMany({
     orderBy: { name: "asc" },

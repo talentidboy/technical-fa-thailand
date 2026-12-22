@@ -2,7 +2,7 @@ import { coachName } from "@/lib/coach/name";
 import { NextResponse } from "next/server";
 import { parseId } from "@/lib/route-id";
 import { prisma } from "@/lib/prisma";
-import { requireStaff } from "@/lib/auth";
+import { requireArea } from "@/lib/auth";
 import { generateCertificatePdf } from "@/lib/license/certificate-pdf";
 import { LICENSE_TYPES, RECORD_TYPES, labelFor } from "@/lib/constants";
 
@@ -11,7 +11,7 @@ export async function GET(
   { params }: { params: Promise<{ id: string; recordId: string }> },
 ) {
   // ใบประกาศของผู้ฝึกสอนคนใดก็ได้ — แอดมิน/เจ้าหน้าที่เท่านั้น (โค้ชดาวน์โหลดของตัวเองที่ /me/certificate)
-  await requireStaff();
+  await requireArea("coach");
   const { recordId } = await params;
 
   const record = await prisma.licenseRecord.findUnique({

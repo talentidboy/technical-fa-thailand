@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
-import { hashPassword, requireStaff } from "@/lib/auth";
+import { hashPassword, requireArea } from "@/lib/auth";
 import { audit } from "@/lib/audit";
 import type { FormResult } from "@/components/ui/ResultForm";
 import { ATTRIBUTE_KEYS, EVENT_FLOW, GRADES, cleanNationalId, isGender, isNationalId, ON_LIST, POSITIONS, type EventStatus } from "@/lib/talent-id/constants";
@@ -33,7 +33,7 @@ const touch = (eventId?: number) => {
 
 // ---------- สวิตช์ ชาย/หญิง ----------
 export async function setAdminGender(g: string) {
-  await requireStaff();
+  await requireArea("talent");
   if (!isGender(g)) return;
   (await cookies()).set(GENDER_COOKIE, g, { path: "/talent-id", sameSite: "lax", maxAge: 60 * 60 * 24 * 365 });
   revalidatePath("/talent-id/manage", "layout");
@@ -41,7 +41,7 @@ export async function setAdminGender(g: string) {
 
 // ---------- อีเวนต์ ----------
 export async function saveEvent(fd: FormData): Promise<FormResult> {
-  const user = await requireStaff();
+  const user = await requireArea("talent");
   let id = int(fd, "id");
   try {
     const name = text(fd, "name");
@@ -88,7 +88,7 @@ export async function saveEvent(fd: FormData): Promise<FormResult> {
 }
 
 export async function setEventStatus(fd: FormData): Promise<FormResult> {
-  const user = await requireStaff();
+  const user = await requireArea("talent");
   const id = int(fd, "id");
   const status = text(fd, "status") as EventStatus;
   if (!id || !EVENT_FLOW.includes(status)) return { ok: false, error: "ข้อมูลไม่ถูกต้อง" };
@@ -99,7 +99,7 @@ export async function setEventStatus(fd: FormData): Promise<FormResult> {
 }
 
 export async function deleteEvent(fd: FormData) {
-  const user = await requireStaff();
+  const user = await requireArea("talent");
   const id = int(fd, "id");
   if (!id) return;
   const ev = await prisma.talentEvent.delete({ where: { id } });
@@ -110,7 +110,7 @@ export async function deleteEvent(fd: FormData) {
 
 // ทำสำเนาอีเวนต์: รายละเอียดเดิมทั้งหมด (ไม่รวมรายชื่อ) เป็นฉบับร่างใหม่ · ติ๊ก copyScouts = ใช้สเกาต์ประจำอีเวนต์ชุดเดิม
 export async function duplicateEvent(fd: FormData) {
-  const user = await requireStaff();
+  const user = await requireArea("talent");
   const id = int(fd, "id");
   const src = id ? await prisma.talentEvent.findUnique({ where: { id }, include: { scouts: { select: { scoutId: true } } } }) : null;
   if (!src) return;
@@ -144,7 +144,7 @@ export async function duplicateEvent(fd: FormData) {
 // ---------- รายชื่อในอีเวนต์ ----------
 // เปลี่ยนสถานะได้อิสระทุกทิศทาง: SELECT ได้สิทธิ์ · CONFIRM ยืนยันแล้ว · DECLINE สละสิทธิ์ · REJECT ไม่ผ่าน · RESET กลับเป็นสมัครแล้ว · REMOVE ลบออก
 export async function updateEntries(fd: FormData): Promise<FormResult> {
-  const user = await requireStaff();
+  const user = await requireArea("talent");
   const eventId = int(fd, "eventId");
   const ids = fd
     .getAll("entry")
@@ -167,7 +167,7 @@ export async function updateEntries(fd: FormData): Promise<FormResult> {
 
 // เรียกตัว/เชิญนักกีฬาเข้าอีเวนต์ (ข้ามคนที่อยู่ในอีเวนต์แล้ว) → สถานะได้สิทธิ์ รอนักกีฬายืนยัน
 export async function invitePlayers(fd: FormData): Promise<FormResult> {
-  const user = await requireStaff();
+  const user = await requireArea("talent");
   const eventId = int(fd, "eventId");
   const playerIds = fd
     .getAll("player")
@@ -188,7 +188,7 @@ export async function invitePlayers(fd: FormData): Promise<FormResult> {
 
 // เรียกเข้าแคมป์จากผลคัดเลือก: นักกีฬาที่ติดดาว "น่าจับตามอง" หรือได้เกรดตามที่กำหนด ในอีเวนต์ที่เลือก
 export async function callUpFromEvents(fd: FormData): Promise<FormResult> {
-  const user = await requireStaff();
+  const user = await requireArea("talent");
   const eventId = int(fd, "eventId");
   const sources = fd
     .getAll("source")
@@ -217,7 +217,7 @@ export async function callUpFromEvents(fd: FormData): Promise<FormResult> {
 
 // ---------- จัดทีม ----------
 export async function autoTeams(fd: FormData): Promise<FormResult> {
-  await requireStaff();
+  await requireArea("talent");
   const eventId = int(fd, "eventId");
   const teamCount = Math.max(1, Math.min(9, int(fd, "teamCount") ?? 4));
   if (!eventId) return { ok: false, error: "ไม่พบอีเวนต์" };
@@ -237,7 +237,7 @@ export async function autoTeams(fd: FormData): Promise<FormResult> {
 }
 
 export async function saveTeams(fd: FormData): Promise<FormResult> {
-  await requireStaff();
+  await requireArea("talent");
   const eventId = int(fd, "eventId");
   if (!eventId) return { ok: false, error: "ไม่พบอีเวนต์" };
   const ids = fd.getAll("entry").map(Number);
@@ -282,7 +282,7 @@ export type CheckInResult =
 // ค้นจาก QR (รหัสสุ่ม) · Player ID (TID-xxxxx) · เลข 3 หลัก → บันทึกการมาถึง (สถานะใดก็ได้ → ยืนยันแล้ว)
 // ไม่มีชื่อในอีเวนต์แต่มีในฐานข้อมูล (เพศตรงกัน) → ลงทะเบียนหน้างาน (walk-in) เพิ่มเข้าอีเวนต์ได้เลย
 export async function checkIn(eventId: number, query: string, confirm: boolean): Promise<CheckInResult> {
-  await requireStaff();
+  await requireArea("talent");
   const q = query.trim();
   if (!q) return { ok: false, error: "กรุณาสแกนหรือพิมพ์รหัส" };
   const code = q.toUpperCase();
@@ -350,7 +350,7 @@ export async function checkIn(eventId: number, query: string, confirm: boolean):
 }
 
 export async function undoCheckIn(fd: FormData): Promise<FormResult> {
-  await requireStaff();
+  await requireArea("talent");
   const id = int(fd, "entryId");
   const eventId = int(fd, "eventId");
   if (!id || !eventId) return { ok: false, error: "ข้อมูลไม่ถูกต้อง" };
@@ -361,7 +361,7 @@ export async function undoCheckIn(fd: FormData): Promise<FormResult> {
 
 // กดบันทึกการมาถึงจากรายชื่อ (เผื่อสแกน QR ไม่ได้ / ไม่มีบัตร) — เหมือนสแกน: มาถึง → ยืนยันแล้ว
 export async function markArrived(fd: FormData): Promise<FormResult> {
-  await requireStaff();
+  await requireArea("talent");
   const id = int(fd, "entryId");
   const eventId = int(fd, "eventId");
   if (!id || !eventId) return { ok: false, error: "ข้อมูลไม่ถูกต้อง" };
@@ -402,7 +402,7 @@ export async function saveEvaluation(fd: FormData): Promise<FormResult> {
 // ---------- สเกาต์ ----------
 // เจ้าหน้าที่สร้างบัญชีสเกาต์ (บัญชีแยก เข้าที่ /talent-id/scout/login) แล้วเลือกอีเวนต์ให้
 export async function createScout(fd: FormData): Promise<FormResult> {
-  const user = await requireStaff();
+  const user = await requireArea("talent");
   try {
     const name = text(fd, "name");
     const email = text(fd, "email").toLowerCase();
@@ -433,7 +433,7 @@ export async function createScout(fd: FormData): Promise<FormResult> {
 
 // แก้ชื่อ/เบอร์ · ตั้งรหัสผ่านใหม่ (ไม่กรอก = คงเดิม) · ระงับ/เปิดบัญชี · อีเวนต์ที่รับผิดชอบ
 export async function updateScout(fd: FormData): Promise<FormResult> {
-  const user = await requireStaff();
+  const user = await requireArea("talent");
   const id = int(fd, "id");
   const scout = id ? await prisma.talentScout.findUnique({ where: { id } }) : null;
   if (!scout) return { ok: false, error: "ไม่พบสเกาต์" };
@@ -456,7 +456,7 @@ export async function updateScout(fd: FormData): Promise<FormResult> {
 }
 
 export async function deleteScout(fd: FormData): Promise<FormResult> {
-  const user = await requireStaff();
+  const user = await requireArea("talent");
   const id = int(fd, "id");
   const scout = id ? await prisma.talentScout.findUnique({ where: { id } }) : null;
   if (!scout) return { ok: false, error: "ไม่พบสเกาต์" };
@@ -469,7 +469,7 @@ export async function deleteScout(fd: FormData): Promise<FormResult> {
 
 // สเกาต์ประจำอีเวนต์ (จากหน้าอีเวนต์)
 export async function setEventScouts(fd: FormData): Promise<FormResult> {
-  await requireStaff();
+  await requireArea("talent");
   const eventId = int(fd, "eventId");
   if (!eventId) return { ok: false, error: "ไม่พบอีเวนต์" };
   const scouts = fd
@@ -527,7 +527,7 @@ function playerData(fd: FormData) {
 
 // บันทึกนักกีฬา + ให้บัญชีเข้าสู่ระบบตรงกับข้อมูล (มีเลขบัตร + วันเกิด → มีบัญชี · วันเกิดเปลี่ยน → รหัสผ่านเปลี่ยนตามถ้ายังเป็นวันเกิดเดิม)
 export async function savePlayer(fd: FormData): Promise<FormResult> {
-  const user = await requireStaff();
+  const user = await requireArea("talent");
   const id = int(fd, "id");
   let code = "";
   let login = "";
@@ -560,7 +560,7 @@ export async function savePlayer(fd: FormData): Promise<FormResult> {
 
 // ตั้งรหัสผ่านนักกีฬากลับเป็นวันเกิด (ลืมรหัส) — ถ้ายังไม่มีบัญชีแต่มีเลขบัตร + วันเกิด จะสร้างบัญชีให้
 export async function resetPlayerPassword(fd: FormData): Promise<FormResult> {
-  const user = await requireStaff();
+  const user = await requireArea("talent");
   const id = int(fd, "id");
   if (!id) return { ok: false, error: "ข้อมูลไม่ถูกต้อง" };
   const msg = await syncPlayerLogin(id, { resetPassword: true });

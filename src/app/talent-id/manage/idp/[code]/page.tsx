@@ -1,3 +1,4 @@
+import { requireArea } from "@/lib/auth";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -14,6 +15,7 @@ export const metadata = { title: "IDP นักกีฬา — Talent ID" };
 
 // IDP ของนักกีฬา 1 คน (ฝั่งโค้ช/เจ้าหน้าที่) — ยังไม่มีแผน = เริ่มกรอกแทนนักกีฬาได้ (บันทึกครั้งแรกสร้างแผนให้)
 export default async function StaffIdp({ params, searchParams }: { params: Promise<{ code: string }>; searchParams: Promise<{ season?: string }> }) {
+  await requireArea("talent");
   const code = decodeURIComponent((await params).code).toUpperCase();
   const s = Number((await searchParams).season);
   const season = Number.isInteger(s) && s > 2000 && s < 2100 ? s : currentSeason();

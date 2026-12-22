@@ -1,5 +1,6 @@
 "use server";
 
+import { can } from "@/lib/auth/permissions";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
 import { saveUploadedPhoto } from "@/lib/upload";
@@ -7,7 +8,7 @@ import { revalidatePath, updateTag } from "next/cache";
 
 async function requireAdminOrStaff() {
   const user = await requireUser();
-  if (user.role !== "ADMIN" && user.role !== "STAFF") {
+  if (!can(user, "data")) {
     throw new Error("เฉพาะผู้ดูแลระบบและเจ้าหน้าที่เท่านั้นที่ทำรายการนี้ได้");
   }
   return user;

@@ -1,3 +1,4 @@
+import { can } from "@/lib/auth/permissions";
 import Image from "next/image";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -19,7 +20,7 @@ export default async function TrainingCentreManagePage() {
   const currentUser = await getCurrentUser();
   if (
     !currentUser ||
-    (currentUser.role !== "ADMIN" && currentUser.role !== "STAFF")
+    (!can(currentUser, "data"))
   ) {
     redirect("/training-centre");
   }

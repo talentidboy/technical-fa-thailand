@@ -25,19 +25,19 @@ function formatDate(date: Date) {
 // แถบบนของศูนย์อบรมผู้ฝึกสอน: ค้นหาผู้ฝึกสอนจากทุกหน้า · เพิ่มผู้ฝึกสอน · การแจ้งเตือน
 // (หน้ารายชื่อผู้ฝึกสอนมีช่องค้นหาของตัวเองอยู่แล้ว จึงซ่อนช่องค้นหาที่นี่)
 export function AdminTopBar({
-  role,
+  manager,
   expiringSoonCount,
   expiringSoon,
   pendingRequestCount,
   pendingRequests,
 }: {
-  role: string;
+  manager: boolean;
   expiringSoonCount: number;
   expiringSoon: ExpiringLicense[];
   pendingRequestCount: number;
   pendingRequests: PendingRequest[];
 }) {
-  const notificationCount = expiringSoonCount + (role === "ADMIN" ? pendingRequestCount : 0);
+  const notificationCount = expiringSoonCount + (manager ? pendingRequestCount : 0);
 
   return (
     <div className="border-b border-slate-200 bg-white print:hidden">
@@ -57,10 +57,12 @@ export function AdminTopBar({
 
         <div className="ml-auto flex flex-none items-center gap-2">
           <PathGate except={["/coaches"]}>
-            <Link href="/coaches?new=1" className={btn.primary}>
-              <UserPlus className="h-4 w-4" />
-              <span className="hidden sm:inline">เพิ่มผู้ฝึกสอน</span>
-            </Link>
+            {manager && (
+              <Link href="/coaches?new=1" className={btn.primary}>
+                <UserPlus className="h-4 w-4" />
+                <span className="hidden sm:inline">เพิ่มผู้ฝึกสอน</span>
+              </Link>
+            )}
           </PathGate>
 
           <div className="group relative">
@@ -73,7 +75,7 @@ export function AdminTopBar({
               )}
             </button>
             <div className="invisible absolute right-0 z-30 mt-2 max-h-96 w-80 overflow-y-auto rounded-xl border border-slate-200 bg-white opacity-0 shadow-lg transition-all group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
-              {role === "ADMIN" && (
+              {manager && (
                 <>
                   <p className="border-b border-slate-100 px-4 py-2.5 text-xs font-semibold text-slate-500">คำขอแก้ไขข้อมูลที่รอตรวจสอบ ({pendingRequestCount})</p>
                   {pendingRequests.length === 0 ? (

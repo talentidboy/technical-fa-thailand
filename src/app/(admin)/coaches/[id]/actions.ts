@@ -1,7 +1,7 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/lib/auth";
+import { requireCoachManager } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 import { audit } from "@/lib/audit";
 import { notifyCoaches } from "@/lib/coach/notify";
@@ -27,7 +27,7 @@ function optionalInt(formData: FormData, key: string) {
 
 // คืนผลแทนการ throw — ฟอร์มแสดงข้อความผิดพลาดใต้ปุ่มได้ (เช่น มีใบระดับนี้อยู่แล้ว)
 export async function createLicenseRecord(formData: FormData): Promise<FormResult> {
-  const admin = await requireAdmin();
+  const admin = await requireCoachManager();
   const coachId = Number(formData.get("coachId"));
   const licenseType = String(formData.get("licenseType") ?? "").trim();
   const recordType = String(formData.get("recordType") ?? "").trim();
@@ -63,7 +63,7 @@ export async function createLicenseRecord(formData: FormData): Promise<FormResul
 // อนุญาตให้ Admin และ Staff ยืนยันอัปเกรดระดับได้ทั้งคู่ แต่ต้องติ๊กยืนยันว่าผู้ฝึกสอนผ่านการประเมินก่อนเสมอ
 export async function confirmLicenseUpgrade(formData: FormData) {
   // ออกใบอนุญาตระดับใหม่ได้เฉพาะผู้ดูแลระบบ (เดิม requireUser ทำให้บัญชีโค้ชเรียกได้)
-  const approver = await requireAdmin();
+  const approver = await requireCoachManager();
   const coachId = Number(formData.get("coachId"));
   const licenseType = String(formData.get("licenseType") ?? "").trim();
   const recordType = String(formData.get("recordType") ?? "").trim();
@@ -101,7 +101,7 @@ export async function confirmLicenseUpgrade(formData: FormData) {
 
 // แก้เลขที่ใบ / วันที่ออก / วันหมดอายุ ของใบที่บันทึกไว้ (ข้อมูลเดิมไม่ครบหรือพิมพ์ผิด) — ระดับแก้ไม่ได้ (ลบแล้วเพิ่มใหม่แทน)
 export async function updateLicenseRecord(formData: FormData): Promise<FormResult> {
-  const admin = await requireAdmin();
+  const admin = await requireCoachManager();
   try {
     const id = Number(formData.get("id"));
     const record = await prisma.licenseRecord.findUnique({ where: { id }, include: { coach: { select: { nameTh: true, surnameTh: true, nameEn: true, familyNameEn: true } } } });
@@ -135,7 +135,7 @@ export async function updateLicenseRecord(formData: FormData): Promise<FormResul
 }
 
 export async function deleteLicenseRecord(formData: FormData) {
-  const admin = await requireAdmin();
+  const admin = await requireCoachManager();
   const id = Number(formData.get("id"));
   const coachId = Number(formData.get("coachId"));
   const record = await prisma.licenseRecord.findUnique({ where: { id } });
@@ -146,7 +146,7 @@ export async function deleteLicenseRecord(formData: FormData) {
 }
 
 export async function createEmployment(formData: FormData) {
-  await requireAdmin();
+  await requireCoachManager();
   const coachId = Number(formData.get("coachId"));
   const clubName = String(formData.get("clubName") ?? "").trim();
 
@@ -167,7 +167,7 @@ export async function createEmployment(formData: FormData) {
 }
 
 export async function deleteEmployment(formData: FormData) {
-  await requireAdmin();
+  await requireCoachManager();
   const id = Number(formData.get("id"));
   const coachId = Number(formData.get("coachId"));
   await prisma.employment.delete({ where: { id } });

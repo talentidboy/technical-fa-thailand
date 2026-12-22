@@ -1,5 +1,6 @@
+import { canManage } from "@/lib/auth/permissions";
 import Link from "next/link";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser, requireArea } from "@/lib/auth";
 import { loadTrainingReport, parseYearRange, thaiYear, REPORT_LEVELS, LEVEL_LABEL, type ReportLevel } from "@/lib/course/training-report";
 import { SESSION_STATUS } from "@/lib/course/workflow";
 import { FixBuddhistYearsButton } from "@/components/report/FixBuddhistYearsButton";
@@ -89,12 +90,13 @@ function LevelTable({
 }
 
 export default async function TrainingReportPage({ searchParams }: { searchParams: Promise<{ from?: string; to?: string }> }) {
+  await requireArea("coach");
   const [user, sp] = await Promise.all([getCurrentUser(), searchParams]);
   const now = new Date();
   const currentYear = thaiYear(now);
   const { fromYear, toYear } = parseYearRange(sp.from, sp.to, currentYear);
   const r = await loadTrainingReport(fromYear, toYear, now);
-  const isAdmin = user?.role === "ADMIN";
+  const isAdmin = canManage(user, "coach");
   const fixable = r.issues.filter((i) => i.buddhistYear).length;
 
   const yearOptions: number[] = [];

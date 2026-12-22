@@ -1,3 +1,4 @@
+import { can } from "@/lib/auth/permissions";
 import { NextResponse, type NextRequest } from "next/server";
 import ExcelJS from "exceljs";
 import { requireUser } from "@/lib/auth";
@@ -17,7 +18,7 @@ const thaiDate = (d: Date | null) =>
 // ไฟล์ Excel รายงานสรุปการอบรม — หลายชีต: สรุป, ตามปี, ภูมิภาค, เพศ, รุ่นอบรม, รายชื่อผู้ได้รับใบอนุญาต, ข้อมูลควรตรวจสอบ
 export async function GET(request: NextRequest) {
   const user = await requireUser();
-  if (user.role === "COACH") return new NextResponse("Forbidden", { status: 403 });
+  if (!can(user, "coach")) return new NextResponse("Forbidden", { status: 403 });
 
   const now = new Date();
   const sp = request.nextUrl.searchParams;

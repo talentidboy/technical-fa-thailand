@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser, requireArea } from "@/lib/auth";
 import { parseId } from "@/lib/route-id";
 import { getProvinceOptions } from "@/lib/geo/thai-address";
 import { LEVEL_META, LICENCE_STATUS, currentLicence, daysUntil, isLevel, levelRank, licenceState, showPublicly, thaiDate } from "@/lib/academy";
@@ -30,6 +30,7 @@ const CHECK_LABEL: Record<string, string> = { "1.1.3": "หัวหน้าอ
 
 // หน้ารายละเอียดอคาเดมี (หลังบ้าน) — แยกเป็นแท็บ: ภาพรวม / ข้อมูล / ใบอนุญาต / บุคลากรและทีม / ใบสมัคร / บัญชีผู้ดูแล / ประวัติ
 export default async function AcademyManagePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string; do?: string; delete?: string; type?: string }> }) {
+  await requireArea("academy");
   const id = parseId((await params).id);
   if (!id) notFound();
   const sp = await searchParams;

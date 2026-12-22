@@ -223,7 +223,9 @@ model SystemUser {
   coachId      Int?      @unique @map("coach_id")
   coach        Coach?    @relation(fields: [coachId], references: [id])
   email        String
+  name         String? // ชื่อเจ้าหน้าที่ (แสดงในหน้าผู้ใช้งานระบบ)
   role         String    @default("STAFF")
+  permissions  String? // ส่วนที่ STAFF เข้าได้ — lib/auth/permissions.ts (null = บัญชีเดิม เข้าได้ทุกส่วนเท่าเดิม)
   passwordHash String    @map("password_hash")
   isActive     Boolean   @default(true) @map("is_active")
   lastLoginAt  DateTime? @map("last_login_at")

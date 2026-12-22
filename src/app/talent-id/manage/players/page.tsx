@@ -1,3 +1,4 @@
+import { requireArea } from "@/lib/auth";
 import Link from "next/link";
 import { CopyCheck, Plus } from "lucide-react";
 import { adminGender } from "@/lib/talent-id/data";
@@ -8,6 +9,7 @@ import { PlayerGrid, type SourceCol } from "@/components/talent-id/PlayerGrid";
 
 // ฐานข้อมูลนักกีฬา (แยกชาย/หญิงตามสวิตช์ด้านบน) แบบตารางที่แก้ได้ทุกช่อง — ใช้งานแบบ Airtable
 export default async function PlayersPage() {
+  await requireArea("talent");
   const gender = await adminGender();
   const rows = await gridRows(gender);
   // คอลัมน์ข้อมูลเดิมจาก Airtable: แสดงเฉพาะที่มีข้อมูลในฐานนี้

@@ -1,3 +1,4 @@
+import { requireArea } from "@/lib/auth";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
@@ -12,6 +13,7 @@ import { formatNationalId } from "@/lib/talent-id/constants";
 
 // แฟ้มนักกีฬาฝั่งเจ้าหน้าที่ (PLAYER DOSSIER): ข้อมูลทั้งหมด + ค่าสเตตัส/เกรด/บันทึกจากสเกาต์ทุกครั้ง (ข้อมูลภายใน) + แก้ไขข้อมูล
 export default async function StaffDossier({ params, searchParams }: { params: Promise<{ code: string }>; searchParams: Promise<{ edit?: string }> }) {
+  await requireArea("talent");
   const code = decodeURIComponent((await params).code).toUpperCase();
   const edit = (await searchParams).edit === "1";
   const p = await prisma.talentPlayer.findUnique({

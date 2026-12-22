@@ -1,3 +1,4 @@
+import { can } from "@/lib/auth/permissions";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
@@ -11,7 +12,7 @@ export const metadata: Metadata = { title: "จัดการ Academy Licensing
 // โครงหน้าจัดการ: เมนูซ้าย + เนื้อหา (การ์ด/หัวเรื่องแบบเดียวกับพอร์ทัลอคาเดมี) · เฉพาะแอดมิน/เจ้าหน้าที่
 export default async function ManageLayout({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUser();
-  if (!user || (user.role !== "ADMIN" && user.role !== "STAFF")) redirect("/academies");
+  if (!user || (!can(user, "academy"))) redirect("/academies");
   const now = new Date();
   const soon = new Date(now.getTime() + EXPIRING_DAYS * 86_400_000);
   const [applications, accounts, expiring] = await Promise.all([

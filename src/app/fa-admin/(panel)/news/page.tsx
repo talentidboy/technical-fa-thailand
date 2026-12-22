@@ -1,3 +1,4 @@
+import { requireFaUser } from "@/lib/auth";
 import Link from "next/link";
 import { ImageIcon, Plus } from "lucide-react";
 import type { Prisma } from "@/generated/prisma/client";
@@ -20,6 +21,7 @@ const FILTERS: Record<string, { label: string; where: Prisma.FaNewsWhereInput }>
 
 // รายการข่าวของเว็บ FA Thailand — แท็บสถานะ · ค้นหาแบบพิมพ์แล้วขึ้นเลย · กรองหมวด · กดแถวเพื่อแก้ · ดาว = ปักเรื่องเด่น
 export default async function FaNewsList({ searchParams }: { searchParams: Promise<{ q?: string; cat?: string; f?: string; page?: string }> }) {
+  await requireFaUser();
   const sp = await searchParams;
   const f = sp.f && FILTERS[sp.f] ? sp.f : "all";
   const cat = NEWS_CATEGORIES.some((c) => c.value === sp.cat) ? sp.cat! : "";

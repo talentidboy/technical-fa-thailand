@@ -1,3 +1,4 @@
+import { canManage } from "@/lib/auth/permissions";
 import { coachName } from "@/lib/coach/name";
 import Link from "next/link";
 import { parseId } from "@/lib/route-id";
@@ -31,7 +32,7 @@ export default async function EditCoachPage({
   ]);
 
   if (!coach) notFound();
-  if (user?.role !== "ADMIN") redirect(`/coaches/${coachId}`);
+  if (!user || !canManage(user, "coach")) redirect(`/coaches/${coachId}`);
 
   const countryOptions = getCountryOptions().map((c) => ({
     value: c.code,

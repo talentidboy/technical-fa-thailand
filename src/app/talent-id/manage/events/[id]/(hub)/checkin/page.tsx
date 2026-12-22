@@ -1,3 +1,4 @@
+import { requireArea } from "@/lib/auth";
 import Link from "next/link";
 import { Printer } from "lucide-react";
 import { prisma } from "@/lib/prisma";
@@ -13,6 +14,7 @@ import { Card, Empty, Pill, T, tf } from "@/components/talent-id/TidUi";
 const clock = (d: Date) => d.toLocaleTimeString("th-TH", { timeZone: "Asia/Bangkok", hour: "2-digit", minute: "2-digit" });
 
 export default async function CheckInPage({ params }: { params: Promise<{ id: string }> }) {
+  await requireArea("talent");
   const ev = await hubEvent((await params).id);
   const [arrived, missing] = await Promise.all([
     prisma.talentEntry.findMany({ where: { eventId: ev.id, checkedInAt: { not: null } }, include: { player: { omit: { extra: true } } }, orderBy: { checkedInAt: "desc" } }),

@@ -4,7 +4,7 @@ import crypto from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { hashPassword, requireAdmin, requireStaff } from "@/lib/auth";
+import { hashPassword, requireArea, requireCoachManager } from "@/lib/auth";
 import { saveUploadedPhoto } from "@/lib/upload";
 import { audit } from "@/lib/audit";
 import { sendEmail } from "@/lib/email";
@@ -47,7 +47,7 @@ function revalidateInstructors(id?: number) {
 // ---------- ข้อมูลวิทยากร ----------
 
 export async function createInstructor(fd: FormData): Promise<FormResult> {
-  const admin = await requireAdmin();
+  const admin = await requireCoachManager();
   let id: number;
   try {
     const data = fieldsFromForm(fd);
@@ -62,7 +62,7 @@ export async function createInstructor(fd: FormData): Promise<FormResult> {
 }
 
 export async function updateInstructor(fd: FormData): Promise<FormResult> {
-  const admin = await requireAdmin();
+  const admin = await requireCoachManager();
   const id = Number(fd.get("id"));
   try {
     const data = fieldsFromForm(fd);
@@ -78,7 +78,7 @@ export async function updateInstructor(fd: FormData): Promise<FormResult> {
 
 // พักงาน / กลับมาเป็นวิทยากร — ประวัติการสอนยังอยู่ · วิทยากรที่พักงานเข้าพอร์ทัลไม่ได้และไม่อยู่ในตัวเลือกจัดสรร
 export async function setInstructorActive(fd: FormData): Promise<FormResult> {
-  const admin = await requireAdmin();
+  const admin = await requireCoachManager();
   const id = Number(fd.get("id"));
   const isActive = fd.get("active") === "1";
   try {
@@ -93,7 +93,7 @@ export async function setInstructorActive(fd: FormData): Promise<FormResult> {
 
 // ลบได้เฉพาะวิทยากรที่ยังไม่เคยได้รับมอบหมายและยังไม่มีผลประเมิน (มีประวัติแล้วให้ "พักงาน" แทน)
 export async function deleteInstructor(fd: FormData): Promise<FormResult> {
-  const admin = await requireAdmin();
+  const admin = await requireCoachManager();
   const id = Number(fd.get("id"));
   try {
     const i = await prisma.instructor.findUnique({
@@ -125,7 +125,7 @@ export type AccountResult = { ok: true; email: string; password: string } | { ok
 
 // สร้างบัญชี หรือตั้งรหัสผ่านใหม่ — คืนรหัสผ่านให้แอดมินคัดลอกไปส่งให้วิทยากร (แสดงครั้งเดียว)
 export async function issueInstructorAccount(instructorId: number, emailInput: string): Promise<AccountResult> {
-  const admin = await requireAdmin();
+  const admin = await requireCoachManager();
   try {
     const instructor = await prisma.instructor.findUnique({ where: { id: instructorId }, include: { user: true } });
     if (!instructor) throw new Error("ไม่พบวิทยากร");
@@ -154,7 +154,7 @@ export async function issueInstructorAccount(instructorId: number, emailInput: s
 }
 
 export async function setInstructorAccountActive(fd: FormData): Promise<FormResult> {
-  const admin = await requireAdmin();
+  const admin = await requireCoachManager();
   const id = Number(fd.get("id"));
   const isActive = fd.get("active") === "1";
   try {
@@ -203,7 +203,7 @@ async function emailAssigned(instructorId: number, label: string, role: string) 
 
 // มอบหมายวิทยากร (จากรายชื่อที่ลงชื่อสนใจ หรือเลือกเพิ่มเองโดยไม่ต้องลงชื่อ)
 export async function assignInstructor(fd: FormData): Promise<FormResult> {
-  const admin = await requireAdmin();
+  const admin = await requireCoachManager();
   const sessionId = Number(fd.get("sessionId"));
   const instructorId = Number(fd.get("instructorId"));
   const role = fd.get("role") === "LEAD" ? "LEAD" : "ASSISTANT";
@@ -231,7 +231,7 @@ export async function assignInstructor(fd: FormData): Promise<FormResult> {
 
 // ไม่เลือกวิทยากรที่ลงชื่อสนใจไว้ (รุ่นนี้)
 export async function declineInstructor(fd: FormData): Promise<FormResult> {
-  const admin = await requireAdmin();
+  const admin = await requireCoachManager();
   const sessionId = Number(fd.get("sessionId"));
   const instructorId = Number(fd.get("instructorId"));
   try {
@@ -251,7 +251,7 @@ export async function declineInstructor(fd: FormData): Promise<FormResult> {
 
 // ถอนการมอบหมาย / ยกเลิกการไม่เลือก: คนที่ลงชื่อสนใจเองกลับไป "รอจัดสรร" · คนที่แอดมินเพิ่มเองถูกนำออกจากรุ่น
 export async function unassignInstructor(fd: FormData): Promise<FormResult> {
-  const admin = await requireAdmin();
+  const admin = await requireCoachManager();
   const sessionId = Number(fd.get("sessionId"));
   const instructorId = Number(fd.get("instructorId"));
   try {
@@ -277,7 +277,7 @@ export async function unassignInstructor(fd: FormData): Promise<FormResult> {
 }
 
 export async function setAssignmentRole(fd: FormData): Promise<FormResult> {
-  await requireAdmin();
+  await requireCoachManager();
   const sessionId = Number(fd.get("sessionId"));
   const instructorId = Number(fd.get("instructorId"));
   const role = fd.get("role") === "LEAD" ? "LEAD" : "ASSISTANT";
@@ -291,7 +291,7 @@ export async function setAssignmentRole(fd: FormData): Promise<FormResult> {
 }
 
 export async function setInstructorsNeeded(fd: FormData): Promise<FormResult> {
-  await requireAdmin();
+  await requireCoachManager();
   const sessionId = Number(fd.get("sessionId"));
   const raw = String(fd.get("instructorsNeeded") ?? "").trim();
   try {
@@ -309,7 +309,7 @@ export async function setInstructorsNeeded(fd: FormData): Promise<FormResult> {
 
 // เจ้าหน้าที่/แอดมิน 1 คน ประเมินวิทยากร 1 คน ต่อรุ่น 1 แบบ (ส่งซ้ำ = แก้ไขแบบเดิม) — ประเมินได้เมื่อรุ่นเริ่มอบรมแล้ว
 export async function saveStaffEvaluation(fd: FormData): Promise<FormResult> {
-  const user = await requireStaff();
+  const user = await requireArea("coach");
   const sessionId = Number(fd.get("sessionId"));
   const instructorId = Number(fd.get("instructorId"));
   try {

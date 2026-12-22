@@ -1,3 +1,4 @@
+import { requireArea } from "@/lib/auth";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { APPLICATION_KINDS, APPLICATION_STATUS } from "@/lib/academy/portal";
@@ -19,6 +20,7 @@ const EMPTY: Record<(typeof TABS)[number], string> = {
 
 // คิวใบสมัคร — ใบที่รอตรวจเรียงจากส่งก่อน
 export default async function ManageApplicationsPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
+  await requireArea("academy");
   const sp = await searchParams;
   const status = TABS.includes(sp.status as (typeof TABS)[number]) ? sp.status! : "SUBMITTED";
   const [counts, apps] = await Promise.all([

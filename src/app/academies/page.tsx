@@ -1,3 +1,4 @@
+import { can } from "@/lib/auth/permissions";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { pageMeta } from "@/lib/seo";
@@ -67,7 +68,7 @@ export default async function AcademiesPage({
 }) {
   const sp = await searchParams;
   const [user, academyUser, rows] = await Promise.all([getCurrentUser(), getAcademyUser(), loadAcademies(undefined, publicDb)]);
-  const viewer = user?.role === "ADMIN" || user?.role === "STAFF" ? "admin" : academyUser ? "academy" : user ? "staff-other" : "guest";
+  const viewer = can(user, "academy") ? "admin" : academyUser ? "academy" : user ? "staff-other" : "guest";
 
   const all = rows.filter((a) => showPublicly(a.active, a.state));
   const q = (sp.q ?? "").trim();

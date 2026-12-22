@@ -1,3 +1,4 @@
+import { canManage } from "@/lib/auth/permissions";
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { thaiDate, todayThai } from "@/lib/license/renewal";
@@ -6,7 +7,7 @@ import { generateAfcDiplomaPdf, generateAfcLicencePdf } from "@/lib/license/cert
 // ใบประกาศตัวอย่าง (ชื่อสมมติ) เพื่อดูลายเซ็นที่จะใช้กับใบที่ออกวันที่ ?date=YYYY-MM-DD · ?type=licence = ด้านหลังบัตรใบอนุญาต
 export async function GET(request: Request) {
   const user = await getCurrentUser();
-  if (user?.role !== "ADMIN") return new NextResponse(null, { status: 404 });
+  if (!user || !canManage(user, "coach")) return new NextResponse(null, { status: 404 });
   const sp = new URL(request.url).searchParams;
   const issueDate = thaiDate(sp.get("date") ?? "") ?? thaiDate(todayThai())!;
   const expireDate = new Date(issueDate);

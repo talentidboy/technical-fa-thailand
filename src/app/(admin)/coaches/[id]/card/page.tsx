@@ -1,3 +1,4 @@
+import { requireArea } from "@/lib/auth";
 import { coachName } from "@/lib/coach/name";
 import Link from "next/link";
 import { parseId } from "@/lib/route-id";
@@ -13,6 +14,7 @@ export default async function CoachCardPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await requireArea("coach");
   const { id } = await params;
   const origin = await getOrigin();
   const data = await getCoachCardData(parseId(id) ?? 0, origin);

@@ -1,3 +1,4 @@
+import { requireFaUser } from "@/lib/auth";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronRight, ExternalLink } from "lucide-react";
@@ -16,6 +17,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 // หน้าทีม: การเรียกตัว (ค่าเริ่ม) · ทีมงาน · โปรแกรมแข่ง · ทำเนียบโค้ช (ชุดใหญ่ชายใช้ทำเนียบโค้ชชุดใหญ่ในเมนูซ้าย)
 export default async function FaTeamPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ tab?: string; new?: string }> }) {
+  await requireFaUser();
   const { slug } = await params;
   const sp = await searchParams;
   const t = baseTeam(slug);

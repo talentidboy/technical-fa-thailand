@@ -1,3 +1,4 @@
+import { requireArea } from "@/lib/auth";
 import Link from "next/link";
 import { ACADEMY_LEVELS, LEVEL_META, STATE_META, compareAcademies, isLevel, thaiDate, type AcademyState } from "@/lib/academy";
 import { loadAcademies, matchesQuery } from "@/lib/academy/data";
@@ -20,6 +21,7 @@ export default async function AcademyRegistryPage({
 }: {
   searchParams: Promise<{ q?: string; level?: string; state?: string; province?: string; issue?: string; page?: string }>;
 }) {
+  await requireArea("academy");
   const sp = await searchParams;
   const rows = await loadAcademies();
 

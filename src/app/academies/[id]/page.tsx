@@ -1,3 +1,4 @@
+import { can } from "@/lib/auth/permissions";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -63,7 +64,7 @@ export default async function AcademyProfilePage({ params }: { params: Promise<{
   const current = academy ? currentLicence(academy.licences) : null;
   const state = licenceState(current, now);
   if (!academy || !showPublicly(academy.active, state)) notFound();
-  const canManage = user?.role === "ADMIN" || user?.role === "STAFF";
+  const canManage = can(user, "academy");
   const viewer = canManage ? "admin" : academyUser ? "academy" : user ? "staff-other" : "guest";
   const level = current && isLevel(current.level) ? current.level : null;
   const history = [...academy.licences]

@@ -3,6 +3,7 @@ import Image from "next/image";
 import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/auth";
+import { AREAS, can, canManage } from "@/lib/auth/permissions";
 import { logout } from "@/app/login/actions";
 import { areasFor, type AdminArea } from "@/components/admin/areas";
 import { DEPARTMENTS, type Department } from "@/components/home/departments";
@@ -16,19 +17,23 @@ export const metadata: Metadata = { title: "ระบบจัดการ | FA 
 // หน้าแรกของแอดมิน/เจ้าหน้าที่หลังเข้าสู่ระบบ: เมนูใหญ่เลือกระบบจัดการที่จะเข้า
 // ระบบหลัก = การ์ดภาพ + โลโก้ของหมวด (ภาพชุดเดียวกับการ์ดหน้าแรกของเว็บ) · งานทั่วไป = การ์ดเล็กแถวล่าง
 // เข้าแล้วแต่ละหมวดไม่มีปุ่มสลับไปหมวดอื่น — จะไปหมวดอื่นต้องกลับมาที่หน้านี้ (ลิงก์ "ระบบจัดการทั้งหมด" บนสุดของแถบซ้าย)
-export default async function AdminHubPage() {
+export default async function AdminHubPage({ searchParams }: { searchParams: Promise<{ denied?: string }> }) {
   const user = await requireStaff();
+  const { denied: deniedKey } = await searchParams;
+  const denied = AREAS.find((a) => a.key === deniedKey && !can(user, a.key));
   const isAdmin = user.role === "ADMIN";
+  const manager = canManage(user, "coach");
+  const academy = can(user, "academy");
   const zero = Promise.resolve(0);
 
   // งานที่รอดำเนินการของแต่ละหมวด — แสดงเป็นป้ายบนการ์ด
   const [editRequests, renewals, applicants, errors, academyApps, academyMembers] = await Promise.all([
-    isAdmin ? prisma.profileEditRequest.count({ where: { status: "PENDING" } }) : zero,
-    isAdmin ? prisma.licenseRenewal.count({ where: { status: "PENDING" } }) : zero,
-    isAdmin ? prisma.application.count({ where: { status: "PENDING" } }) : zero,
+    manager ? prisma.profileEditRequest.count({ where: { status: "PENDING" } }) : zero,
+    manager ? prisma.licenseRenewal.count({ where: { status: "PENDING" } }) : zero,
+    manager ? prisma.application.count({ where: { status: "PENDING" } }) : zero,
     isAdmin ? prisma.errorLog.count({ where: { resolved: false } }).catch(() => 0) : zero,
-    prisma.academyApplication.count({ where: { status: "SUBMITTED" } }),
-    prisma.academyMember.count({ where: { status: "PENDING" } }),
+    academy ? prisma.academyApplication.count({ where: { status: "SUBMITTED" } }) : zero,
+    academy ? prisma.academyMember.count({ where: { status: "PENDING" } }) : zero,
   ]);
   const pendingBy: Record<string, number> = {
     coach: editRequests + renewals + applicants,
@@ -36,7 +41,7 @@ export default async function AdminHubPage() {
   };
   const pendingTotal = Object.values(pendingBy).reduce((s, n) => s + n, 0);
 
-  const areas = areasFor(isAdmin).map((a) => ({ a, d: DEPARTMENTS.find((d) => d.key === a.key) }));
+  const areas = areasFor(user).map((a) => ({ a, d: DEPARTMENTS.find((d) => d.key === a.key) }));
   const systems = areas.filter((x) => x.d);
   const general = areas.filter((x) => !x.d);
   const now = new Date();
@@ -102,6 +107,12 @@ export default async function AdminHubPage() {
       </header>
 
       <main className="relative mx-auto -mt-16 max-w-6xl px-4 pb-16 sm:-mt-20 sm:px-8">
+        {denied && (
+          <p role="alert" className="mb-5 rounded-xl bg-amber-50 px-5 py-4 text-sm text-amber-900 ring-1 ring-amber-200">
+            บัญชีของคุณไม่มีสิทธิ์เข้า “{denied.label}” ถ้าต้องใช้งานส่วนนี้ ให้แจ้งผู้ดูแลระบบ
+          </p>
+        )}
+        {areas.length === 0 && <p className="rounded-xl bg-white px-6 py-10 text-center text-sm text-slate-600 ring-1 ring-slate-200">บัญชีนี้ยังไม่ได้รับสิทธิ์เข้าส่วนใด ให้แจ้งผู้ดูแลระบบ</p>}
         <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {systems.map(({ a, d }) => (
             <li key={a.key}>

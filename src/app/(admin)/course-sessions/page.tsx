@@ -1,3 +1,4 @@
+import { requireArea } from "@/lib/auth";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { SESSION_STATUS } from "@/lib/course/workflow";
@@ -17,6 +18,7 @@ function formatDate(date: Date | null) {
 
 // รายการรุ่นอบรม: รุ่นที่มีงานรอทำขึ้นก่อน พร้อมบอกงานถัดไปของแต่ละรุ่น · กดแถวเพื่อเข้าไปทำงานของรุ่นนั้น
 export default async function CourseSessionsPage() {
+  await requireArea("coach");
   const [sessions, generalCourses] = await Promise.all([
     prisma.courseSession.findMany({ include: { course: true }, orderBy: [{ startDate: "desc" }, { createdAt: "desc" }] }),
     prisma.course.findMany({ where: { courseType: "GENERAL" }, orderBy: { title: "asc" }, select: { id: true, title: true } }),

@@ -1,3 +1,4 @@
+import { requireArea } from "@/lib/auth";
 import Link from "next/link";
 import { Download, Star } from "lucide-react";
 import { prisma } from "@/lib/prisma";
@@ -14,6 +15,7 @@ import { Callout, Card, Empty, Field, Figures, T, tf } from "@/components/talent
 const RANK: Record<string, number> = { A: 4, B: 3, C: 2, D: 1 };
 
 export default async function ResultsPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ min?: string; star?: string }> }) {
+  await requireArea("talent");
   const [{ id }, sp] = await Promise.all([params, searchParams]);
   const ev = await hubEvent(id);
   const min = sp.min && sp.min in RANK ? sp.min : "";

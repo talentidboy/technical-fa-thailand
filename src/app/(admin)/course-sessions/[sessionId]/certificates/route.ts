@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
 import { parseId } from "@/lib/route-id";
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/lib/auth";
+import { requireCoachManager } from "@/lib/auth";
 import { generateCertificateBatchPdf } from "@/lib/license/certificate-pdf";
 
 // ใบประกาศของทุกคนที่ผ่านในรุ่นนี้เป็น PDF ไฟล์เดียว (?type=licence = บัตรใบอนุญาต, ค่าเริ่มต้น = Diploma)
 export async function GET(request: Request, { params }: { params: Promise<{ sessionId: string }> }) {
-  await requireAdmin();
+  await requireCoachManager();
   const { sessionId } = await params;
   const kind = new URL(request.url).searchParams.get("type") === "licence" ? "licence" : "diploma";
 

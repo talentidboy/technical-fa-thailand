@@ -2,7 +2,7 @@
 
 import { coachName } from "@/lib/coach/name";
 import { prisma } from "@/lib/prisma";
-import { requireAdmin, hashPassword } from "@/lib/auth";
+import { hashPassword, requireCoachManager } from "@/lib/auth";
 import { audit } from "@/lib/audit";
 import { sendEmail, isEmailConfigured } from "@/lib/email";
 import { revalidatePath } from "next/cache";
@@ -14,7 +14,7 @@ function revalidate() {
 
 // ตัวเลือก "เลือกผู้ฝึกสอน" ในฟอร์มสร้างบัญชี: โค้ชที่ยังไม่มีบัญชี (หลายพันคน) — โหลดหลังหน้าขึ้นแล้ว ไม่ฝังมากับ HTML ของหน้า
 export async function coachesWithoutLoginOptions(): Promise<{ value: string; label: string }[]> {
-  await requireAdmin();
+  await requireCoachManager();
   const rows = await prisma.coach.findMany({
     where: { systemUser: null },
     orderBy: { nameTh: "asc" },
@@ -24,7 +24,7 @@ export async function coachesWithoutLoginOptions(): Promise<{ value: string; lab
 }
 
 export async function createCoachAccount(formData: FormData) {
-  const admin = await requireAdmin();
+  const admin = await requireCoachManager();
 
   const coachId = Number(formData.get("coachId"));
   const email = String(formData.get("email") ?? "")
@@ -51,7 +51,7 @@ export async function createCoachAccount(formData: FormData) {
 }
 
 export async function resetCoachPassword(formData: FormData) {
-  const admin = await requireAdmin();
+  const admin = await requireCoachManager();
 
   const coachId = Number(formData.get("coachId"));
   const newPassword = String(formData.get("newPassword") ?? "");
@@ -72,7 +72,7 @@ export async function resetCoachPassword(formData: FormData) {
 }
 
 export async function toggleCoachAccountActive(formData: FormData) {
-  const admin = await requireAdmin();
+  const admin = await requireCoachManager();
 
   const coachId = Number(formData.get("coachId"));
   const user = await prisma.systemUser.findUnique({ where: { coachId }, select: { isActive: true } });
@@ -84,7 +84,7 @@ export async function toggleCoachAccountActive(formData: FormData) {
 }
 
 export async function sendCoachAccountEmail(formData: FormData) {
-  await requireAdmin();
+  await requireCoachManager();
   const coachId = Number(formData.get("coachId"));
 
   if (!isEmailConfigured()) {
@@ -119,7 +119,7 @@ export async function sendCoachAccountEmail(formData: FormData) {
 }
 
 export async function deleteCoachAccount(formData: FormData) {
-  const admin = await requireAdmin();
+  const admin = await requireCoachManager();
   const id = Number(formData.get("id"));
   const account = await prisma.systemUser.findFirst({ where: { id, role: "COACH" }, select: { email: true, coachId: true } });
   if (account) await audit(admin.email, "ACCOUNT_DELETE", { coachId: account.coachId, summary: `ลบบัญชี (${account.email})` });

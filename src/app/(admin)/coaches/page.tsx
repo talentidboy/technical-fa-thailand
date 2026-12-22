@@ -1,9 +1,10 @@
+import { canManage } from "@/lib/auth/permissions";
 import { coachName, coachInitial } from "@/lib/coach/name";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { createCoach } from "./actions";
 import { importCoachesCsv } from "./import/actions";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser, requireArea } from "@/lib/auth";
 import { Search, ChevronRight, ChevronLeft, Download, Upload } from "lucide-react";
 import { PageHeader, btn, inputCls } from "@/components/admin/ui";
 import { AutoSubmitForm } from "@/components/ui/AutoSubmitForm";
@@ -37,9 +38,10 @@ export default async function CoachesPage({
 }: {
   searchParams: Promise<SearchParams>;
 }) {
+  await requireArea("coach");
   const params = await searchParams;
   const user = await getCurrentUser();
-  const isAdmin = user?.role === "ADMIN";
+  const isAdmin = canManage(user, "coach");
 
   const page = Math.max(0, Number(params.page ?? 0) || 0);
   const where = buildCoachWhere(params);

@@ -1,3 +1,4 @@
+import { requireArea } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { adminGender } from "@/lib/talent-id/data";
 import { EVENT_STATUS, GENDERS } from "@/lib/talent-id/constants";
@@ -7,6 +8,7 @@ import { FilterTabs, PageHead } from "@/components/talent-id/TidUi";
 
 // อีเวนต์: 1 อีเวนต์ = 1 กล่อง (กล่องแรกคือสร้างอีเวนต์ใหม่) · กรองตามสถานะ · อีเวนต์ที่ยังไม่จบอยู่ก่อน
 export default async function EventsPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
+  await requireArea("talent");
   const gender = await adminGender();
   const { status } = await searchParams;
   const [events, counts] = await Promise.all([

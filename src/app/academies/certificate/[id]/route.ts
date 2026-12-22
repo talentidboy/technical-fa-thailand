@@ -1,3 +1,4 @@
+import { can } from "@/lib/auth/permissions";
 import { prisma } from "@/lib/prisma";
 import { getAcademyUser, getCurrentUser } from "@/lib/auth";
 import { parseId } from "@/lib/route-id";
@@ -11,7 +12,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   if (!id) return notFound();
 
   const staff = await getCurrentUser();
-  const isStaff = staff?.role === "ADMIN" || staff?.role === "STAFF";
+  const isStaff = can(staff, "academy");
   const au = isStaff ? null : await getAcademyUser();
   if (!isStaff && au?.member.status !== "APPROVED") return notFound();
 

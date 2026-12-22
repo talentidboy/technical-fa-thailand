@@ -1,9 +1,10 @@
+import { canManage } from "@/lib/auth/permissions";
 import { Thumb } from "@/components/ui/Thumb";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { parseId } from "@/lib/route-id";
 import { prisma } from "@/lib/prisma";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser, requireArea } from "@/lib/auth";
 import { getOrigin } from "@/lib/origin";
 import { deleteInstructor, setInstructorActive } from "../actions";
 import { ASSIGNMENT_ROLE, ASSIGNMENT_STATUS, instructorStats, pct, sessionEnded } from "@/lib/course/instructors";
@@ -17,6 +18,7 @@ const fmt = (d: Date | null) => (d ? d.toLocaleDateString("th-TH", { timeZone: "
 
 // หน้าวิทยากร 1 คน: ข้อมูล · บัญชี · สถิติการไปสอน · ประวัติการสอนรายรุ่น · ผลประเมิน (ผู้เข้าอบรม / เจ้าหน้าที่)
 export default async function InstructorDetailPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ created?: string }> }) {
+  await requireArea("coach");
   const { id } = await params;
   const { created } = await searchParams;
   const instructorId = parseId(id);
@@ -43,7 +45,7 @@ export default async function InstructorDetailPage({ params, searchParams }: { p
     getCurrentUser(),
   ]);
   if (!instructor) notFound();
-  const isAdmin = user?.role === "ADMIN";
+  const isAdmin = canManage(user, "coach");
   const s = (await instructorStats([instructor.id])).get(instructor.id);
   const now = new Date();
   const origin = await getOrigin();

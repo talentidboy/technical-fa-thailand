@@ -1,8 +1,9 @@
+import { canManage } from "@/lib/auth/permissions";
 import { coachName } from "@/lib/coach/name";
 import Link from "next/link";
 import { ChevronRight, Download } from "lucide-react";
 import { prisma } from "@/lib/prisma";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser, requireArea } from "@/lib/auth";
 import { LicenseTierBars } from "@/components/admin/LicenseTierBars";
 import { PrintButton } from "@/components/admin/PrintButton";
 import { PageHeader, Panel, SectionTitle, Stat, StatGrid, Tabs, btn } from "@/components/admin/ui";
@@ -87,10 +88,11 @@ async function loadTodos(isAdmin: boolean, now: Date): Promise<{ todos: Todo[]; 
 }
 
 export default async function Home({ searchParams }: { searchParams: Promise<DashboardSearchParams> }) {
+  await requireArea("coach");
   const params = await searchParams;
   const alertWindowMonths = params.window === "6" ? 6 : 3;
   const user = await getCurrentUser();
-  const isAdmin = user?.role === "ADMIN";
+  const isAdmin = canManage(user, "coach");
 
   const now = new Date();
   const alertWindowDate = new Date(now);

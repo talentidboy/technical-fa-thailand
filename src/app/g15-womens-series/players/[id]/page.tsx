@@ -97,7 +97,7 @@ export default async function G15PlayerPage({ params }: { params: Promise<{ id: 
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <G15Chrome user={user} />
+      <G15Chrome user={user && { role: user.role, permissions: user.permissions }} />
 
       {/* ฮีโร่โปรไฟล์ — ภาพแบนเนอร์ทางการ (ซ้ายพื้นสว่างสำหรับข้อความ / ขวาเป็นสนาม) หัวข้อ PLAYER PROFILE ทำเป็นตัวหนังสือเอง
           จอใหญ่คงสัดส่วนภาพ 3840:1120; โทรศัพท์ใช้ความสูงคงที่ ยึดภาพชิดซ้าย

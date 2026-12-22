@@ -1,3 +1,4 @@
+import { can } from "@/lib/auth/permissions";
 import { NextResponse, type NextRequest } from "next/server";
 import ExcelJS from "exceljs";
 import { requireUser } from "@/lib/auth";
@@ -14,7 +15,7 @@ const time = (d: Date | null) => (d ? d.toLocaleString("th-TH", { timeZone: "Asi
 // ?only=eval → เฉพาะผลประเมิน
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const user = await requireUser();
-  if (user.role !== "ADMIN" && user.role !== "STAFF") return new NextResponse("Forbidden", { status: 403 });
+  if (!can(user, "talent")) return new NextResponse("Forbidden", { status: 403 });
   const id = Number((await params).id);
   const ev = Number.isInteger(id) ? await prisma.talentEvent.findUnique({ where: { id } }) : null;
   if (!ev) return new NextResponse("Not found", { status: 404 });

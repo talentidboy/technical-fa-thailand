@@ -1,3 +1,4 @@
+import { can } from "@/lib/auth/permissions";
 import { NextResponse, type NextRequest } from "next/server";
 import ExcelJS from "exceljs";
 import { requireUser } from "@/lib/auth";
@@ -13,7 +14,7 @@ const time = (d: Date | null | undefined) => (d ? d.toLocaleString("th-TH", { ti
 
 export async function GET(request: NextRequest) {
   const user = await requireUser();
-  if (user.role !== "ADMIN" && user.role !== "STAFF") return new NextResponse("Forbidden", { status: 403 });
+  if (!can(user, "talent")) return new NextResponse("Forbidden", { status: 403 });
   const sp = Object.fromEntries([...new Set(request.nextUrl.searchParams.keys())].map((k) => [k, request.nextUrl.searchParams.getAll(k)]));
   const f = readIdpFilter(sp, await adminGender(), currentSeason());
   const all = await loadIdpRows(f);

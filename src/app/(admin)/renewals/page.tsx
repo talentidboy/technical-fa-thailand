@@ -1,3 +1,4 @@
+import { canManage } from "@/lib/auth/permissions";
 import { coachName } from "@/lib/coach/name";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -41,7 +42,7 @@ export default async function RenewalsPage({
   searchParams: Promise<{ tab?: string; level?: string; q?: string; page?: string }>;
 }) {
   const user = await getCurrentUser();
-  if (user?.role !== "ADMIN") redirect("/dashboard");
+  if (!user || !canManage(user, "coach")) redirect("/dashboard");
   const sp = await searchParams;
   const level = LEVELS.includes(sp.level ?? "") ? sp.level : undefined;
   const q = (sp.q ?? "").trim();

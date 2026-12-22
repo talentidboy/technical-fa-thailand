@@ -1,3 +1,4 @@
+import { can } from "@/lib/auth/permissions";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -65,7 +66,7 @@ const STEPS = ["อคาเดมีส่งใบสมัคร", "สมา
 // topic=รหัสหัวข้อ = ตรวจหัวข้อนั้น (แบบหน้ากรอกหัวข้อของอคาเดมี) · topic=all = ทุกข้อในหน้าเดียว
 export default async function ReviewApplicationPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ topic?: string }> }) {
   const user = await getCurrentUser();
-  if (!user || (user.role !== "ADMIN" && user.role !== "STAFF")) redirect("/academies");
+  if (!user || (!can(user, "academy"))) redirect("/academies");
   const id = parseId((await params).id);
   if (!id) notFound();
   const sp = await searchParams;

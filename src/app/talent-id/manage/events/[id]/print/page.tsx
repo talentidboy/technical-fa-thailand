@@ -1,3 +1,4 @@
+import { requireArea } from "@/lib/auth";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
@@ -13,6 +14,7 @@ import { tf } from "@/components/talent-id/TidUi";
 const DOCS = { sheets: "ใบรายชื่อแต่ละทีม", slips: "ใบแจ้งทีม / เบอร์ รายคน", scout: "ใบให้คะแนนสเกาต์", signin: "ใบลงชื่อมาถึง", poster: "โปสเตอร์รับสมัคร" } as const;
 
 export default async function PrintPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ doc?: string }> }) {
+  await requireArea("talent");
   const id = Number((await params).id);
   const docKey = (await searchParams).doc;
   const doc = (docKey && docKey in DOCS ? docKey : "sheets") as keyof typeof DOCS;

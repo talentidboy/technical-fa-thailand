@@ -1,13 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
 import ExcelJS from "exceljs";
 import { prisma } from "@/lib/prisma";
-import { requireStaff } from "@/lib/auth";
+import { requireArea } from "@/lib/auth";
 import { buildCoachWhere } from "@/lib/coach/filters";
 import { labelFor, GENDER_OPTIONS } from "@/lib/constants";
 
 export async function GET(request: NextRequest) {
   // ข้อมูลส่วนบุคคลของผู้ฝึกสอนทุกคน — แอดมิน/เจ้าหน้าที่เท่านั้น
-  await requireStaff();
+  await requireArea("coach");
 
   const params = Object.fromEntries(request.nextUrl.searchParams.entries());
   const where = buildCoachWhere(params);

@@ -1,4 +1,5 @@
 import type { LucideIcon } from "lucide-react";
+import { can, type Area } from "@/lib/auth/permissions";
 import { CalendarDays, Database, Globe, GraduationCap, History, ShieldCheck, Sparkles, Target, Trophy, UsersRound } from "lucide-react";
 
 // ระบบจัดการทุกหมวดของฝ่ายเทคนิค — เมนูใหญ่ในหน้าเลือกระบบจัดการ (/admin)
@@ -48,9 +49,10 @@ export const ADMIN_AREAS: AdminArea[] = [
   { key: "talent", label: "Talent ID", desc: "อีเวนต์คัดเลือก ผู้สมัคร จัดทีม ลงทะเบียน ประเมิน Scout", href: "/talent-id/manage", site: "/talent-id", icon: Target, hex: "#0b1b34" },
   { key: "calendar", label: "ปฏิทินงาน", desc: "กิจกรรมและกำหนดการของฝ่ายฯ", href: "/calendar", icon: CalendarDays, hex: "#155e75" },
   // หลังบ้านเว็บ FA Thailand แยกจากฝ่ายเทคนิค (/fa-admin) — ผู้ดูแลระบบเข้าได้ทั้งสองฝั่ง
-  { key: "fa-site", label: "เว็บ FA Thailand", desc: "ข่าว แถบเมนู ฟุตบอลทีมชาติไทย", href: "/fa-admin", site: "/", icon: Globe, hex: "#041627", adminOnly: true },
-  { key: "users", label: "ผู้ใช้งานระบบ", desc: "บัญชีแอดมินและเจ้าหน้าที่", href: "/users", icon: UsersRound, hex: "#334155", adminOnly: true },
+  { key: "fa-site", label: "เว็บ FA Thailand", desc: "ข่าว แถบเมนู ฟุตบอลทีมชาติไทย", href: "/fa-admin", site: "/", icon: Globe, hex: "#041627" },
+  { key: "users", label: "ผู้ใช้งานระบบ", desc: "บัญชีเจ้าหน้าที่ และสิทธิ์เข้าแต่ละส่วน", href: "/users", icon: UsersRound, hex: "#334155", adminOnly: true },
   { key: "audit", label: "บันทึกการแก้ไข", desc: "ใครแก้อะไร เมื่อไร", href: "/audit", icon: History, hex: "#475569", adminOnly: true },
 ];
 
-export const areasFor = (isAdmin: boolean) => ADMIN_AREAS.filter((a) => isAdmin || !a.adminOnly);
+// ส่วนที่บัญชีนี้เข้าได้ (การ์ดในหน้า /admin)
+export const areasFor = (user: { role: string; permissions: string | null }) => ADMIN_AREAS.filter((a) => user.role === "ADMIN" || (!a.adminOnly && can(user, a.key as Area)));

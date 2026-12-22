@@ -1,3 +1,4 @@
+import { can } from "@/lib/auth/permissions";
 import { prisma } from "@/lib/prisma";
 import { getAcademyUser, getCurrentUser } from "@/lib/auth";
 import { parseId } from "@/lib/route-id";
@@ -10,7 +11,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   if (!doc) return new Response("Not found", { status: 404 });
 
   const staff = await getCurrentUser();
-  let allowed = staff?.role === "ADMIN" || staff?.role === "STAFF";
+  let allowed = can(staff, "academy");
   if (!allowed) {
     const au = await getAcademyUser();
     allowed = !!au && au.member.status === "APPROVED" && au.member.academyId === doc.academyId;

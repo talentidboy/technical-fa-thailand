@@ -2,7 +2,7 @@
 
 import { coachName } from "@/lib/coach/name";
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/lib/auth";
+import { requireCoachManager } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 import { CORE_LICENSE_PROGRESSION } from "@/lib/constants";
 import { getHighestCoreLevel } from "@/lib/license/rank";
@@ -40,7 +40,7 @@ export async function reviewApplications(
   ids: number[],
   decision: "APPROVED" | "REJECTED" | "PENDING",
 ): Promise<ActionResult> {
-  const admin = await requireAdmin();
+  const admin = await requireCoachManager();
   return attempt(async () => {
     if (!["APPROVED", "REJECTED", "PENDING"].includes(decision)) throw new Error("คำสั่งไม่ถูกต้อง");
     const coachIds = (await prisma.application.findMany({ where: { id: { in: ids }, courseSessionId: sessionId }, select: { coachId: true } })).map((a) => a.coachId);
@@ -83,7 +83,7 @@ export type CoachSearchRow = {
 
 // ค้นหาผู้ฝึกสอนในระบบเพื่อเพิ่มเป็นผู้เข้าอบรมเอง (คนที่ไม่ได้สมัครออนไลน์ / walk-in)
 export async function searchCoaches(sessionId: number, q: string): Promise<CoachSearchRow[]> {
-  await requireAdmin();
+  await requireCoachManager();
   const text = q.trim();
   if (text.length < 2) return [];
   const digits = text.replace(/\D/g, "");
@@ -129,7 +129,7 @@ export async function searchCoaches(sessionId: number, q: string): Promise<Coach
 
 // เพิ่มผู้เข้าอบรมเอง → อนุมัติเข้าอบรมทันที
 export async function addParticipants(sessionId: number, coachIds: number[]): Promise<ActionResult> {
-  const admin = await requireAdmin();
+  const admin = await requireCoachManager();
   return attempt(async () => {
     // ทั้งชุดในคำสั่งเดียว (เดิม upsert ทีละคน): ใบสมัครที่มีอยู่แล้ว → อนุมัติ · ที่ยังไม่มี → สร้างใหม่
     const now = new Date();
@@ -162,7 +162,7 @@ export async function confirmResults(input: {
   startNo: string;
   notes?: Record<number, string>;
 }): Promise<ActionResult> {
-  const admin = await requireAdmin();
+  const admin = await requireCoachManager();
   return attempt(async () => {
     const session = await prisma.courseSession.findUnique({
       where: { id: input.sessionId },
@@ -293,7 +293,7 @@ export async function confirmResults(input: {
 
 // ยกเลิกผล (กรณีกดผิด) → ลบใบอนุญาตที่ออกจากรุ่นนี้ แล้วกลับเป็น "อนุมัติเข้าอบรม" ให้ยืนยันผลใหม่ได้
 export async function undoResult(sessionId: number, applicationId: number): Promise<ActionResult> {
-  const admin = await requireAdmin();
+  const admin = await requireCoachManager();
   return attempt(async () => {
     const app = await prisma.application.findFirst({ where: { id: applicationId, courseSessionId: sessionId } });
     if (!app || !["PASSED", "FAILED"].includes(app.status)) throw new Error("ไม่พบผลการอบรมที่จะยกเลิก");
@@ -320,7 +320,7 @@ export async function mergeIntoExistingCoach(
   applicationId: number,
   targetCoachId: number,
 ): Promise<ActionResult> {
-  const admin = await requireAdmin();
+  const admin = await requireCoachManager();
   return attempt(async () => {
     const app = await prisma.application.findFirst({
       where: { id: applicationId, courseSessionId: sessionId },

@@ -1,3 +1,4 @@
+import { can } from "@/lib/auth/permissions";
 import Link from "next/link";
 import Image from "next/image";
 import { redirect } from "next/navigation";
@@ -81,7 +82,7 @@ const isKind = (tab: Tab): tab is PlKind => tab in PL_KINDS;
 
 export default async function PlayAndLearnManagePage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const user = await getCurrentUser();
-  if (!user || (user.role !== "ADMIN" && user.role !== "STAFF")) {
+  if (!user || (!can(user, "play"))) {
     redirect("/play-and-learn");
   }
   const { tab: rawTab } = await searchParams;

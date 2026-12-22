@@ -1,9 +1,10 @@
+import { can, canManage } from "@/lib/auth/permissions";
 import { coachName, coachInitial } from "@/lib/coach/name";
 import Link from "next/link";
 import { parseId } from "@/lib/route-id";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser, requireArea } from "@/lib/auth";
 import { deleteCoach } from "../actions";
 import {
   createLicenseRecord,
@@ -65,6 +66,7 @@ export default async function CoachDetailPage({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ mergeWith?: string }>;
 }) {
+  await requireArea("coach");
   const { id } = await params;
   const coachId = parseId(id) ?? 0;
   const mergeWith = parseId((await searchParams).mergeWith);
@@ -91,8 +93,8 @@ export default async function CoachDetailPage({
 
   if (!coach) notFound();
   const completeness = profileCompleteness(coach);
-  const isAdmin = user?.role === "ADMIN";
-  const canConfirmUpgrade = user?.role === "ADMIN" || user?.role === "STAFF";
+  const isAdmin = canManage(user, "coach");
+  const canConfirmUpgrade = can(user, "coach");
 
   // ชื่อผู้ใช้ที่เสนอให้ตอนสร้างบัญชี: อีเมลของโค้ช (ถ้ายังไม่มีใครใช้) → เลขบัตรประชาชน → เบอร์โทร
   let suggestedUsername = "";

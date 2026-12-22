@@ -1,7 +1,7 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/lib/auth";
+import { requireCoachManager } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { CORE_LICENSE_PROGRESSION } from "@/lib/constants";
@@ -46,7 +46,7 @@ export type FormResult = { ok: true } | { ok: false; error: string } | null;
 // เปิดรุ่นอบรมใหม่ในฟอร์มเดียว — เลือกระดับ (G/C/B/A/PRO) แล้วระบบสร้าง/ใช้หลักสูตรของระดับนั้นให้เอง
 // course = "G" | "C" | ... | "course:<id>" (หลักสูตรทั่วไปเดิม) | "general:new" (หลักสูตรทั่วไปใหม่ ใช้ชื่อจาก generalTitle)
 export async function openCourseSession(_prev: FormResult, formData: FormData): Promise<FormResult> {
-  await requireAdmin();
+  await requireCoachManager();
   let sessionId: number;
   try {
     const choice = String(formData.get("course") ?? "");
@@ -83,7 +83,7 @@ export async function openCourseSession(_prev: FormResult, formData: FormData): 
 }
 
 export async function updateCourseSession(_prev: FormResult, formData: FormData): Promise<FormResult> {
-  await requireAdmin();
+  await requireCoachManager();
   const id = Number(formData.get("id"));
   try {
     await prisma.courseSession.update({ where: { id }, data: sessionFields(formData) });
@@ -97,7 +97,7 @@ export async function updateCourseSession(_prev: FormResult, formData: FormData)
 }
 
 export async function setCourseSessionStatus(formData: FormData) {
-  await requireAdmin();
+  await requireCoachManager();
   const id = Number(formData.get("id"));
   const status = String(formData.get("status") ?? "");
   if (!["OPEN", "CLOSED", "COMPLETED"].includes(status)) return;
@@ -111,7 +111,7 @@ export async function setCourseSessionStatus(formData: FormData) {
 
 // ลบรุ่นได้เฉพาะรุ่นที่ยังไม่ได้ออกใบอนุญาตให้ใคร (กันประวัติใบอนุญาตหลุดจากรุ่น)
 export async function deleteCourseSession(formData: FormData) {
-  await requireAdmin();
+  await requireCoachManager();
   const id = Number(formData.get("id"));
   const issued = await prisma.application.count({ where: { courseSessionId: id, licenseRecordId: { not: null } } });
   if (issued > 0) redirect(`/course-sessions/${id}?error=${encodeURIComponent("รุ่นนี้ออกใบอนุญาตไปแล้ว ลบไม่ได้")}`);

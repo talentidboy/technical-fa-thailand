@@ -1,3 +1,4 @@
+import { can } from "@/lib/auth/permissions";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { Fragment } from "react";
 import { parseId } from "@/lib/route-id";
@@ -31,7 +32,7 @@ const OFFICIAL_ROLES = [
 export default async function G15MatchReportPage({ params }: { params: Promise<{ id: string }> }) {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
-  if (user.role !== "ADMIN" && user.role !== "STAFF") redirect("/g15-womens-series");
+  if (!can(user, "g15")) redirect("/g15-womens-series");
 
   const id = parseId((await params).id);
   if (id == null) notFound();

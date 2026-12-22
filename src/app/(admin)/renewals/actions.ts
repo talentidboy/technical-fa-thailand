@@ -1,7 +1,7 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/lib/auth";
+import { requireCoachManager } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 import { renewedExpiry, thaiDate, formatThaiDate } from "@/lib/license/renewal";
 import { audit } from "@/lib/audit";
@@ -34,7 +34,7 @@ export async function renewLicenses(input: {
   years: number;
   note: string;
 }): Promise<ActionResult> {
-  const admin = await requireAdmin();
+  const admin = await requireCoachManager();
   return attempt(async () => {
     const renewDate = thaiDate(input.date);
     if (!renewDate) throw new Error("กรุณาระบุวันที่ต่ออายุ");
@@ -94,7 +94,7 @@ export async function renewLicenses(input: {
 
 // ไม่อนุมัติคำขอของโค้ช (ต้องระบุเหตุผล — โค้ชจะเห็นในหน้าของตัวเองแล้วยื่นใหม่ได้)
 export async function rejectRenewal(requestId: number, reason: string): Promise<ActionResult> {
-  const admin = await requireAdmin();
+  const admin = await requireCoachManager();
   return attempt(async () => {
     const why = reason.trim().slice(0, 500);
     if (!why) throw new Error("กรุณาระบุเหตุผลที่ไม่อนุมัติ");
@@ -119,7 +119,7 @@ export async function rejectRenewal(requestId: number, reason: string): Promise<
 // ยกเลิกการต่ออายุ: คืนวันหมดอายุเดิม — ทำได้เฉพาะการต่ออายุครั้งล่าสุดของใบนั้น
 // (คำขอของโค้ชจะกลับไปเป็น "รอตรวจสอบ", ที่แอดมินต่อให้เองจะถูกลบ)
 export async function undoRenewal(renewalId: number): Promise<ActionResult> {
-  const admin = await requireAdmin();
+  const admin = await requireCoachManager();
   return attempt(async () => {
     const r = await prisma.licenseRenewal.findFirst({
       where: { id: renewalId, status: "APPROVED" },

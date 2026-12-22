@@ -1,3 +1,4 @@
+import { can } from "@/lib/auth/permissions";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
@@ -16,7 +17,7 @@ function dayKey(date: Date) {
 export default async function G15CountdownPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
-  if (user.role !== "ADMIN" && user.role !== "STAFF") redirect("/g15-womens-series");
+  if (!can(user, "g15")) redirect("/g15-womens-series");
 
   const matches = await prisma.g15Match.findMany({
     where: { stage: "NATIONAL", matchDate: { not: null } },

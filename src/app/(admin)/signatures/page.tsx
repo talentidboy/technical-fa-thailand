@@ -1,3 +1,4 @@
+import { canManage } from "@/lib/auth/permissions";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
@@ -20,7 +21,7 @@ const fmt = (d: Date | null) => (d ? d.toLocaleDateString("th-TH", { timeZone: "
 // (เซ็นบนจอนี้ · อัปโหลดรูป · ส่งลิงก์ให้เซ็นบนมือถือ) · ใบที่ออกวันไหนใช้ลายเซ็นที่มีผล ณ วันนั้น
 export default async function SignaturesPage() {
   const user = await getCurrentUser();
-  if (user?.role !== "ADMIN") redirect("/dashboard");
+  if (!user || !canManage(user, "coach")) redirect("/dashboard");
   const now = new Date();
   const today = todayThai(now);
   const [current, rows] = await Promise.all([

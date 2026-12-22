@@ -1,5 +1,6 @@
 "use client";
 
+import { can } from "@/lib/auth/permissions";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
@@ -26,9 +27,9 @@ const headerButton =
 // โลโก้ + ชื่อ + เมนูนำทาง + ปุ่มจัดการ รวมอยู่ในแถบเดียวแบบเว็บทัวร์นาเมนต์ทั่วไป (ไม่แยกเป็นสองแถบซ้อนกัน)
 // stage — รอบที่กำลังดูอยู่ ลิงก์เมนูจะพารอบนั้นติดไปด้วย (ดูรอบภูมิภาคอยู่ กดไปหน้าสถิติก็ยังเป็นรอบภูมิภาค)
 // โทรศัพท์ (< md): เมนูย้ายไปเป็นแถบไอคอนติดขอบล่างจอ แบบแอปทั่วไป — ไม่ต้องปัดเมนูด้านบนหาหน้าที่ซ่อนอยู่
-export function G15Chrome({ user, stage = DEFAULT_STAGE }: { user: { role: string } | null; stage?: G15Stage }) {
+export function G15Chrome({ user, stage = DEFAULT_STAGE }: { user: { role: string; permissions: string | null } | null; stage?: G15Stage }) {
   const pathname = publicPath(usePathname());
-  const canManage = user?.role === "ADMIN" || user?.role === "STAFF";
+  const canManage = can(user, "g15");
   const isActive = (href: string) => (href === "/g15-womens-series" ? pathname === href : pathname.startsWith(href));
 
   return (

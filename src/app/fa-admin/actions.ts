@@ -229,7 +229,7 @@ export async function createFaStaff(fd: FormData): Promise<FormResult> {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail("อีเมลไม่ถูกต้อง");
   if (password.length < 8) return fail("รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร");
   // อีเมลนี้เป็นบัญชีแอดมิน/เจ้าหน้าที่อยู่แล้ว → ห้ามซ้ำ (ทางเข้าหลังบ้าน FA Thailand หาบัญชี ADMIN และ FA_STAFF ด้วยอีเมลเดียวกัน)
-  if (await prisma.systemUser.findFirst({ where: { email, role: { in: ["ADMIN", "FA_STAFF"] } }, select: { id: true } })) return fail("อีเมลนี้มีบัญชีแล้ว");
+  if (await prisma.systemUser.findFirst({ where: { email, OR: [{ role: { in: ["ADMIN", "FA_STAFF"] } }, { role: "STAFF", permissions: { contains: "fa-site" } }] }, select: { id: true } })) return fail("อีเมลนี้มีบัญชีแล้ว");
   await prisma.systemUser.create({ data: { email, role: "FA_STAFF", passwordHash: await hashPassword(password) } });
   await audit(admin.email, "FA_USER", { summary: `เพิ่มเจ้าหน้าที่เว็บ FA Thailand: ${email}` });
   revalidatePath("/fa-admin/users");

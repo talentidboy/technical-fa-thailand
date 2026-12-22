@@ -1,3 +1,4 @@
+import { requireArea } from "@/lib/auth";
 import Link from "next/link";
 import { daysUntil, thaiDate, compareAcademies, type AcademyState } from "@/lib/academy";
 import { loadAcademies } from "@/lib/academy/data";
@@ -15,6 +16,7 @@ const TABS: { key: AcademyState; label: string; empty: string }[] = [
 
 // ใบอนุญาตปัจจุบันของทุกอคาเดมี แยกตามสถานะ — ใช้ติดตามวันหมดอายุและการต่ออายุ
 export default async function LicencesPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
+  await requireArea("academy");
   const sp = await searchParams;
   const now = new Date();
   const rows = (await loadAcademies(now)).filter((a) => a.active && a.current);

@@ -1,3 +1,4 @@
+import { can } from "@/lib/auth/permissions";
 import Link from "next/link";
 import { display as heavy } from "@/components/typefaces/site";
 // อ่านผ่านตัวเก็บผลซ้ำ (30 วินาที) — รับคนดูพร้อมกันได้มาก · แอดมินบันทึกผลแล้วข้อมูลใหม่ขึ้นทันที (updateTag "g15")
@@ -511,7 +512,7 @@ export default async function G15AwardsPage() {
       include: { homeTeam: true, awayTeam: true },
     }),
   ]);
-  const canManage = user?.role === "ADMIN" || user?.role === "STAFF";
+  const canManage = can(user, "g15");
   const now = new Date();
   const teamOf = (key: string) => awards.get(key)?.[0]?.team ?? null;
   const champion = teamOf("CHAMPION");
@@ -529,7 +530,7 @@ export default async function G15AwardsPage() {
 
   return (
     <div className="min-h-screen overflow-x-clip bg-[#0b0618] text-white">
-      <G15Chrome user={user} stage="NATIONAL" />
+      <G15Chrome user={user && { role: user.role, permissions: user.permissions }} stage="NATIONAL" />
 
       {/* ===== HERO — โทนมืดทันสมัย: แสงฟุ้งสีแบรนด์ + ตารางจาง ๆ, หัวข้อชิดซ้าย, การ์ดกระจกด้านขวา ===== */}
       <section className="relative isolate overflow-hidden">

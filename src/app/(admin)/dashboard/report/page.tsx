@@ -1,3 +1,4 @@
+import { requireArea } from "@/lib/auth";
 import { CoachReportDashboard } from "@/components/report/CoachReportDashboard";
 import { PageHeader, Tabs } from "@/components/admin/ui";
 import { DASHBOARD_TABS } from "../tabs";
@@ -51,6 +52,7 @@ export default async function DashboardReportPage({
 }: {
   searchParams: Promise<ReportSearchParams>;
 }) {
+  await requireArea("coach");
   const params = await searchParams;
   const filters = parseFilters(params);
   const sortKey = (params.sort as SortKey) ?? "name";

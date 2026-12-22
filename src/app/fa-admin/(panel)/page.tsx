@@ -1,3 +1,4 @@
+import { requireFaUser } from "@/lib/auth";
 import Link from "next/link";
 import { ImageIcon, PenLine, Shirt, UserPlus, type LucideIcon } from "lucide-react";
 import { prisma } from "@/lib/prisma";
@@ -21,6 +22,7 @@ const PICK = { id: true, title: true, thumbUrl: true, coverUrl: true } as const;
 
 // หน้าแรกของหลังบ้าน: งานที่ทำบ่อย · ข่าวที่กำลังแสดงบนหน้าแรกของเว็บ (สไลด์ + เรื่องเด่น) · ข่าวล่าสุด · รอบเรียกตัวล่าสุด
 export default async function FaAdminHome() {
+  await requireFaUser();
   const [hero, highlights, latest, rounds] = await Promise.all([
     prisma.faNews.findMany({ where: { heroSlide: true, published: true }, orderBy: [{ publishedAt: "desc" }, { id: "desc" }], take: MAX_HERO, select: PICK }),
     prisma.faNews.findMany({ where: { highlight: true, published: true }, orderBy: { publishedAt: "desc" }, take: MAX_HIGHLIGHTS, select: PICK }),

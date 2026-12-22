@@ -1,3 +1,4 @@
+import { requireArea } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { ResultForm } from "@/components/ui/ResultForm";
 import { createScout, deleteScout, updateScout } from "@/app/talent-id/manage/actions";
@@ -6,6 +7,7 @@ import { Card, Empty, Field, PageHead, Pill, T } from "@/components/talent-id/Ti
 
 // สเกาต์: สร้างบัญชี (แยกจากบัญชีเจ้าหน้าที่ · เข้าที่ /talent-id/scout/login) · เลือกอีเวนต์ที่แต่ละคนประเมินได้ · ระงับ/ตั้งรหัสผ่านใหม่
 export default async function ScoutsPage() {
+  await requireArea("talent");
   const [scouts, events] = await Promise.all([
     prisma.talentScout.findMany({
       include: { user: { select: { email: true, isActive: true, lastLoginAt: true } }, events: { select: { eventId: true } }, _count: { select: { events: true } } },

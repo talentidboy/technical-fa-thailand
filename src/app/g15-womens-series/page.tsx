@@ -212,7 +212,7 @@ export default async function G15WomensSeriesPage({
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <G15Chrome user={user} stage={stage} />
+      <G15Chrome user={user && { role: user.role, permissions: user.permissions }} stage={stage} />
       <LiveSync active={matches.some((m) => needsLiveSync(m, now))} stage={stage} />
 
       {/* Hero — แบนเนอร์ทางการมีชื่อรายการ/สโลแกน/โลโก้ในภาพอยู่แล้ว จึงโชว์เต็มความกว้างไปเลยโดยไม่มีข้อความทับ */}

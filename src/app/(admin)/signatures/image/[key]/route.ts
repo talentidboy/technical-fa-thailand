@@ -1,3 +1,4 @@
+import { canManage } from "@/lib/auth/permissions";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { NextResponse } from "next/server";
@@ -9,7 +10,7 @@ import { DEFAULT_SIGNATORIES } from "@/lib/license/signatures";
 // ไม่ใส่รูปลงในหน้าเว็บโดยตรง และไม่เก็บในที่เก็บไฟล์สาธารณะ
 export async function GET(_req: Request, { params }: { params: Promise<{ key: string }> }) {
   const user = await getCurrentUser();
-  if (user?.role !== "ADMIN") return new NextResponse(null, { status: 404 });
+  if (!user || !canManage(user, "coach")) return new NextResponse(null, { status: 404 });
   const { key } = await params;
   let png: Buffer | null = null;
   const d = key.match(/^default-([123])$/);

@@ -1,3 +1,4 @@
+import { can } from "@/lib/auth/permissions";
 import Link from "next/link";
 import Image from "next/image";
 import { publicDb } from "@/lib/cached-db";
@@ -43,7 +44,7 @@ export default async function DataKnowledgeCentrePage({ searchParams }: { search
   ]);
   const totalCount = byArea.reduce((n, a) => n + a._count._all, 0);
   const [lead, ...rest] = articles;
-  const canManage = user?.role === "ADMIN" || user?.role === "STAFF";
+  const canManage = can(user, "data");
   const course = FEATURED_COURSE;
   const lessonsTotal = COURSES.reduce((n, c) => n + c.lessons.length, 0);
 

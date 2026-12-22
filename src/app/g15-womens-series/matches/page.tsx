@@ -36,7 +36,7 @@ export default async function G15MatchesPage({
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <G15Chrome user={user} stage={stage} />
+      <G15Chrome user={user && { role: user.role, permissions: user.permissions }} stage={stage} />
       <LiveSync active={matches.some((m) => needsLiveSync(m))} stage={stage} />
 
       {/* ฮีโร่ไล่สีชุดเดียวกับหน้าอื่นๆ ของ G15 — เนื้อหาหลักลอยทับขอบล่างให้ภาษาภาพเป็นชุดเดียวกันทั้งเว็บ */}

@@ -1,3 +1,4 @@
+import { can } from "@/lib/auth/permissions";
 import { NextResponse, type NextRequest } from "next/server";
 import ExcelJS from "exceljs";
 import { requireUser } from "@/lib/auth";
@@ -12,7 +13,7 @@ const levelText = (l: string | null) => (isLevel(l) ? LEVEL_META[l].label : "ย
 // ส่งออกทะเบียนอคาเดมีเป็น Excel (ตามตัวกรองในหน้าจัดการ) — มีข้อมูลติดต่อ จึงให้เฉพาะแอดมิน/เจ้าหน้าที่
 export async function GET(request: NextRequest) {
   const user = await requireUser();
-  if (user.role !== "ADMIN" && user.role !== "STAFF") return new NextResponse("Forbidden", { status: 403 });
+  if (!can(user, "academy")) return new NextResponse("Forbidden", { status: 403 });
 
   const sp = request.nextUrl.searchParams;
   const q = sp.get("q")?.trim() ?? "";

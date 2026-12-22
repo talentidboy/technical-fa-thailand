@@ -1,3 +1,4 @@
+import { can } from "@/lib/auth/permissions";
 import Link from "next/link";
 import Image from "next/image";
 import { getCurrentUser } from "@/lib/auth";
@@ -45,7 +46,7 @@ const STEPS = [
 export default async function CoachCenterPage() {
   const currentUser = await getCurrentUser();
   const isCoach = currentUser?.role === "COACH";
-  const canManage = currentUser?.role === "ADMIN" || currentUser?.role === "STAFF";
+  const canManage = can(currentUser, "coach");
 
   const [openSessions, coachCount, licenseCount] = await Promise.all([
     prisma.courseSession.findMany({

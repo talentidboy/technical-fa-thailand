@@ -3,7 +3,7 @@
 import crypto from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
-import { requireAdmin, hashPassword } from "@/lib/auth";
+import { hashPassword, requireCoachManager } from "@/lib/auth";
 import { audit } from "@/lib/audit";
 
 export type AccountResult =
@@ -32,7 +32,7 @@ function checkPassword(raw: string) {
 }
 
 async function run(coachId: number, action: string, fn: () => Promise<AccountResult>): Promise<AccountResult> {
-  const admin = await requireAdmin();
+  const admin = await requireCoachManager();
   try {
     const result = await fn();
     // ไม่เก็บรหัสผ่านในบันทึก

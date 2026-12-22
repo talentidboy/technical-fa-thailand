@@ -1,3 +1,4 @@
+import { requireArea } from "@/lib/auth";
 import { ResultForm } from "@/components/ui/ResultForm";
 import { savePlayer } from "@/app/talent-id/manage/actions";
 import { adminGender } from "@/lib/talent-id/data";
@@ -6,6 +7,7 @@ import { PageHead, T } from "@/components/talent-id/TidUi";
 
 // เจ้าหน้าที่เพิ่มนักกีฬาเอง (เช่น เด็กที่ถูกเรียกตัวแต่ยังไม่มีบัญชี) → ได้ Player ID ทันที
 export default async function NewPlayerPage() {
+  await requireArea("talent");
   return (
     <>
       <PageHead title="เพิ่มนักกีฬา" desc="ระบบออก Player ID ให้อัตโนมัติ (TID-xxxxx)" />

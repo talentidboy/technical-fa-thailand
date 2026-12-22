@@ -1,3 +1,4 @@
+import { canManage } from "@/lib/auth/permissions";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -16,7 +17,7 @@ type Filter = "all" | "waiting" | "short";
 // จัดสรรวิทยากร: รุ่นที่ยังไม่จบทุกรุ่นในหน้าเดียว — ดูว่าใครลงชื่อสนใจรุ่นไหน แล้วมอบหมาย/ไม่เลือก/เพิ่มเอง
 export default async function AllocationPage({ searchParams }: { searchParams: Promise<{ f?: string }> }) {
   const user = await getCurrentUser();
-  if (user?.role !== "ADMIN") redirect("/instructors");
+  if (!user || !canManage(user, "coach")) redirect("/instructors");
   const { f } = await searchParams;
   const filter: Filter = f === "waiting" || f === "short" ? f : "all";
   const now = new Date();

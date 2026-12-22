@@ -1,3 +1,4 @@
+import { requireArea } from "@/lib/auth";
 import Link from "next/link";
 import { Download, UserPlus } from "lucide-react";
 import { prisma } from "@/lib/prisma";
@@ -12,6 +13,7 @@ import { Card, Empty, EntryStatusPill, Field, T } from "@/components/talent-id/T
 type Search = { q?: string; status?: string; pos?: string };
 
 export default async function ApplicantsPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Search> }) {
+  await requireArea("talent");
   const [{ id }, sp] = await Promise.all([params, searchParams]);
   const ev = await hubEvent(id);
   const status = sp.status && sp.status in ENTRY_STATUS ? sp.status : undefined;

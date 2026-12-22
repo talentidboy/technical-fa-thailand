@@ -134,7 +134,7 @@ export default async function G15TeamDetailPage({
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <G15Chrome user={user} />
+      <G15Chrome user={user && { role: user.role, permissions: user.permissions }} />
 
       {/* ฮีโร่ทีม — พื้นม่วงเข้มชุดเดียวกับหน้ารายละเอียดแมท: โลโก้ใหญ่ + ชื่อทีมตัวโต + ป้ายกลุ่ม/อันดับ */}
       <section className="relative isolate overflow-hidden bg-linear-to-br from-g15-950 via-g15-900 to-g15-700 pb-24 pt-6 sm:pb-28 sm:pt-8">

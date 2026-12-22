@@ -4,6 +4,7 @@ import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { prisma } from "../prisma";
+import { can, canManage, type Area } from "./permissions";
 
 const COOKIE_NAME = "session_token";
 const SESSION_DURATION_MS = 1000 * 60 * 60 * 24 * 30;
@@ -76,11 +77,10 @@ export async function getCurrentUser() {
   return user && !["ACADEMY", "PLAYER", "SCOUT", "INSTRUCTOR", "FA_STAFF"].includes(user.role) ? user : null;
 }
 
-// หลังบ้านเว็บ FA Thailand (/fa-admin): ผู้ดูแลระบบ (ADMIN) หรือเจ้าหน้าที่เว็บ FA Thailand (FA_STAFF) — เจ้าหน้าที่ฝ่ายเทคนิค (STAFF) เข้าไม่ได้
-export const FA_ROLES = ["ADMIN", "FA_STAFF"];
+// หลังบ้านเว็บ FA Thailand (/fa-admin): ผู้ดูแลระบบ (ADMIN) เจ้าหน้าที่เว็บ FA Thailand (FA_STAFF) หรือเจ้าหน้าที่ฝ่ายเทคนิค (STAFF) ที่ได้รับสิทธิ์ส่วนนี้
 export async function getFaUser() {
   const user = await getSessionUser();
-  return user && FA_ROLES.includes(user.role) ? user : null;
+  return can(user, "fa-site") ? user : null;
 }
 
 export async function requireFaUser() {
@@ -125,6 +125,20 @@ export async function requireUser() {
 export async function requireStaff() {
   const user = await requireUser();
   if (user.role !== "ADMIN" && user.role !== "STAFF") redirect(user.role === "COACH" ? "/me" : "/technical");
+  return user;
+}
+
+// ต้องมีสิทธิ์เข้าส่วนนั้น (เรียกในทุกหน้าและทุกคำสั่งของส่วนนั้น — layout อย่างเดียวกันไม่ได้ เพราะเปลี่ยนหน้าภายใน layout เดิมไม่เรียกซ้ำ)
+export async function requireArea(area: Area) {
+  const user = await requireStaff();
+  if (!can(user, area)) redirect(`/admin?denied=${area}`);
+  return user;
+}
+
+// จัดการข้อมูลศูนย์อบรมผู้ฝึกสอน (แก้ไข อนุมัติ ลบ ออกใบประกาศ) — ผู้ดูแลระบบ หรือเจ้าหน้าที่ที่ได้สิทธิ์ "จัดการ"
+export async function requireCoachManager() {
+  const user = await requireUser();
+  if (!canManage(user, "coach")) throw new Error("บัญชีของคุณไม่มีสิทธิ์จัดการข้อมูลศูนย์อบรมผู้ฝึกสอน");
   return user;
 }
 

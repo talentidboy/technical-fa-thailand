@@ -1,3 +1,4 @@
+import { requireArea } from "@/lib/auth";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { adminGender } from "@/lib/talent-id/data";
@@ -9,6 +10,7 @@ import { DuplicateGroupCard } from "@/components/talent-id/PlayerMerge";
 // ตรวจข้อมูลซ้ำ: กลุ่มนักกีฬาที่อาจเป็นคนเดียวกัน (ชื่อเหมือน/สะกดใกล้กัน · เบอร์โทรตรงกัน · นามสกุล+วันเกิดตรงกัน)
 // เจ้าหน้าที่เลือกคนหลักแล้วกดรวม หรือกด "ไม่ใช่คนเดียวกัน" ให้หายจากรายการ
 export default async function DuplicatesPage() {
+  await requireArea("talent");
   const gender = await adminGender();
   const groups = await duplicateGroups(gender);
   return (

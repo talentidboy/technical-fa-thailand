@@ -1,3 +1,4 @@
+import { requireFaUser } from "@/lib/auth";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ExternalLink } from "lucide-react";
@@ -14,6 +15,7 @@ export async function generateMetadata({ params }: { params: Promise<{ key: stri
 
 // แก้หัวข้อเนื้อหา (ทำเนียบโค้ชชุดใหญ่ · เอกสาร · ผู้สนับสนุน · ติดต่อ)
 export default async function FaContentPage({ params }: { params: Promise<{ key: string }> }) {
+  await requireFaUser();
   const { key } = await params;
   if (!isDocKey(key)) notFound();
   const def = FA_DOCS[key];

@@ -1,6 +1,7 @@
 import { coachName } from "@/lib/coach/name";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
+import { can, canManage } from "@/lib/auth/permissions";
 import { prisma } from "@/lib/prisma";
 import { Sidebar } from "@/components/admin/Sidebar";
 import { AdminTopBar } from "@/components/admin/AdminTopBar";
@@ -16,6 +17,8 @@ export default async function AdminLayout({
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   if (user.role === "COACH") redirect("/me");
+  if (!can(user, "coach")) redirect("/admin?denied=coach");
+  const manager = canManage(user, "coach");
 
   const now = new Date();
   const ninetyDaysFromNow = new Date(now.getTime() + 1000 * 60 * 60 * 24 * 90);
@@ -30,10 +33,10 @@ export default async function AdminLayout({
     trainingCount,
     interestCount,
   ] = await Promise.all([
-    user.role === "ADMIN"
+    manager
       ? prisma.profileEditRequest.count({ where: { status: "PENDING" } })
       : Promise.resolve(0),
-    user.role === "ADMIN"
+    manager
       ? prisma.profileEditRequest.findMany({
           where: { status: "PENDING" },
           orderBy: { createdAt: "desc" },
@@ -50,16 +53,16 @@ export default async function AdminLayout({
     prisma.licenseRecord.count({
       where: { expireDate: { gte: now, lte: ninetyDaysFromNow } },
     }),
-    user.role === "ADMIN" ? prisma.licenseRenewal.count({ where: { status: "PENDING" } }) : Promise.resolve(0),
+    manager ? prisma.licenseRenewal.count({ where: { status: "PENDING" } }) : Promise.resolve(0),
     // ตารางบันทึก error อ่านไม่ได้ (เช่น ยังไม่สร้างตาราง) ต้องไม่ทำให้ทั้งหน้าแอดมินพัง
     user.role === "ADMIN" ? prisma.errorLog.count({ where: { resolved: false } }).catch(() => 0) : Promise.resolve(0),
     // งานอบรมที่รอ: ผู้สมัครรออนุมัติ + ผู้เข้าอบรมของรุ่นที่อบรมจบแล้วแต่ยังไม่ได้ผลผ่าน/ไม่ผ่าน
-    user.role === "ADMIN"
+    manager
       ? prisma.application.count({
           where: { OR: [{ status: "PENDING" }, { status: "APPROVED", courseSession: { endDate: { lt: now } } }] },
         })
       : Promise.resolve(0),
-    user.role === "ADMIN"
+    manager
       ? prisma.courseSessionInstructor.count({
           where: { status: "INTERESTED", session: { status: { not: "COMPLETED" }, OR: [{ endDate: null }, { endDate: { gte: now } }] } },
         })
@@ -71,6 +74,7 @@ export default async function AdminLayout({
       <Sidebar
         email={user.email}
         role={user.role}
+        manager={manager}
         pendingRequestCount={pendingRequestCount}
         renewalRequestCount={renewalRequestCount}
         errorCount={errorCount}
@@ -79,7 +83,7 @@ export default async function AdminLayout({
       />
       <main className="min-w-0 lg:h-screen lg:flex-1 lg:overflow-y-auto">
         <AdminTopBar
-          role={user.role}
+          manager={manager}
           expiringSoonCount={expiringSoonCount}
           expiringSoon={expiringSoon.map((r) => ({
             id: r.id,

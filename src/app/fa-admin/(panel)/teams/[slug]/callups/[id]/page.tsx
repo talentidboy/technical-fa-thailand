@@ -1,3 +1,4 @@
+import { requireFaUser } from "@/lib/auth";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { PageHeader } from "@/components/fa-admin/ui";
@@ -21,6 +22,7 @@ const SELECT = { id: true, name: true, nameEn: true, gender: true, pos: true, do
 
 // รอบเรียกตัวหนึ่งรอบ: เพิ่ม/เอาออกรายชื่อ · เบอร์เสื้อ · กัปตัน · แก้ข้อมูลรอบ
 export default async function FaCallupPage({ params }: { params: Promise<{ slug: string; id: string }> }) {
+  await requireFaUser();
   const { slug, id } = await params;
   const t = baseTeam(slug);
   const r = t ? await prisma.ntCallup.findFirst({ where: { id: Number(id) || 0, team: slug }, include: { players: { orderBy: { sort: "asc" }, include: { player: { select: SELECT } } } } }) : null;

@@ -1,3 +1,4 @@
+import { can } from "@/lib/auth/permissions";
 import { Fragment } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -194,7 +195,7 @@ export default async function PlayAndLearnPage() {
     publicDb.playAndLearnItem.findMany({ orderBy: [{ sortOrder: "asc" }, { id: "asc" }] }),
     loadPlSettings(),
   ]);
-  const canManage = user?.role === "ADMIN" || user?.role === "STAFF";
+  const canManage = can(user, "play");
 
   const of = (kind: PlKind) => items.filter((i) => i.kind === kind && i.published);
   // ยังไม่เคยนำบทพาสปอร์ตเข้าระบบ → ใช้ 8 บทเดิม
