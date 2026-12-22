@@ -239,6 +239,7 @@ model SystemUser {
   talentEvaluations TalentEvaluation[]
   talentScout       TalentScout?
   instructor        Instructor?
+  passwordResets    PasswordReset[]
 
   @@unique([email, role])
   @@map("system_users")
@@ -1049,6 +1050,27 @@ model Notification {
 }
 
 // การเข้าสู่ระบบที่รหัสผ่านไม่ถูกต้อง — ใช้จำกัดการเดารหัสผ่าน (ต่ออีเมล / ต่อ IP ภายใน 15 นาที) · งานรายวันลบรายการเก่ากว่า 1 วัน
+model PasswordReset {
+  id         Int         @id @default(autoincrement())
+  tokenHash  String      @unique @map("token_hash")
+  audience   String      @db.VarChar(20)
+  identifier String      @db.VarChar(200)
+  userId     Int?        @map("user_id") // ว่าง = ไม่พบบัญชี (ยังเก็บไว้ ให้ระบบตอบเหมือนกันทุกกรณี)
+  user       SystemUser? @relation(fields: [userId], references: [id], onDelete: Cascade)
+  codeHash   String      @map("code_hash")
+  attempts   Int         @default(0)
+  ip         String?
+  expiresAt  DateTime    @map("expires_at")
+  verifiedAt DateTime?   @map("verified_at")
+  usedAt     DateTime?   @map("used_at")
+  createdAt  DateTime    @default(now()) @map("created_at")
+
+  @@index([identifier, createdAt])
+  @@index([userId, createdAt])
+  @@index([ip, createdAt])
+  @@map("password_resets")
+}
+
 model LoginAttempt {
   id        Int      @id @default(autoincrement())
   email     String

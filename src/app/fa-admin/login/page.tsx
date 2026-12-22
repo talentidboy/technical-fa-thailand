@@ -57,7 +57,9 @@ export default async function FaLoginPage({ searchParams }: { searchParams: Prom
               เข้าสู่ระบบ
             </button>
           </form>
-          <p className="mt-5 text-center text-sm text-adm-soft">ลืมรหัสผ่าน ติดต่อผู้ดูแลระบบเพื่อตั้งรหัสใหม่</p>
+          <Link href="/forgot-password/fa" className="mx-auto mt-4 flex min-h-10 w-fit items-center text-sm text-adm-soft underline underline-offset-4 hover:text-adm-ink">
+            ลืมรหัสผ่าน?
+          </Link>
         </div>
       </div>
     </div>

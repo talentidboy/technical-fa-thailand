@@ -122,7 +122,7 @@ export default async function CoachLoginPage({
             </label>
             <LoginSubmit tone="bg-[#031a2c] hover:bg-[#073c5e]" />
           </form>
-          <ForgotPassword who="ชื่อ-นามสกุล และอีเมลที่ใช้สมัคร" />
+          <ForgotPassword who="coach" />
 
           <div className="mt-10 flex items-center gap-3 text-xs text-slate-400">
             <span className="h-px flex-1 bg-slate-200" />

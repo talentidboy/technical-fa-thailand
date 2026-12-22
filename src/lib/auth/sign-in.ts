@@ -20,7 +20,7 @@ const HOME: Record<SignInAudience, string> = { coach: "/me", academy: "/academie
 // ไม่พบบัญชี → ยังตรวจรหัสกับค่านี้ ให้เวลาตอบเท่ากับรหัสผิด (เดาจากเวลาไม่ได้ว่าอีเมลนี้มีบัญชีหรือไม่)
 const DUMMY_HASH = "$2b$10$KfX0alNChtqz843xFt/qdOdWYgBBD6G.vMIS2nYdI0B6DW.e3fw.u";
 
-function findAccount(email: string, audience: SignInAudience) {
+export function findAccount(email: string, audience: SignInAudience) {
   if (audience === "staff") return prisma.systemUser.findFirst({ where: { email, role: { in: ["ADMIN", "STAFF"] } } });
   // อีเมลหนึ่งเป็นได้ทั้ง ADMIN และ FA_STAFF ไม่ได้ (หน้าเพิ่มผู้ใช้ของหลังบ้าน FA Thailand กันไว้) — ADMIN มาก่อนเผื่อมีข้อมูลเก่าซ้ำ
   if (audience === "fa") return prisma.systemUser.findFirst({ where: { email, OR: [{ role: { in: ["ADMIN", "FA_STAFF"] } }, { role: "STAFF", permissions: { contains: "fa-site" } }] }, orderBy: { role: "asc" } });

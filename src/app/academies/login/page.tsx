@@ -64,7 +64,7 @@ export default async function AcademyLoginPage({ searchParams }: { searchParams:
         </label>
         <LoginSubmit tone="bg-[#0b1220] hover:bg-[#1e96dc]" />
       </form>
-      <ForgotPassword who="ชื่ออคาเดมีและอีเมลที่ใช้สมัคร" />
+      <ForgotPassword who="academy" />
 
       <div className="mt-10 flex items-center gap-3 text-xs text-slate-400">
         <span className="h-px flex-1 bg-slate-200" />

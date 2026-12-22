@@ -49,6 +49,7 @@ export const KNOWN_SECTIONS = [
   "errors",
   "fa-admin",
   "fifa-congress",
+  "forgot-password",
   "g15",
   "g15-womens-series",
   "grassroots-football",
@@ -138,6 +139,8 @@ export function proxy(request: NextRequest) {
     pathname.startsWith("/staff-access/") ||
     // หลังบ้านเว็บ FA Thailand: หน้าเข้าสู่ระบบ
     pathname === "/fa-admin/login" ||
+    // ลืมรหัสผ่าน (ขอรหัส OTP ทางอีเมล)
+    pathname.startsWith("/forgot-password/") ||
     G15_PUBLIC_PATHS.includes(pathname) ||
     pathname.startsWith("/g15-womens-series/teams/") ||
     pathname.startsWith("/g15-womens-series/matches/") ||

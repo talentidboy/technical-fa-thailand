@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { useFormStatus } from "react-dom";
 import { Eye, EyeOff, Loader2, Lock, LogIn } from "lucide-react";
@@ -39,18 +40,11 @@ export function LoginSubmit({ tone = "bg-linear-to-r from-indigo-700 to-indigo-9
   );
 }
 
-// ลืมรหัสผ่าน — ยังไม่มีระบบรีเซ็ตเอง เจ้าหน้าที่ตั้งรหัสใหม่ให้ (บอกช่องทางติดต่อให้ชัด ไม่ให้ผู้ใช้ติดอยู่หน้าเข้าสู่ระบบ)
-export function ForgotPassword({ who }: { who: string }) {
+// ลืมรหัสผ่าน → ขอรหัส OTP ทางอีเมลแล้วตั้งรหัสใหม่เอง (src/app/forgot-password)
+export function ForgotPassword({ who }: { who: "coach" | "academy" | "instructor" }) {
   return (
-    <details className="group mt-4 text-sm">
-      <summary className="ml-auto flex min-h-10 w-fit cursor-pointer list-none items-center font-semibold text-indigo-600 hover:text-indigo-800">ลืมรหัสผ่าน?</summary>
-      <p className="mt-2 rounded-xl bg-slate-50 p-3 text-xs leading-relaxed text-slate-600">
-        อีเมลถึงฝ่ายเทคนิคของสมาคมฯ ที่{" "}
-        <a href="mailto:technical@fathailand.org" className="font-semibold text-indigo-700 underline">
-          technical@fathailand.org
-        </a>{" "}
-        แจ้ง{who} — เจ้าหน้าที่จะตั้งรหัสผ่านใหม่ให้
-      </p>
-    </details>
+    <Link href={`/forgot-password/${who}`} className="ml-auto mt-4 flex min-h-10 w-fit items-center text-sm font-semibold text-indigo-600 hover:text-indigo-800">
+      ลืมรหัสผ่าน?
+    </Link>
   );
 }

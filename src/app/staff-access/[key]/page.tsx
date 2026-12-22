@@ -93,7 +93,9 @@ export default async function StaffLoginPage({
               เข้าสู่ระบบ
             </button>
           </form>
-          <p className="mt-5 text-center text-xs text-slate-500">ลืมรหัสผ่าน — ติดต่อผู้ดูแลระบบเพื่อตั้งรหัสใหม่</p>
+          <Link href={`/staff-access/${key}/forgot`} className="mx-auto mt-4 flex min-h-10 w-fit items-center text-sm font-medium text-slate-600 underline underline-offset-4 hover:text-slate-900">
+            ลืมรหัสผ่าน?
+          </Link>
         </div>
       </div>
     </div>

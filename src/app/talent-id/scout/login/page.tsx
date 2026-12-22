@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getScoutUser } from "@/lib/talent-id/data";
 import { scoutLogin } from "../actions";
@@ -23,6 +24,9 @@ export default async function ScoutLogin({ searchParams }: { searchParams: Promi
         </Field>
         <button className={`${T.btn} min-h-12 w-full`}>เข้าสู่ระบบ</button>
       </form>
+      <Link href="/forgot-password/scout" className="mx-auto mt-4 flex min-h-10 w-fit items-center text-sm font-semibold text-tid-gold-ink hover:underline">
+        ลืมรหัสผ่าน?
+      </Link>
     </div>
   );
 }

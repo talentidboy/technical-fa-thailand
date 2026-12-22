@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { getInstructorUser, getSessionUser } from "@/lib/auth";
 import { LOCKED_MESSAGE } from "@/lib/auth/login-guard";
 import { authInputClass } from "@/components/academy/AcademyShell";
-import { LoginSubmit, PasswordInput } from "@/components/academy/AuthFields";
+import { ForgotPassword, LoginSubmit, PasswordInput } from "@/components/academy/AuthFields";
 import { instructorLogin, instructorLogout } from "../actions";
 import { AlertCircle, Mail } from "lucide-react";
 
@@ -60,7 +60,7 @@ export default async function InstructorLoginPage({ searchParams }: { searchPara
             </label>
             <LoginSubmit tone="bg-[#04223a] hover:bg-[#0a3350]" />
           </form>
-          <p className="mt-6 text-xs leading-relaxed text-slate-400">ลืมรหัสผ่าน: แจ้งเจ้าหน้าที่ศูนย์อบรมผู้ฝึกสอนเพื่อตั้งรหัสผ่านใหม่</p>
+          <ForgotPassword who="instructor" />
         </>
       )}
     </div>

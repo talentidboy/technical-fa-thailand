@@ -13,6 +13,13 @@ export function isEmailConfigured() {
 const SEND_TIMEOUT_MS = 10_000;
 
 export async function sendEmail({ to, subject, html, idempotencyKey }: { to: string; subject: string; html: string; idempotencyKey?: string }) {
+  // ชุดทดสอบ: เก็บอีเมลเป็นไฟล์แทนการส่งจริง (ไม่ทำงานบน Vercel)
+  if (process.env.EMAIL_OUTBOX_DIR && !process.env.VERCEL) {
+    const { mkdir, writeFile } = await import("node:fs/promises");
+    await mkdir(/*turbopackIgnore: true*/ process.env.EMAIL_OUTBOX_DIR, { recursive: true });
+    await writeFile(/*turbopackIgnore: true*/ `${process.env.EMAIL_OUTBOX_DIR}/${Date.now()}-${crypto.randomUUID()}.json`, JSON.stringify({ to, subject, html }));
+    return;
+  }
   if (!resend) {
     throw new Error("EMAIL_NOT_CONFIGURED");
   }
