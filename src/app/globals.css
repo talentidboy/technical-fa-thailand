@@ -51,6 +51,19 @@ html {
   --color-g15-950: #150833;
 }
 
+/* หลังบ้านเว็บ FA Thailand (/fa-admin): พื้นเทาอ่อน · กล่องขาว · น้ำเงินสมาคมฯ เป็นสีปุ่ม/รายการที่เลือก สีเดียว */
+@theme {
+  --color-adm-bg: #f4f6f9;
+  --color-adm-ink: #101d30;
+  --color-adm-soft: #56637a;
+  --color-adm-faint: #7a869a;
+  --color-adm-line: #e3e8ef;
+  --color-adm-blue: #11479e;
+  --color-adm-blue-dark: #0c3678;
+  --color-adm-tint: #e9f0fb;
+  --shadow-adm: 0 1px 2px rgb(16 29 48 / 0.05), 0 0 0 1px rgb(16 29 48 / 0.04);
+}
+
 /* Talent ID: สีตามธีมของกล่องที่ครอบ (.tid-dark ดำ-ทอง · .tid-light พื้นขาว ของฝั่งเจ้าหน้าที่) — ค่าจริงอยู่ใน components/talent-id/tid-theme.css */
 @theme inline {
   --color-tid-bg: var(--tid-bg);

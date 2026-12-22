@@ -1,10 +1,11 @@
 "use client";
-/* eslint-disable @next/next/no-img-element -- รูปตัวอย่างในหลังบ้าน */
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, Search, UserRound } from "lucide-react";
-import { btn, inputCls } from "@/components/admin/ui";
+import { Thumb } from "@/components/ui/Thumb";
+import { useFeedback } from "../Feedback";
+import { EmptyBox, PageHeader, btn, inputCls } from "../ui";
 import { POS_LIST, ageOf, posLabel } from "@/lib/fa-cms/nt";
 import { deleteNtPlayer, saveNtPlayer, type PlayerRow } from "@/app/fa-admin/nt-actions";
 import { PlayerForm } from "./PlayerForm";
@@ -17,9 +18,10 @@ export const matches = (p: { name: string; nameEn: string | null; club?: string 
 
 const PAGE = 60;
 
-// ฐานข้อมูลนักฟุตบอล: ค้นหา · กรองชาย/หญิง/ตำแหน่ง · กดแถวเพื่อแก้ · ปุ่มเพิ่มคนใหม่
+// ฐานข้อมูลนักฟุตบอล: ค้นหา · กรองชาย/หญิง/ตำแหน่ง · กดการ์ดเพื่อแก้ · ปุ่มเพิ่มคนใหม่
 export function PlayersBrowser({ players, startNew }: { players: BrowserPlayer[]; startNew: boolean }) {
   const router = useRouter();
+  const { notify } = useFeedback();
   const [list, setList] = useState(players);
   const [q, setQ] = useState("");
   const [gender, setGender] = useState<"all" | "M" | "F">("all");
@@ -36,75 +38,63 @@ export function PlayersBrowser({ players, startNew }: { players: BrowserPlayer[]
 
   return (
     <>
-      <div className="flex flex-wrap items-center gap-2">
-        <label className="relative min-w-0 flex-1 basis-60">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-          <input value={q} onChange={(e) => (setQ(e.target.value), setLimit(PAGE))} placeholder="ค้นหาชื่อ หรือสโมสร" aria-label="ค้นหานักฟุตบอล" className={`${inputCls} pl-9`} />
+      <PageHeader
+        title="นักฟุตบอล"
+        description="แก้ที่นี่ครั้งเดียว ทุกทีมที่คนนั้นติดเปลี่ยนตาม"
+        actions={
+          <button type="button" onClick={() => setEdit("new")} className={btn.primary}>
+            <Plus className="h-5 w-5" />
+            เพิ่มนักฟุตบอล
+          </button>
+        }
+      />
+      <div className="flex flex-wrap items-center gap-3">
+        <label className="relative w-full sm:w-80">
+          <Search className="pointer-events-none absolute left-3.5 top-3 h-5 w-5 text-adm-faint" />
+          <input value={q} onChange={(e) => (setQ(e.target.value), setLimit(PAGE))} placeholder="ค้นหาชื่อ หรือสโมสร" aria-label="ค้นหานักฟุตบอล" className={`${inputCls} pl-11`} />
         </label>
-        <div className="flex rounded-lg border border-slate-300 bg-white p-0.5" role="group" aria-label="ประเภท">
-          {(
-            [
-              ["all", "ทั้งหมด"],
-              ["M", "ชาย"],
-              ["F", "หญิง"],
-            ] as const
-          ).map(([k, l]) => (
-            <button key={k} type="button" onClick={() => (setGender(k), setLimit(PAGE))} aria-pressed={gender === k} className={`h-8 rounded-md px-3 text-sm font-medium ${gender === k ? "bg-[#04223a] text-white" : "text-slate-600 hover:text-slate-900"}`}>
-              {l}
-            </button>
-          ))}
-        </div>
-        <select value={pos} onChange={(e) => (setPos(e.target.value), setLimit(PAGE))} aria-label="ตำแหน่ง" className="h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-800 focus:border-[#04223a] focus:outline-none">
-          <option value="">ทุกตำแหน่ง</option>
-          {POS_LIST.map((p) => (
-            <option key={p.value} value={p.value}>
-              {p.label}
-            </option>
-          ))}
-          <option value="none">ไม่ระบุตำแหน่ง</option>
-        </select>
-        <button type="button" onClick={() => setEdit("new")} className={`${btn.primary} sm:ml-auto`}>
-          <Plus className="h-4 w-4" />
-          เพิ่มนักฟุตบอลใหม่
-        </button>
+        <Segment
+          label="ประเภท"
+          value={gender}
+          onChange={(k) => (setGender(k as typeof gender), setLimit(PAGE))}
+          options={[
+            ["all", "ทั้งหมด"],
+            ["M", "ชาย"],
+            ["F", "หญิง"],
+          ]}
+        />
+        <Segment label="ตำแหน่ง" value={pos} onChange={(k) => (setPos(k), setLimit(PAGE))} options={[["", "ทุกตำแหน่ง"], ...POS_LIST.map((p) => [p.value, p.value === "GK" ? "ประตู" : p.label] as [string, string]), ["none", "ไม่ระบุ"]]} />
       </div>
 
-      <p className="mt-4 text-sm text-slate-500">
-        {shown.length === list.length ? `ทั้งหมด ${list.length} คน` : `พบ ${shown.length} จาก ${list.length} คน`}
-      </p>
+      <p className="mt-5 text-[15px] text-adm-soft">{shown.length === list.length ? `${list.length} คน` : `พบ ${shown.length} จาก ${list.length} คน`}</p>
 
       {shown.length === 0 ? (
-        <div className="mt-3 rounded-xl border border-dashed border-slate-300 bg-white px-6 py-10 text-center">
-          <p className="text-sm text-slate-600">ไม่พบนักฟุตบอล{q ? ` “${q}”` : ""}</p>
-          <button type="button" onClick={() => setEdit("new")} className={`${btn.primary} mt-4`}>
-            <Plus className="h-4 w-4" />
-            เพิ่มนักฟุตบอลใหม่
-          </button>
+        <div className="mt-3">
+          <EmptyBox
+            title={`ไม่พบนักฟุตบอล${q ? ` “${q}”` : ""}`}
+            action={
+              <button type="button" onClick={() => setEdit("new")} className={btn.secondary}>
+                <Plus className="h-5 w-5" />
+                เพิ่มเป็นคนใหม่
+              </button>
+            }
+          />
         </div>
       ) : (
-        <ul className="mt-3 divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <ul className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {shown.slice(0, limit).map((p) => {
             const age = ageOf(p.dob);
             return (
               <li key={p.id}>
-                <button type="button" onClick={() => setEdit(p)} className="flex w-full items-center gap-4 px-4 py-3 text-left transition-colors hover:bg-slate-50 sm:px-5">
-                  <span className="flex h-12 w-12 flex-none items-center justify-center overflow-hidden rounded-full bg-slate-100">{p.photo ? <img src={p.photo} alt="" width={48} height={48} decoding="async" className="h-full w-full object-cover object-top" loading="lazy" /> : <UserRound className="h-5 w-5 text-slate-300" />}</span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-semibold text-slate-900">
-                      {p.name}
-                      {p.nameEn && <span className="ml-2 font-normal text-slate-400">{p.nameEn}</span>}
-                    </span>
-                    <span className="mt-0.5 block truncate text-xs text-slate-500">{[posLabel(p.pos), p.club, age != null ? `${age} ปี` : null, p.gender === "F" ? "หญิง" : null].filter(Boolean).join(" · ")}</span>
+                <button type="button" onClick={() => setEdit(p)} className="flex h-full w-full items-stretch overflow-hidden rounded-2xl bg-white text-left shadow-adm transition-colors hover:bg-adm-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-adm-blue">
+                  <span className="flex min-h-28 w-24 flex-none items-center justify-center overflow-hidden bg-[#e6eaf0]">
+                    {p.photo ? <Thumb src={p.photo} alt="" width={96} height={120} loading="lazy" className="h-28 w-full object-cover object-top" /> : <UserRound className="h-9 w-9 text-[#9aa6b8]" strokeWidth={1.5} />}
                   </span>
-                  <span className="hidden flex-none text-right text-xs text-slate-500 sm:block">
-                    {p.rounds ? (
-                      <>
-                        <span className="block font-medium text-slate-700">ติดทีมชาติ {p.rounds} รอบ</span>
-                        {p.last && <span className="block">ล่าสุด {p.last}</span>}
-                      </>
-                    ) : (
-                      "ยังไม่เคยถูกเรียกตัว"
-                    )}
+                  <span className="flex min-w-0 flex-1 flex-col justify-center px-4 py-3">
+                    <span className="truncate text-base font-semibold">{p.name}</span>
+                    <span className="mt-0.5 truncate text-sm text-adm-soft">{[posLabel(p.pos), age != null ? `${age} ปี` : null].filter(Boolean).join(" · ")}</span>
+                    <span className="truncate text-sm text-adm-soft">{p.club ?? "ไม่ระบุสโมสร"}</span>
+                    <span className="mt-1.5 truncate text-[13px] text-adm-faint">{p.rounds ? `เรียกตัว ${p.rounds} รอบ${p.last ? ` ล่าสุด ${p.last}` : ""}` : "ยังไม่เคยถูกเรียกตัว"}</span>
                   </span>
                 </button>
               </li>
@@ -113,16 +103,16 @@ export function PlayersBrowser({ players, startNew }: { players: BrowserPlayer[]
         </ul>
       )}
       {shown.length > limit && (
-        <div className="mt-4 text-center">
+        <div className="mt-6 text-center">
           <button type="button" onClick={() => setLimit((n) => n + PAGE)} className={btn.secondary}>
-            แสดงเพิ่ม (อีก {shown.length - limit} คน)
+            แสดงเพิ่มอีก {Math.min(PAGE, shown.length - limit)} คน
           </button>
         </div>
       )}
 
       {edit && (
         <PlayerForm
-          title={edit === "new" ? "เพิ่มนักฟุตบอลใหม่" : `แก้ข้อมูล ${edit.name}`}
+          title={edit === "new" ? "เพิ่มนักฟุตบอล" : edit.name}
           initial={edit === "new" ? { gender: gender === "F" ? "F" : "M", name: q.trim() } : edit}
           showGender
           onClose={close}
@@ -132,6 +122,7 @@ export function PlayersBrowser({ players, startNew }: { players: BrowserPlayer[]
               const row = { ...res.player, rounds: edit === "new" ? 0 : edit.rounds, last: edit === "new" ? null : edit.last };
               setList((xs) => (edit === "new" ? [row, ...xs] : xs.map((x) => (x.id === row.id ? row : x))));
               close();
+              notify(edit === "new" ? `เพิ่ม ${row.name} แล้ว` : "บันทึกแล้ว");
               router.refresh();
             }
             return res;
@@ -144,6 +135,7 @@ export function PlayersBrowser({ players, startNew }: { players: BrowserPlayer[]
                   if (res.ok) {
                     setList((xs) => xs.filter((x) => x.id !== edit.id));
                     close();
+                    notify("ลบนักฟุตบอลแล้ว");
                     router.refresh();
                   }
                   return res;
@@ -152,5 +144,18 @@ export function PlayersBrowser({ players, startNew }: { players: BrowserPlayer[]
         />
       )}
     </>
+  );
+}
+
+// ปุ่มกรองเรียงในรางเดียว (หน้าตาเดียวกับแท็บ)
+function Segment({ label, value, onChange, options }: { label: string; value: string; onChange: (v: string) => void; options: [string, string][] }) {
+  return (
+    <div role="group" aria-label={label} className="flex max-w-full gap-1 overflow-x-auto rounded-xl bg-[#e6eaf0] p-1 scrollbar-none">
+      {options.map(([k, l]) => (
+        <button key={k} type="button" onClick={() => onChange(k)} aria-pressed={value === k} className={`h-9 flex-none rounded-lg px-3 text-[15px] transition-colors focus-visible:outline-2 focus-visible:outline-adm-blue ${value === k ? "bg-white font-medium text-adm-ink shadow-adm" : "text-adm-soft hover:text-adm-ink"}`}>
+          {l}
+        </button>
+      ))}
+    </div>
   );
 }

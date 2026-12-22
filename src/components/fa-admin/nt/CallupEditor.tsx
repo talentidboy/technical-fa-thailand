@@ -1,10 +1,10 @@
 "use client";
-/* eslint-disable @next/next/no-img-element -- รูปตัวอย่างในหลังบ้าน */
 
 import { useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { AlertCircle, Check, Loader2, Pencil, Plus, Search, Trash2, UserPlus, UserRound, X } from "lucide-react";
-import { btn, inputCls } from "@/components/admin/ui";
+import { AlertCircle, CalendarDays, Check, Loader2, MapPin, Pencil, Plus, Search, Trash2, UserPlus, X } from "lucide-react";
+import { useFeedback } from "../Feedback";
+import { Chip, Face, btn, cardCls, inputCls, labelCls } from "../ui";
 import { POS_LIST } from "@/lib/fa-cms/nt";
 import { addNewPlayerToNtCallup, addToNtCallup, deleteNtCallup, removeFromNtCallup, saveNtPlayer, setNtCallupEntry, updateNtCallup, type PlayerRow } from "@/app/fa-admin/nt-actions";
 import { PlayerForm } from "./PlayerForm";
@@ -13,54 +13,55 @@ import { matches, norm } from "./PlayersBrowser";
 export type CallupInfo = { id: number; team: string; title: string; startsOn: string; endsOn: string | null; venue: string | null; period: string; isLatest: boolean };
 export type Entry = PlayerRow & { no: string | null; captain: string | null; entryClub: string | null };
 
-// หน้ารอบเรียกตัว: พิมพ์ชื่อ → กด "เพิ่ม" (ไม่มีชื่อในฐานข้อมูล → กรอกข้อมูลคนใหม่แล้วเพิ่มในคราวเดียว)
-// รายชื่อในรอบแบ่งตามตำแหน่ง · ใส่เบอร์เสื้อ/กัปตันได้ในแถว · กากบาท = เอาออกจากรอบ
+const SHOW = 30;
+
+// หน้ารอบเรียกตัว: ซ้าย = รายชื่อในรอบแบ่งตามตำแหน่ง (เบอร์เสื้อ กัปตัน เอาออก) · ขวา = เลือกนักฟุตบอลจากฐานข้อมูล กดปุ่ม + เข้ารอบทันที
+// ไม่มีชื่อในฐานข้อมูล → "เพิ่มคนใหม่" กรอกข้อมูลแล้วเข้ารอบในคราวเดียว · ทุกอย่างบันทึกทันที ไม่มีปุ่มบันทึกรวม
 export function CallupEditor({ callup, entries: initial, pool: initialPool, gender }: { callup: CallupInfo; entries: Entry[]; pool: PlayerRow[]; gender: "M" | "F" }) {
-  const router = useRouter();
+  const { notify, confirm } = useFeedback();
   const [entries, setEntries] = useState(initial);
   const [pool, setPool] = useState(initialPool);
   const [q, setQ] = useState("");
-  const [err, setErr] = useState("");
+  const [pos, setPos] = useState("");
   const [adding, setAdding] = useState<number | null>(null);
   const [form, setForm] = useState<{ mode: "new"; name: string } | { mode: "edit"; entry: Entry } | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
+  const setErr = (text: string) => text && notify(text, "error");
 
   const inRound = useMemo(() => new Set(entries.map((e) => e.id)), [entries]);
-  const results = useMemo(() => {
+  // ยังไม่พิมพ์ = ทุกคนที่ยังไม่อยู่ในรอบ · พิมพ์แล้ว = ทุกคนที่ชื่อตรง (คนที่อยู่ในรอบแล้วแสดงเครื่องหมายถูก)
+  const found = useMemo(() => {
     const k = norm(q);
-    if (!k) return [];
-    return pool.filter((p) => matches(p, k)).slice(0, 8);
-  }, [pool, q]);
-  const exact = results.some((p) => norm(p.name) === norm(q));
+    return pool.filter((p) => (!pos || p.pos === pos) && (k ? matches(p, k) : !inRound.has(p.id)));
+  }, [pool, q, pos, inRound]);
+  const results = found.slice(0, SHOW);
 
   const add = async (p: PlayerRow) => {
-    setErr("");
     setAdding(p.id);
     const res = await addToNtCallup(callup.id, p.id);
     setAdding(null);
     if (!res.ok) return setErr(res.error);
-    setEntries((xs) => [...xs, { ...p, no: null, captain: null, entryClub: p.club }]);
-    setQ("");
-    searchRef.current?.focus();
-    router.refresh();
+    setEntries((xs) => (xs.some((x) => x.id === p.id) ? xs : [...xs, { ...p, no: null, captain: null, entryClub: p.club }]));
+    notify(`เพิ่ม ${p.name} แล้ว`);
+    if (q) {
+      setQ("");
+      searchRef.current?.focus();
+    }
   };
 
   const remove = async (e: Entry) => {
-    if (!window.confirm(`เอา ${e.name} ออกจากรอบนี้?`)) return;
-    setErr("");
+    if (!(await confirm({ title: `เอา ${e.name} ออกจากรอบนี้?`, body: "ข้อมูลนักฟุตบอลยังอยู่ เพิ่มกลับเข้ามาได้", action: "เอาออก", danger: true }))) return;
     // เอาออกจากรายการทันที (ไม่ต้องรอเซิร์ฟเวอร์) — ไม่สำเร็จค่อยใส่กลับที่เดิมพร้อมข้อความ
     const at = entries.findIndex((x) => x.id === e.id);
     setEntries((xs) => xs.filter((x) => x.id !== e.id));
     const res = await removeFromNtCallup(callup.id, e.id);
     if (!res.ok) {
       setEntries((xs) => (xs.some((x) => x.id === e.id) ? xs : [...xs.slice(0, at), e, ...xs.slice(at)]));
-      return setErr(res.error);
+      setErr(res.error);
     }
-    router.refresh();
   };
 
   const patchEntry = async (e: Entry, patch: { no?: string | null; captain?: string | null }) => {
-    setErr("");
     // เบอร์เสื้อ/กัปตันเปลี่ยนบนจอทันที — ไม่สำเร็จค่อยคืนค่าเดิมของแถวที่เกี่ยว (แถวนี้ + คนที่เคยเป็นกัปตันแบบเดียวกัน)
     const before = new Map(entries.filter((x) => x.id === e.id || (patch.captain && x.captain === patch.captain)).map((x) => [x.id, x]));
     setEntries((xs) => xs.map((x) => (x.id === e.id ? { ...x, ...patch } : patch.captain && x.captain === patch.captain ? { ...x, captain: null } : x)));
@@ -75,113 +76,111 @@ export function CallupEditor({ callup, entries: initial, pool: initialPool, gend
     .map((g) => ({ ...g, list: entries.filter((e) => (g.key === "none" ? !POS_LIST.some((p) => p.value === e.pos) : e.pos === g.key)) }))
     .filter((g) => g.list.length > 0);
 
+  const newPlayer = () => setForm({ mode: "new", name: q.trim() });
+
   return (
-    <div className="space-y-8">
+    <div>
       <RoundInfo callup={callup} count={entries.length} />
 
-      {/* ===== เพิ่มนักฟุตบอล ===== */}
-      <section className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
-        <h2 className="text-base font-semibold text-slate-900">เพิ่มนักฟุตบอลเข้ารอบนี้</h2>
-        <p className="mt-1 text-sm text-slate-500">พิมพ์ชื่อแล้วกด “เพิ่ม” — ถ้าไม่มีชื่อในฐานข้อมูล (ติดทีมชาติครั้งแรก) กด “เพิ่มคนใหม่” แล้วกรอกข้อมูล</p>
-        <label className="relative mt-4 block">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
-          <input ref={searchRef} value={q} onChange={(e) => setQ(e.target.value)} placeholder="พิมพ์ชื่อนักฟุตบอล" aria-label="ค้นหานักฟุตบอลเพื่อเพิ่ม" autoComplete="off" className="h-12 w-full rounded-xl border border-slate-300 bg-white pl-11 pr-4 text-base text-slate-900 placeholder:text-slate-400 focus:border-[#0a4a75] focus:outline-none focus:ring-2 focus:ring-[#0a4a75]/15" />
-        </label>
-
-        {q.trim() && (
-          <ul className="mt-3 divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200">
-            {results.map((p) => {
-              const already = inRound.has(p.id);
-              return (
-                <li key={p.id} className="flex items-center gap-3 px-3 py-2.5">
-                  <Face src={p.photo} />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-medium text-slate-900">{p.name}</span>
-                    <span className="block truncate text-xs text-slate-500">{[POS_LIST.find((x) => x.value === p.pos)?.label, p.club].filter(Boolean).join(" · ") || "—"}</span>
-                  </span>
-                  {already ? (
-                    <span className="flex flex-none items-center gap-1 text-xs font-medium text-emerald-700">
-                      <Check className="h-4 w-4" /> อยู่ในรอบแล้ว
-                    </span>
-                  ) : (
-                    <button type="button" onClick={() => add(p)} disabled={adding !== null} className={btn.smallPrimary}>
-                      {adding === p.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
-                      เพิ่ม
-                    </button>
-                  )}
-                </li>
-              );
-            })}
-            {!exact && (
-              <li className="flex flex-wrap items-center gap-3 bg-slate-50 px-3 py-3">
-                <span className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-white ring-1 ring-slate-200">
-                  <UserPlus className="h-4 w-4 text-slate-500" />
-                </span>
-                <span className="min-w-0 flex-1 text-sm text-slate-600">{results.length ? "ไม่ใช่คนในรายการ?" : `ไม่พบ “${q.trim()}” ในฐานข้อมูล`}</span>
-                <button type="button" onClick={() => setForm({ mode: "new", name: q.trim() })} className={btn.small}>
-                  <UserPlus className="h-3.5 w-3.5" />
-                  เพิ่มคนใหม่ “{q.trim()}”
+      <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        {/* ===== เลือกนักฟุตบอล ===== */}
+        <section className={`overflow-hidden lg:sticky lg:top-6 lg:order-2 lg:flex lg:max-h-[calc(100vh-3rem)] lg:flex-col ${cardCls}`}>
+          <div className="flex-none p-5 pb-3">
+            <h2 className="normal-case text-[17px] font-semibold">เลือกนักฟุตบอลเข้ารอบ</h2>
+            <label className="relative mt-3 block">
+              <Search className="pointer-events-none absolute left-3.5 top-3 h-5 w-5 text-adm-faint" />
+              <input ref={searchRef} value={q} onChange={(e) => setQ(e.target.value)} placeholder="ค้นหาชื่อ หรือสโมสร" aria-label="ค้นหานักฟุตบอลเพื่อเพิ่ม" autoComplete="off" className={`${inputCls} pl-11`} />
+            </label>
+            <div className="mt-2 flex flex-wrap gap-0.5" role="group" aria-label="ตำแหน่ง">
+              {[{ value: "", label: "ทั้งหมด" }, ...POS_LIST.map((x) => ({ value: x.value as string, label: x.value === "GK" ? "ประตู" : x.label }))].map((x) => (
+                <button key={x.value} type="button" onClick={() => setPos(x.value)} aria-pressed={pos === x.value} className={`h-9 rounded-lg px-2 text-sm transition-colors ${pos === x.value ? "bg-adm-tint font-medium text-adm-blue" : "text-adm-soft hover:bg-adm-bg hover:text-adm-ink"}`}>
+                  {x.label}
                 </button>
-              </li>
-            )}
-          </ul>
-        )}
-        {err && (
-          <p role="alert" className="mt-3 flex items-center gap-1.5 text-sm text-red-600">
-            <AlertCircle className="h-4 w-4" />
-            {err}
-          </p>
-        )}
-      </section>
-
-      {/* ===== รายชื่อในรอบ ===== */}
-      <section>
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-base font-semibold text-slate-900">รายชื่อในรอบนี้ ({entries.length} คน)</h2>
-          {callup.isLatest && <p className="text-xs text-slate-500">เบอร์เสื้อและกัปตันแสดงบนรายชื่อชุดปัจจุบันของหน้าทีม</p>}
-        </div>
-        {entries.length === 0 ? (
-          <p className="mt-3 rounded-xl border border-dashed border-slate-300 bg-white px-6 py-10 text-center text-sm text-slate-500">ยังไม่มีรายชื่อ — พิมพ์ชื่อในช่องด้านบนเพื่อเพิ่ม</p>
-        ) : (
-          <div className="mt-3 space-y-5">
-            {groups.map((g) => (
-              <div key={g.key} className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-                <p className="border-b border-slate-100 bg-slate-50 px-4 py-2 text-xs font-semibold text-slate-600">
-                  {g.label} · {g.list.length} คน
-                </p>
-                <ol className="divide-y divide-slate-100">
-                  {g.list.map((e) => (
-                    <li key={e.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5">
-                      <Face src={e.photo} />
-                      <span className="min-w-0 flex-1 basis-40">
-                        <span className="block truncate text-sm font-medium text-slate-900">
-                          {e.name}
-                          {e.captain && <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-[11px] font-semibold text-amber-800">{e.captain === "captain" ? "กัปตัน" : "รองกัปตัน"}</span>}
-                        </span>
-                        <span className="block truncate text-xs text-slate-500">{e.entryClub ?? e.club ?? "—"}</span>
-                      </span>
-                      <span className="flex flex-none items-center gap-2">
-                        <NoInput value={e.no} onSave={(no) => patchEntry(e, { no })} />
-                        <select value={e.captain ?? ""} onChange={(ev) => patchEntry(e, { captain: ev.target.value || null })} aria-label={`กัปตัน: ${e.name}`} className="h-8 rounded-md border border-slate-300 bg-white px-1.5 text-xs text-slate-700">
-                          <option value="">ผู้เล่น</option>
-                          <option value="captain">กัปตัน</option>
-                          <option value="vice">รองกัปตัน</option>
-                        </select>
-                        <button type="button" onClick={() => setForm({ mode: "edit", entry: e })} aria-label={`แก้ข้อมูล ${e.name}`} title="แก้ข้อมูลนักฟุตบอล" className="rounded-md p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
-                          <Pencil className="h-4 w-4" />
-                        </button>
-                        <button type="button" onClick={() => remove(e)} aria-label={`เอา ${e.name} ออกจากรอบ`} title="เอาออกจากรอบ" className="rounded-md p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600">
-                          <X className="h-4 w-4" />
-                        </button>
-                      </span>
-                    </li>
-                  ))}
-                </ol>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
-        )}
-      </section>
+          <ul className="max-h-80 overflow-y-auto lg:max-h-none lg:min-h-0 lg:flex-1">
+            {results.map((p) => (
+              <li key={p.id} className="flex items-center gap-3 px-5 py-2">
+                <Face src={p.photo} size={40} />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[15px]">{p.name}</span>
+                  <span className="block truncate text-[13px] text-adm-soft">{[POS_LIST.find((x) => x.value === p.pos)?.label, p.club].filter(Boolean).join(" · ") || "ไม่ระบุตำแหน่ง"}</span>
+                </span>
+                {inRound.has(p.id) ? (
+                  <span className="flex flex-none items-center gap-1 text-sm font-medium text-emerald-700">
+                    <Check className="h-4 w-4" />
+                    อยู่ในรอบ
+                  </span>
+                ) : (
+                  <button type="button" onClick={() => add(p)} disabled={adding !== null} aria-label={`เพิ่ม ${p.name} เข้ารอบ`} className="flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-adm-tint text-adm-blue transition-colors hover:bg-adm-blue hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-adm-blue disabled:opacity-50">
+                    {adding === p.id ? <Loader2 className="h-5 w-5 animate-spin" /> : <Plus className="h-5 w-5" />}
+                  </button>
+                )}
+              </li>
+            ))}
+            {found.length === 0 && <li className="px-5 py-6 text-center text-[15px] text-adm-soft">{q.trim() ? `ไม่พบ “${q.trim()}”` : "ไม่มีคนให้เลือกเพิ่มแล้ว"}</li>}
+            {found.length > SHOW && <li className="px-5 py-3 text-center text-sm text-adm-soft">มีอีก {found.length - SHOW} คน พิมพ์ชื่อเพื่อค้นหา</li>}
+          </ul>
+          <div className="flex-none border-t border-adm-line p-3">
+            <button type="button" onClick={newPlayer} className={`${btn.ghost} w-full !text-adm-blue`}>
+              <UserPlus className="h-5 w-5 flex-none" />
+              <span className="truncate">{q.trim() && found.length === 0 ? `เพิ่ม “${q.trim()}” เป็นคนใหม่` : "ไม่มีชื่อ? เพิ่มคนใหม่"}</span>
+            </button>
+          </div>
+        </section>
+
+        {/* ===== รายชื่อในรอบ ===== */}
+        <section className={`overflow-hidden lg:order-1 ${cardCls}`}>
+          <div className="px-5 pb-1 pt-5 sm:px-6">
+            <h2 className="normal-case text-[17px] font-semibold">รายชื่อในรอบนี้ {entries.length} คน</h2>
+            <p className="mt-0.5 text-sm text-adm-soft">เพิ่มหรือแก้แล้วบันทึกให้ทันที</p>
+          </div>
+          {entries.length === 0 ? (
+            <p className="px-6 py-14 text-center text-[15px] text-adm-soft">ยังไม่มีรายชื่อ กดปุ่ม + หลังชื่อนักฟุตบอลเพื่อเพิ่ม</p>
+          ) : (
+            <div className="pb-3">
+              {groups.map((g) => (
+                <div key={g.key}>
+                  <h3 className="px-5 pb-1 pt-5 text-sm font-medium text-adm-blue sm:px-6">
+                    {g.label} {g.list.length} คน
+                  </h3>
+                  <ol>
+                    {g.list.map((e) => (
+                      <li key={e.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-5 py-2 transition-colors hover:bg-adm-bg sm:px-6">
+                        <Face src={e.photo} />
+                        <span className="min-w-0 flex-1 basis-40">
+                          <span className="block truncate text-base font-medium">{e.name}</span>
+                          <span className="block truncate text-sm text-adm-soft">{e.entryClub ?? e.club ?? "ไม่ระบุสโมสร"}</span>
+                        </span>
+                        <span className="flex flex-none items-center gap-1 max-sm:pl-14">
+                          <NoInput name={e.name} value={e.no} onSave={(no) => patchEntry(e, { no })} />
+                          <select
+                            value={e.captain ?? ""}
+                            onChange={(ev) => patchEntry(e, { captain: ev.target.value || null })}
+                            aria-label={`กัปตัน: ${e.name}`}
+                            className={`h-10 rounded-lg border border-transparent px-2 text-sm transition-colors focus:border-adm-blue focus:outline-none focus:ring-3 focus:ring-adm-blue/15 ${e.captain ? "bg-amber-100 font-medium text-amber-900" : "bg-transparent text-adm-soft hover:border-[#d3dae4]"}`}
+                          >
+                            <option value="">ผู้เล่น</option>
+                            <option value="captain">กัปตัน</option>
+                            <option value="vice">รองกัปตัน</option>
+                          </select>
+                          <button type="button" onClick={() => setForm({ mode: "edit", entry: e })} aria-label={`แก้ข้อมูล ${e.name}`} title="แก้ข้อมูลนักฟุตบอล" className={btn.icon}>
+                            <Pencil className="h-4 w-4" />
+                          </button>
+                          <button type="button" onClick={() => remove(e)} aria-label={`เอา ${e.name} ออกจากรอบ`} title="เอาออกจากรอบ" className={btn.iconDanger}>
+                            <X className="h-5 w-5" />
+                          </button>
+                        </span>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
 
       {form && (
         <PlayerForm
@@ -198,7 +197,7 @@ export function CallupEditor({ callup, entries: initial, pool: initialPool, gend
                 setEntries((xs) => [...xs, { ...res.player, no: null, captain: null, entryClub: res.player.club }]);
                 setQ("");
                 setForm(null);
-                router.refresh();
+                notify(`เพิ่ม ${res.player.name} แล้ว`);
               }
               return res;
             }
@@ -207,7 +206,7 @@ export function CallupEditor({ callup, entries: initial, pool: initialPool, gend
               setPool((xs) => xs.map((x) => (x.id === res.player.id ? res.player : x)));
               setEntries((xs) => xs.map((x) => (x.id === res.player.id ? { ...x, ...res.player } : x)));
               setForm(null);
-              router.refresh();
+              notify("บันทึกแล้ว");
             }
             return res;
           }}
@@ -217,28 +216,31 @@ export function CallupEditor({ callup, entries: initial, pool: initialPool, gend
   );
 }
 
-function Face({ src }: { src: string | null }) {
-  return <span className="flex h-10 w-10 flex-none items-center justify-center overflow-hidden rounded-full bg-slate-100">{src ? <img src={src} alt="" width={40} height={40} decoding="async" className="h-full w-full object-cover object-top" loading="lazy" /> : <UserRound className="h-4 w-4 text-slate-300" />}</span>;
-}
-
 // ช่องเบอร์เสื้อ: บันทึกเมื่อออกจากช่อง (หรือกด Enter)
-function NoInput({ value, onSave }: { value: string | null; onSave: (no: string | null) => void }) {
+function NoInput({ name, value, onSave }: { name: string; value: string | null; onSave: (no: string | null) => void }) {
   const [v, setV] = useState(value ?? "");
   const commit = () => {
     const next = v.trim() || null;
     if (next !== (value ?? null)) onSave(next);
   };
   return (
-    <label className="flex items-center gap-1 text-xs text-slate-500">
-      เบอร์
-      <input value={v} onChange={(e) => setV(e.target.value.replace(/[^\d]/g, "").slice(0, 3))} onBlur={commit} onKeyDown={(e) => e.key === "Enter" && (e.currentTarget as HTMLInputElement).blur()} inputMode="numeric" className="h-8 w-12 rounded-md border border-slate-300 bg-white px-2 text-center text-sm text-slate-900" />
-    </label>
+    <input
+      value={v}
+      onChange={(e) => setV(e.target.value.replace(/[^\d]/g, "").slice(0, 3))}
+      onBlur={commit}
+      onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+      inputMode="numeric"
+      placeholder="เบอร์"
+      aria-label={`เบอร์เสื้อ: ${name}`}
+      className="h-10 w-16 rounded-lg border border-[#d3dae4] bg-white px-1 text-center text-base font-medium tabular-nums placeholder:text-sm placeholder:font-normal placeholder:text-[#8f9aab] focus:border-adm-blue focus:outline-none focus:ring-3 focus:ring-adm-blue/15"
+    />
   );
 }
 
 // ข้อมูลรอบ (ชื่อรายการ วันที่ สถานที่) — กด "แก้ไข" เพื่อแก้ · ลบรอบได้จากที่นี่
 function RoundInfo({ callup, count }: { callup: CallupInfo; count: number }) {
   const router = useRouter();
+  const { notify, confirm } = useFeedback();
   const [editing, setEditing] = useState(false);
   const [v, setV] = useState({ title: callup.title, startsOn: callup.startsOn, endsOn: callup.endsOn ?? "", venue: callup.venue ?? "" });
   const [err, setErr] = useState("");
@@ -251,39 +253,44 @@ function RoundInfo({ callup, count }: { callup: CallupInfo; count: number }) {
       const res = await updateNtCallup(callup.id, { title: v.title, startsOn: v.startsOn, endsOn: v.endsOn || null, venue: v.venue || null });
       if (!res.ok) return setErr(res.error);
       setEditing(false);
+      notify("บันทึกแล้ว");
       router.refresh();
     });
   };
-  const remove = () => {
-    if (!window.confirm(`ลบรอบ “${callup.title}”?\nรายชื่อ ${count} คนในรอบนี้จะหายจากประวัติการเรียกตัว (ข้อมูลนักฟุตบอลยังอยู่)`)) return;
+  const remove = async () => {
+    if (!(await confirm({ title: `ลบรอบ “${callup.title}”?`, body: `รายชื่อ ${count} คนในรอบนี้จะหายจากประวัติการเรียกตัว ข้อมูลนักฟุตบอลยังอยู่`, action: "ลบรอบ", danger: true }))) return;
     start(async () => {
       const res = await deleteNtCallup(callup.id);
-      if (!res.ok) return setErr(res.error);
+      if (!res.ok) return notify(res.error, "error");
+      notify("ลบรอบเรียกตัวแล้ว");
       router.push(`/fa-admin/teams/${callup.team}`);
     });
   };
 
   if (!editing)
     return (
-      <div className="flex flex-wrap items-start justify-between gap-4 rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
-        <div className="min-w-0">
-          <p className="text-sm text-slate-500">
-            {callup.period}
-            {callup.venue ? ` · ${callup.venue}` : ""}
-          </p>
-          {callup.isLatest && <p className="mt-2 inline-flex rounded-md bg-emerald-50 px-2 py-1 text-xs font-medium text-emerald-700">รอบล่าสุด — รายชื่อชุดนี้แสดงเป็นนักเตะชุดปัจจุบันบนหน้าทีม</p>}
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={() => setEditing(true)} className={btn.secondary}>
+      <div className="-mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-[15px] text-adm-soft">
+        <span className="flex items-center gap-2">
+          <CalendarDays className="h-4.5 w-4.5" strokeWidth={1.8} />
+          {callup.period}
+        </span>
+        {callup.venue && (
+          <span className="flex items-center gap-2">
+            <MapPin className="h-4.5 w-4.5" strokeWidth={1.8} />
+            {callup.venue}
+          </span>
+        )}
+        {callup.isLatest && <Chip tone="good">ชุดปัจจุบันบนเว็บ</Chip>}
+        <span className="flex gap-1 sm:ml-auto">
+          <button type="button" onClick={() => setEditing(true)} className={btn.small}>
             <Pencil className="h-4 w-4" />
-            แก้ชื่อรายการ / วันที่
+            แก้ชื่อหรือวันที่
           </button>
-          <button type="button" onClick={remove} disabled={pending} className={btn.ghostDanger}>
+          <button type="button" onClick={remove} disabled={pending} className={btn.smallDanger}>
             <Trash2 className="h-4 w-4" />
             ลบรอบ
           </button>
-        </div>
-        {err && <p className="w-full text-sm text-red-600">{err}</p>}
+        </span>
       </div>
     );
 
@@ -311,12 +318,12 @@ export function CallupFields({
   children?: React.ReactNode;
 }) {
   const set = (k: keyof typeof v) => (e: React.ChangeEvent<HTMLInputElement>) => onChange({ ...v, [k]: e.target.value });
-  const label = "flex flex-col gap-1.5 text-sm font-medium text-slate-700";
+  const label = `flex flex-col gap-1.5 ${labelCls}`;
   return (
-    <form onSubmit={onSubmit} className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
+    <form onSubmit={onSubmit} className={`space-y-5 p-6 ${cardCls}`}>
       <label className={label}>
         <span>
-          รายการ / ภารกิจ <span className="text-red-500">*</span>
+          ชื่อรอบ <span className="text-red-500">*</span>
         </span>
         <input value={v.title} onChange={set("title")} required autoFocus placeholder="เช่น ฟีฟ่าเดย์ มี.ค. 2570 อุ่นเครื่องพบ ..." className={inputCls} />
       </label>

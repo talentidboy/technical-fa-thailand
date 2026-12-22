@@ -1,5 +1,5 @@
 import { requireFaUser } from "@/lib/auth";
-import { PageHeader, Panel } from "@/components/admin/ui";
+import { PageHeader, Panel, btn } from "@/components/fa-admin/ui";
 import { ChangePasswordForm } from "@/components/ui/ChangePasswordForm";
 import { changeFaPassword } from "../../actions";
 
@@ -11,7 +11,7 @@ export default async function FaAccountPage() {
     <>
       <PageHeader title="เปลี่ยนรหัสผ่าน" description={user.email} />
       <Panel className="max-w-2xl">
-        <ChangePasswordForm action={changeFaPassword} />
+        <ChangePasswordForm action={changeFaPassword} buttonCls={btn.primary} />
       </Panel>
     </>
   );

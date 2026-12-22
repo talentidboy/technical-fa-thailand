@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowUpRight } from "lucide-react";
-import { PageHeader, btn } from "@/components/admin/ui";
+import { ExternalLink } from "lucide-react";
+import { PageHeader, btn } from "@/components/fa-admin/ui";
 import { DocEditor } from "@/components/fa-admin/DocEditor";
 import { FA_DOCS, docShape, isDocKey } from "@/lib/fa-cms/docs";
 import { docDefault } from "@/lib/fa-cms/defaults";
@@ -26,13 +26,13 @@ export default async function FaContentPage({ params }: { params: Promise<{ key:
         description={
           <>
             {def.desc}
-            {saved && <span className="mt-1 block text-xs text-slate-400">แก้ล่าสุด {saved.at.toLocaleString("th-TH", { timeZone: "Asia/Bangkok", dateStyle: "medium", timeStyle: "short" })}{saved.by ? ` โดย ${saved.by}` : ""}</span>}
+            {saved && <span className="mt-1 block text-sm text-adm-faint">แก้ล่าสุด {saved.at.toLocaleString("th-TH", { timeZone: "Asia/Bangkok", dateStyle: "medium", timeStyle: "short" })}{saved.by ? ` โดย ${saved.by}` : ""}</span>}
           </>
         }
         actions={
           <Link href={def.site} target="_blank" className={btn.secondary}>
-            <ArrowUpRight className="h-4 w-4" />
-            ดูหน้าเว็บ
+            <ExternalLink className="h-4.5 w-4.5" />
+            ดูบนเว็บ
           </Link>
         }
       />

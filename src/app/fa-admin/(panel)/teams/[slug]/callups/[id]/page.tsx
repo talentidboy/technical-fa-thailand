@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { PageHeader } from "@/components/admin/ui";
+import { PageHeader } from "@/components/fa-admin/ui";
 import { CallupEditor, type Entry } from "@/components/fa-admin/nt/CallupEditor";
 import { baseTeam } from "@/lib/fa-cms/defaults";
 import { teamGender, type NtPhoto } from "@/lib/fa-cms/nt";
@@ -35,9 +35,10 @@ export default async function FaCallupPage({ params }: { params: Promise<{ slug:
 
   return (
     <>
-      <PageHeader back={{ href: `/fa-admin/teams/${slug}`, label: `${t.short} · การเรียกตัว` }} title={r.title} />
+      <PageHeader back={{ href: `/fa-admin/teams/${slug}`, label: `${t.short}` }} title={r.title} />
       <CallupEditor
-        key={r.updatedAt.toISOString()}
+        // ห้ามผูกกับ updatedAt: เพิ่มคนทีละคนแล้วช่องค้นหา/ตัวกรองจะถูกล้างทุกครั้ง
+        key={r.id}
         callup={{ id: r.id, team: slug, title: r.title, startsOn: iso(r.startsOn)!, endsOn: iso(r.endsOn), venue: r.venue, period: r.period, isLatest: latest?.id === r.id }}
         entries={entries}
         pool={pool.map(row)}

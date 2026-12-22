@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowUpRight, ChevronRight } from "lucide-react";
+import { ChevronRight, ExternalLink } from "lucide-react";
 import { prisma } from "@/lib/prisma";
-import { PageHeader, Tabs, btn } from "@/components/admin/ui";
+import { Chip, EmptyBox, PageHeader, Tabs, btn, cardCls } from "@/components/fa-admin/ui";
 import { DocEditor } from "@/components/fa-admin/DocEditor";
 import { NewCallup } from "@/components/fa-admin/nt/NewCallup";
 import { TEAM_PARTS, docShape, isTeamPart, teamPartKey, type TeamPart } from "@/lib/fa-cms/docs";
@@ -36,8 +36,8 @@ export default async function FaTeamPage({ params, searchParams }: { params: Pro
         title={t.name}
         actions={
           <Link href={`/thailand-national-team/${slug}`} target="_blank" className={btn.secondary}>
-            <ArrowUpRight className="h-4 w-4" />
-            ดูหน้าทีมบนเว็บ
+            <ExternalLink className="h-4.5 w-4.5" />
+            ดูบนเว็บ
           </Link>
         }
       />
@@ -54,24 +54,24 @@ export default async function FaTeamPage({ params, searchParams }: { params: Pro
           <div className="space-y-6">
             <NewCallup key={sp.new ?? "x"} team={slug} startOpen={sp.new === "1"} latest={rounds[0] ? { title: rounds[0].title, count: rounds[0]._count.players } : null} />
             {rounds.length === 0 ? (
-              <p className="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-10 text-center text-sm text-slate-500">ยังไม่มีรอบเรียกตัว — กด “สร้างรอบเรียกตัวใหม่”</p>
+              <EmptyBox title="ยังไม่มีรอบเรียกตัว">กด “สร้างรอบเรียกตัวใหม่” เพื่อเริ่มรอบแรก</EmptyBox>
             ) : (
-              <ol className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white">
+              <ol className={`overflow-hidden py-2 ${cardCls}`}>
                 {rounds.map((r, i) => (
                   <li key={r.id}>
-                    <Link href={`/fa-admin/teams/${slug}/callups/${r.id}`} className="group flex items-center gap-4 px-5 py-4 transition-colors hover:bg-slate-50">
+                    <Link href={`/fa-admin/teams/${slug}/callups/${r.id}`} className="flex min-h-18 items-center gap-4 px-5 py-3 transition-colors hover:bg-adm-bg sm:px-6">
                       <span className="min-w-0 flex-1">
-                        <span className="flex flex-wrap items-center gap-2">
-                          <span className="truncate text-sm font-semibold text-slate-900">{r.title}</span>
-                          {i === 0 && <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-[11px] font-medium text-emerald-700">ชุดปัจจุบัน</span>}
+                        <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                          <span className="line-clamp-2 text-base font-medium leading-snug">{r.title}</span>
+                          {i === 0 && <Chip tone="good">ชุดปัจจุบันบนเว็บ</Chip>}
                         </span>
-                        <span className="mt-0.5 block truncate text-xs text-slate-500">
+                        <span className="mt-0.5 block truncate text-sm text-adm-soft">
                           {r.period}
                           {r.venue ? ` · ${r.venue}` : ""}
                         </span>
                       </span>
-                      <span className="flex-none text-sm text-slate-600">{r._count.players} คน</span>
-                      <ChevronRight className="h-4 w-4 flex-none text-slate-300 group-hover:text-slate-600" />
+                      <span className="flex-none text-[15px] tabular-nums text-adm-soft">{r._count.players} คน</span>
+                      <ChevronRight className="h-5 w-5 flex-none text-adm-faint" />
                     </Link>
                   </li>
                 ))}
@@ -92,7 +92,7 @@ async function TeamPartEditor({ slug, part }: { slug: string; part: TeamPart }) 
   const { data, saved } = await faDocForEdit(key, fields, teamPartDefault(slug, part));
   return (
     <>
-      <p className="mb-4 max-w-3xl text-sm text-slate-500">{TEAM_PARTS[part].desc}</p>
+      <p className="mb-4 max-w-3xl text-[15px] text-adm-soft">{TEAM_PARTS[part].desc}</p>
       <DocEditor key={`${key}-${saved?.at.toISOString() ?? "default"}`} docKey={key} fields={fields} initial={data ?? {}} saved={!!saved} />
     </>
   );

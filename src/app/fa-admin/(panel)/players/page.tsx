@@ -1,5 +1,4 @@
 import { prisma } from "@/lib/prisma";
-import { PageHeader } from "@/components/admin/ui";
 import { PlayersBrowser, type BrowserPlayer } from "@/components/fa-admin/nt/PlayersBrowser";
 import { CS_TEAMS } from "@/lib/changsuek";
 import type { NtPhoto } from "@/lib/fa-cms/nt";
@@ -37,10 +36,5 @@ export default async function FaPlayersPage({ searchParams }: { searchParams: Pr
   const lastDate = new Map(players.map((p) => [p.id, Math.max(0, ...p.callups.map((c) => +c.callup.startsOn))]));
   list.sort((a, b) => lastDate.get(b.id)! - lastDate.get(a.id)! || a.name.localeCompare(b.name, "th"));
 
-  return (
-    <>
-      <PageHeader title="นักฟุตบอล" description="ฐานข้อมูลนักฟุตบอลทีมชาติไทยทุกชุด — แก้รูปหรือข้อมูลที่นี่ หน้าทีมทุกชุดที่คนนั้นติดจะเปลี่ยนตาม · เพิ่มคนเข้ารอบเรียกตัวได้ที่เมนู “ทีมชาติและการเรียกตัว”" />
-      <PlayersBrowser players={list} startNew={sp.new === "1"} />
-    </>
-  );
+  return <PlayersBrowser players={list} startNew={sp.new === "1"} />;
 }

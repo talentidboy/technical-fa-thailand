@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Plus } from "lucide-react";
-import { btn } from "@/components/admin/ui";
+import { btn } from "../ui";
 import { createNtCallup } from "@/app/fa-admin/nt-actions";
 import { CallupFields } from "./CallupEditor";
 
@@ -20,20 +20,20 @@ export function NewCallup({ team, latest, startOpen }: { team: string; latest: {
   if (!open)
     return (
       <button type="button" onClick={() => setOpen(true)} className={btn.primary}>
-        <Plus className="h-4 w-4" />
+        <Plus className="h-5 w-5" />
         สร้างรอบเรียกตัวใหม่
       </button>
     );
 
   return (
     <div>
-      <h2 className="mb-3 text-base font-semibold text-slate-900">สร้างรอบเรียกตัวใหม่</h2>
+      <h2 className="normal-case mb-3 text-[17px] font-semibold">สร้างรอบเรียกตัวใหม่</h2>
       <CallupFields
         value={v}
         onChange={setV}
         pending={pending}
         error={err}
-        submitLabel="สร้างรอบ แล้วเพิ่มรายชื่อ"
+        submitLabel="สร้างรอบ แล้วเลือกรายชื่อ"
         onCancel={() => setOpen(false)}
         onSubmit={(e) => {
           e.preventDefault();
@@ -46,11 +46,11 @@ export function NewCallup({ team, latest, startOpen }: { team: string; latest: {
         }}
       >
         {latest && latest.count > 0 && (
-          <label className="flex cursor-pointer gap-3 rounded-lg bg-slate-50 p-3">
-            <input type="checkbox" checked={copy} onChange={(e) => setCopy(e.target.checked)} className="mt-0.5 h-4 w-4 flex-none rounded border-slate-300" />
-            <span className="text-sm">
-              <span className="block font-medium text-slate-800">เริ่มจากรายชื่อรอบล่าสุด ({latest.count} คน)</span>
-              <span className="block text-xs text-slate-500">ดึงรายชื่อจาก “{latest.title}” มาก่อน แล้วค่อยเพิ่มหรือเอาคนออก — ไม่ติ๊ก = เริ่มจากรายชื่อว่าง</span>
+          <label className="flex cursor-pointer gap-3 rounded-xl bg-adm-bg p-4">
+            <input type="checkbox" checked={copy} onChange={(e) => setCopy(e.target.checked)} className="mt-0.5 h-5 w-5 flex-none accent-adm-blue" />
+            <span className="text-[15px]">
+              <span className="block font-medium">เริ่มจากรายชื่อรอบล่าสุด ({latest.count} คน)</span>
+              <span className="mt-0.5 block text-sm text-adm-soft">ดึงรายชื่อจาก “{latest.title}” มาให้ก่อน แล้วเพิ่มหรือเอาคนออกทีหลัง</span>
             </span>
           </label>
         )}

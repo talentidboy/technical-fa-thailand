@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { AlertCircle, Loader2, Trash2, X } from "lucide-react";
-import { btn, inputCls } from "@/components/admin/ui";
+import { Dialog, useFeedback } from "../Feedback";
+import { btn, inputCls, labelCls } from "../ui";
 import { POS_LIST } from "@/lib/fa-cms/nt";
 import type { PlayerInput, PlayerRow } from "@/app/fa-admin/nt-actions";
 import { ImageInput } from "../FieldInputs";
@@ -39,20 +40,10 @@ export function PlayerForm({
     goals: initial.goals != null ? String(initial.goals) : "",
   });
   const [photo, setPhoto] = useState<{ src: string; size: [number, number] | null; cut: boolean } | null>(initial.photo ? { src: initial.photo, size: null, cut: !!initial.cut } : null);
+  const { confirm } = useFeedback();
   const [err, setErr] = useState("");
   const [pending, start] = useTransition();
   const set = (k: keyof typeof v) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setV((x) => ({ ...x, [k]: e.target.value }));
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && !pending && onClose();
-    window.addEventListener("keydown", onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prev;
-    };
-  }, [onClose, pending]);
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -74,32 +65,32 @@ export function PlayerForm({
     });
   };
 
-  const remove = () => {
-    if (!onDelete || !window.confirm(`ลบ ${v.name || "นักฟุตบอลคนนี้"} ออกจากฐานข้อมูล?\nชื่อจะหายจากทุกรอบเรียกตัวที่เคยติดด้วย`)) return;
+  const remove = async () => {
+    if (!onDelete || !(await confirm({ title: `ลบ ${v.name || "นักฟุตบอลคนนี้"}?`, body: "ชื่อจะหายจากทุกรอบเรียกตัวที่เคยติดด้วย และกู้คืนไม่ได้", action: "ลบนักฟุตบอล", danger: true }))) return;
     start(async () => {
       const res = await onDelete();
       if (!res.ok) setErr(res.error);
     });
   };
 
-  const label = "flex flex-col gap-1.5 text-sm font-medium text-slate-700";
+  const label = `flex flex-col gap-1.5 ${labelCls}`;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/40 p-4 sm:p-8" onMouseDown={(e) => e.target === e.currentTarget && !pending && onClose()}>
-      <form onSubmit={submit} className="w-full max-w-xl rounded-2xl bg-white shadow-xl" role="dialog" aria-modal="true" aria-label={title}>
-        <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-6 py-4">
-          <h2 className="text-base font-semibold text-slate-900">{title}</h2>
-          <button type="button" onClick={onClose} aria-label="ปิด" className="rounded-md p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+    <Dialog label={title} onClose={() => !pending && onClose()} className="ml-auto mr-0 h-dvh max-h-none w-[min(32rem,100vw)] max-w-none">
+      <form onSubmit={submit} className="flex h-full flex-col">
+        <div className="flex h-18 flex-none items-center justify-between gap-3 border-b border-adm-line pl-6 pr-4">
+          <h2 className="normal-case min-w-0 truncate text-lg font-semibold">{title}</h2>
+          <button type="button" onClick={onClose} aria-label="ปิด" className={btn.icon}>
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <div className="space-y-5 px-6 py-5">
+        <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-6 py-6">
           <ImageInput
             shape="face"
             value={photo?.src ?? null}
             onChange={(src, info) => setPhoto(src ? { src, size: info ? [info.w, info.h] : null, cut: !!info?.cut } : null)}
-            hint="รูปหน้าตรง หรือ PNG พื้นโปร่งใส (ตัดพื้นหลังแล้ว) จะได้ภาพตัวนักเตะแบบเต็มตัวบนหน้าทีม"
+            hint="ใช้ PNG ที่ตัดพื้นหลังแล้ว จะได้ภาพเต็มตัวบนหน้าทีม"
           />
 
           <div className="grid gap-4 sm:grid-cols-2">
@@ -116,10 +107,10 @@ export function PlayerForm({
           </div>
 
           <fieldset>
-            <legend className="mb-1.5 text-sm font-medium text-slate-700">ตำแหน่ง</legend>
+            <legend className="mb-1.5 text-sm font-medium">ตำแหน่ง</legend>
             <div className="flex flex-wrap gap-2">
               {POS_LIST.map((p) => (
-                <button key={p.value} type="button" onClick={() => setV((x) => ({ ...x, pos: x.pos === p.value ? "" : p.value }))} aria-pressed={v.pos === p.value} className={`h-10 rounded-lg border px-4 text-sm font-medium transition-colors ${v.pos === p.value ? "border-[#04223a] bg-[#04223a] text-white" : "border-slate-300 bg-white text-slate-700 hover:border-slate-400"}`}>
+                <button key={p.value} type="button" onClick={() => setV((x) => ({ ...x, pos: x.pos === p.value ? "" : p.value }))} aria-pressed={v.pos === p.value} className={`h-11 rounded-xl px-4 text-[15px] font-medium transition-colors ${v.pos === p.value ? "bg-adm-blue text-white" : "bg-adm-bg text-adm-ink hover:bg-adm-tint"}`}>
                   {p.label}
                 </button>
               ))}
@@ -155,14 +146,14 @@ export function PlayerForm({
           </div>
 
           {err && (
-            <p role="alert" className="flex items-start gap-1.5 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+            <p role="alert" className="flex items-start gap-1.5 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
               <AlertCircle className="mt-0.5 h-4 w-4 flex-none" />
               {err}
             </p>
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 px-6 py-4">
+        <div className="flex flex-none flex-wrap items-center gap-2 border-t border-adm-line px-6 py-4">
           <button type="submit" disabled={pending} className={btn.primary}>
             {pending && <Loader2 className="h-4 w-4 animate-spin" />}
             {submitLabel}
@@ -173,11 +164,11 @@ export function PlayerForm({
           {onDelete && (
             <button type="button" onClick={remove} disabled={pending} className={`${btn.ghostDanger} ml-auto`}>
               <Trash2 className="h-4 w-4" />
-              ลบนักฟุตบอล
+              ลบ
             </button>
           )}
         </div>
       </form>
-    </div>
+    </Dialog>
   );
 }

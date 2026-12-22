@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { requireFaUser } from "@/lib/auth";
 import { FaAdminSidebar } from "@/components/fa-admin/FaAdminSidebar";
+import { FeedbackProvider } from "@/components/fa-admin/Feedback";
 
 export const metadata: Metadata = { title: { default: "ระบบจัดการเว็บ FA Thailand", template: "%s | ระบบจัดการเว็บ FA Thailand" }, robots: { index: false, follow: false } };
 
@@ -9,11 +10,13 @@ export const metadata: Metadata = { title: { default: "ระบบจัดก�
 export default async function FaAdminLayout({ children }: { children: React.ReactNode }) {
   const user = await requireFaUser();
   return (
-    <div className="min-h-screen bg-slate-50 lg:flex">
-      <FaAdminSidebar email={user.email} isAdmin={user.role === "ADMIN"} />
-      <main className="min-w-0 flex-1">
-        <div className="mx-auto max-w-6xl px-4 py-8 sm:px-10 sm:py-10">{children}</div>
-      </main>
-    </div>
+    <FeedbackProvider>
+      <div className="min-h-screen bg-adm-bg text-adm-ink lg:flex">
+        <FaAdminSidebar email={user.email} isAdmin={user.role === "ADMIN"} />
+        <main className="min-w-0 flex-1">
+          <div className="mx-auto max-w-6xl px-4 pb-24 pt-6 sm:px-8 lg:pt-9">{children}</div>
+        </main>
+      </div>
+    </FeedbackProvider>
   );
 }

@@ -1,78 +1,92 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useCallback, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { AlertCircle, Check, Loader2, RotateCcw } from "lucide-react";
-import { btn } from "@/components/admin/ui";
+import { Loader2, RotateCcw } from "lucide-react";
 import type { Field } from "@/lib/fa-cms/fields";
 import { resetFaDoc, saveFaDoc } from "@/app/fa-admin/actions";
+import { useFeedback, useUnsaved } from "./Feedback";
 import { Fields } from "./FieldInputs";
+import { btn, cardCls } from "./ui";
 
 type Obj = Record<string, unknown>;
 
 // แก้หัวข้อเนื้อหาหนึ่งหัวข้อ (ทีมงาน · โปรแกรมแข่ง · ทำเนียบโค้ช · เอกสาร ฯลฯ) แล้วกดบันทึกทีเดียวทั้งหัวข้อ
-// แถบบันทึกติดขอบล่างจอ — แก้แล้วยังไม่บันทึกจะเห็นข้อความเตือน · บันทึกแล้วหน้าเว็บเปลี่ยนทันที
+// แถบบันทึกลอยขึ้นมาล่างจอเมื่อมีการแก้ · บันทึกแล้วหน้าเว็บเปลี่ยนทันที
 export function DocEditor({ docKey, fields, initial, saved }: { docKey: string; fields: Field[]; initial: Obj; saved: boolean }) {
   const router = useRouter();
+  const { notify, confirm } = useFeedback();
   const [value, setValue] = useState<Obj>(initial);
   const [dirty, setDirty] = useState(false);
-  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, start] = useTransition();
 
-  const save = () =>
-    start(async () => {
-      const res = await saveFaDoc(docKey, value);
-      setMsg(res.ok ? { ok: true, text: "บันทึกแล้ว หน้าเว็บเปลี่ยนแล้ว" } : { ok: false, text: res.error });
-      if (res.ok) {
+  const save = useCallback(
+    () =>
+      start(async () => {
+        const res = await saveFaDoc(docKey, value);
+        if (!res.ok) return notify(res.error, "error");
         setDirty(false);
+        notify("บันทึกแล้ว หน้าเว็บเปลี่ยนแล้ว");
         router.refresh();
-      }
-    });
+      }),
+    [docKey, value, notify, router],
+  );
+  useUnsaved(dirty, save);
 
-  const reset = () => {
-    if (!window.confirm("กลับไปใช้ข้อมูลเดิม? สิ่งที่แก้ไว้ทั้งหมดของหัวข้อนี้จะหายไป")) return;
+  const reset = async () => {
+    if (!(await confirm({ title: "กลับไปใช้ข้อมูลตั้งต้น?", body: "สิ่งที่เคยแก้ไว้ทั้งหมดของหัวข้อนี้จะหายไป", action: "ใช้ข้อมูลตั้งต้น", danger: true }))) return;
     start(async () => {
       const res = await resetFaDoc(docKey);
-      setMsg(res.ok ? { ok: true, text: "กลับไปใช้ข้อมูลเดิมแล้ว" } : { ok: false, text: res.error });
-      // โหลดหน้าใหม่ให้ช่องกรอกแสดงค่าเริ่มต้นที่คืนแล้ว
-      if (res.ok) window.location.reload();
+      if (!res.ok) return notify(res.error, "error");
+      setDirty(false);
+      notify("กลับไปใช้ข้อมูลตั้งต้นแล้ว");
+      router.refresh();
     });
   };
 
+  const form = (
+    <Fields
+      fields={fields}
+      value={value}
+      onChange={(v) => {
+        setValue(v);
+        setDirty(true);
+      }}
+    />
+  );
+
   return (
     <div>
-      <Fields
-        fields={fields}
-        value={value}
-        onChange={(v) => {
-          setValue(v);
-          setDirty(true);
-          setMsg(null);
-        }}
-      />
+      {/* หัวข้อแบบรายการมีกล่องของตัวเองอยู่แล้ว · ฟอร์มธรรมดาใส่กล่องให้ */}
+      {fields[0]?.type === "list" ? form : <div className={`p-6 ${cardCls}`}>{form}</div>}
 
-      <div className="sticky bottom-0 z-10 -mx-4 mt-8 border-t border-slate-200 bg-white/95 px-4 py-3 backdrop-blur sm:-mx-10 sm:px-10">
-        <div className="flex flex-wrap items-center gap-3">
-          <button type="button" onClick={save} disabled={pending} className={btn.primary}>
-            {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
-            บันทึกการแก้ไข
+      {saved && !dirty && (
+        <button type="button" onClick={reset} disabled={pending} className={`${btn.ghost} mt-4`}>
+          <RotateCcw className="h-4 w-4" />
+          กลับไปใช้ข้อมูลตั้งต้น
+        </button>
+      )}
+
+      {dirty && (
+        <div className="sticky bottom-4 z-20 mt-6 flex items-center gap-3 rounded-2xl bg-white py-3 pl-5 pr-3 shadow-[0_8px_30px_rgb(16_29_48/0.18)]">
+          <p className="min-w-0 flex-1 text-[15px] font-medium">ยังไม่ได้บันทึก</p>
+          <button
+            type="button"
+            disabled={pending}
+            onClick={() => {
+              setValue(initial);
+              setDirty(false);
+            }}
+            className={btn.ghost}
+          >
+            ยกเลิก
           </button>
-          {saved && (
-            <button type="button" onClick={reset} disabled={pending} className={btn.ghost}>
-              <RotateCcw className="h-4 w-4" />
-              กลับไปใช้ข้อมูลเดิม
-            </button>
-          )}
-          {msg ? (
-            <p role={msg.ok ? "status" : "alert"} className={`flex items-center gap-1.5 text-sm ${msg.ok ? "text-emerald-700" : "text-red-600"}`}>
-              {msg.ok ? <Check className="h-4 w-4" /> : <AlertCircle className="h-4 w-4" />}
-              {msg.text}
-            </p>
-          ) : dirty ? (
-            <p className="text-sm text-amber-700">มีการแก้ไขที่ยังไม่บันทึก</p>
-          ) : null}
+          <button type="button" onClick={save} disabled={pending} className={btn.primary}>
+            {pending && <Loader2 className="h-4.5 w-4.5 animate-spin" />}
+            บันทึก
+          </button>
         </div>
-      </div>
+      )}
     </div>
   );
 }

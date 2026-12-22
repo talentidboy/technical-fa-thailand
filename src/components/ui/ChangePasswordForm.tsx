@@ -20,7 +20,8 @@ function PasswordInput({ name, label, autoComplete, show }: { name: string; labe
 }
 
 // ฟอร์มเปลี่ยนรหัสผ่าน — แสดงผลสำเร็จ/ผิดพลาดในฟอร์มทันที, ล้างช่องเมื่อสำเร็จ
-export function ChangePasswordForm({ action }: { action: (prev: PasswordState, fd: FormData) => Promise<PasswordState> }) {
+// buttonCls = หน้าตาปุ่มของหมวดที่ใช้สีอื่น (ค่าเริ่มต้น = ม่วงคราม)
+export function ChangePasswordForm({ action, buttonCls }: { action: (prev: PasswordState, fd: FormData) => Promise<PasswordState>; buttonCls?: string }) {
   const [state, formAction, pending] = useActionState(action, null);
   const [show, setShow] = useState(false);
 
@@ -57,7 +58,7 @@ export function ChangePasswordForm({ action }: { action: (prev: PasswordState, f
       <button
         type="submit"
         disabled={pending}
-        className="inline-flex h-11 items-center gap-2 rounded-xl bg-indigo-700 px-5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-indigo-800 disabled:opacity-60"
+        className={buttonCls ?? "inline-flex h-11 items-center gap-2 rounded-xl bg-indigo-700 px-5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-indigo-800 disabled:opacity-60"}
       >
         {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <KeyRound className="h-4 w-4" />}
         เปลี่ยนรหัสผ่าน
