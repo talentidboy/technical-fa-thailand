@@ -121,10 +121,7 @@ export function ForgotPasswordFlow({ who, staffKey, title, loginHref, username, 
           <p className="mt-5 text-center text-sm leading-relaxed text-slate-500">
             ไม่ได้รับอีเมล ให้ดูในโฟลเดอร์อีเมลขยะ
             <br />
-            ถ้ายังไม่พบ หรือไม่มีอีเมลในระบบ ติดต่อ{" "}
-            <a href="mailto:technical@fathailand.org" className="font-medium text-slate-700 underline underline-offset-4">
-              technical@fathailand.org
-            </a>
+            ถ้ายังไม่พบ หรือไม่มีอีเมลในระบบ กรุณาติดต่อเจ้าหน้าที่
           </p>
         )}
       </main>

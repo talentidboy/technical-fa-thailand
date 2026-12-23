@@ -172,7 +172,7 @@ export async function setNewPassword(password: string, confirm: string): Promise
       sendEmail({
         to,
         subject: "รหัสผ่านของคุณถูกเปลี่ยนแล้ว — FA Thailand",
-        html: mail(`<p>รหัสผ่านของบัญชี <b>${esc(user.email)}</b> ถูกเปลี่ยนแล้ว และออกจากระบบทุกเครื่องแล้ว</p><p>ถ้าคุณไม่ได้เป็นคนเปลี่ยน กรุณาติดต่อ technical@fathailand.org ทันที</p>`),
+        html: mail(`<p>รหัสผ่านของบัญชี <b>${esc(user.email)}</b> ถูกเปลี่ยนแล้ว และออกจากระบบทุกเครื่องแล้ว</p><p>ถ้าคุณไม่ได้เป็นคนเปลี่ยน กรุณาตั้งรหัสผ่านใหม่จากปุ่ม “ลืมรหัสผ่าน?” แล้วติดต่อเจ้าหน้าที่ทันที</p>`),
       }).catch((err) => console.error("[password-reset] ส่งอีเมลแจ้งเปลี่ยนรหัสไม่สำเร็จ", err)),
     );
   }
