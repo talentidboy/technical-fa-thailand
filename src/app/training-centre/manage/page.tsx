@@ -31,7 +31,7 @@ export default async function TrainingCentreManagePage() {
   });
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-adm-bg">
 
       <div className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-8">
         <div>
@@ -39,7 +39,7 @@ export default async function TrainingCentreManagePage() {
           <p className="mt-1 text-sm text-slate-500">บทความวิเคราะห์เทคนิคและแนวทางการฝึกสอน แบ่งตามหมวด The Game / Practice / Environment</p>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white">
+        <div className="rounded-2xl bg-white shadow-adm">
           <div className="flex items-center gap-2 border-b border-slate-100 px-6 py-4">
             <Plus className="h-4 w-4 text-slate-400" />
             <h2 className="font-semibold text-slate-900">เพิ่มบทความใหม่</h2>
@@ -71,7 +71,7 @@ export default async function TrainingCentreManagePage() {
                 name="coverImage"
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
-                className="rounded-lg border border-slate-200 px-3.5 py-2.5 text-sm text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-indigo-50 file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-indigo-600"
+                className="rounded-lg border border-slate-200 px-3.5 py-2.5 text-sm text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-adm-tint file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-adm-blue"
               />
             </label>
 
@@ -84,7 +84,7 @@ export default async function TrainingCentreManagePage() {
                 name="excerpt"
                 required
                 rows={2}
-                className="rounded-lg border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+                className="rounded-lg border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-adm-blue/40 focus:outline-none focus:ring-2 focus:ring-adm-blue/15"
               />
             </label>
 
@@ -96,7 +96,7 @@ export default async function TrainingCentreManagePage() {
                 name="content"
                 rows={8}
                 placeholder="หากไม่กรอก จะใช้รายละเอียดย่อแสดงในหน้าอ่านบทความแทน"
-                className="rounded-lg border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+                className="rounded-lg border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-adm-blue/40 focus:outline-none focus:ring-2 focus:ring-adm-blue/15"
               />
             </label>
 
@@ -112,7 +112,7 @@ export default async function TrainingCentreManagePage() {
           </form>
         </div>
 
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <div className="overflow-hidden rounded-2xl bg-white shadow-adm">
           {articles.length === 0 ? (
             <p className="px-6 py-16 text-center text-sm text-slate-400">
               ยังไม่มีบทความ

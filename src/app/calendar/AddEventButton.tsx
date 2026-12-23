@@ -37,7 +37,7 @@ export default function AddEventButton({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="inline-flex flex-none items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-700"
+        className="inline-flex flex-none items-center gap-1.5 rounded-lg bg-adm-blue px-3.5 py-2 text-sm font-medium text-white transition-colors hover:bg-adm-blue-dark"
       >
         <Plus className="h-4 w-4" />
         เพิ่มกิจกรรม
@@ -75,7 +75,7 @@ export default function AddEventButton({
                   required
                   placeholder="เช่น FIFA DAY"
                   list="add-event-category-suggestions"
-                  className="rounded-lg border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+                  className="rounded-lg border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-adm-blue/40 focus:outline-none focus:ring-2 focus:ring-adm-blue/15"
                 />
                 <datalist id="add-event-category-suggestions">
                   {categoryRows.map((c) => (
@@ -103,7 +103,7 @@ export default function AddEventButton({
                 type="button"
                 onClick={handleCreate}
                 disabled={pending}
-                className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-700 disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-lg bg-adm-blue px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-adm-blue-dark disabled:opacity-50"
               >
                 <Plus className="h-4 w-4" />
                 {pending ? "กำลังเพิ่ม..." : "เพิ่มกิจกรรม"}

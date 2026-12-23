@@ -19,7 +19,7 @@ export function Field({
 }) {
   return (
     <label className="flex flex-col gap-1.5">
-      <span className="text-sm font-medium text-slate-700">
+      <span className="text-sm font-medium text-adm-ink">
         {label}
         {required && <span className="text-red-500"> *</span>}
       </span>
@@ -31,7 +31,7 @@ export function Field({
         defaultValue={defaultValue}
         inputMode={inputMode}
         maxLength={maxLength}
-        className="rounded-lg border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+        className="h-11 w-full rounded-xl border border-[#d3dae4] bg-white px-3.5 text-[15px] text-adm-ink placeholder:text-[#8f9aab] transition-colors hover:border-[#b4bfce] focus:border-adm-blue focus:outline-none focus:ring-3 focus:ring-adm-blue/15"
       />
     </label>
   );
@@ -54,7 +54,7 @@ export function SelectField({
 }) {
   return (
     <label className="flex flex-col gap-1.5">
-      <span className="text-sm font-medium text-slate-700">
+      <span className="text-sm font-medium text-adm-ink">
         {label}
         {required && <span className="text-red-500"> *</span>}
       </span>
@@ -63,7 +63,7 @@ export function SelectField({
         required={required}
         defaultValue={defaultValue}
         onChange={onChange}
-        className="rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+        className="h-11 w-full rounded-xl border border-[#d3dae4] bg-white px-3.5 text-[15px] text-adm-ink placeholder:text-[#8f9aab] transition-colors hover:border-[#b4bfce] focus:border-adm-blue focus:outline-none focus:ring-3 focus:ring-adm-blue/15"
       >
         <option value="">เลือก...</option>
         {options.map((opt) => (
@@ -88,13 +88,13 @@ export function CheckboxField({
   defaultChecked?: boolean;
 }) {
   return (
-    <label className="flex items-center gap-2 text-sm font-medium text-slate-700">
+    <label className="flex items-center gap-2 text-sm font-medium text-adm-ink">
       <input
         type="checkbox"
         name={name}
         required={required}
         defaultChecked={defaultChecked}
-        className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-400"
+        className="h-4 w-4 rounded border-slate-300 accent-adm-blue"
       />
       {label}
       {required && <span className="text-red-500">*</span>}

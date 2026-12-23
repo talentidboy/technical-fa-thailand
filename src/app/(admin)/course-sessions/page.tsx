@@ -3,8 +3,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { SESSION_STATUS } from "@/lib/course/workflow";
 import { progressData, sessionProgress } from "@/lib/course/progress";
-import { ModalTrigger } from "@/components/ui/Modal";
-import { SessionForm } from "@/components/course/SessionForm";
+import { canManage } from "@/lib/auth/permissions";
 import { CopyLinkButton } from "@/components/course/CopyLinkButton";
 import { ChevronRight, Plus } from "lucide-react";
 import { EmptyBox, PageHeader, SectionTitle, StepDots, btn } from "@/components/admin/ui";
@@ -18,14 +17,10 @@ function formatDate(date: Date | null) {
 
 // รายการรุ่นอบรม: รุ่นที่มีงานรอทำขึ้นก่อน พร้อมบอกงานถัดไปของแต่ละรุ่น · กดแถวเพื่อเข้าไปทำงานของรุ่นนั้น
 export default async function CourseSessionsPage() {
-  await requireArea("coach");
-  const [sessions, generalCourses] = await Promise.all([
-    prisma.courseSession.findMany({ include: { course: true }, orderBy: [{ startDate: "desc" }, { createdAt: "desc" }] }),
-    prisma.course.findMany({ where: { courseType: "GENERAL" }, orderBy: { title: "asc" }, select: { id: true, title: true } }),
-  ]);
+  const user = await requireArea("coach");
+  const sessions = await prisma.courseSession.findMany({ include: { course: true }, orderBy: [{ startDate: "desc" }, { createdAt: "desc" }] });
   const data = await progressData(sessions.map((s) => s.id));
   const now = new Date();
-  const buddhistYear = now.getFullYear() + 543;
 
   const rows = sessions.map((s) => {
     const d = data(s.id);
@@ -39,7 +34,7 @@ export default async function CourseSessionsPage() {
 
   const row = ({ s, d, steps, next }: (typeof rows)[number]) => {
     const status = SESSION_STATUS[s.status] ?? SESSION_STATUS.CLOSED;
-    const live = d.counts.pending + d.counts.approved + d.counts.passed + d.counts.failed;
+    const live = d.counts.pending + d.counts.approved + d.counts.passed + d.counts.failed + d.counts.resit;
     const short = s.status !== "COMPLETED" && (d.assigned === 0 || (s.instructorsNeeded != null && d.assigned < s.instructorsNeeded));
     return (
       <li key={s.id}>
@@ -50,7 +45,7 @@ export default async function CourseSessionsPage() {
           <span className="min-w-0">
             <span className="flex flex-wrap items-center gap-2">
               <span className="font-semibold text-slate-900">{s.course.title}</span>
-              <span className={`rounded px-1.5 py-0.5 text-[11px] font-medium ring-1 ${status.className}`}>{status.label}</span>
+              <span className={`rounded px-1.5 py-0.5 text-[13px] font-medium ring-1 ${status.className}`}>{status.label}</span>
             </span>
             <span className="mt-0.5 block text-sm text-slate-500">
               {s.name}
@@ -60,25 +55,25 @@ export default async function CourseSessionsPage() {
           </span>
           <span className="flex flex-col gap-1.5">
             <StepDots steps={steps} />
-            <span className={`text-xs ${next ? (next.tone === "warn" ? "font-medium text-amber-700" : "text-slate-600") : "text-slate-400"}`}>
+            <span className={`text-[13px] ${next ? (next.tone === "warn" ? "font-medium text-amber-700" : "text-slate-600") : "text-slate-400"}`}>
               {next ? next.title : s.status === "COMPLETED" ? "จบรุ่นแล้ว" : "ไม่มีงานค้าง"}
             </span>
           </span>
           <span className="flex gap-6 text-sm md:contents">
             <span className="md:text-right">
               <span className="block tabular-nums text-slate-900">{live}</span>
-              <span className="block text-[11px] text-slate-400 md:hidden">ผู้สมัคร</span>
+              <span className="block text-[13px] text-slate-400 md:hidden">ผู้สมัคร</span>
             </span>
             <span className="md:text-right">
               <span className={`block tabular-nums ${short ? "text-red-600" : "text-slate-900"}`}>
                 {d.assigned}
                 {s.instructorsNeeded ? `/${s.instructorsNeeded}` : ""}
               </span>
-              <span className="block text-[11px] text-slate-400 md:hidden">วิทยากร</span>
+              <span className="block text-[13px] text-slate-400 md:hidden">วิทยากร</span>
             </span>
             <span className="md:text-right">
               <span className={`block tabular-nums ${d.counts.passed ? "text-emerald-700" : "text-slate-300"}`}>{d.counts.passed}</span>
-              <span className="block text-[11px] text-slate-400 md:hidden">ผ่าน</span>
+              <span className="block text-[13px] text-slate-400 md:hidden">ผ่าน</span>
             </span>
           </span>
           <ChevronRight className="hidden h-4 w-4 text-slate-300 group-hover:text-slate-500 md:block" />
@@ -90,8 +85,8 @@ export default async function CourseSessionsPage() {
   const list = (title: string, items: typeof rows, aside?: string) => (
     <section>
       <SectionTitle aside={aside ?? `${items.length} รุ่น`}>{title}</SectionTitle>
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-        <div className="hidden grid-cols-[minmax(0,1fr)_15rem_repeat(3,4.5rem)_1rem] gap-x-6 border-b border-slate-200 px-6 py-2.5 text-xs text-slate-500 md:grid">
+      <div className="overflow-hidden rounded-2xl bg-white shadow-adm">
+        <div className="hidden grid-cols-[minmax(0,1fr)_15rem_repeat(3,4.5rem)_1rem] gap-x-6 border-b border-slate-200 px-6 py-2.5 text-[13px] text-slate-500 md:grid">
           <span>รุ่นอบรม</span>
           <span>ความคืบหน้า</span>
           <span className="text-right">ผู้สมัคร</span>
@@ -108,22 +103,16 @@ export default async function CourseSessionsPage() {
     <div className="space-y-10">
       <PageHeader
         title="รุ่นอบรม"
-        description="ทุกรุ่นทำงานเป็น 5 ขั้น: ผู้สมัคร → วิทยากร → ผลการอบรม (ผ่าน/ไม่ผ่าน) → ใบประกาศ → ประเมินวิทยากร"
+        description="กดที่รุ่นเพื่อทำงานต่อ ระบบบอกขั้นถัดไปให้ทุกรุ่น"
         actions={
           <>
             {rows.some((r) => r.s.status === "OPEN") && <CopyLinkButton path="/coach-center" label="คัดลอกลิงก์รับสมัคร" className={btn.secondary} />}
-            <ModalTrigger
-              label="เปิดรุ่นอบรมใหม่"
-              buttonClassName={btn.primary}
-              buttonContent={
-                <>
-                  <Plus className="h-4 w-4" />
-                  เปิดรุ่นอบรมใหม่
-                </>
-              }
-            >
-              <SessionForm generalCourses={generalCourses} suggestedName={`รุ่นที่ 1/${buddhistYear}`} />
-            </ModalTrigger>
+            {canManage(user, "coach") && (
+              <Link href="/course-sessions/new" className={btn.primary}>
+                <Plus className="h-4 w-4" />
+                เปิดรุ่นอบรมใหม่
+              </Link>
+            )}
           </>
         }
       />

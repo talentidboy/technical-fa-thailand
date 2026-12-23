@@ -143,7 +143,7 @@ export default function CalendarFilters({
 
   return (
     <div
-      className={`space-y-3 rounded-xl border border-slate-200 bg-white p-4 transition-opacity ${
+      className={`space-y-3 rounded-2xl bg-white shadow-adm p-4 transition-opacity ${
         pending ? "opacity-60" : ""
       }`}
     >
@@ -154,7 +154,7 @@ export default function CalendarFilters({
             <button
               type="button"
               onClick={clearAll}
-              className="text-xs font-medium text-indigo-600 hover:underline"
+              className="text-xs font-medium text-adm-blue hover:underline"
             >
               ล้างตัวกรองทั้งหมด
             </button>
@@ -180,7 +180,7 @@ export default function CalendarFilters({
               onClick={() => toggleScope(value)}
               className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
                 active
-                  ? "border-indigo-600 bg-indigo-600 text-white"
+                  ? "border-adm-blue bg-adm-blue text-white"
                   : "border-slate-200 text-slate-600 hover:bg-slate-50"
               }`}
             >
@@ -247,7 +247,7 @@ export default function CalendarFilters({
                       return (
                         <div
                           key={value}
-                          className="flex items-center gap-1 rounded-full border border-indigo-300 bg-indigo-50 px-2 py-1"
+                          className="flex items-center gap-1 rounded-full border border-adm-blue/40 bg-adm-tint px-2 py-1"
                         >
                           <input
                             autoFocus
@@ -297,12 +297,12 @@ export default function CalendarFilters({
                     onChange={(e) => setNewScope(e.target.value)}
                     onKeyDown={(e) => e.key === "Enter" && addScope()}
                     placeholder="ชื่อกลุ่มทีมใหม่"
-                    className="flex-1 rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+                    className="flex-1 rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-adm-blue/40 focus:outline-none focus:ring-2 focus:ring-adm-blue/15"
                   />
                   <button
                     type="button"
                     onClick={addScope}
-                    className="inline-flex items-center gap-1 rounded-lg bg-indigo-600 px-3 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+                    className="inline-flex items-center gap-1 rounded-lg bg-adm-blue px-3 py-2 text-sm font-medium text-white hover:bg-adm-blue-dark"
                   >
                     <Plus className="h-4 w-4" />
                     เพิ่ม
@@ -320,7 +320,7 @@ export default function CalendarFilters({
                       return (
                         <div
                           key={c.category}
-                          className="flex items-center gap-1 rounded-full border border-indigo-300 bg-indigo-50 px-2 py-1"
+                          className="flex items-center gap-1 rounded-full border border-adm-blue/40 bg-adm-tint px-2 py-1"
                         >
                           <input
                             autoFocus
@@ -387,12 +387,12 @@ export default function CalendarFilters({
                     onChange={(e) => setNewCategory(e.target.value)}
                     onKeyDown={(e) => e.key === "Enter" && addCategory()}
                     placeholder="ชื่อหมวดหมู่ใหม่"
-                    className="flex-1 rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+                    className="flex-1 rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-adm-blue/40 focus:outline-none focus:ring-2 focus:ring-adm-blue/15"
                   />
                   <button
                     type="button"
                     onClick={addCategory}
-                    className="inline-flex items-center gap-1 rounded-lg bg-indigo-600 px-3 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+                    className="inline-flex items-center gap-1 rounded-lg bg-adm-blue px-3 py-2 text-sm font-medium text-white hover:bg-adm-blue-dark"
                   >
                     <Plus className="h-4 w-4" />
                     เพิ่ม
@@ -405,7 +405,7 @@ export default function CalendarFilters({
               <button
                 type="button"
                 onClick={() => setManageOpen(false)}
-                className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+                className="rounded-lg bg-adm-blue px-4 py-2 text-sm font-medium text-white hover:bg-adm-blue-dark"
               >
                 เสร็จสิ้น
               </button>

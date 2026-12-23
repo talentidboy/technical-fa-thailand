@@ -42,7 +42,7 @@ export const LICENSE_STATUS_OPTIONS = [
   { value: "EXPIRED", label: "หมดอายุแล้ว" },
 ];
 
-// ใช้ในหน้า /users — จัดการเฉพาะบัญชี Admin/เจ้าหน้าที่เท่านั้น บัญชีผู้ฝึกสอนจัดการแยกที่ /coaches/accounts
+// ใช้ในหน้า /users — จัดการเฉพาะบัญชี Admin/เจ้าหน้าที่เท่านั้น บัญชีผู้ฝึกสอนจัดการในหน้าของแต่ละคน (/coaches/[id])
 export const COURSE_TYPES = [
   { value: "LICENSE", label: "หลักสูตรตามระดับใบอนุญาต" },
   { value: "GENERAL", label: "อบรมทั่วไป" },

@@ -1,3 +1,4 @@
+import { btn } from "@/components/admin/ui";
 import { canManage } from "@/lib/auth/permissions";
 import { coachName } from "@/lib/coach/name";
 import { redirect } from "next/navigation";
@@ -6,7 +7,6 @@ import { getCurrentUser } from "@/lib/auth";
 import { approveProfileEditRequest, rejectProfileEditRequest } from "./actions";
 import { getCountryByCode, getFlagEmoji } from "@/lib/geo/countries";
 import { getProvinceNameByCode, getDistrictNameByCode, getSubdistrictNameByCode } from "@/lib/geo/thai-address";
-import { Check, X } from "lucide-react";
 
 const FIELD_LABEL: Record<string, string> = {
   email: "อีเมล",
@@ -45,15 +45,15 @@ export default async function RequestsPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+        <h1 className="normal-case text-[1.75rem] font-semibold leading-tight">
           คำขอแก้ไขข้อมูลจากผู้ฝึกสอน
         </h1>
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="mt-1.5 text-[15px] leading-relaxed text-adm-soft">
           ตรวจสอบและอนุมัติคำขอแก้ไขข้อมูลที่โค้ชส่งมาจากหน้าโปรไฟล์ของตนเอง
         </p>
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <div className="overflow-hidden rounded-2xl bg-white shadow-adm">
         {pending.length === 0 ? (
           <div className="flex flex-col items-center gap-3 px-6 py-16 text-center">
             <p className="text-sm text-slate-500">ไม่มีคำขอที่รอตรวจสอบ</p>
@@ -96,9 +96,8 @@ export default async function RequestsPage() {
                         <input type="hidden" name="id" value={req.id} />
                         <button
                           type="submit"
-                          className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-700"
+                          className={btn.good}
                         >
-                          <Check className="h-3.5 w-3.5" />
                           อนุมัติ
                         </button>
                       </form>
@@ -106,9 +105,8 @@ export default async function RequestsPage() {
                         <input type="hidden" name="id" value={req.id} />
                         <button
                           type="submit"
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-50"
+                          className={btn.secondary}
                         >
-                          <X className="h-3.5 w-3.5" />
                           ปฏิเสธ
                         </button>
                       </form>
@@ -122,7 +120,7 @@ export default async function RequestsPage() {
       </div>
 
       {resolved.length > 0 && (
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <div className="overflow-hidden rounded-2xl bg-white shadow-adm">
           <div className="border-b border-slate-100 px-6 py-4">
             <h2 className="font-semibold text-slate-900">ประวัติที่ตรวจสอบแล้ว</h2>
           </div>

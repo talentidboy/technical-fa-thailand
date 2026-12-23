@@ -1,3 +1,6 @@
+import { AddressLineFields, EnglishFields, HealthFields, PersonalFields, WorkFields } from "@/components/coach/ProfileExtraFields";
+import { btn } from "@/components/admin/ui";
+import { ThaiFileInput } from "@/components/ui/ThaiInputs";
 import { canManage } from "@/lib/auth/permissions";
 import { coachName } from "@/lib/coach/name";
 import Link from "next/link";
@@ -11,7 +14,7 @@ import { ThaiAddressFields } from "@/components/ui/ThaiAddressFields";
 import { GENDER_OPTIONS } from "@/lib/constants";
 import { getCountryOptions, getFlagEmoji } from "@/lib/geo/countries";
 import { getProvinceOptions, getDistrictOptions, getSubdistrictOptions } from "@/lib/geo/thai-address";
-import { ArrowLeft, Save } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 
 function toDateInput(date: Date | null) {
   if (!date) return undefined;
@@ -52,7 +55,7 @@ export default async function EditCoachPage({
         กลับไปหน้าโปรไฟล์
       </Link>
 
-      <div className="rounded-xl border border-slate-200 bg-white">
+      <div className="rounded-2xl bg-white shadow-adm">
         <div className="border-b border-slate-100 px-6 py-4">
           <h1 className="font-semibold text-slate-900">
             แก้ไขข้อมูล {coachName(coach)}
@@ -62,7 +65,7 @@ export default async function EditCoachPage({
           <input type="hidden" name="id" value={coach.id} />
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <label className="flex flex-col gap-1.5 sm:col-span-2 lg:col-span-3">
-              <span className="text-sm font-medium text-slate-700">
+              <span className="text-sm font-medium text-adm-ink">
                 รูปถ่าย{" "}
                 {coach.photoUrl && (
                   <span className="text-slate-400">
@@ -75,15 +78,10 @@ export default async function EditCoachPage({
                 <img
                   src={coach.photoUrl}
                   alt=""
-                  className="h-16 w-16 rounded-full object-cover"
+                  className="h-20 w-20 rounded-2xl object-cover"
                 />
               )}
-              <input
-                name="photo"
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                className="rounded-lg border border-slate-200 px-3.5 py-2.5 text-sm text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-indigo-50 file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-indigo-600"
-              />
+              <ThaiFileInput name="photo" accept="image/jpeg,image/png,image/webp" />
             </label>
             <Field
               label="ชื่อ (ไทย) — ชาวต่างชาติเว้นว่างได้"
@@ -125,7 +123,7 @@ export default async function EditCoachPage({
                 defaultValue={coach.nationalityCode ?? undefined}
               />
               {!coach.nationalityCode && coach.nationality && (
-                <span className="text-xs text-slate-400">
+                <span className="text-sm text-adm-faint">
                   ข้อมูลเดิม: {coach.nationality} (ยังไม่ได้ระบุในรูปแบบใหม่)
                 </span>
               )}
@@ -165,12 +163,18 @@ export default async function EditCoachPage({
               name="telNo"
               defaultValue={coach.telNo ?? undefined}
             />
+            <PersonalFields c={coach} />
+            <AddressLineFields c={coach} />
+            <WorkFields c={coach} />
+          </div>
+          <EnglishFields c={coach} />
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <HealthFields c={coach} />
           </div>
           <button
             type="submit"
-            className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-indigo-700"
+            className={btn.primary}
           >
-            <Save className="h-4 w-4" />
             บันทึกการแก้ไข
           </button>
         </form>

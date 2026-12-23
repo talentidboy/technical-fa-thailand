@@ -46,7 +46,7 @@ const JAIFA_VENUES = [
 ];
 
 const selectClass =
-  "w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100";
+  "w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-adm-blue/40 focus:outline-none focus:ring-2 focus:ring-adm-blue/15";
 
 // ชื่อสนามเต็มยาวมาก ("สนามกีฬาศูนย์ฝึกฟุตบอลใจฟ้าอคาเดมี่ 1 จังหวัดลพบุรี") — ย่อให้พอดีแถวในหน้าจัดการ
 function shortVenue(venue: string | null) {
@@ -201,7 +201,7 @@ export async function NationalManage() {
           list="national-venues"
           defaultValue={m?.venue ?? ""}
           placeholder="เลือกหรือพิมพ์ชื่อสนาม"
-          className="rounded-lg border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+          className="rounded-lg border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-adm-blue/40 focus:outline-none focus:ring-2 focus:ring-adm-blue/15"
         />
       </label>
     </>
@@ -263,7 +263,7 @@ export async function NationalManage() {
 
   // ===== ฟอร์มสร้างนัดน็อกเอาต์อัตโนมัติ =====
   const generator = (phase: "SEMI" | "FINAL", ties: BracketTie[], enabled: boolean, hint: string) => (
-    <ActionForm action={generateKnockoutMatches} successText="สร้างนัดเรียบร้อย" className="rounded-xl border border-slate-200 bg-white p-5">
+    <ActionForm action={generateKnockoutMatches} successText="สร้างนัดเรียบร้อย" className="rounded-2xl bg-white shadow-adm p-5">
       <input type="hidden" name="phase" value={phase} />
       <div className="flex items-center gap-2">
         <Wand2 className="h-4 w-4 text-g15-600" />
@@ -326,7 +326,7 @@ export async function NationalManage() {
       {venueDatalist}
 
       {/* ความคืบหน้า */}
-      <div className="rounded-xl border border-slate-200 bg-white p-5">
+      <div className="rounded-2xl bg-white shadow-adm p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-semibold text-slate-900">ความคืบหน้ารอบชิงแชมป์ประเทศ</h2>
           {champion && (
@@ -427,7 +427,7 @@ export async function NationalManage() {
               );
             })}
             {undated.length > 0 && (
-              <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+              <div className="overflow-hidden rounded-2xl bg-white shadow-adm">
                 <div className="border-b border-slate-100 bg-slate-50 px-5 py-2.5 text-sm font-semibold text-slate-800">
                   ยังไม่กำหนดวันแข่ง
                 </div>
@@ -444,7 +444,7 @@ export async function NationalManage() {
           <GitBranch className="h-4.5 w-4.5 text-slate-400" />
           <h2 className="text-base font-semibold text-slate-900">รอบน็อกเอาต์</h2>
         </div>
-        <ul className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white text-sm">
+        <ul className="divide-y divide-slate-100 overflow-hidden rounded-2xl bg-white shadow-adm text-sm">
           {bracket.map((t) => {
             const side = (x: (typeof t)["home"]) => (
               <span className={`truncate ${x.isWinner ? "font-semibold text-slate-900" : x.team ? "text-slate-700" : "text-slate-400"}`}>{x.team?.name ?? x.placeholder}</span>
@@ -499,7 +499,7 @@ export async function NationalManage() {
       {/* รางวัลประจำทัวร์นาเมนต์ + Best XI — หน้าแยก */}
       <Link
         href="/g15-womens-series/manage/awards"
-        className="group flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-5 py-4 transition-colors hover:border-slate-300"
+        className="group flex items-center gap-3 rounded-2xl bg-white shadow-adm px-5 py-4 transition-colors hover:border-slate-300"
       >
         <Award className="h-5 w-5 flex-none text-slate-400" />
         <span className="min-w-0 flex-1">
@@ -518,7 +518,7 @@ export async function NationalManage() {
           <h2 className="text-base font-semibold text-slate-900">ทีมยอดเยี่ยมประจำรอบ</h2>
         </div>
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <ActionForm action={saveTeamOfRound} className="rounded-xl border border-slate-200 bg-white p-5">
+          <ActionForm action={saveTeamOfRound} className="rounded-2xl bg-white shadow-adm p-5">
             <input type="hidden" name="stage" value="NATIONAL" />
             <p className="mb-4 text-xs text-slate-500">
               เลือกนักกีฬาลงผัง 4-3-3 (เว้นว่างตำแหน่งที่ยังไม่ประกาศได้) — แสดงที่หน้าแรกและหน้าสถิติเมื่อเลือกแล้ว
@@ -575,7 +575,7 @@ export async function NationalManage() {
           {NATIONAL_GROUPS.map((group) => {
             const style = roundStyle(groupRound(group));
             return (
-              <div key={group} className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+              <div key={group} className="overflow-hidden rounded-2xl bg-white shadow-adm">
                 <div className="flex items-center gap-2 border-b border-slate-200 bg-slate-50 px-5 py-2.5 text-sm font-semibold text-slate-900">
                   <span className={`h-2.5 w-2.5 rounded-full ${style.bg}`} />
                   {groupRound(group)}
@@ -623,7 +623,7 @@ export async function NationalManage() {
           })}
         </div>
 
-        <details className="group rounded-xl border border-slate-200 bg-white">
+        <details className="group rounded-2xl bg-white shadow-adm">
           <summary className="flex cursor-pointer list-none items-center gap-2 px-5 py-3.5 text-sm font-semibold text-slate-700 [&::-webkit-details-marker]:hidden">
             <Pencil className="h-4 w-4 text-slate-400" />
             เปลี่ยนทีมในผังกลุ่ม (A1-B4)

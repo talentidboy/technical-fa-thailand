@@ -14,11 +14,11 @@ const dateTh = (d: Date | null) => (d ? d.toLocaleDateString("th-TH", { day: "nu
 
 function Card({ title, sub, children, action }: { title: string; sub?: string; children: React.ReactNode; action?: React.ReactNode }) {
   return (
-    <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+    <section className="overflow-hidden rounded-2xl bg-white shadow-adm">
       <div className="flex flex-wrap items-center gap-3 border-b border-slate-200 px-5 py-3">
         <div className="min-w-0 flex-1">
           <h2 className="text-sm font-semibold text-slate-900">{title}</h2>
-          {sub && <p className="mt-0.5 text-xs text-slate-500">{sub}</p>}
+          {sub && <p className="mt-0.5 text-[13px] text-slate-500">{sub}</p>}
         </div>
         {action}
       </div>
@@ -42,7 +42,7 @@ function LevelTable({
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-160 text-sm">
-        <thead className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-500">
+        <thead className="border-b border-slate-200 bg-slate-50 text-[13px] font-medium text-slate-500">
           <tr>
             <th className="px-4 py-2.5 text-left">{head}</th>
             {REPORT_LEVELS.map((l) => (
@@ -66,7 +66,7 @@ function LevelTable({
               <td className="px-3 py-2.5 text-right font-semibold tabular-nums text-slate-900">{fmt(r.total)}</td>
               <td className="px-4 py-2.5">
                 <div className="h-2 rounded-full bg-slate-100">
-                  <div className="h-2 rounded-full bg-indigo-500" style={{ width: `${(r.total / max) * 100}%` }} />
+                  <div className="h-2 rounded-full bg-adm-blue" style={{ width: `${(r.total / max) * 100}%` }} />
                 </div>
               </td>
             </tr>
@@ -150,7 +150,7 @@ export default async function TrainingReportPage({ searchParams }: { searchParam
         </div>
         <form action="/reports" className="flex flex-wrap items-center gap-2 text-sm sm:ml-auto">
           <span className="text-slate-500">ตั้งแต่ปี</span>
-          <select name="from" defaultValue={fromYear} className={`${inputCls} w-auto`}>
+          <select name="from" defaultValue={fromYear} className={`${inputCls} w-auto!`}>
             {yearOptions.map((y) => (
               <option key={y} value={y}>
                 {be(y)}
@@ -158,7 +158,7 @@ export default async function TrainingReportPage({ searchParams }: { searchParam
             ))}
           </select>
           <span className="text-slate-500">ถึง</span>
-          <select name="to" defaultValue={toYear} className={`${inputCls} w-auto`}>
+          <select name="to" defaultValue={toYear} className={`${inputCls} w-auto!`}>
             {yearOptions.map((y) => (
               <option key={y} value={y}>
                 {be(y)}
@@ -187,7 +187,7 @@ export default async function TrainingReportPage({ searchParams }: { searchParam
             key: String(y.year),
             label: (
               <>
-                {be(y.year)} <span className="text-xs font-normal text-slate-400">{y.year}</span>
+                {be(y.year)} <span className="text-[13px] font-normal text-slate-400">{y.year}</span>
               </>
             ),
             counts: y.counts,
@@ -209,10 +209,10 @@ export default async function TrainingReportPage({ searchParams }: { searchParam
             <ol className="space-y-2.5 p-5">
               {r.topProvinces.map((p, i) => (
                 <li key={p.code} className="flex items-center gap-3 text-sm">
-                  <span className="w-5 text-right text-xs font-bold text-slate-400">{i + 1}</span>
+                  <span className="w-5 text-right text-[13px] font-bold text-slate-400">{i + 1}</span>
                   <span className="w-32 truncate font-medium text-slate-800">{p.name}</span>
                   <div className="h-2 flex-1 rounded-full bg-slate-100">
-                    <div className="h-2 rounded-full bg-indigo-500" style={{ width: `${(p.total / maxProvince) * 100}%` }} />
+                    <div className="h-2 rounded-full bg-adm-blue" style={{ width: `${(p.total / maxProvince) * 100}%` }} />
                   </div>
                   <span className="w-12 text-right font-semibold tabular-nums text-slate-900">{p.total.toLocaleString()}</span>
                 </li>
@@ -229,13 +229,13 @@ export default async function TrainingReportPage({ searchParams }: { searchParam
                   <span className="font-medium text-slate-800">{g.label}</span>
                   <span className="tabular-nums text-slate-900">
                     <b>{g.total.toLocaleString()}</b>{" "}
-                    <span className="text-xs text-slate-400">{genderTotal ? `${Math.round((g.total / genderTotal) * 100)}%` : ""}</span>
+                    <span className="text-[13px] text-slate-400">{genderTotal ? `${Math.round((g.total / genderTotal) * 100)}%` : ""}</span>
                   </span>
                 </div>
                 <div className="mt-1.5 h-2 rounded-full bg-slate-100">
-                  <div className="h-2 rounded-full bg-indigo-500" style={{ width: `${genderTotal ? (g.total / genderTotal) * 100 : 0}%` }} />
+                  <div className="h-2 rounded-full bg-adm-blue" style={{ width: `${genderTotal ? (g.total / genderTotal) * 100 : 0}%` }} />
                 </div>
-                <p className="mt-1 text-[11px] text-slate-400">
+                <p className="mt-1 text-[13px] text-slate-400">
                   {REPORT_LEVELS.filter((l) => g.counts[l] > 0)
                     .map((l) => `${LEVEL_LABEL[l]} ${g.counts[l].toLocaleString()}`)
                     .join(" · ") || "–"}
@@ -252,7 +252,7 @@ export default async function TrainingReportPage({ searchParams }: { searchParam
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-180 text-sm">
-              <thead className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-500">
+              <thead className="border-b border-slate-200 bg-slate-50 text-[13px] font-medium text-slate-500">
                 <tr>
                   <th className="px-4 py-2.5 text-left">รุ่น</th>
                   <th className="px-3 py-2.5 text-left">วันที่อบรม</th>
@@ -269,10 +269,10 @@ export default async function TrainingReportPage({ searchParams }: { searchParam
                   return (
                     <tr key={s.id}>
                       <td className="px-4 py-2.5">
-                        <Link href={`/course-sessions/${s.id}`} className="font-medium text-slate-900 hover:text-indigo-700">
+                        <Link href={`/course-sessions/${s.id}`} className="font-medium text-slate-900 hover:text-adm-blue">
                           {s.title} · {s.name}
                         </Link>
-                        <span className={`ml-2 rounded-full px-2 py-0.5 text-[10px] font-semibold ring-1 ${st.className}`}>{st.label}</span>
+                        <span className={`ml-2 rounded-full px-2 py-0.5 text-[13px] font-semibold ring-1 ${st.className}`}>{st.label}</span>
                       </td>
                       <td className="whitespace-nowrap px-3 py-2.5 text-slate-500">
                         {dateTh(s.startDate)} – {dateTh(s.endDate)}
@@ -314,16 +314,16 @@ export default async function TrainingReportPage({ searchParams }: { searchParam
           <ul className="divide-y divide-slate-100">
             {r.issues.slice(0, 50).map((i) => (
               <li key={i.recordId} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-5 py-2.5 text-sm">
-                <Link href={`/coaches/${i.coachId}`} className="font-medium text-slate-900 hover:text-indigo-700">
+                <Link href={`/coaches/${i.coachId}`} className="font-medium text-slate-900 hover:text-adm-blue">
                   {i.coachName}
                 </Link>
-                <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-semibold text-slate-700">{i.licenseType}</span>
-                {i.certificateNo && <span className="text-xs text-slate-400">{i.certificateNo}</span>}
-                <span className={`text-xs font-semibold ${i.buddhistYear ? "text-amber-700" : "text-red-600"}`}>{i.problem}</span>
+                <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[13px] font-semibold text-slate-700">{i.licenseType}</span>
+                {i.certificateNo && <span className="text-[13px] text-slate-400">{i.certificateNo}</span>}
+                <span className={`text-[13px] font-semibold ${i.buddhistYear ? "text-amber-700" : "text-red-600"}`}>{i.problem}</span>
               </li>
             ))}
           </ul>
-          {r.issues.length > 50 && <p className="border-t border-slate-100 px-5 py-2.5 text-xs text-slate-400">แสดง 50 รายการแรก — ดูทั้งหมดในไฟล์ Excel</p>}
+          {r.issues.length > 50 && <p className="border-t border-slate-100 px-5 py-2.5 text-[13px] text-slate-400">แสดง 50 รายการแรก — ดูทั้งหมดในไฟล์ Excel</p>}
         </Card>
       )}
 
@@ -363,7 +363,7 @@ export default async function TrainingReportPage({ searchParams }: { searchParam
                 {isAdmin && d.coaches.length === 2 && (
                   <Link
                     href={`/coaches/${d.coaches[0].id}?mergeWith=${d.coaches[1].id}`}
-                    className="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-2 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                    className="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-2 py-1 text-[13px] font-medium text-slate-700 hover:bg-slate-50"
                   >
                     <Combine className="h-3.5 w-3.5" />
                     รวมประวัติ
@@ -373,7 +373,7 @@ export default async function TrainingReportPage({ searchParams }: { searchParam
                   <Link
                     key={c.id}
                     href={`/coaches/${c.id}`}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-slate-50 px-2.5 py-1 text-xs text-slate-700 ring-1 ring-slate-200 hover:bg-indigo-50 hover:text-indigo-700"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-slate-50 px-2.5 py-1 text-[13px] text-slate-700 ring-1 ring-slate-200 hover:bg-adm-tint hover:text-adm-blue"
                   >
                     #{c.id} · ใบอนุญาต {c.licenses} ใบ · {c.hasIdNumber ? "มีเลขบัตร" : "ไม่มีเลขบัตร"}
                     {c.afcId ? ` · ${c.afcId}` : ""}

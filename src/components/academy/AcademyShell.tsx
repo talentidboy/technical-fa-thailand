@@ -24,7 +24,7 @@ export function AcademyTopBar({ subtitle, href = "/academies/portal", children }
 
 // ช่องกรอกแบบมีไอคอนด้านซ้าย (หน้าเข้าสู่ระบบ)
 export const authInputClass =
-  "h-12 w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-11 pr-4 text-sm text-slate-900 placeholder:text-slate-400 transition focus:border-indigo-400 focus:bg-white focus:outline-none focus:ring-4 focus:ring-indigo-100";
+  "h-12 w-full rounded-xl border border-[#d3dae4] bg-white pl-11 pr-4 text-[15px] text-adm-ink placeholder:text-[#8f9aab] transition-colors hover:border-[#b4bfce] focus:border-adm-blue focus:outline-none focus:ring-3 focus:ring-adm-blue/15";
 
 export const fieldClass =
   "w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1e96dc] focus:outline-none focus:ring-3 focus:ring-[#1e96dc]/15";

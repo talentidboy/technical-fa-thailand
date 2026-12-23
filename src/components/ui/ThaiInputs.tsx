@@ -58,9 +58,9 @@ export function ThaiFileInput({ name, accept, required }: { name: string; accept
   const [fileName, setFileName] = useState<string | null>(null);
   return (
     <span
-      className="flex cursor-pointer items-center gap-3 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-sm focus-within:border-indigo-400 focus-within:ring-2 focus-within:ring-indigo-100 hover:border-slate-300"
+      className="flex cursor-pointer items-center gap-3 min-h-11 rounded-xl border border-[#d3dae4] bg-white px-2 py-1.5 text-[15px] focus-within:border-adm-blue focus-within:ring-3 focus-within:ring-adm-blue/15 hover:border-[#b4bfce]"
     >
-      <span className="inline-flex flex-none items-center gap-1.5 rounded-md bg-indigo-50 px-3 py-1.5 font-medium text-indigo-700">
+      <span className="inline-flex flex-none items-center gap-1.5 rounded-md bg-adm-tint px-3 py-1.5 text-sm font-medium text-adm-blue">
         <Paperclip className="h-4 w-4" />
         เลือกไฟล์
       </span>

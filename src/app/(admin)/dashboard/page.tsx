@@ -8,6 +8,7 @@ import { LicenseTierBars } from "@/components/admin/LicenseTierBars";
 import { PrintButton } from "@/components/admin/PrintButton";
 import { PageHeader, Panel, SectionTitle, Stat, StatGrid, Tabs, btn } from "@/components/admin/ui";
 import { progressData, sessionProgress } from "@/lib/course/progress";
+import { resitTodos } from "@/lib/course/resits";
 import { sessionEnded } from "@/lib/course/instructors";
 import { LICENSE_TYPES, labelFor, CORE_LICENSE_PROGRESSION } from "@/lib/constants";
 import { getHeroSummary } from "@/lib/coach/query";
@@ -41,6 +42,9 @@ async function loadTodos(isAdmin: boolean, now: Date): Promise<{ todos: Todo[]; 
       todos.push({ key: `p${r.s.id}`, title: `ผู้สมัครรออนุมัติ ${r.d.counts.pending} คน`, detail: label(r.s), href: `/course-sessions/${r.s.id}?tab=applicants`, tone: "warn" });
     for (const r of rows.filter((r) => r.ended && r.d.counts.approved > 0))
       todos.push({ key: `r${r.s.id}`, title: `อบรมจบแล้ว รอบันทึกผล ${r.d.counts.approved} คน`, detail: label(r.s), href: `/course-sessions/${r.s.id}?tab=results`, tone: "warn" });
+    const resit = await resitTodos(now);
+    if (resit.toGrade) todos.push({ key: "regrade", title: `สอบซ่อมเสร็จแล้ว รอบันทึกผล ${resit.toGrade} คน`, href: "/course-sessions/resits", tone: "warn" });
+    if (resit.waiting) todos.push({ key: "resit", title: `รอนัดสอบซ่อม ${resit.waiting} คน`, href: "/course-sessions/resits", tone: "warn" });
     const interested = rows.filter((r) => !r.ended && r.s.status !== "COMPLETED" && r.d.interested > 0);
     if (interested.length)
       todos.push({
@@ -141,16 +145,16 @@ export default async function Home({ searchParams }: { searchParams: Promise<Das
         <section>
           <SectionTitle aside={todos.length ? `${todos.length} เรื่อง` : undefined}>งานที่รอทำ</SectionTitle>
           {todos.length === 0 ? (
-            <p className="rounded-xl border border-slate-200 bg-white px-6 py-8 text-sm text-slate-500">ไม่มีงานค้าง — ทุกรุ่นเรียบร้อย</p>
+            <p className="rounded-2xl bg-white shadow-adm px-6 py-8 text-sm text-slate-500">ไม่มีงานค้าง — ทุกรุ่นเรียบร้อย</p>
           ) : (
-            <ul className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white">
+            <ul className="divide-y divide-slate-100 overflow-hidden rounded-2xl bg-white shadow-adm">
               {todos.map((t) => (
                 <li key={t.key}>
                   <Link href={t.href} className="group flex items-center gap-4 px-5 py-3.5 transition-colors hover:bg-slate-50">
                     <span aria-hidden className={`h-9 w-1 flex-none rounded-full ${t.tone === "warn" ? "bg-amber-400" : "bg-slate-300"}`} />
                     <span className="min-w-0 flex-1">
                       <span className="block text-sm font-semibold text-slate-900">{t.title}</span>
-                      {t.detail && <span className="block truncate text-xs text-slate-500">{t.detail}</span>}
+                      {t.detail && <span className="block truncate text-[13px] text-slate-500">{t.detail}</span>}
                     </span>
                     <ChevronRight className="h-4 w-4 flex-none text-slate-300 group-hover:text-slate-600" />
                   </Link>
@@ -162,17 +166,17 @@ export default async function Home({ searchParams }: { searchParams: Promise<Das
         <section>
           <SectionTitle aside={isAdmin ? <Link href="/course-sessions" className={btn.link}>รุ่นทั้งหมด</Link> : undefined}>รุ่นที่จะเริ่มใน 60 วัน</SectionTitle>
           {upcoming.length === 0 ? (
-            <p className="rounded-xl border border-slate-200 bg-white px-6 py-8 text-sm text-slate-500">ยังไม่มีรุ่นที่จะเริ่มเร็วๆ นี้</p>
+            <p className="rounded-2xl bg-white shadow-adm px-6 py-8 text-sm text-slate-500">ยังไม่มีรุ่นที่จะเริ่มเร็วๆ นี้</p>
           ) : (
-            <ul className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white">
+            <ul className="divide-y divide-slate-100 overflow-hidden rounded-2xl bg-white shadow-adm">
               {upcoming.map((u) => {
                 const body = (
                   <>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-semibold text-slate-900">{u.title}</span>
-                      <span className="block text-xs text-slate-500">{u.when}</span>
+                      <span className="block text-[13px] text-slate-500">{u.when}</span>
                     </span>
-                    <span className="flex-none text-right text-xs text-slate-500">
+                    <span className="flex-none text-right text-[13px] text-slate-500">
                       ผู้เข้าอบรม <b className="tabular-nums text-slate-900">{u.applicants}</b>
                       <br />
                       วิทยากร <b className={`tabular-nums ${u.short ? "text-red-600" : "text-slate-900"}`}>{u.instructors}</b>
@@ -237,7 +241,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Das
             <p className="px-5 py-10 text-center text-sm text-slate-500">ไม่มีใบอนุญาตที่หมดอายุภายใน {alertWindowMonths} เดือนนี้</p>
           ) : (
             <table className="w-full text-sm">
-              <thead className="border-b border-slate-200 bg-slate-50 text-left text-xs text-slate-500">
+              <thead className="border-b border-slate-200 bg-slate-50 text-left text-[13px] text-slate-500">
                 <tr>
                   <th className="px-5 py-2 font-medium">ผู้ฝึกสอน</th>
                   <th className="px-3 py-2 font-medium">ระดับ</th>
@@ -251,7 +255,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Das
                   return (
                     <tr key={record.id} className="hover:bg-slate-50">
                       <td className="max-w-0 truncate px-5 py-2.5">
-                        <Link href={`/coaches/${record.coachId}`} className="font-medium text-slate-900 hover:text-[#073c5e] hover:underline">
+                        <Link href={`/coaches/${record.coachId}`} className="font-medium text-slate-900 hover:text-adm-blue hover:underline">
                           {coachName(record.coach)}
                         </Link>
                       </td>
@@ -285,9 +289,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<Das
                   <Link href={`/coaches/${coach.id}`} className="flex items-center justify-between gap-3 px-5 py-2.5 text-sm hover:bg-slate-50">
                     <span className="min-w-0">
                       <span className="block truncate font-medium text-slate-900">{coachName(coach)}</span>
-                      <span className="block text-xs text-slate-500">{coach.afcId ?? "ยังไม่มี ID AFC"}</span>
+                      <span className="block text-[13px] text-slate-500">{coach.afcId ?? "ยังไม่มี ID AFC"}</span>
                     </span>
-                    <span className="flex-none text-xs text-slate-500">{coach._count.licenseRecords} ใบอนุญาต</span>
+                    <span className="flex-none text-[13px] text-slate-500">{coach._count.licenseRecords} ใบอนุญาต</span>
                   </Link>
                 </li>
               ))}

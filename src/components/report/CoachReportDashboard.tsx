@@ -141,7 +141,7 @@ function SearchFilter({
         value={searchInput}
         onChange={(event) => setSearchInput(event.target.value)}
         placeholder="ค้นหาชื่อ, ID AFC, สโมสร..."
-        className="w-full rounded-lg border border-slate-200 py-2 pl-9 pr-3 text-sm focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+        className="w-full rounded-lg border border-slate-200 py-2 pl-9 pr-3 text-sm focus:border-adm-blue/40 focus:outline-none focus:ring-2 focus:ring-adm-blue/15"
       />
     </div>
   );
@@ -218,14 +218,14 @@ export function CoachReportDashboard({
   return (
     <div className="space-y-4">
       {/* ตัวกรอง */}
-      <div className="rounded-xl border border-slate-200 bg-white p-5">
+      <div className="rounded-2xl bg-white shadow-adm p-5">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-sm font-semibold text-slate-900">ตัวกรองข้อมูล</h3>
           <p className="flex items-center gap-1.5 text-xs text-slate-500">
             {isPending && (
-              <Loader2 className="h-3.5 w-3.5 animate-spin text-indigo-400" />
+              <Loader2 className="h-3.5 w-3.5 animate-spin text-adm-blue" />
             )}
-            แสดง <b className="text-indigo-600">{total.toLocaleString()}</b> คน
+            แสดง <b className="text-adm-blue">{total.toLocaleString()}</b> คน
           </p>
         </div>
 
@@ -343,7 +343,7 @@ export function CoachReportDashboard({
                 type="checkbox"
                 checked={filters.licenseHeld.includes(t.value)}
                 onChange={() => toggleLicenseHeld(t.value)}
-                className="accent-indigo-600"
+                className="accent-adm-blue"
               />
               {t.label}
             </label>
@@ -582,7 +582,7 @@ export function CoachReportDashboard({
       </div>
 
       {/* ตารางรายชื่อ */}
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <div className="overflow-hidden rounded-2xl bg-white shadow-adm">
         <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
           <h3 className="font-semibold text-slate-900">รายชื่อผู้ฝึกสอน (คลิกแถวเพื่อดูรายละเอียด)</h3>
           <span className="text-xs text-slate-400">
@@ -627,7 +627,7 @@ export function CoachReportDashboard({
                       </td>
                       <td className="whitespace-nowrap px-4 py-2.5 font-medium text-slate-900">
                         <div className="flex items-center gap-2.5">
-                          <div className="flex h-7 w-7 flex-none items-center justify-center rounded-full bg-indigo-100 text-[11px] font-semibold text-indigo-700">
+                          <div className="flex h-7 w-7 flex-none items-center justify-center rounded-full bg-adm-tint text-[11px] font-semibold text-adm-blue">
                             {r.name.charAt(0) || "?"}
                           </div>
                           {r.name || <span className="text-slate-400">ไม่ระบุชื่อ</span>}
@@ -663,7 +663,7 @@ export function CoachReportDashboard({
                         </span>
                       </td>
                       <td className="whitespace-nowrap px-4 py-2.5 text-right">
-                        <ChevronRight className="ml-auto h-4 w-4 text-slate-300 transition-colors group-hover:text-indigo-500" />
+                        <ChevronRight className="ml-auto h-4 w-4 text-slate-300 transition-colors group-hover:text-adm-blue" />
                       </td>
                     </tr>
                   );
@@ -733,7 +733,7 @@ function FilterSelect({
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs text-slate-700 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+        className="rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs text-slate-700 focus:border-adm-blue/40 focus:outline-none focus:ring-2 focus:ring-adm-blue/15"
       >
         <option value="">ทั้งหมด</option>
         {options.map((o) => (
@@ -748,9 +748,9 @@ function FilterSelect({
 
 function Chip({ text, onRemove }: { text: string; onRemove: () => void }) {
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-700">
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-adm-tint px-3 py-1 text-xs font-medium text-adm-blue">
       {text}
-      <button onClick={onRemove} className="text-indigo-400 hover:text-indigo-700">
+      <button onClick={onRemove} className="text-adm-blue hover:text-adm-blue">
         ×
       </button>
     </span>
@@ -776,7 +776,7 @@ function ChartCard({
 }) {
   return (
     <div
-      className={`rounded-xl border border-slate-200 bg-white p-5 ${wide ? "lg:col-span-2" : ""}`}
+      className={`rounded-2xl bg-white shadow-adm p-5 ${wide ? "lg:col-span-2" : ""}`}
     >
       <h3 className="text-sm font-semibold text-slate-900">{title}</h3>
       <div className="mt-4">{children}</div>

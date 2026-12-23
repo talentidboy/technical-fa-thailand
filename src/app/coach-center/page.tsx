@@ -81,7 +81,7 @@ export default async function CoachCenterPage() {
       ? null
       : { href: "/coach-center/login", label: "มีบัญชีแล้ว เข้าสู่ระบบ" };
 
-  const headerBtn = "inline-flex h-10 items-center gap-1.5 rounded-md bg-[#e3bb63] px-3 text-sm font-semibold text-[#031a2c] hover:bg-[#ecc97b] sm:px-4";
+  const headerBtn = "inline-flex h-10 items-center gap-1.5 rounded-lg bg-[#e3bb63] px-3 text-sm font-semibold text-[#031a2c] hover:bg-[#ecc97b] sm:px-4";
 
   return (
     <div className="min-h-screen overflow-x-clip bg-white text-slate-900">
@@ -207,11 +207,11 @@ export default async function CoachCenterPage() {
                   required
                   maxLength={80}
                   placeholder="ชื่อ-นามสกุล, เลขที่ใบอนุญาต หรือ AFC ID"
-                  className="h-11 min-w-0 flex-1 rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#031a2c] focus:outline-none focus:ring-2 focus:ring-[#031a2c]/15"
+                  className="h-11 min-w-0 flex-1 rounded-xl border border-[#d3dae4] bg-white px-3.5 text-[15px] text-adm-ink placeholder:text-[#8f9aab] focus:border-adm-blue focus:outline-none focus:ring-3 focus:ring-adm-blue/15"
                 />
                 <button
                   type="submit"
-                  className="inline-flex h-11 flex-none items-center gap-1.5 rounded-md border border-[#031a2c] px-4 text-sm font-semibold text-[#031a2c] hover:bg-[#031a2c] hover:text-white"
+                  className="inline-flex h-11 flex-none items-center gap-1.5 rounded-xl border border-adm-blue px-4 text-[15px] font-medium text-adm-blue transition-colors hover:bg-adm-blue hover:text-white"
                 >
                   <Search className="h-4 w-4" />
                   ค้นหา
@@ -223,12 +223,12 @@ export default async function CoachCenterPage() {
       </section>
 
       {/* ===== รุ่นที่เปิดรับสมัคร: รายการแบบตารางเวลา ===== */}
-      <section id="open" className="scroll-mt-16 bg-[#f6f4ef] py-16 sm:py-20">
+      <section id="open" className="scroll-mt-16 bg-adm-bg py-16 sm:py-20">
         <div className={WRAP}>
           <Heading title="รุ่นที่เปิดรับสมัคร" sub="ยังไม่มีบัญชีก็สมัครได้ ระบบสร้างบัญชีให้พร้อมกับใบสมัคร" />
 
           {!hasOpen ? (
-            <div className="mt-8 flex flex-col items-start justify-between gap-5 border border-slate-200 bg-white px-6 py-7 sm:flex-row sm:items-center">
+            <div className="mt-8 flex flex-col items-start justify-between gap-5 rounded-2xl bg-white px-6 py-7 shadow-adm sm:flex-row sm:items-center">
               <div>
                 <p className="text-lg font-semibold text-slate-900">ยังไม่มีรุ่นที่เปิดรับสมัครในขณะนี้</p>
                 <p className="mt-1 text-sm text-slate-600">
@@ -242,7 +242,7 @@ export default async function CoachCenterPage() {
               ) : null}
             </div>
           ) : (
-            <ul className="mt-8 divide-y divide-slate-200 border border-slate-200 bg-white">
+            <ul className="mt-8 divide-y divide-adm-line overflow-hidden rounded-2xl bg-white shadow-adm">
               {openSessions.map((s) => {
                 const isGeneral = s.course.courseType === "GENERAL";
                 const color = isGeneral ? "#475569" : levelTone(s.course.licenseType).hex;
@@ -278,7 +278,7 @@ export default async function CoachCenterPage() {
                     </div>
                     <div>
                       {full ? (
-                        <span className="inline-flex h-11 items-center rounded-md bg-slate-100 px-5 text-sm font-semibold text-slate-500">เต็มแล้ว</span>
+                        <span className="inline-flex h-11 items-center rounded-xl bg-slate-100 px-5 text-sm font-semibold text-slate-500">เต็มแล้ว</span>
                       ) : (
                         <PrimaryLink href={`/apply/${s.id}`} label="สมัครรุ่นนี้" />
                       )}
@@ -393,7 +393,7 @@ export default async function CoachCenterPage() {
       </section>
 
       {/* ===== ขั้นตอนการสมัคร ===== */}
-      <section id="how" className="scroll-mt-16 bg-[#f6f4ef] py-16 sm:py-20">
+      <section id="how" className="scroll-mt-16 bg-adm-bg py-16 sm:py-20">
         <div className={WRAP}>
           <Heading title="ขั้นตอนการสมัคร" sub="ทุกขั้นตอนทำออนไลน์ ตั้งแต่สมัคร ติดตามผล จนถึงรับใบอนุญาต" />
           <ol className="mt-8 grid gap-8 border-t border-slate-300 pt-8 md:grid-cols-3 md:gap-12">
@@ -439,7 +439,7 @@ function Heading({ title, sub }: { title: string; sub?: string }) {
 
 function PrimaryLink({ href, label }: { href: string; label: string }) {
   return (
-    <Link href={href} className="inline-flex h-11 flex-none items-center gap-2 rounded-md bg-[#031a2c] px-5 text-sm font-semibold text-white hover:bg-[#0a3350]">
+    <Link href={href} className="inline-flex h-11 flex-none items-center gap-2 rounded-xl bg-adm-blue px-5 text-[15px] font-medium text-white transition-colors hover:bg-adm-blue-dark">
       {label}
       <ArrowRight className="h-4 w-4" />
     </Link>

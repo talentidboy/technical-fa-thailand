@@ -2,6 +2,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { requireArea } from "@/lib/auth";
 import { saveStaffEvaluation } from "../actions";
+import { ATTENDED_STATUSES } from "@/lib/course/workflow";
 import { ASSIGNMENT_ROLE } from "@/lib/course/instructors";
 import { fmtScore, summarize } from "@/lib/course/evaluation";
 import { ModalTrigger } from "@/components/ui/Modal";
@@ -33,7 +34,7 @@ export default async function EvaluationsPage({ searchParams }: { searchParams: 
         session: {
           include: {
             course: { select: { title: true } },
-            _count: { select: { applications: { where: { status: { in: ["APPROVED", "PASSED", "FAILED"] } } } } },
+            _count: { select: { applications: { where: { status: { in: ATTENDED_STATUSES } } } } },
           },
         },
       },
@@ -107,9 +108,9 @@ export default async function EvaluationsPage({ searchParams }: { searchParams: 
       {rows.length === 0 ? (
         <EmptyBox title="ยังไม่มีรายการให้ประเมิน">วิทยากรที่ได้รับมอบหมายในรุ่นที่เริ่มอบรมแล้วจะขึ้นที่นี่</EmptyBox>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+        <div className="overflow-x-auto rounded-2xl bg-white shadow-adm">
           <table className="w-full min-w-[52rem] text-sm">
-            <thead className="border-b border-slate-200 text-left text-xs text-slate-500">
+            <thead className="border-b border-slate-200 text-left text-[13px] text-slate-500">
               <tr>
                 <th className="px-6 py-3 font-medium">รุ่นอบรม</th>
                 <th className="px-3 py-3 font-medium">วิทยากร</th>
@@ -125,7 +126,7 @@ export default async function EvaluationsPage({ searchParams }: { searchParams: 
                     <p className="font-medium text-slate-900">
                       {l.session.course.title} · {l.session.name}
                     </p>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-[13px] text-slate-500">
                       {fmt(l.session.startDate)} – {fmt(l.session.endDate)}
                     </p>
                   </td>
@@ -133,11 +134,11 @@ export default async function EvaluationsPage({ searchParams }: { searchParams: 
                     <Link href={`/instructors/${l.instructorId}`} className="font-medium text-slate-900 hover:underline">
                       {l.instructor.name}
                     </Link>
-                    <p className="text-xs text-slate-500">{ASSIGNMENT_ROLE[l.role]}</p>
+                    <p className="text-[13px] text-slate-500">{ASSIGNMENT_ROLE[l.role]}</p>
                   </td>
                   <td className="px-3 py-3.5 text-right tabular-nums">
                     <span className="font-semibold text-slate-900">{fmtScore(p?.average)}</span>
-                    <span className="ml-1 text-xs text-slate-400">
+                    <span className="ml-1 text-[13px] text-slate-400">
                       ({p?.count ?? 0}/{l.session._count.applications})
                     </span>
                   </td>
@@ -145,7 +146,7 @@ export default async function EvaluationsPage({ searchParams }: { searchParams: 
                     {st ? (
                       <>
                         <span className="font-semibold text-slate-900">{fmtScore(st.average)}</span>
-                        <span className="ml-1 text-xs text-slate-400">({st.count})</span>
+                        <span className="ml-1 text-[13px] text-slate-400">({st.count})</span>
                       </>
                     ) : (
                       <Chip tone="warn">ยังไม่ประเมิน</Chip>
@@ -172,7 +173,7 @@ export default async function EvaluationsPage({ searchParams }: { searchParams: 
           </table>
         </div>
       )}
-      <p className="text-xs text-slate-400">ตัวเลขในวงเล็บของผู้เข้าอบรม = จำนวนที่ประเมินแล้ว / จำนวนผู้เข้าอบรมของรุ่น · คะแนนเต็ม 5</p>
+      <p className="text-[13px] text-slate-400">ตัวเลขในวงเล็บของผู้เข้าอบรม = จำนวนที่ประเมินแล้ว / จำนวนผู้เข้าอบรมของรุ่น · คะแนนเต็ม 5</p>
     </div>
   );
 }

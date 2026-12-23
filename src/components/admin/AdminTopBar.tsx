@@ -40,8 +40,8 @@ export function AdminTopBar({
   const notificationCount = expiringSoonCount + (manager ? pendingRequestCount : 0);
 
   return (
-    <div className="border-b border-slate-200 bg-white print:hidden">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4 sm:px-10">
+    <div className="border-b border-adm-line bg-white print:hidden">
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4 sm:px-8">
         <PathGate except={["/coaches"]}>
           <form action="/coaches" className="relative min-w-0 max-w-md flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -50,7 +50,7 @@ export function AdminTopBar({
               name="q"
               aria-label="ค้นหาผู้ฝึกสอน"
               placeholder="ค้นหาผู้ฝึกสอน — ชื่อ, ID AFC, สโมสร"
-              className="h-9 w-full rounded-lg border border-slate-200 bg-slate-50 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0a4a75] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0a4a75]/15"
+              className="h-11 w-full rounded-xl bg-adm-bg pl-10 pr-3 text-[15px] text-adm-ink placeholder:text-adm-faint focus:bg-white focus:outline-none focus:ring-3 focus:ring-adm-blue/20"
             />
           </form>
         </PathGate>
@@ -58,7 +58,7 @@ export function AdminTopBar({
         <div className="ml-auto flex flex-none items-center gap-2">
           <PathGate except={["/coaches"]}>
             {manager && (
-              <Link href="/coaches?new=1" className={btn.primary}>
+              <Link href="/coaches?new=1" className={btn.secondary}>
                 <UserPlus className="h-4 w-4" />
                 <span className="hidden sm:inline">เพิ่มผู้ฝึกสอน</span>
               </Link>
@@ -66,7 +66,7 @@ export function AdminTopBar({
           </PathGate>
 
           <div className="group relative">
-            <button type="button" aria-label="การแจ้งเตือน" className={`${btn.ghost} relative w-9 px-0`}>
+            <button type="button" aria-label="การแจ้งเตือน" className={`${btn.ghost} relative w-11 !px-0`}>
               <Bell className="h-4.5 w-4.5" />
               {notificationCount > 0 && (
                 <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-semibold leading-none text-white ring-2 ring-white">
@@ -74,19 +74,19 @@ export function AdminTopBar({
                 </span>
               )}
             </button>
-            <div className="invisible absolute right-0 z-30 mt-2 max-h-96 w-80 overflow-y-auto rounded-xl border border-slate-200 bg-white opacity-0 shadow-lg transition-all group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
+            <div className="invisible absolute right-0 z-30 mt-2 max-h-96 w-80 overflow-y-auto rounded-2xl bg-white shadow-adm opacity-0 shadow-lg transition-all group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
               {manager && (
                 <>
-                  <p className="border-b border-slate-100 px-4 py-2.5 text-xs font-semibold text-slate-500">คำขอแก้ไขข้อมูลที่รอตรวจสอบ ({pendingRequestCount})</p>
+                  <p className="border-b border-slate-100 px-4 py-2.5 text-[13px] font-semibold text-slate-500">คำขอแก้ไขข้อมูลที่รอตรวจสอบ ({pendingRequestCount})</p>
                   {pendingRequests.length === 0 ? (
-                    <p className="px-4 py-3 text-xs text-slate-400">ไม่มีคำขอค้างอยู่</p>
+                    <p className="px-4 py-3 text-[13px] text-slate-400">ไม่มีคำขอค้างอยู่</p>
                   ) : (
                     <ul className="divide-y divide-slate-100">
                       {pendingRequests.map((r) => (
                         <li key={r.id}>
                           <Link href="/requests" className="flex items-center gap-2.5 px-4 py-2.5 hover:bg-slate-50">
                             <span className="truncate text-sm text-slate-700">{r.coachName}</span>
-                            <span className="ml-auto flex-none text-xs text-slate-400">{formatDate(r.createdAt)}</span>
+                            <span className="ml-auto flex-none text-[13px] text-slate-400">{formatDate(r.createdAt)}</span>
                           </Link>
                         </li>
                       ))}
@@ -94,22 +94,22 @@ export function AdminTopBar({
                   )}
                 </>
               )}
-              <p className="border-y border-slate-100 px-4 py-2.5 text-xs font-semibold text-slate-500">ใบอนุญาตใกล้หมดอายุ ({expiringSoonCount})</p>
+              <p className="border-y border-slate-100 px-4 py-2.5 text-[13px] font-semibold text-slate-500">ใบอนุญาตใกล้หมดอายุ ({expiringSoonCount})</p>
               {expiringSoon.length === 0 ? (
-                <p className="px-4 py-3 text-xs text-slate-400">ไม่มีใบอนุญาตที่ใกล้หมดอายุ</p>
+                <p className="px-4 py-3 text-[13px] text-slate-400">ไม่มีใบอนุญาตที่ใกล้หมดอายุ</p>
               ) : (
                 <ul className="divide-y divide-slate-100">
                   {expiringSoon.map((r) => (
                     <li key={r.id}>
                       <Link href={`/coaches/${r.coachId}`} className="flex items-center gap-2.5 px-4 py-2.5 hover:bg-slate-50">
                         <span className="truncate text-sm text-slate-700">{r.coachName}</span>
-                        <span className="ml-auto flex-none text-xs text-slate-400">{labelFor(LICENSE_TYPES, r.licenseType)}</span>
+                        <span className="ml-auto flex-none text-[13px] text-slate-400">{labelFor(LICENSE_TYPES, r.licenseType)}</span>
                       </Link>
                     </li>
                   ))}
                 </ul>
               )}
-              <Link href="/dashboard#expiring" className="block border-t border-slate-100 px-4 py-2.5 text-center text-xs font-medium text-indigo-600 hover:bg-slate-50">
+              <Link href="/dashboard#expiring" className="block border-t border-slate-100 px-4 py-2.5 text-center text-[13px] font-medium text-adm-blue hover:bg-slate-50">
                 ดูทั้งหมด
               </Link>
             </div>

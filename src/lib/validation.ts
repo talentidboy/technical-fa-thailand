@@ -11,3 +11,10 @@ export function isValidThaiIdNumber(value: string): boolean {
   const checkDigit = (11 - (sum % 11)) % 10;
   return checkDigit === Number(digits[12]);
 }
+
+// เลขบัตรที่นำเข้ามามีทั้งแบบติดกัน มีขีด และเว้นวรรค — ใช้ค้นหาประวัติเดิมให้เจอทุกแบบ
+export function thaiIdVariants(value: string) {
+  const d = value.replace(/\D/g, "");
+  const grouped = [d[0], d.slice(1, 5), d.slice(5, 10), d.slice(10, 12), d[12]];
+  return [d, grouped.join("-"), grouped.join(" ")];
+}

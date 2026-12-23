@@ -21,6 +21,8 @@ const nextConfig: NextConfig = {
   // อัปโหลดรูปผ่าน Server Action (โลโก้ทีม/รูปนักกีฬา G15 ฯลฯ) — ค่าเริ่มต้น 1MB เล็กเกินสำหรับรูปถ่ายจากมือถือ
   // ตั้งไว้ 4MB (ต่ำกว่าขีดจำกัด request body 4.5MB ของ Vercel Functions)
   experimental: {
+    // เว็บทดสอบ E2E หลายตัวใช้ build เดียวกันพร้อมกัน: ห้ามเขียนหน้าที่แคชลงดิสก์ (ข้อมูลคนละ schema จะปนกัน) · เว็บจริงใช้ค่าปกติ
+    isrFlushToDisk: !process.env.TEST_DB_SCHEMA,
     serverActions: {
       bodySizeLimit: "4mb",
     },

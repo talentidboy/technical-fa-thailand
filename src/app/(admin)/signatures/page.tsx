@@ -80,7 +80,7 @@ export default async function SignaturesPage() {
         <div className="grid gap-px overflow-hidden rounded-xl border border-slate-200 bg-slate-200 sm:grid-cols-3">
           {current.map((c) => (
             <div key={c.slot} className="flex flex-col items-center bg-white px-6 pb-6 pt-5 text-center">
-              <span className="self-start text-xs text-slate-400">{SLOT_LABEL[c.slot]}</span>
+              <span className="self-start text-[13px] text-slate-400">{SLOT_LABEL[c.slot]}</span>
               <p className="mt-2 text-sm font-semibold text-slate-700">{c.title}</p>
               <div className="mt-3 flex h-20 w-full items-end justify-center">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -88,8 +88,8 @@ export default async function SignaturesPage() {
               </div>
               <span className="mt-1 h-px w-40 bg-slate-400" />
               <p className="mt-2 text-sm font-semibold text-slate-900">{c.name}</p>
-              {c.nameTh && <p className="text-xs text-slate-500">{c.nameTh}</p>}
-              {c.builtIn && <p className="mt-2 text-xs text-slate-400">ลายเซ็นเดิมของระบบ</p>}
+              {c.nameTh && <p className="text-[13px] text-slate-500">{c.nameTh}</p>}
+              {c.builtIn && <p className="mt-2 text-[13px] text-slate-400">ลายเซ็นเดิมของระบบ</p>}
             </div>
           ))}
         </div>
@@ -102,7 +102,7 @@ export default async function SignaturesPage() {
             ยังไม่มีลายเซ็นที่เพิ่มเอง — ตอนนี้ใบประกาศใช้ลายเซ็นเดิมของระบบทั้ง 3 ช่อง
           </p>
         ) : (
-          <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
+          <ul className="divide-y divide-slate-100 rounded-2xl bg-white shadow-adm">
             {rows.map((r) => {
               const st = statusOf(r);
               const linkLive = r.signToken && r.signTokenExpiresAt && r.signTokenExpiresAt > now;
@@ -113,14 +113,14 @@ export default async function SignaturesPage() {
                       // eslint-disable-next-line @next/next/no-img-element
                       <img loading="lazy" decoding="async" src={`/signatures/image/${r.id}`} alt="" className="max-h-12 max-w-32 object-contain" />
                     ) : (
-                      <span className="text-xs text-slate-400">ยังไม่ได้เซ็น</span>
+                      <span className="text-[13px] text-slate-400">ยังไม่ได้เซ็น</span>
                     )}
                   </div>
                   <div className="min-w-48 flex-1">
                     <p className="text-sm font-semibold text-slate-900">
                       {r.name} <span className="font-normal text-slate-500">· {r.title}</span>
                     </p>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-[13px] text-slate-500">
                       {SLOT_LABEL[r.slot]} · ใช้กับใบที่ออกตั้งแต่ {fmt(r.effectiveFrom)}
                       {r.nameTh ? ` · ${r.nameTh}` : ""}
                       {r.signedAt ? ` · เซ็น${r.signedVia === "LINK" ? "ผ่านลิงก์" : r.signedVia === "UPLOAD" ? "โดยอัปโหลดรูป" : "บนจอ"} ${fmt(r.signedAt)}` : ""}

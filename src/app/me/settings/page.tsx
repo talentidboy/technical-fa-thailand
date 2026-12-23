@@ -1,6 +1,5 @@
 import { Thumb } from "@/components/ui/Thumb";
 import { coachInitial } from "@/lib/coach/name";
-import Link from "next/link";
 import { requireCoach } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { logout } from "@/app/login/actions";
@@ -12,8 +11,14 @@ import { ChangePasswordForm } from "@/components/ui/ChangePasswordForm";
 import { GENDER_OPTIONS } from "@/lib/constants";
 import { getCountryOptions, getFlagEmoji } from "@/lib/geo/countries";
 import { getProvinceOptions, getDistrictOptions, getSubdistrictOptions } from "@/lib/geo/thai-address";
-import { ArrowLeft, Save, UserRound, ShieldCheck, KeyRound, LogOut, CheckCircle2, Mail, BadgeCheck } from "lucide-react";
-import { ThaiFileInput } from "@/components/ui/ThaiInputs";
+import { LogOut } from "lucide-react";
+import { Callout, PageHeader, Panel, btn, inputCls } from "@/components/admin/ui";
+import { Notice } from "@/components/coach/CoachUi";
+import { ThaiDateSelect, ThaiFileInput } from "@/components/ui/ThaiInputs";
+import { ResultForm } from "@/components/ui/ResultForm";
+import { AddressLineFields, EnglishFields, HealthFields, PersonalFields, WorkFields } from "@/components/coach/ProfileExtraFields";
+import { applicationCompleteness } from "@/lib/coach/profile-completeness";
+import { parseId } from "@/lib/route-id";
 
 function formatDate(date: Date | null) {
   if (!date) return "-";
@@ -28,138 +33,132 @@ function maskId(value: string | null) {
 }
 
 const SECTIONS = [
-  { id: "profile", label: "ข้อมูลส่วนตัว", icon: UserRound },
-  { id: "identity", label: "ข้อมูลยืนยันตัวตน", icon: BadgeCheck },
-  { id: "security", label: "บัญชีและรหัสผ่าน", icon: KeyRound },
+  { id: "profile", label: "ข้อมูลส่วนตัว" },
+  { id: "address", label: "ที่อยู่ปัจจุบัน" },
+  { id: "education", label: "การศึกษาและงาน" },
+  { id: "health", label: "สุขภาพและผู้ติดต่อฉุกเฉิน" },
+  { id: "identity", label: "ข้อมูลยืนยันตัวตน" },
+  { id: "work", label: "ประวัติการทำงาน" },
+  { id: "security", label: "บัญชีและรหัสผ่าน" },
 ];
 
 // ตั้งค่า — รวมข้อมูลทุกอย่างของผู้ฝึกสอนไว้ที่เดียว: แก้ไขข้อมูลส่วนตัว, ดูข้อมูลยืนยันตัวตน, บัญชี/เปลี่ยนรหัสผ่าน
-export default async function CoachSettingsPage({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
+export default async function CoachSettingsPage({ searchParams }: { searchParams: Promise<{ saved?: string; apply?: string }> }) {
   const user = await requireCoach();
-  const { saved } = await searchParams;
-  const coach = await prisma.coach.findUnique({ where: { id: user.coachId! } });
+  const { saved, apply: applyRaw } = await searchParams;
+  const apply = parseId(applyRaw ?? "");
+  const coach = await prisma.coach.findUnique({ where: { id: user.coachId! }, include: { employments: { orderBy: { createdAt: "desc" } } } });
   if (!coach) return <p className="text-sm text-red-600">ไม่พบข้อมูลผู้ฝึกสอนของคุณ</p>;
+
+  const { missing } = applicationCompleteness(coach);
+  const needsId = !coach.idNumber && !coach.passportNumber;
 
   const countryOptions = getCountryOptions().map((c) => ({ value: c.code, label: `${getFlagEmoji(c.code) ?? ""} ${c.nameTh}`.trim() }));
   const provinces = getProvinceOptions();
   const initialDistricts = coach.provinceCode ? getDistrictOptions(coach.provinceCode) : [];
   const initialSubdistricts = coach.districtCode ? getSubdistrictOptions(coach.districtCode) : [];
 
-  const card = "scroll-mt-24 overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-slate-200";
-  const head = (Icon: typeof UserRound, title: string, desc: string, tone: string) => (
-    <div className="flex items-start gap-3 border-b border-slate-100 px-5 py-4 sm:px-6">
-      <span className={`flex h-10 w-10 flex-none items-center justify-center rounded-xl ${tone}`}>
-        <Icon className="h-5 w-5" />
-      </span>
-      <div>
-        <h2 className="font-bold text-slate-900">{title}</h2>
-        <p className="mt-0.5 text-sm text-slate-500">{desc}</p>
-      </div>
-    </div>
-  );
-
   return (
-    <div className="space-y-6">
-      <div>
-        <Link href="/me" className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-slate-900">
-          <ArrowLeft className="h-4 w-4" />
-          กลับหน้าแรก
-        </Link>
-        <h1 className="mt-2 text-2xl font-extrabold text-slate-900">ตั้งค่า</h1>
-        <p className="text-sm text-slate-500">จัดการข้อมูลส่วนตัว ข้อมูลยืนยันตัวตน และรหัสผ่านของคุณ</p>
-      </div>
+    <div>
+      <PageHeader title="ตั้งค่า" description="ข้อมูลส่วนตัว ข้อมูลยืนยันตัวตน และรหัสผ่านของคุณ" />
 
-      {saved === "profile" && (
-        <p className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
-          <CheckCircle2 className="h-4 w-4 flex-none" />
-          บันทึกข้อมูลส่วนตัวเรียบร้อยแล้ว
-        </p>
-      )}
-
-      <div className="grid gap-6 lg:grid-cols-[14rem_minmax(0,1fr)]">
-        {/* เมนูหมวด — จอใหญ่ติดด้านซ้าย, มือถือเป็นแถบเลื่อนแนวนอน */}
-        <nav className="no-scrollbar flex min-w-0 gap-2 overflow-x-auto lg:sticky lg:top-24 lg:flex-col lg:self-start lg:overflow-visible">
-          {SECTIONS.map(({ id, label, icon: Icon }) => (
-            <a
-              key={id}
-              href={`#${id}`}
-              className="inline-flex flex-none items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 shadow-sm ring-1 ring-slate-200 transition-colors hover:text-indigo-700 hover:ring-indigo-200"
-            >
-              <Icon className="h-4 w-4" />
+      <div className="grid gap-8 lg:grid-cols-[13rem_minmax(0,1fr)]">
+        {/* เมนูหมวด — จอใหญ่ติดด้านซ้าย (จอเล็กเลื่อนลงอ่านได้เลย) */}
+        <nav aria-label="หมวดการตั้งค่า" className="hidden lg:sticky lg:top-26 lg:block lg:self-start">
+          {SECTIONS.map(({ id, label }) => (
+            <a key={id} href={`#${id}`} className="flex min-h-11 items-center rounded-xl px-4 text-[15px] font-medium text-adm-soft transition-colors hover:bg-white hover:text-adm-ink">
               {label}
             </a>
           ))}
-          <form action={logout} className="flex-none lg:mt-2">
-            <button
-              type="submit"
-              className="inline-flex w-full items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-red-600 transition-colors hover:bg-red-50"
-            >
-              <LogOut className="h-4 w-4" />
-              ออกจากระบบ
-            </button>
-          </form>
         </nav>
 
         <div className="min-w-0 space-y-6">
-          {/* ข้อมูลส่วนตัว (แก้ไขได้) */}
-          <section id="profile" className={card}>
-            {head(UserRound, "ข้อมูลส่วนตัว", "รูปถ่าย ชื่อภาษาอังกฤษ ช่องทางติดต่อ และที่อยู่ — บันทึกแล้วมีผลทันที", "bg-indigo-50 text-indigo-600")}
-            <form action={updateMyProfile} className="space-y-6 p-5 sm:p-6">
-              <input type="hidden" name="from" value="settings" />
-              <div className="flex flex-wrap items-center gap-4">
+          {saved === "profile" && <Notice tone="good">บันทึกข้อมูลส่วนตัวเรียบร้อยแล้ว</Notice>}
+
+          {missing.length > 0 && (
+            <Callout tone="warn" title={apply ? `กรอกข้อมูลอีก ${missing.length} เรื่องก่อนสมัครอบรม` : `ยังขาดอีก ${missing.length} เรื่องจึงจะสมัครอบรมได้`}>
+              {missing.map((m) => m.label).join(", ")}
+            </Callout>
+          )}
+          {missing.length === 0 && <Notice tone="good">ข้อมูลครบแล้ว สมัครอบรมได้ทุกรุ่นที่ตรงกับระดับของคุณ</Notice>}
+
+          <ResultForm action={updateMyProfile} className="space-y-6">
+            {apply && <input type="hidden" name="apply" value={apply} />}
+
+            <Panel id="profile" className="scroll-mt-24" title="ข้อมูลส่วนตัว" description="กรอกครั้งเดียว ใช้สมัครได้ทุกรุ่น · ช่องที่มี * ต้องกรอกก่อนสมัครอบรม">
+              <div className="mb-6 flex flex-wrap items-center gap-4">
                 {coach.photoUrl ? (
-                  <Thumb width={80} height={80} src={coach.photoUrl} alt="" className="h-20 w-20 rounded-2xl object-cover ring-1 ring-slate-200" />
+                  <Thumb width={80} height={80} src={coach.photoUrl} alt="" className="h-20 w-20 rounded-2xl object-cover" />
                 ) : (
-                  <span className="flex h-20 w-20 items-center justify-center rounded-2xl bg-indigo-50 text-3xl font-bold text-indigo-700">
-                    {coachInitial(coach)}
-                  </span>
+                  <span className="flex h-20 w-20 items-center justify-center rounded-2xl bg-adm-tint text-3xl font-semibold text-adm-blue">{coachInitial(coach)}</span>
                 )}
                 <label className="flex min-w-0 flex-1 flex-col gap-1.5">
-                  <span className="text-sm font-medium text-slate-700">
-                    รูปถ่าย {coach.photoUrl && <span className="font-normal text-slate-400">(เลือกไฟล์ใหม่เพื่อแทนรูปเดิม)</span>}
+                  <span className="text-sm font-medium">
+                    รูปถ่ายหน้าตรง ชุดสุภาพ * {coach.photoUrl && <span className="font-normal text-adm-faint">(เลือกไฟล์ใหม่เพื่อแทนรูปเดิม)</span>}
                   </span>
                   <ThaiFileInput name="photo" accept="image/jpeg,image/png,image/webp" />
                 </label>
               </div>
-
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <Field label="ชื่อ (อังกฤษ)" name="nameEn" defaultValue={coach.nameEn ?? undefined} placeholder="Somchai" />
-                <Field label="นามสกุล (อังกฤษ)" name="familyNameEn" defaultValue={coach.familyNameEn ?? undefined} placeholder="Jaidee" />
-                <SelectField label="เพศ" name="gender" options={GENDER_OPTIONS} defaultValue={coach.gender ?? undefined} />
+                <Field label="ชื่อ (อังกฤษ ตามบัตรประชาชน) *" name="nameEn" defaultValue={coach.nameEn ?? undefined} placeholder="SOMCHAI" />
+                <Field label="นามสกุล (อังกฤษ ตามบัตรประชาชน) *" name="familyNameEn" defaultValue={coach.familyNameEn ?? undefined} placeholder="JAIDEE" />
+                {needsId && (
+                  <>
+                    <Field label="เลขบัตรประชาชน *" name="idNumber" inputMode="numeric" maxLength={17} placeholder="13 หลัก" />
+                    <Field label="หรือเลขพาสปอร์ต (ชาวต่างชาติ)" name="passportNumber" maxLength={20} />
+                  </>
+                )}
+                {!coach.dob && (
+                  <label className="flex flex-col gap-1.5">
+                    <span className="text-sm font-medium">วันเกิด *</span>
+                    <ThaiDateSelect name="dob" selectClassName={`${inputCls} px-2.5!`} />
+                  </label>
+                )}
+                <SelectField label="เพศ *" name="gender" options={GENDER_OPTIONS} defaultValue={coach.gender ?? undefined} />
+                <SelectField label="สัญชาติ *" name="nationalityCode" options={countryOptions} defaultValue={coach.nationalityCode ?? undefined} />
+                <PersonalFields c={coach} mark />
                 <Field label="เบอร์โทร" name="telNo" required defaultValue={coach.telNo ?? undefined} inputMode="tel" />
-                <Field label="อีเมล (รับแจ้งเตือนใบอนุญาต/ผลอบรม)" name="email" type="email" defaultValue={coach.email ?? undefined} placeholder="name@example.com" />
-                <SelectField label="สัญชาติ" name="nationalityCode" options={countryOptions} defaultValue={coach.nationalityCode ?? undefined} />
+                <Field label="อีเมล (รับแจ้งเตือนและผลการสมัคร) *" name="email" type="email" defaultValue={coach.email ?? undefined} placeholder="name@example.com" />
               </div>
+              {(needsId || !coach.dob) && <p className="mt-4 text-sm text-adm-soft">เลขบัตรและวันเกิดกรอกได้ครั้งเดียว ตรวจให้ถูกต้องก่อนบันทึก</p>}
+            </Panel>
 
-              <div>
-                <h3 className="mb-3 text-sm font-semibold text-slate-900">ที่อยู่ปัจจุบัน</h3>
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <ThaiAddressFields
-                    provinces={provinces}
-                    initialProvinceCode={coach.provinceCode ?? ""}
-                    initialDistrictCode={coach.districtCode ?? ""}
-                    initialSubdistrictCode={coach.subdistrictCode ?? ""}
-                    initialDistricts={initialDistricts}
-                    initialSubdistricts={initialSubdistricts}
-                    legacyResidence={coach.residence}
-                  />
-                </div>
+            <Panel id="address" className="scroll-mt-24" title="ที่อยู่ปัจจุบัน">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <AddressLineFields c={coach} mark />
+                <ThaiAddressFields
+                  provinces={provinces}
+                  initialProvinceCode={coach.provinceCode ?? ""}
+                  initialDistrictCode={coach.districtCode ?? ""}
+                  initialSubdistrictCode={coach.subdistrictCode ?? ""}
+                  initialDistricts={initialDistricts}
+                  initialSubdistricts={initialSubdistricts}
+                  legacyResidence={coach.residence}
+                  mark
+                />
               </div>
+            </Panel>
 
-              <button
-                type="submit"
-                className="inline-flex h-11 items-center gap-2 rounded-xl bg-indigo-700 px-5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-indigo-800"
-              >
-                <Save className="h-4 w-4" />
-                บันทึกข้อมูลส่วนตัว
-              </button>
-            </form>
-          </section>
+            <Panel id="education" className="scroll-mt-24" title="การศึกษาและงาน">
+              <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <WorkFields c={coach} mark />
+              </div>
+              <EnglishFields c={coach} mark />
+            </Panel>
 
-          {/* ข้อมูลยืนยันตัวตน (ดูอย่างเดียว) */}
-          <section id="identity" className={card}>
-            {head(ShieldCheck, "ข้อมูลยืนยันตัวตน", "ข้อมูลนี้ใช้ยืนยันตัวตนและออกใบอนุญาต — หากไม่ถูกต้อง กรุณาติดต่อเจ้าหน้าที่เพื่อแก้ไข", "bg-emerald-50 text-emerald-600")}
-            <dl className="grid grid-cols-1 divide-y divide-slate-100 text-sm sm:grid-cols-2 sm:divide-y-0">
+            <Panel id="health" className="scroll-mt-24" title="สุขภาพและผู้ติดต่อฉุกเฉิน" description="เห็นเฉพาะคุณและเจ้าหน้าที่ศูนย์อบรม ใช้ดูแลความปลอดภัยระหว่างอบรม">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <HealthFields c={coach} mark />
+              </div>
+            </Panel>
+
+            <button type="submit" className={`${btn.primary} w-full sm:w-auto`}>
+              บันทึกข้อมูลส่วนตัว
+            </button>
+          </ResultForm>
+
+          <Panel id="identity" className="scroll-mt-24" title="ข้อมูลยืนยันตัวตน" description="ใช้ออกใบอนุญาต ถ้าไม่ถูกต้อง กรุณาติดต่อเจ้าหน้าที่เพื่อแก้ไข">
+            <dl className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
               {[
                 { label: "ชื่อ-นามสกุล (ไทย)", value: `${coach.nameTh} ${coach.surnameTh}` },
                 { label: "AFC ID", value: coach.afcId ?? "ยังไม่มี" },
@@ -167,28 +166,43 @@ export default async function CoachSettingsPage({ searchParams }: { searchParams
                 { label: "หนังสือเดินทาง", value: maskId(coach.passportNumber) },
                 { label: "วันเกิด", value: formatDate(coach.dob) },
               ].map((r) => (
-                <div key={r.label} className="px-5 py-3.5 sm:px-6 sm:nth-[n+3]:border-t sm:nth-[n+3]:border-slate-100">
-                  <dt className="text-xs text-slate-400">{r.label}</dt>
-                  <dd className="mt-0.5 break-all font-semibold text-slate-800">{r.value}</dd>
+                <div key={r.label}>
+                  <dt className="text-sm text-adm-soft">{r.label}</dt>
+                  <dd className="mt-0.5 break-all font-medium">{r.value}</dd>
                 </div>
               ))}
             </dl>
-          </section>
+          </Panel>
 
-          {/* บัญชีและรหัสผ่าน */}
-          <section id="security" className={card}>
-            {head(KeyRound, "บัญชีและรหัสผ่าน", "อีเมลสำหรับเข้าสู่ระบบ และเปลี่ยนรหัสผ่าน", "bg-amber-50 text-amber-600")}
-            <div className="space-y-5 p-5 sm:p-6">
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-2xl bg-slate-50 px-4 py-3 text-sm">
-                <span className="inline-flex items-center gap-2 text-slate-600">
-                  <Mail className="h-4 w-4 text-slate-400" />
-                  เข้าสู่ระบบด้วย <b className="text-slate-900">{user.email}</b>
-                </span>
-                {user.lastLoginAt && <span className="text-xs text-slate-400">เข้าสู่ระบบล่าสุด {formatDate(user.lastLoginAt)}</span>}
-              </div>
-              <ChangePasswordForm action={changeMyPassword} />
-            </div>
-          </section>
+          <Panel id="work" className="scroll-mt-24" title="ประวัติการทำงาน" description="บันทึกโดยเจ้าหน้าที่ ถ้าต้องการเพิ่มหรือแก้ไข กรุณาแจ้งเจ้าหน้าที่">
+            {coach.employments.length === 0 ? (
+              <p className="text-[15px] text-adm-soft">ยังไม่มีประวัติการทำงาน</p>
+            ) : (
+              <ul className="divide-y divide-adm-line">
+                {coach.employments.map((e) => (
+                  <li key={e.id} className="py-3 first:pt-0 last:pb-0">
+                    <p className="font-medium">{e.clubName}</p>
+                    <p className="text-[15px] text-adm-soft">{[e.division, e.position].filter(Boolean).join(" · ") || "-"}</p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Panel>
+
+          <Panel id="security" className="scroll-mt-24" title="บัญชีและรหัสผ่าน">
+            <p className="mb-6 text-[15px] text-adm-soft">
+              เข้าสู่ระบบด้วย <b className="break-all font-semibold text-adm-ink">{user.email}</b>
+              {user.lastLoginAt && <> · ล่าสุด {formatDate(user.lastLoginAt)}</>}
+            </p>
+            <ChangePasswordForm action={changeMyPassword} />
+          </Panel>
+
+          <form action={logout}>
+            <button type="submit" className={btn.ghostDanger}>
+              <LogOut className="h-4 w-4" />
+              ออกจากระบบ
+            </button>
+          </form>
         </div>
       </div>
     </div>

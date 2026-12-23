@@ -8,7 +8,7 @@ export const metadata = { title: "Talent ID — ระบบจัดการ",
 export default async function ManageLayout({ children }: { children: React.ReactNode }) {
   const user = await requireArea("talent");
   return (
-    <AdminChrome gender={await adminGender()} email={user.email}>
+    <AdminChrome gender={await adminGender()} email={user.email} isAdmin={user.role === "ADMIN"}>
       {children}
     </AdminChrome>
   );

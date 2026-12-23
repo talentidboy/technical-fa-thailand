@@ -27,21 +27,23 @@ export function findAccount(email: string, audience: SignInAudience) {
   return prisma.systemUser.findUnique({ where: { email_role: { email, role: ({ coach: "COACH", academy: "ACADEMY", player: "PLAYER", scout: "SCOUT", instructor: "INSTRUCTOR" } as const)[audience] } } });
 }
 
-export async function signIn(formData: FormData, loginPath: string, audience: SignInAudience): Promise<never> {
+// next = หน้าที่จะพาไปหลังเข้าสู่ระบบ (ผู้เรียกต้องตรวจแล้วว่าเป็นหน้าในเว็บเรา) · เข้าไม่สำเร็จก็ยังจำไว้
+export async function signIn(formData: FormData, loginPath: string, audience: SignInAudience, next?: string | null): Promise<never> {
+  const keep = next ? `&next=${encodeURIComponent(next)}` : "";
   const email = String(formData.get("email") ?? "")
     .trim()
     .toLowerCase();
   const password = String(formData.get("password") ?? "");
 
-  if (await loginLocked(email)) redirect(`${loginPath}?error=locked`);
+  if (await loginLocked(email)) redirect(`${loginPath}?error=locked${keep}`);
   const user = await findAccount(email, audience);
   const passwordOk = await verifyPassword(password, user?.passwordHash ?? DUMMY_HASH);
   if (!user || !passwordOk) {
     await recordFailedLogin(email);
-    redirect(`${loginPath}?error=1`);
+    redirect(`${loginPath}?error=1${keep}`);
   }
   await clearFailedLogins(email);
-  if (!user.isActive) redirect(`${loginPath}?error=disabled`);
+  if (!user.isActive) redirect(`${loginPath}?error=disabled${keep}`);
 
   await prisma.systemUser.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
   await createSession(user.id);
@@ -54,5 +56,5 @@ export async function signIn(formData: FormData, loginPath: string, audience: Si
       maxAge: 60 * 60 * 24 * 365,
     });
   }
-  redirect(HOME[audience]);
+  redirect(next ?? HOME[audience]);
 }

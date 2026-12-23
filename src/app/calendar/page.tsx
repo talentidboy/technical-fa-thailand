@@ -71,7 +71,7 @@ export default async function CalendarPage({
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-adm-bg">
 
       <div className="mx-auto max-w-7xl space-y-8 px-6 py-10">
         <div className="flex items-start justify-between gap-3">
@@ -86,7 +86,7 @@ export default async function CalendarPage({
           <AddEventButton categoryRows={categoryRows} />
         </div>
 
-        <div className="flex flex-wrap gap-1.5 rounded-xl border border-slate-200 bg-white p-2">
+        <div className="flex flex-wrap gap-1.5 rounded-2xl bg-white shadow-adm p-2">
           {QUARTERS.map((item) => {
             const active = item.q === selectedQuarter;
             return (
@@ -95,7 +95,7 @@ export default async function CalendarPage({
                 href={quarterHref(item.q)}
                 className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
                   active
-                    ? "bg-indigo-600 text-white"
+                    ? "bg-adm-blue text-white"
                     : "text-slate-600 hover:bg-slate-50"
                 }`}
               >

@@ -35,8 +35,29 @@ function pngFromDataUrl(dataUrl: string) {
   return m ? new Uint8Array(Buffer.from(m[1], "base64")) : null;
 }
 
+// ลายเซ็นที่แอดมินเลือกไว้ของรุ่น: ช่อง → "auto" (ตามวันที่ออกใบ) | "d<ช่อง>" (ลายเซ็นที่ติดมากับระบบ) | "<id>" (ลายเซ็นในตาราง)
+export type SignerChoice = Partial<Record<number, string>>;
+
+export function signerChoice(json: unknown): SignerChoice {
+  if (!json || typeof json !== "object") return {};
+  const out: SignerChoice = {};
+  for (const slot of SLOTS) {
+    const v = (json as Record<string, unknown>)[slot];
+    if (typeof v === "string" && /^(d[123]|\d{1,9})$/.test(v)) out[slot] = v;
+  }
+  return out;
+}
+
+// หาแถวของช่องนั้น: ที่เลือกไว้ก่อน → ไม่ได้เลือกหรือลายเซ็นนั้นถูกลบไปแล้ว = ตามวันที่ (undefined = ลายเซ็นที่ติดมากับระบบ ช่อง builtin)
+function resolveSigner<R extends { id: number; slot: number; effectiveFrom: Date }>(rows: R[], slot: number, at: Date, choice: SignerChoice) {
+  const c = choice[slot];
+  if (c?.startsWith("d")) return { row: undefined, builtin: Number(c.slice(1)) };
+  const chosen = c ? rows.find((r) => r.id === Number(c)) : undefined;
+  return { row: chosen ?? rows.find((r) => r.slot === slot && r.effectiveFrom <= at), builtin: slot };
+}
+
 // ลายเซ็นที่ใช้กับใบที่ออกในแต่ละวันที่ (ไม่มีวันที่ = วันนี้) — คืนค่าเป็นฟังก์ชันเลือกชุดลายเซ็นตามวันที่ ใช้ได้ทั้งใบเดียวและทั้งรุ่น
-export async function signerPicker() {
+export async function signerPicker(choice: SignerChoice = {}) {
   const [rows, defaults] = await Promise.all([
     prisma.certificateSignature.findMany({
       where: { imageData: { not: null } },
@@ -47,26 +68,43 @@ export async function signerPicker() {
   ]);
   return (date: Date | null): Signer[] => {
     const at = date ?? new Date();
-    return DEFAULT_SIGNATORIES.map((d, i) => {
-      const row = rows.find((r) => r.slot === d.slot && r.effectiveFrom <= at);
+    return SLOTS.map((slot) => {
+      const { row, builtin } = resolveSigner(rows, slot, at, choice);
+      const d = DEFAULT_SIGNATORIES[builtin - 1];
       const png = row?.imageData ? pngFromDataUrl(row.imageData) : null;
-      if (row && png) return { slot: d.slot, title: row.title, name: row.name, key: `db-${row.id}`, png, tuned: null };
-      return { slot: d.slot, title: d.title, name: d.name, key: `default-${d.slot}`, png: new Uint8Array(defaults[i]), tuned: { width: d.width, height: d.height, bottom: d.bottom } };
+      if (row && png) return { slot, title: row.title, name: row.name, key: `db-${row.id}`, png, tuned: null };
+      return { slot, title: d.title, name: d.name, key: `default-${d.slot}`, png: new Uint8Array(defaults[builtin - 1]), tuned: { width: d.width, height: d.height, bottom: d.bottom } };
     });
   };
 }
 
-// ลายเซ็นที่ใช้อยู่วันนี้ของแต่ละช่อง (แสดงในหน้าจัดการ) — ไม่โหลดรูปไฟล์เดิม
-export async function currentSigners(at = new Date()) {
+// ลายเซ็นที่ใช้อยู่วันนี้ของแต่ละช่อง (แสดงในหน้าจัดการ) — ไม่โหลดรูปไฟล์เดิม · choice = ที่เลือกไว้ของรุ่น
+export async function currentSigners(at = new Date(), choice: SignerChoice = {}) {
   const rows = await prisma.certificateSignature.findMany({
-    where: { imageData: { not: null }, effectiveFrom: { lte: at } },
+    where: { imageData: { not: null } },
     orderBy: [{ effectiveFrom: "desc" }, { id: "desc" }],
     select: { id: true, slot: true, title: true, name: true, nameTh: true, effectiveFrom: true },
   });
-  return DEFAULT_SIGNATORIES.map((d) => {
-    const row = rows.find((r) => r.slot === d.slot);
-    return row ? { slot: d.slot, id: row.id, title: row.title, name: row.name, nameTh: row.nameTh, builtIn: false } : { slot: d.slot, id: null, title: d.title, name: d.name, nameTh: null, builtIn: true };
+  return SLOTS.map((slot) => {
+    const { row, builtin } = resolveSigner(rows, slot, at, choice);
+    const d = DEFAULT_SIGNATORIES[builtin - 1];
+    return row
+      ? { slot, id: row.id, image: `/signatures/image/${row.id}`, title: row.title, name: row.name, nameTh: row.nameTh, builtIn: false }
+      : { slot, id: null, image: `/signatures/image/default-${d.slot}`, title: d.title, name: d.name, nameTh: null, builtIn: true };
   });
+}
+
+// ลายเซ็นทั้งหมดที่เลือกใช้กับรุ่นได้ (เซ็นแล้วเท่านั้น)
+export async function signerOptions() {
+  const rows = await prisma.certificateSignature.findMany({
+    where: { imageData: { not: null } },
+    orderBy: [{ slot: "asc" }, { effectiveFrom: "desc" }, { id: "desc" }],
+    select: { id: true, title: true, name: true },
+  });
+  return [
+    ...rows.map((r) => ({ value: String(r.id), title: r.title, name: r.name, image: `/signatures/image/${r.id}` })),
+    ...DEFAULT_SIGNATORIES.map((d) => ({ value: `d${d.slot}`, title: d.title, name: d.name, image: `/signatures/image/default-${d.slot}` })),
+  ];
 }
 
 // ตรวจรูปลายเซ็นที่ส่งมาจากหน้าเว็บ: ต้องเป็น PNG data URL ไม่เกิน 600KB (รูปถูกย่อ/ตัดขอบในเบราว์เซอร์แล้ว)

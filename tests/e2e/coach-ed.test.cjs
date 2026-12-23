@@ -93,8 +93,8 @@ module.exports = {
     check("รุ่นที่อบรมจบ: เปิดที่ขั้นผลการอบรมเอง", (await p.locator("main").innerText()).includes("รอผล 6 คน"));
     await p.getByRole("button", { name: "ผ่านทุกคน" }).click();
     const failName = `${COACHES[5][0]} ${COACHES[5][1]}`;
-    await p.getByRole("radiogroup", { name: `ผลการอบรม ${failName}` }).getByRole("radio", { name: "ไม่ผ่าน" }).click();
-    await p.getByPlaceholder("เหตุผลที่ไม่ผ่าน (ผู้ฝึกสอนเห็นในหน้าของตัวเอง)").fill("ขาดเรียนเกินกำหนด 2 วัน");
+    await p.getByRole("radiogroup", { name: `ผลการอบรม ${failName}` }).getByRole("radio", { name: "ตก" }).click();
+    await p.getByPlaceholder("เหตุผลที่ตก (ผู้ฝึกสอนเห็นในหน้าของตัวเอง)").fill("ขาดเรียนเกินกำหนด 2 วัน");
     await shot(p, "results");
     await p.getByRole("button", { name: "ยืนยันผล + ออกใบอนุญาต" }).click();
     await p.waitForURL(/done=/, { timeout: 60_000 });
@@ -112,7 +112,7 @@ module.exports = {
     // ---------- ขั้น 4: ใบประกาศ ----------
     await p.goto(`${BASE}/course-sessions/${s.s1}?tab=certificates`, { waitUntil: "networkidle" });
     await noError(p, "ใบประกาศ");
-    const sigImgs = await p.locator("main img[src^='/signatures/image/']").evaluateAll((imgs) => imgs.map((i) => i.naturalWidth));
+    const sigImgs = await p.locator("main img[src*='/signatures/image/']").evaluateAll((imgs) => imgs.map((i) => i.naturalWidth));
     check("ใบประกาศ: แสดงลายเซ็น 3 ช่อง", sigImgs.length === 3 && sigImgs.every((w) => w > 0), JSON.stringify(sigImgs));
     await shot(p, "certificates");
     const batch = await p.request.get(`${BASE}/course-sessions/${s.s1}/certificates`);

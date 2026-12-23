@@ -97,7 +97,7 @@ ${String(err.stderr ?? "").slice(-2000)}`);
     if (browser) await browser.close();
     killTree(server);
     // เก็บ log ของเว็บทดสอบไว้ดูย้อนหลังเมื่อหน้าค้าง/ช้า
-    fs.writeFileSync(path.join(ARTIFACTS, "server.log"), log.join(""));
+    fs.writeFileSync(path.join(ARTIFACTS, `server-${h.SCHEMA}.log`), log.join(""));
     if (!keep) await h.dropSchema().catch(() => {});
   }
 

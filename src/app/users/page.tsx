@@ -13,7 +13,7 @@ const when = (d: Date) => d.toLocaleDateString("th-TH", { timeZone: "Asia/Bangko
 
 // บัญชีของผู้ใช้ภายนอก — จัดการในส่วนของตัวเอง (แต่ละแบบเข้าได้เฉพาะหน้าของตัวเอง)
 const OUTSIDE = [
-  { role: "COACH", label: "ผู้ฝึกสอน", href: "/coaches/accounts" },
+  { role: "COACH", label: "ผู้ฝึกสอน", href: "/coaches" },
   { role: "INSTRUCTOR", label: "วิทยากร", href: "/instructors" },
   { role: "ACADEMY", label: "ผู้ดูแลอคาเดมี", href: "/academies/manage/accounts" },
   { role: "SCOUT", label: "สเกาต์ Talent ID", href: "/talent-id/manage/scouts" },
@@ -72,7 +72,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
                 </th>
                 {AREAS.map((a) => (
                   <th key={a.key} scope="col" className="px-1 py-2 text-center font-medium">
-                    <Link href={`/users?area=${a.key}`} aria-current={a === area ? "true" : undefined} title={a.label} className={`inline-block rounded-md px-2 py-1 ${a === area ? "bg-[#04223a] text-white" : "hover:bg-slate-100"}`}>
+                    <Link href={`/users?area=${a.key}`} aria-current={a === area ? "true" : undefined} title={a.label} className={`inline-block rounded-md px-2 py-1 ${a === area ? "bg-adm-blue text-white" : "hover:bg-slate-100"}`}>
                       {a.short}
                     </Link>
                   </th>
@@ -117,7 +117,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
         <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {OUTSIDE.map((o) => (
             <li key={o.role}>
-              <Link href={o.href} className="flex h-full items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white p-4 hover:border-slate-400">
+              <Link href={o.href} className="flex h-full items-center justify-between gap-2 rounded-2xl bg-white shadow-adm p-4 hover:border-slate-400">
                 <span>
                   <span className="block text-sm text-slate-600">{o.label}</span>
                   <span className="mt-1 block text-xl font-semibold tabular-nums text-slate-900">{countOf(o.role).toLocaleString()}</span>

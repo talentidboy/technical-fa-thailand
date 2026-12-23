@@ -33,6 +33,11 @@ export function isEmailConfigured() {
   return gmail !== null || resend !== null;
 }
 
+// ชุดทดสอบเก็บอีเมลลงไฟล์แทนการส่ง — นับว่าส่งได้ เพื่อให้ตรวจเนื้อหาอีเมลแจ้งเตือนได้ (ไม่ทำงานบน Vercel)
+export function canSendEmail() {
+  return isEmailConfigured() || Boolean(process.env.EMAIL_OUTBOX_DIR && !process.env.VERCEL);
+}
+
 type Message = { to: string; subject: string; html: string; idempotencyKey?: string };
 
 async function deliver({ to, subject, html, idempotencyKey }: Message) {

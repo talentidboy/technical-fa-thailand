@@ -13,7 +13,8 @@ export type ProgressInput = {
   endDate: Date | null;
   instructorsNeeded: number | null;
   licenseType: string | null;
-  counts: { pending: number; approved: number; passed: number; failed: number };
+  counts: { pending: number; approved: number; passed: number; failed: number; resit: number };
+  unconfirmed: number; // ได้รับคัดเลือกแล้ว แต่ยังไม่ตอบยืนยันเข้าร่วม
   assigned: number;
   interested: number;
   staffEvaluated: number; // วิทยากรที่ได้รับมอบหมายและเจ้าหน้าที่ประเมินแล้ว (คน)
@@ -26,16 +27,16 @@ export type NextAction = { tab: StepKey; title: string; text?: string; tone: "wa
 
 export function sessionProgress(p: ProgressInput, now = new Date()): { steps: ProgressStep[]; next: NextAction | null; ended: boolean } {
   const ended = sessionEnded(p, now);
-  const { pending, approved, passed, failed } = p.counts;
-  const attended = approved + passed + failed;
-  const decided = passed + failed;
+  const { pending, approved, passed, failed, resit } = p.counts;
+  const attended = approved + passed + failed + resit;
+  const decided = passed + failed + resit;
 
   const steps: ProgressStep[] = [
     {
       key: "applicants",
       title: "ผู้สมัคร",
       state: pending > 0 ? "attention" : attended > 0 ? "done" : "todo",
-      detail: pending > 0 ? `รออนุมัติ ${pending} คน` : attended > 0 ? `เข้าอบรม ${attended} คน` : "ยังไม่มีผู้สมัคร",
+      detail: pending > 0 ? `รออนุมัติ ${pending} คน` : p.unconfirmed > 0 && !ended ? `รอตอบยืนยัน ${p.unconfirmed} คน` : attended > 0 ? `เข้าอบรม ${attended} คน` : "ยังไม่มีผู้สมัคร",
     },
     {
       key: "instructors",
@@ -47,7 +48,7 @@ export function sessionProgress(p: ProgressInput, now = new Date()): { steps: Pr
       key: "results",
       title: "ผลการอบรม",
       state: approved > 0 && ended ? "attention" : approved === 0 && decided > 0 ? "done" : "todo",
-      detail: decided > 0 ? `ผ่าน ${passed} · ไม่ผ่าน ${failed}${approved ? ` · รอ ${approved}` : ""}` : ended ? `รอผล ${approved} คน` : "หลังอบรมจบ",
+      detail: decided > 0 ? `ผ่าน ${passed}${resit ? ` · ซ่อม ${resit}` : ""} · ตก ${failed}${approved ? ` · รอ ${approved}` : ""}` : ended ? `รอผล ${approved} คน` : "หลังอบรมจบ",
     },
     {
       key: "certificates",
@@ -65,7 +66,7 @@ export function sessionProgress(p: ProgressInput, now = new Date()): { steps: Pr
 
   const next: NextAction | null =
     pending > 0
-      ? { tab: "applicants", title: `มีผู้สมัครรออนุมัติ ${pending} คน`, text: "ตรวจคุณสมบัติแล้วอนุมัติเข้าอบรม — เลือกหลายคนแล้วกดทีเดียวได้", tone: "warn" }
+      ? { tab: "applicants", title: `มีผู้สมัครรออนุมัติ ${pending} คน`, text: "ตรวจคุณสมบัติแล้วเลือกคนที่ได้เข้าอบรม — ระบบส่งอีเมลให้ยืนยันเข้าร่วมทันที", tone: "warn" }
       : p.assigned === 0 && !ended
         ? p.interested > 0
           ? { tab: "instructors", title: `มีวิทยากรลงชื่อสนใจ ${p.interested} คน รอจัดสรร`, text: "เลือกวิทยากรหลักและวิทยากรร่วมของรุ่นนี้", tone: "warn" }
@@ -73,7 +74,7 @@ export function sessionProgress(p: ProgressInput, now = new Date()): { steps: Pr
         : approved > 0 && ended
           ? {
               tab: "results",
-              title: `อบรมจบแล้ว — บันทึกผลผ่าน/ไม่ผ่าน ${approved} คน`,
+              title: `อบรมจบแล้ว — บันทึกผล ${approved} คน`,
               text: p.licenseType ? `คนที่ผ่านได้ใบอนุญาตระดับ ${p.licenseType} พร้อมเลขที่ใบประกาศทันที` : undefined,
               tone: "warn",
             }
@@ -86,20 +87,22 @@ export function sessionProgress(p: ProgressInput, now = new Date()): { steps: Pr
 
 // ข้อมูลประกอบความคืบหน้าของหลายรุ่นในครั้งเดียว (รายการรุ่น / ภาพรวม)
 export async function progressData(sessionIds: number[]) {
-  if (sessionIds.length === 0) return () => ({ counts: { pending: 0, approved: 0, passed: 0, failed: 0 }, assigned: 0, interested: 0, staffEvaluated: 0, participantEvals: 0, participantRespondents: 0 });
+  if (sessionIds.length === 0) return () => ({ counts: { pending: 0, approved: 0, passed: 0, failed: 0, resit: 0 }, unconfirmed: 0, assigned: 0, interested: 0, staffEvaluated: 0, participantEvals: 0, participantRespondents: 0 });
   const where = { in: sessionIds };
-  const [apps, links, staff, participant] = await Promise.all([
+  const [apps, links, staff, participant, unconfirmed] = await Promise.all([
     prisma.application.groupBy({ by: ["courseSessionId", "status"], where: { courseSessionId: where }, _count: true }),
     prisma.courseSessionInstructor.groupBy({ by: ["sessionId", "status"], where: { sessionId: where }, _count: true }),
     prisma.instructorEvaluation.groupBy({ by: ["sessionId", "instructorId"], where: { sessionId: where, source: "STAFF" } }),
     prisma.instructorEvaluation.groupBy({ by: ["sessionId", "applicationId"], where: { sessionId: where, source: "PARTICIPANT" }, _count: true }),
+    prisma.application.groupBy({ by: ["courseSessionId"], where: { courseSessionId: where, status: "APPROVED", confirmStatus: "PENDING" }, _count: true }),
   ]);
   return (sessionId: number) => {
     const a = (status: string) => apps.find((x) => x.courseSessionId === sessionId && x.status === status)?._count ?? 0;
     const l = (status: string) => links.find((x) => x.sessionId === sessionId && x.status === status)?._count ?? 0;
     const mine = participant.filter((x) => x.sessionId === sessionId);
     return {
-      counts: { pending: a("PENDING"), approved: a("APPROVED"), passed: a("PASSED"), failed: a("FAILED") },
+      counts: { pending: a("PENDING"), approved: a("APPROVED"), passed: a("PASSED"), failed: a("FAILED"), resit: a("RESIT") },
+      unconfirmed: unconfirmed.find((x) => x.courseSessionId === sessionId)?._count ?? 0,
       assigned: l("ASSIGNED"),
       interested: l("INTERESTED"),
       staffEvaluated: staff.filter((x) => x.sessionId === sessionId).length,

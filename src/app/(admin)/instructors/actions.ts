@@ -7,7 +7,10 @@ import { prisma } from "@/lib/prisma";
 import { hashPassword, requireArea, requireCoachManager } from "@/lib/auth";
 import { saveUploadedPhoto } from "@/lib/upload";
 import { audit } from "@/lib/audit";
-import { sendEmail } from "@/lib/email";
+import { tellAssigned } from "@/lib/course/assign-notice";
+import { coachName } from "@/lib/coach/name";
+import { findCoaches } from "@/lib/coach/search";
+import { getHighestCoreLevel } from "@/lib/license/rank";
 import { scoresFromForm } from "@/lib/course/evaluation";
 import { ASSIGNMENT_ROLE, sessionEnded } from "@/lib/course/instructors";
 
@@ -114,6 +117,60 @@ export async function deleteInstructor(fd: FormData): Promise<FormResult> {
   redirect("/instructors");
 }
 
+// ---------- วิทยากรที่เป็นผู้ฝึกสอนในระบบ ----------
+
+export type InstructorCandidate = { id: number; name: string; level: string | null; photoUrl: string | null; hasAccount: boolean; isInstructor: boolean };
+
+export async function searchInstructorCandidates(q: string): Promise<InstructorCandidate[]> {
+  await requireCoachManager();
+  return (await findCoaches(q)).map((c) => ({
+    id: c.id,
+    name: coachName(c),
+    level: getHighestCoreLevel(c.licenseRecords),
+    photoUrl: c.photoUrl,
+    hasAccount: c.systemUser?.isActive ?? false,
+    isInstructor: c.instructor != null,
+  }));
+}
+
+// ดึงผู้ฝึกสอนมาเป็นวิทยากร — เข้าสู่ระบบด้วยบัญชีผู้ฝึกสอนเดิม แล้วจะเห็นเมนู "งานวิทยากร" เพิ่ม
+// instructorId = ผูกกับวิทยากรที่มีอยู่แล้ว (ประวัติการสอนเดิมยังอยู่) · null = เพิ่มเป็นวิทยากรใหม่
+export async function makeCoachInstructor(coachId: number, instructorId: number | null): Promise<{ ok: true; id: number } | { ok: false; error: string }> {
+  const admin = await requireCoachManager();
+  try {
+    const coach = await prisma.coach.findUnique({ where: { id: coachId }, include: { instructor: true, systemUser: { select: { email: true } }, licenseRecords: { select: { licenseType: true, issueDate: true, expireDate: true } } } });
+    if (!coach) throw new Error("ไม่พบผู้ฝึกสอน");
+    if (coach.instructor) throw new Error("ผู้ฝึกสอนคนนี้เป็นวิทยากรอยู่แล้ว");
+    const name = coachName(coach);
+    const email = coach.email ?? coach.systemUser?.email ?? null;
+    const row = instructorId
+      ? await prisma.instructor.update({ where: { id: instructorId }, data: { coachId } })
+      : await prisma.instructor.create({ data: { name, email, telNo: coach.telNo, photoUrl: coach.photoUrl, maxLevel: getHighestCoreLevel(coach.licenseRecords), teachesCore: true, coachId } });
+    await audit(admin.email, instructorId ? "INSTRUCTOR_UPDATE" : "INSTRUCTOR_CREATE", {
+      coachId,
+      summary: instructorId ? `ผูกวิทยากร ${row.name} กับประวัติผู้ฝึกสอน ${name}` : `ดึงผู้ฝึกสอน ${name} มาเป็นวิทยากร`,
+    });
+    revalidateInstructors(row.id);
+    return { ok: true, id: row.id };
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : "บันทึกไม่สำเร็จ" };
+  }
+}
+
+// ยกเลิกการผูก: เมนู "งานวิทยากร" หายจากหน้าผู้ฝึกสอน · ข้อมูลและประวัติการสอนของวิทยากรยังอยู่
+export async function unlinkInstructorCoach(fd: FormData): Promise<FormResult> {
+  const admin = await requireCoachManager();
+  const id = Number(fd.get("id"));
+  try {
+    const i = await prisma.instructor.update({ where: { id }, data: { coachId: null } });
+    await audit(admin.email, "INSTRUCTOR_UPDATE", { summary: `ยกเลิกการผูกวิทยากร ${i.name} กับประวัติผู้ฝึกสอน` });
+  } catch (e) {
+    return fail(e);
+  }
+  revalidateInstructors(id);
+  return { ok: true };
+}
+
 // ---------- บัญชีวิทยากร (role INSTRUCTOR · เข้าที่ /instructor/login) ----------
 
 function randomPassword() {
@@ -183,22 +240,8 @@ function revalidateAllocation(sessionId: number, instructorId?: number) {
   revalidatePath("/course-sessions");
   revalidatePath("/dashboard");
   revalidatePath("/instructor");
+  revalidatePath("/me/teaching");
   revalidateInstructors(instructorId);
-}
-
-// แจ้งวิทยากรทางอีเมล (ถ้ามีอีเมลและระบบอีเมลตั้งค่าแล้ว) — ส่งไม่ได้ไม่ถือว่าการจัดสรรล้มเหลว
-async function emailAssigned(instructorId: number, label: string, role: string) {
-  const i = await prisma.instructor.findUnique({ where: { id: instructorId }, select: { email: true, name: true } });
-  if (!i?.email) return;
-  try {
-    await sendEmail({
-      to: i.email,
-      subject: `ได้รับมอบหมายเป็น${ASSIGNMENT_ROLE[role] ?? "วิทยากร"} — ${label}`,
-      html: `<p>เรียน ${i.name}</p><p>ศูนย์อบรมผู้ฝึกสอน สมาคมกีฬาฟุตบอลแห่งประเทศไทย ขอแจ้งว่าท่านได้รับมอบหมายเป็น${ASSIGNMENT_ROLE[role] ?? "วิทยากร"} <b>${label}</b></p><p>ดูรายละเอียดได้ที่พอร์ทัลวิทยากร</p>`,
-    });
-  } catch {
-    // ไม่มีระบบอีเมล / ส่งไม่สำเร็จ — ข้าม
-  }
 }
 
 // มอบหมายวิทยากร (จากรายชื่อที่ลงชื่อสนใจ หรือเลือกเพิ่มเองโดยไม่ต้องลงชื่อ)
@@ -221,7 +264,7 @@ export async function assignInstructor(fd: FormData): Promise<FormResult> {
       update: { status: "ASSIGNED", role, decidedAt: now, decidedBy: admin.email },
     });
     await audit(admin.email, "INSTRUCTOR_ASSIGN", { summary: `มอบหมาย ${instructor.name} เป็น${ASSIGNMENT_ROLE[role]} — ${label}`, details: { sessionId, instructorId, role } });
-    await emailAssigned(instructorId, label, role);
+    await tellAssigned(instructorId, label, role);
   } catch (e) {
     return fail(e);
   }

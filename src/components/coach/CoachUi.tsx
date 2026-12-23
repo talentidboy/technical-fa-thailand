@@ -1,82 +1,84 @@
 import { display } from "@/components/typefaces/display";
+import { CORE_LICENSE_PROGRESSION } from "@/lib/constants";
+import { Check } from "lucide-react";
 
-// ชิ้นส่วนดีไซน์ร่วมของศูนย์อบรมผู้ฝึกสอน (หน้าทางเข้า / หลักสูตร / หน้าโค้ช)
-// ตัวหัวข้อใช้ Kanit ตัวเดียวกับทั้งเว็บ
+// ชิ้นส่วนดีไซน์ร่วมของศูนย์อบรมผู้ฝึกสอน (หน้าทางเข้า / หน้าโค้ช)
 export { display };
 
 // สีประจำระดับใบอนุญาต (สีทึบ ไม่ไล่เฉด) — ใช้ทั้งเส้นทางใบอนุญาต การ์ดใบอนุญาต และป้ายระดับ
-// hex = ใช้กับ style โดยตรง · bar = พื้นแถบ · card = พื้นการ์ด · text / soft = ตัวอักษร / ป้ายอ่อน
-export const LEVEL_TONE: Record<string, { hex: string; bar: string; text: string; soft: string; card: string }> = {
-  G: { hex: "#64748b", bar: "bg-slate-500", text: "text-slate-600", soft: "bg-slate-100 text-slate-700", card: "bg-slate-700" },
-  C: { hex: "#0369a1", bar: "bg-sky-700", text: "text-sky-700", soft: "bg-sky-50 text-sky-800", card: "bg-sky-800" },
-  B: { hex: "#6d28d9", bar: "bg-violet-700", text: "text-violet-700", soft: "bg-violet-50 text-violet-800", card: "bg-violet-800" },
-  A: { hex: "#c2410c", bar: "bg-orange-700", text: "text-orange-700", soft: "bg-orange-50 text-orange-800", card: "bg-orange-800" },
-  PRO: { hex: "#a16207", bar: "bg-yellow-700", text: "text-yellow-700", soft: "bg-yellow-50 text-yellow-800", card: "bg-[#6b4a0c]" },
+export const LEVEL_TONE: Record<string, { hex: string }> = {
+  G: { hex: "#64748b" },
+  C: { hex: "#0369a1" },
+  B: { hex: "#6d28d9" },
+  A: { hex: "#c2410c" },
+  PRO: { hex: "#a16207" },
 };
 export const levelTone = (level: string | null | undefined) => LEVEL_TONE[level ?? ""] ?? LEVEL_TONE.G;
 
-// หัวข้อ section แบบชิดซ้าย: หัวข้อใหญ่ + คำอธิบาย (เดิมมีป้ายภาษาอังกฤษเล็ก + เลข 01/02 ด้านบน — ตัดออก ดูเป็นเทมเพลตและซ้ำกับหัวข้อ)
-export function SectionHead({
-  title,
-  sub,
-  action,
-  dark = false,
-}: {
-  title: string;
-  sub?: React.ReactNode;
-  action?: React.ReactNode;
-  dark?: boolean;
-}) {
+// ป้ายระดับสี่เหลี่ยมสีประจำระดับ (อบรมทั่วไป = เทาเข้ม)
+export function LevelTile({ level, size = "md", muted = false }: { level: string | null | undefined; size?: "md" | "lg"; muted?: boolean }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-      <div className="min-w-0">
-        <h2 className={`${display.className} text-3xl font-semibold leading-tight sm:text-4xl ${dark ? "text-white" : "text-[#073c5e]"}`}>{title}</h2>
-        {sub && <p className={`mt-1.5 text-sm ${dark ? "text-white/60" : "text-slate-500"}`}>{sub}</p>}
+    <span
+      className={`${display.className} flex flex-none items-center justify-center rounded-xl font-semibold leading-none text-white ${size === "lg" ? "h-16 w-16 text-3xl" : "h-12 w-12 text-xl"} ${(level ?? "").length > 1 ? (size === "lg" ? "text-xl!" : "text-sm!") : ""}`}
+      style={{ background: muted ? "#94a3b8" : level ? levelTone(level).hex : "#475569" }}
+    >
+      {level ?? "GEN"}
+    </span>
+  );
+}
+
+// เส้นทางใบอนุญาต G → PRO แบบขั้นบันได (ชุดเดียวกับหน้า /coach-center): ระดับที่ผ่านแล้วเป็นสีเต็ม ระดับถัดไปมีกรอบสีน้ำเงิน ที่เหลือเป็นสีเทา
+export function LicencePath({ current, next }: { current: string | null; next: string | null }) {
+  const at = current ? CORE_LICENSE_PROGRESSION.indexOf(current) : -1;
+  return (
+    <ol className="flex items-end gap-1.5 sm:gap-2" aria-label="เส้นทางใบอนุญาต">
+      {CORE_LICENSE_PROGRESSION.map((level, i) => {
+        const done = i <= at;
+        const isNext = level === next;
+        return (
+          <li
+            key={level}
+            aria-current={isNext ? "step" : undefined}
+            className={`flex min-w-0 flex-1 flex-col justify-between rounded-xl p-2.5 sm:p-4 ${done ? "text-white" : isNext ? "bg-white text-adm-blue ring-2 ring-inset ring-adm-blue" : "bg-[#e6eaf0] text-adm-soft"}`}
+            style={{ height: `${6 + i * 0.75}rem`, background: done ? levelTone(level).hex : undefined }}
+          >
+            <span className={`${display.className} text-xl font-semibold leading-none sm:text-3xl`}>{level}</span>
+            <span className="flex items-center gap-1 text-[13px] font-medium leading-snug">
+              {done && <Check className="hidden h-3.5 w-3.5 sm:block" strokeWidth={3} aria-hidden />}
+              {done ? "ผ่านแล้ว" : isNext ? "ถัดไป" : <span className="sr-only">ยังไม่ถึง</span>}
+            </span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+// บัตรใบอนุญาตดิจิทัล — พื้นสีทึบตามระดับ
+export function LicenceCard({ level, name, certificateNo, expire, statusLabel }: { level: string; name: string; certificateNo: string | null; expire: string | null; statusLabel: string }) {
+  return (
+    <div className="flex aspect-[1.6/1] w-full flex-col rounded-2xl p-5 text-white" style={{ background: levelTone(level).hex }}>
+      <div className="flex items-start justify-between gap-2">
+        <p className="text-sm font-medium text-white/90">ใบอนุญาตผู้ฝึกสอน</p>
+        <span className="flex-none rounded-md bg-white px-2 py-0.5 text-[13px] font-semibold text-adm-ink">{statusLabel}</span>
       </div>
-      {action}
+      <p className={`${display.className} mt-2 text-6xl font-semibold leading-none`}>{level}</p>
+      <div className="mt-auto">
+        <p className="truncate text-[15px] font-semibold">{name}</p>
+        <p className="mt-0.5 flex justify-between gap-2 text-[13px] text-white/90">
+          <span className="truncate tabular-nums">{certificateNo ?? "ไม่มีเลขที่ใบ"}</span>
+          {expire && <span className="flex-none">หมดอายุ {expire}</span>}
+        </p>
+      </div>
     </div>
   );
 }
 
-// บัตรใบอนุญาตดิจิทัล — พื้นสีทึบตามระดับ ตัวอักษรระดับขนาดใหญ่เป็นลายพื้น
-export function LicenceCard({
-  level,
-  name,
-  certificateNo,
-  expire,
-  statusLabel,
-  statusDot,
-}: {
-  level: string;
-  name: string;
-  certificateNo: string | null;
-  expire: string | null;
-  statusLabel: string;
-  statusDot: string;
-}) {
-  const tone = levelTone(level);
+// ข้อความแจ้งผลบนหน้า (บันทึกแล้ว / ผิดพลาด)
+export function Notice({ tone, children }: { tone: "good" | "bad"; children: React.ReactNode }) {
   return (
-    <div className={`relative aspect-[1.6/1] w-full overflow-hidden rounded-xl p-5 text-white shadow-xl shadow-black/25 ${tone.card}`}>
-      <span aria-hidden className={`${display.className} absolute -bottom-10 -right-2 select-none text-[8.5rem] font-semibold leading-none text-white/10`}>
-        {level}
-      </span>
-      <div className="relative flex h-full flex-col">
-        <div className="flex items-start justify-between gap-2">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-white/70">AFC Coaching Licence</p>
-          <span className="inline-flex flex-none items-center gap-1.5 rounded-full bg-black/25 px-2 py-0.5 text-[10px] font-bold">
-            <span className={`h-1.5 w-1.5 rounded-full ${statusDot}`} />
-            {statusLabel}
-          </span>
-        </div>
-        <p className={`${display.className} mt-1 text-4xl font-semibold leading-none`}>{level}</p>
-        <div className="mt-auto border-t border-white/20 pt-3">
-          <p className="truncate text-sm font-bold">{name}</p>
-          <div className="mt-1 flex items-end justify-between gap-2 text-[11px] text-white/75">
-            <span className="truncate font-mono">{certificateNo ?? "—"}</span>
-            {expire && <span className="flex-none">หมดอายุ {expire}</span>}
-          </div>
-        </div>
-      </div>
-    </div>
+    <p role={tone === "bad" ? "alert" : "status"} className={`rounded-xl px-4 py-3.5 text-[15px] font-medium ${tone === "good" ? "bg-emerald-50 text-emerald-900" : "bg-red-50 text-red-800"}`}>
+      {children}
+    </p>
   );
 }

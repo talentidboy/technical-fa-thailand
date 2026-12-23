@@ -39,7 +39,7 @@ export default async function G15ManagePage({
 
 function ManageShell({ stage, children }: { stage: ReturnType<typeof parseStage>; children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-adm-bg">
 
       <div className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6 sm:py-10">
         <div className="flex flex-wrap items-end justify-between gap-4">
@@ -151,7 +151,7 @@ async function RegionalManage() {
         return (
           <div
             key={region}
-            className={`overflow-hidden rounded-xl border border-slate-200 bg-white ring-1 ${style.ring}`}
+            className={`overflow-hidden rounded-2xl bg-white shadow-adm ring-1 ${style.ring}`}
           >
             <div className={`flex items-center gap-2.5 px-5 py-3 ${style.bg}`}>
               <MapPin className="h-4 w-4 text-white" />
@@ -204,7 +204,7 @@ async function RegionalManage() {
       })}
 
       {ungroupedTeams.length > 0 && (
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <div className="overflow-hidden rounded-2xl bg-white shadow-adm">
           <div className="border-b border-slate-100 px-5 py-3">
             <h3 className="font-semibold text-slate-900">ยังไม่จัดกลุ่ม</h3>
           </div>
@@ -255,7 +255,7 @@ async function RegionalManage() {
             const style = REGION_STYLE[round] ?? DEFAULT_REGION_STYLE;
             return {
               region: round,
-              wrapperClassName: `overflow-hidden rounded-xl border border-slate-200 bg-white ring-1 ${style.ring}`,
+              wrapperClassName: `overflow-hidden rounded-2xl bg-white shadow-adm ring-1 ${style.ring}`,
               headerClassName: `flex items-center gap-2.5 px-5 py-3 ${style.bg}`,
               items: roundMatches.map((match) => {
                 const isFinished =
@@ -342,7 +342,7 @@ async function RegionalManage() {
                               min={0}
                               defaultValue={match.homeScore ?? ""}
                               placeholder="-"
-                              className="w-14 rounded-lg border border-slate-200 px-2 py-2.5 text-center text-sm focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+                              className="w-14 rounded-lg border border-slate-200 px-2 py-2.5 text-center text-sm focus:border-adm-blue/40 focus:outline-none focus:ring-2 focus:ring-adm-blue/15"
                             />
                             <span className="text-slate-400">:</span>
                             <input
@@ -351,7 +351,7 @@ async function RegionalManage() {
                               min={0}
                               defaultValue={match.awayScore ?? ""}
                               placeholder="-"
-                              className="w-14 rounded-lg border border-slate-200 px-2 py-2.5 text-center text-sm focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+                              className="w-14 rounded-lg border border-slate-200 px-2 py-2.5 text-center text-sm focus:border-adm-blue/40 focus:outline-none focus:ring-2 focus:ring-adm-blue/15"
                             />
                           </div>
                         </div>

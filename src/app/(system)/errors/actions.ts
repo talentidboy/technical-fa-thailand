@@ -6,7 +6,7 @@ import { revalidatePath } from "next/cache";
 
 function done() {
   revalidatePath("/errors");
-  revalidatePath("/dashboard");
+  revalidatePath("/admin");
 }
 
 // ทำเครื่องหมายว่าแก้แล้ว (ถ้าเกิดซ้ำหลังจากนี้ จะขึ้นเป็นรายการใหม่)

@@ -60,7 +60,7 @@ import {
 import { AdminFrame } from "@/components/admin/AdminFrame";
 
 const inputClass =
-  "rounded-lg border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100";
+  "rounded-lg border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-adm-blue/40 focus:outline-none focus:ring-2 focus:ring-adm-blue/15";
 const fileClass =
   "rounded-lg border border-dashed border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-slate-700 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white";
 const iconButton = "inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900";
@@ -88,21 +88,14 @@ export default async function PlayAndLearnManagePage({ searchParams }: { searchP
   const { tab: rawTab } = await searchParams;
   const tab: Tab = TABS.find((t) => t.key === rawTab)?.key ?? "general";
 
-  const [kindCounts, centerCount] = await Promise.all([
-    prisma.playAndLearnItem.groupBy({ by: ["kind"], _count: { _all: true } }),
-    prisma.playAndLearnCenter.count(),
-  ]);
-  const count = (key: Tab) =>
-    key === "centers" ? centerCount : key === "general" ? null : (kindCounts.find((k) => k.kind === key)?._count._all ?? 0);
-
   return (
     <AdminFrame
       area="play"
       title="Play and Learn"
       user={user}
-      items={TABS.map(({ key, label, nav }) => ({ href: `/play-and-learn/manage?tab=${key}`, label, icon: nav, badge: count(key), active: key === tab }))}
+      items={TABS.map(({ key, label, nav }) => ({ href: `/play-and-learn/manage?tab=${key}`, label, icon: nav, active: key === tab }))}
     >
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-adm-bg">
       <div className="mx-auto max-w-5xl px-6 py-8">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900">{TABS.find((t) => t.key === tab)?.label}</h1>
@@ -140,7 +133,7 @@ export default async function PlayAndLearnManagePage({ searchParams }: { searchP
 
 function Card({ title, hint, children }: { title: string; hint?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+    <section className="overflow-hidden rounded-2xl bg-white shadow-adm">
       <div className="border-b border-slate-100 bg-slate-50 px-6 py-3.5">
         <h2 className="font-semibold text-slate-900">{title}</h2>
         {hint && <p className="mt-0.5 text-xs text-slate-500">{hint}</p>}
@@ -165,7 +158,7 @@ function TextArea({ label, name, defaultValue, rows = 3, required, hint, placeho
 
 function SubmitButton({ children }: { children: React.ReactNode }) {
   return (
-    <button type="submit" className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-700">
+    <button type="submit" className="inline-flex items-center gap-2 rounded-lg bg-adm-blue px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-adm-blue-dark">
       {children}
     </button>
   );
@@ -275,7 +268,7 @@ async function CentersTab() {
   const centers = await prisma.playAndLearnCenter.findMany({ orderBy: [{ sortOrder: "asc" }, { id: "asc" }] });
   return (
     <div className="space-y-5">
-      <details className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <details className="overflow-hidden rounded-2xl bg-white shadow-adm">
         <summary className="flex cursor-pointer items-center gap-2 px-6 py-4 text-sm font-semibold text-slate-900">
           <Plus className="h-4 w-4 text-slate-400" />
           เพิ่มศูนย์ฝึกใหม่
@@ -295,7 +288,7 @@ async function CentersTab() {
         <Empty>ยังไม่มีศูนย์ฝึก</Empty>
       ) : (
         centers.map((center) => (
-          <div key={center.id} className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+          <div key={center.id} className="overflow-hidden rounded-2xl bg-white shadow-adm">
             <div className="flex items-center justify-between gap-3 px-6 py-3.5">
               <div className="flex min-w-0 items-center gap-3">
                 <Thumb src={center.imageUrl}>
@@ -321,7 +314,7 @@ async function CentersTab() {
               </PlForm>
             </div>
             <details className="border-t border-slate-100">
-              <summary className="flex cursor-pointer items-center gap-1.5 px-6 py-2.5 text-xs font-semibold text-indigo-600 hover:bg-slate-50">
+              <summary className="flex cursor-pointer items-center gap-1.5 px-6 py-2.5 text-xs font-semibold text-adm-blue hover:bg-slate-50">
                 <Pencil className="h-3.5 w-3.5" />
                 แก้ไขข้อมูลศูนย์ฝึก
               </summary>
@@ -522,7 +515,7 @@ async function ItemsTab({ kind }: { kind: PlKind }) {
       )}
       {kind === "EVENT" && <p className="text-xs text-slate-500">กิจกรรมเรียงตามวันที่ให้อัตโนมัติ — ที่กำลังจะมาถึงขึ้นก่อน ตามด้วยที่ผ่านมาแล้ว</p>}
 
-      <details open={kind !== "PASSPORT"} className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <details open={kind !== "PASSPORT"} className="overflow-hidden rounded-2xl bg-white shadow-adm">
         <summary className="flex cursor-pointer items-center gap-2 px-6 py-4 text-sm font-semibold text-slate-900">
           <Plus className="h-4 w-4 text-slate-400" />
           เพิ่ม{label}
@@ -550,7 +543,7 @@ async function ItemsTab({ kind }: { kind: PlKind }) {
                 <ItemControls item={item} index={i} total={list.length} sortable={sortable} />
               </div>
               <details className="border-t border-slate-100">
-                <summary className="flex cursor-pointer items-center gap-1.5 px-5 py-2 text-xs font-semibold text-indigo-600 hover:bg-slate-50">
+                <summary className="flex cursor-pointer items-center gap-1.5 px-5 py-2 text-xs font-semibold text-adm-blue hover:bg-slate-50">
                   <Pencil className="h-3.5 w-3.5" />
                   แก้ไข
                   {kind === "PASSPORT" && item.url && (
@@ -610,7 +603,7 @@ async function PhotosTab() {
                 <ItemControls item={photo} index={i} total={photos.length} sortable />
               </div>
               <details className="border-t border-slate-100">
-                <summary className="flex cursor-pointer items-center gap-1.5 px-3 py-2 text-xs font-semibold text-indigo-600 hover:bg-slate-50">
+                <summary className="flex cursor-pointer items-center gap-1.5 px-3 py-2 text-xs font-semibold text-adm-blue hover:bg-slate-50">
                   <Pencil className="h-3.5 w-3.5" />
                   แก้ไข
                 </summary>

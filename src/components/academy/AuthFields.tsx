@@ -43,7 +43,7 @@ export function LoginSubmit({ tone = "bg-linear-to-r from-indigo-700 to-indigo-9
 // ลืมรหัสผ่าน → ขอรหัส OTP ทางอีเมลแล้วตั้งรหัสใหม่เอง (src/app/forgot-password)
 export function ForgotPassword({ who }: { who: "coach" | "academy" | "instructor" }) {
   return (
-    <Link href={`/forgot-password/${who}`} className="ml-auto mt-4 flex min-h-10 w-fit items-center text-sm font-semibold text-indigo-600 hover:text-indigo-800">
+    <Link href={`/forgot-password/${who}`} className="ml-auto mt-4 flex min-h-10 w-fit items-center text-sm font-semibold text-adm-blue hover:underline">
       ลืมรหัสผ่าน?
     </Link>
   );

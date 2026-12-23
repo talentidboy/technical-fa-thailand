@@ -61,7 +61,7 @@ function ChartTooltipContent({
 }) {
   if (!active || !payload || payload.length === 0) return null;
   return (
-    <div className="min-w-36 rounded-xl border border-slate-200 bg-white/95 px-3 py-2 shadow-lg backdrop-blur-sm">
+    <div className="min-w-36 rounded-2xl bg-white px-3 py-2 shadow-lg backdrop-blur-sm">
       {label && (
         <p className="mb-1 text-[11px] font-medium text-slate-400">{label}</p>
       )}
@@ -263,7 +263,7 @@ export function DonutChart({
             const p = payload[0];
             const n = Number(p.value as number);
             return (
-              <div className="min-w-32 rounded-xl border border-slate-200 bg-white/95 px-3 py-2 shadow-lg backdrop-blur-sm">
+              <div className="min-w-32 rounded-2xl bg-white px-3 py-2 shadow-lg backdrop-blur-sm">
                 <div className="flex items-center gap-2 text-xs">
                   <span
                     className="h-2 w-2 flex-none rounded-full"

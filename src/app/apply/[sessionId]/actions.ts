@@ -1,21 +1,19 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { createSession, hashPassword } from "@/lib/auth";
-import { isValidThaiIdNumber } from "@/lib/validation";
-import { saveUploadedPhoto } from "@/lib/upload";
+import { isValidThaiIdNumber, thaiIdVariants } from "@/lib/validation";
 import { getHighestCoreLevel, getNextCoreLevel } from "@/lib/license/rank";
 import { LIVE_APPLICATION_STATUSES } from "@/lib/course/workflow";
 
 export type ApplyState = { error: string; values: Record<string, string> } | null;
 
-const FIELDS = ["idNumber", "dob", "telNo", "nameTh", "surnameTh", "nameEn", "familyNameEn", "gender", "email"] as const;
+const FIELDS = ["idNumber", "dob", "telNo", "nameTh", "surnameTh", "email"] as const;
 
-// สมัครอบรมสำหรับคนที่ยังไม่มีบัญชี — ใช้ข้อมูลในใบสมัครทำทุกอย่างในครั้งเดียว:
-// เจอเลขบัตรประชาชนในระบบ = ผูกกับประวัติเดิม, ไม่เจอ = สร้างประวัติผู้ฝึกสอนใหม่ → สร้างบัญชี → ส่งใบสมัคร → เข้าสู่ระบบให้เลย
-export async function applyToCourse(_prev: ApplyState, formData: FormData): Promise<ApplyState> {
+// ขั้นที่ 1 ของคนที่ยังไม่มีบัญชี: สร้างบัญชีจากข้อมูลยืนยันตัวตน → พาไปกรอกข้อมูลส่วนตัวให้ครบ → กลับมาสมัคร
+// เจอเลขบัตรประชาชนในระบบ = ผูกกับประวัติเดิม, ไม่เจอ = สร้างประวัติผู้ฝึกสอนใหม่ (ยังไม่ส่งใบสมัครในขั้นนี้)
+export async function createAccountToApply(_prev: ApplyState, formData: FormData): Promise<ApplyState> {
   const values = Object.fromEntries(FIELDS.map((k) => [k, String(formData.get(k) ?? "").trim()])) as Record<
     (typeof FIELDS)[number],
     string
@@ -25,7 +23,7 @@ export async function applyToCourse(_prev: ApplyState, formData: FormData): Prom
   const password = String(formData.get("password") ?? "");
   const sessionId = Number(formData.get("sessionId"));
 
-  if (FIELDS.some((k) => k !== "gender" && !values[k]) || password.length < 8) {
+  if (FIELDS.some((k) => !values[k]) || password.length < 8) {
     return fail("กรุณากรอกข้อมูลที่มีเครื่องหมาย * ให้ครบ และตั้งรหัสผ่านอย่างน้อย 8 ตัวอักษร");
   }
   const idDigits = values.idNumber.replace(/\D/g, "");
@@ -51,11 +49,9 @@ export async function applyToCourse(_prev: ApplyState, formData: FormData): Prom
     return fail("อีเมลนี้มีบัญชีอยู่แล้ว — กรุณาเข้าสู่ระบบก่อน แล้วกดสมัครจากหน้านี้อีกครั้ง");
   }
 
-  // หาประวัติเดิมด้วยเลขบัตร — ข้อมูลที่นำเข้ามีทั้งแบบติดกัน, มีขีด และเว้นวรรค
-  const d = idDigits;
-  const grouped = [d[0], d.slice(1, 5), d.slice(5, 10), d.slice(10, 12), d[12]];
+  // หาประวัติเดิมด้วยเลขบัตร
   const existing = await prisma.coach.findFirst({
-    where: { idNumber: { in: [d, grouped.join("-"), grouped.join(" ")] } },
+    where: { idNumber: { in: thaiIdVariants(idDigits) } },
     include: { systemUser: true, licenseRecords: { select: { licenseType: true } } },
   });
 
@@ -78,34 +74,21 @@ export async function applyToCourse(_prev: ApplyState, formData: FormData): Prom
     }
   }
 
-  let photoUrl: string | null = null;
-  try {
-    photoUrl = await saveUploadedPhoto(formData.get("photo") as File | null);
-  } catch (e) {
-    return fail(e instanceof Error ? e.message : "อัปโหลดรูปถ่ายไม่สำเร็จ");
-  }
-
   const passwordHash = await hashPassword(password);
   const contact = {
     dob,
     telNo: values.telNo,
     email: values.email,
-    ...(values.gender ? { gender: values.gender } : {}),
-    ...(photoUrl ? { photoUrl } : {}),
   };
 
   let userId: number;
   try {
     userId = await prisma.$transaction(async (tx) => {
-      // ประวัติเดิม: ไม่ทับชื่อทางการที่เจ้าหน้าที่บันทึกไว้ — เติมเฉพาะช่องที่ยังว่าง + อัปเดตช่องทางติดต่อ
+      // ประวัติเดิม: ไม่ทับชื่อทางการที่เจ้าหน้าที่บันทึกไว้ — อัปเดตเฉพาะช่องทางติดต่อ
       const coach = existing
         ? await tx.coach.update({
             where: { id: existing.id },
-            data: {
-              ...contact,
-              nameEn: existing.nameEn ?? values.nameEn,
-              familyNameEn: existing.familyNameEn ?? values.familyNameEn,
-            },
+            data: contact,
           })
         : await tx.coach.create({
             data: {
@@ -113,23 +96,18 @@ export async function applyToCourse(_prev: ApplyState, formData: FormData): Prom
               idNumber: idDigits,
               nameTh: values.nameTh,
               surnameTh: values.surnameTh,
-              nameEn: values.nameEn,
-              familyNameEn: values.familyNameEn,
               nationalityCode: "TH",
             },
           });
       const user = await tx.systemUser.create({
         data: { email: values.email, passwordHash, role: "COACH", coachId: coach.id },
       });
-      await tx.application.create({ data: { coachId: coach.id, courseSessionId: session.id, status: "PENDING" } });
       return user.id;
     });
   } catch {
-    return fail("ส่งใบสมัครไม่สำเร็จ (อีเมลหรือข้อมูลอาจถูกใช้ไปแล้ว) กรุณาลองใหม่อีกครั้ง");
+    return fail("สร้างบัญชีไม่สำเร็จ (อีเมลหรือข้อมูลอาจถูกใช้ไปแล้ว) กรุณาลองใหม่อีกครั้ง");
   }
 
   await createSession(userId);
-  revalidatePath(`/course-sessions/${session.id}`);
-  revalidatePath("/course-sessions");
-  redirect("/me/courses?applied=1");
+  redirect(`/me/settings?apply=${session.id}`);
 }

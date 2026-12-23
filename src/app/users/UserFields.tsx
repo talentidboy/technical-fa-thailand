@@ -3,7 +3,7 @@ import { inputCls } from "@/components/admin/ui";
 
 const labelCls = "mb-1.5 block text-sm font-medium text-slate-700";
 const option =
-  "flex h-9 cursor-pointer items-center rounded-lg px-3 text-sm text-slate-600 has-checked:bg-[#04223a] has-checked:font-medium has-checked:text-white has-focus-visible:ring-2 has-focus-visible:ring-[#0a4a75]/40";
+  "flex h-9 cursor-pointer items-center rounded-lg px-3 text-sm text-slate-600 has-checked:bg-adm-blue has-checked:font-medium has-checked:text-white has-focus-visible:ring-2 has-focus-visible:ring-adm-blue/40";
 
 type User = { email: string; name: string | null; role: string; permissions: string | null };
 
@@ -32,8 +32,8 @@ export function UserFields({ user }: { user?: User }) {
         <legend className={labelCls}>ประเภทบัญชี</legend>
         <div className="grid gap-3 md:grid-cols-3">
           {Object.entries(STAFF_ROLES).map(([key, r]) => (
-            <label key={key} className="flex cursor-pointer gap-3 rounded-xl border border-slate-200 p-4 hover:border-slate-400 has-checked:border-[#04223a] has-checked:bg-slate-50">
-              <input type="radio" name="role" value={key} required defaultChecked={(user?.role ?? "STAFF") === key} className="mt-1 h-4 w-4 flex-none accent-[#04223a]" />
+            <label key={key} className="flex cursor-pointer gap-3 rounded-xl border border-slate-200 p-4 hover:border-slate-400 has-checked:border-adm-blue has-checked:bg-slate-50">
+              <input type="radio" name="role" value={key} required defaultChecked={(user?.role ?? "STAFF") === key} className="mt-1 h-4 w-4 flex-none accent-adm-blue" />
               <span>
                 <span className="block text-sm font-semibold text-slate-900">{r.label}</span>
                 <span className="mt-0.5 block text-xs leading-relaxed text-slate-600">{r.desc}</span>

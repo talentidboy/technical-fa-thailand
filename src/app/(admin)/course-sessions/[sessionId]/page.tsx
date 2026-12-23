@@ -1,3 +1,4 @@
+import { KIT_SIZES } from "@/lib/coach/profile-fields";
 import { canManage } from "@/lib/auth/permissions";
 import { coachName } from "@/lib/coach/name";
 import Link from "next/link";
@@ -7,15 +8,18 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentUser, requireArea } from "@/lib/auth";
 import { AFC_CERTIFICATE_LEVELS, CORE_LICENSE_PROGRESSION } from "@/lib/constants";
 import { getHighestCoreLevel, getNextCoreLevel } from "@/lib/license/rank";
-import { SESSION_STATUS, LIVE_APPLICATION_STATUSES, certificatePrefix, toDateInput } from "@/lib/course/workflow";
+import { SESSION_STATUS, LIVE_APPLICATION_STATUSES, resitLabel, toDateInput } from "@/lib/course/workflow";
 import { ASSIGNMENT_ROLE, sessionEnded, sessionInstructorData } from "@/lib/course/instructors";
 import { EVAL_CRITERIA, fmtScore, formScore, summarize } from "@/lib/course/evaluation";
-import { currentSigners } from "@/lib/license/signatures";
+import { currentSigners, signerChoice, signerOptions } from "@/lib/license/signatures";
+import { confirmPath } from "@/lib/course/confirm";
+import { nextCertificateNo } from "@/lib/course/issue";
+import { SignerPicker } from "@/components/course/SignerPicker";
+import { CourseDetails, detailsInclude, hasCourseDetails } from "@/components/course/CourseDetails";
 import { STEP_KEYS, sessionProgress, type StepKey } from "@/lib/course/progress";
 import { saveStaffEvaluation } from "@/app/(admin)/instructors/actions";
 import { setCourseSessionStatus, deleteCourseSession } from "../actions";
 import { ModalTrigger } from "@/components/ui/Modal";
-import { SessionForm } from "@/components/course/SessionForm";
 import { CopyLinkButton } from "@/components/course/CopyLinkButton";
 import { ApplicantsBoard, type ApplicantRow } from "@/components/course/ApplicantsBoard";
 import { AddParticipants } from "@/components/course/AddParticipants";
@@ -23,8 +27,11 @@ import { ResultsForm, type ResultRow } from "@/components/course/ResultsForm";
 import { UndoResultButton } from "@/components/course/UndoResultButton";
 import { SessionInstructors } from "@/components/course/SessionInstructors";
 import { EvaluationForm } from "@/components/course/EvaluationForm";
-import { Callout, Chip, EmptyBox, ScoreBar, SectionTitle, StepBar, btn, type Step } from "@/components/admin/ui";
-import { ArrowLeft, CalendarDays, Clock, Download, ExternalLink, IdCard, Lock, MapPin, Pencil, Trash2, Unlock, UserPlus, Users } from "lucide-react";
+import { Callout, Chip, EmptyBox, Panel, ScoreBar, SectionTitle, StepBar, btn, type Step } from "@/components/admin/ui";
+import { ArrowLeft, ChevronDown, Download, ExternalLink, IdCard, Lock, Pencil, Trash2, Unlock, UserPlus } from "lucide-react";
+
+const menuItem = "flex min-h-11 w-full items-center gap-2.5 rounded-lg px-3 text-left text-[15px] font-medium text-adm-ink hover:bg-adm-bg";
+
 
 function formatDate(date: Date | null) {
   if (!date) return null;
@@ -39,7 +46,7 @@ export default async function CourseSessionPage({
   searchParams,
 }: {
   params: Promise<{ sessionId: string }>;
-  searchParams: Promise<{ tab?: string; created?: string; done?: string; error?: string }>;
+  searchParams: Promise<{ tab?: string; created?: string; saved?: string; done?: string; error?: string }>;
 }) {
   await requireArea("coach");
   const { sessionId } = await params;
@@ -47,11 +54,12 @@ export default async function CourseSessionPage({
   const id = parseId(sessionId);
   if (id == null) notFound();
   const user = await getCurrentUser();
+  const manager = canManage(user, "coach");
 
   const session = await prisma.courseSession.findUnique({
     where: { id },
     include: {
-      course: true,
+      ...detailsInclude,
       applications: {
         orderBy: { appliedAt: "asc" },
         include: {
@@ -69,7 +77,8 @@ export default async function CourseSessionPage({
   const licenseType = session.course.licenseType;
   const isAfc = licenseType != null && AFC_CERTIFICATE_LEVELS.includes(licenseType);
   const n = (status: string) => apps.filter((a) => a.status === status).length;
-  const counts = { pending: n("PENDING"), approved: n("APPROVED"), passed: n("PASSED"), failed: n("FAILED") };
+  const counts = { pending: n("PENDING"), approved: n("APPROVED"), passed: n("PASSED"), failed: n("FAILED"), resit: n("RESIT") };
+  const unconfirmed = apps.filter((a) => a.status === "APPROVED" && a.confirmStatus === "PENDING").length;
   const live = apps.filter((a) => LIVE_APPLICATION_STATUSES.includes(a.status)).length;
 
   const [instData, evals] = await Promise.all([sessionInstructorData([session.id]), prisma.instructorEvaluation.findMany({ where: { sessionId: session.id } })]);
@@ -79,7 +88,7 @@ export default async function CourseSessionPage({
   const lead = assigned.find((l) => l.role === "LEAD") ?? assigned[0] ?? null;
   const needStaffEval = assigned.filter((l) => !evals.some((e) => e.source === "STAFF" && e.instructorId === l.instructorId));
   const participantEvals = evals.filter((e) => e.source === "PARTICIPANT");
-  const attended = counts.approved + counts.passed + counts.failed;
+  const attended = counts.approved + counts.passed + counts.failed + counts.resit;
 
   // ---------- ความคืบหน้า 5 ขั้น + ขั้นต่อไป ----------
   const { steps: progress, next } = sessionProgress(
@@ -89,6 +98,7 @@ export default async function CourseSessionPage({
       instructorsNeeded: session.instructorsNeeded,
       licenseType,
       counts,
+      unconfirmed,
       assigned: assigned.length,
       interested: interested.length,
       staffEvaluated: assigned.length - needStaffEval.length,
@@ -111,6 +121,17 @@ export default async function CourseSessionPage({
     [...list].sort((x, y) => coachName(x.coach).localeCompare(coachName(y.coach), "th"));
 
   // ---------- 1 ผู้สมัคร ----------
+  // สรุปขนาดเสื้อ/กางเกงของคนที่ได้เข้าอบรม ไว้สั่งชุด
+  const accepted = apps.filter((a) => a.status === "APPROVED");
+  const noSize = accepted.filter((a) => !a.shirtSize || !a.pantsSize).length;
+  const kit = (
+    [
+      ["เสื้อ", "shirtSize"],
+      ["กางเกง", "pantsSize"],
+    ] as const
+  )
+    .map(([label, key]) => [label, KIT_SIZES.map((x) => [x, accepted.filter((a) => a[key] === x).length] as const).filter(([, n]) => n).map(([x, n]) => `${x} ${n} ตัว`).join(" · ")] as const)
+    .filter(([, text]) => text);
   let applicantRows: ApplicantRow[] = [];
   if (tab === "applicants") {
     // ผู้สมัครที่ยังไม่มีใบอนุญาตในระบบเลย อาจเป็นคนที่มีประวัติเก่าแต่ไม่มีเลขบัตร → หาชื่อ-นามสกุลเดียวกันให้แอดมินรวมได้
@@ -156,9 +177,18 @@ export default async function CourseSessionPage({
         photoUrl: c.photoUrl,
         idTail: digits(c.idNumber)?.slice(-4) ?? null,
         telNo: c.telNo,
+        sizes: a.shirtSize && a.pantsSize ? `เสื้อ ${a.shirtSize} · กางเกง ${a.pantsSize}` : null,
         email: c.email,
         level,
         appliedAt: formatDate(a.appliedAt) ?? "",
+        confirm: a.confirmStatus
+          ? {
+              status: a.confirmStatus,
+              path: a.confirmToken ? confirmPath(a.confirmToken) : null,
+              overdue: a.confirmStatus === "PENDING" && a.confirmDeadline != null && a.confirmDeadline < now,
+              deadline: formatDate(a.confirmDeadline),
+            }
+          : null,
         addedByStaff: a.note === "เพิ่มโดยเจ้าหน้าที่",
         warnings,
         matches,
@@ -179,20 +209,19 @@ export default async function CourseSessionPage({
       warnings: printWarnings(a.coach),
     }));
     if (licenseType) {
-      const prefix = certificatePrefix(licenseType, issueDefault);
-      const used = await prisma.licenseRecord.findMany({ where: { certificateNo: { startsWith: prefix } }, select: { certificateNo: true } });
-      const max = Math.max(0, ...used.map((r) => Number(r.certificateNo!.slice(prefix.length).match(/^\d+/)?.[0] ?? 0)));
-      defaultStartNo = `${prefix}${String(max + 1).padStart(4, "0")}`;
+      defaultStartNo = await nextCertificateNo(licenseType, issueDefault);
     }
   }
+  const ORDER = ["PASSED", "RESIT", "FAILED"];
   const decided = apps
-    .filter((a) => a.status === "PASSED" || a.status === "FAILED")
-    .sort((x, y) => (x.status === y.status ? (x.licenseRecord?.certificateNo ?? coachName(x.coach)).localeCompare(y.licenseRecord?.certificateNo ?? coachName(y.coach), "th", { numeric: true }) : x.status === "PASSED" ? -1 : 1));
+    .filter((a) => ["PASSED", "RESIT", "FAILED"].includes(a.status))
+    .sort((x, y) => (x.status === y.status ? (x.licenseRecord?.certificateNo ?? coachName(x.coach)).localeCompare(y.licenseRecord?.certificateNo ?? coachName(y.coach), "th", { numeric: true }) : ORDER.indexOf(x.status) - ORDER.indexOf(y.status)));
   const passedApps = decided.filter((a) => a.status === "PASSED");
 
   // ---------- 4 ใบประกาศ: ลายเซ็นที่จะพิมพ์ (ตามวันที่ออกใบของรุ่น) ----------
   const issueOfBatch = passedApps.find((a) => a.licenseRecord?.issueDate)?.licenseRecord?.issueDate ?? issueDefault;
-  const signers = tab === "certificates" && licenseType ? await currentSigners(issueOfBatch) : [];
+  const signers = tab === "certificates" && licenseType ? await currentSigners(issueOfBatch, signerChoice(session.signers)) : [];
+  const options = tab === "certificates" && licenseType && manager ? await signerOptions() : [];
 
   const status = SESSION_STATUS[session.status] ?? SESSION_STATUS.CLOSED;
   const issuedCount = apps.filter((a) => a.licenseRecordId != null).length;
@@ -200,90 +229,64 @@ export default async function CourseSessionPage({
   return (
     <div className="space-y-8">
       <div>
-        <Link href="/course-sessions" className="mb-4 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-900">
+        <Link href="/course-sessions" className="-ml-1 mb-3 inline-flex min-h-9 items-center gap-1.5 rounded-lg px-1 text-sm font-medium text-adm-soft hover:text-adm-ink">
           <ArrowLeft className="h-4 w-4" />
           รุ่นอบรมทั้งหมด
         </Link>
         <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-3">
-              <h1 className="text-[1.7rem] font-semibold leading-tight text-[#04223a]">{session.course.title}</h1>
-              <span className={`rounded-md px-2 py-0.5 text-xs font-medium ring-1 ${status.className}`}>{status.label}</span>
+              <h1 className="normal-case text-[1.75rem] font-semibold leading-tight text-adm-ink">{session.course.title}</h1>
+              <span className={`rounded-md px-2 py-0.5 text-[13px] font-medium ring-1 ${status.className}`}>{status.label}</span>
             </div>
-            <p className="mt-1 text-base text-slate-600">{session.name}</p>
-            <div className="mt-3 flex flex-wrap gap-x-6 gap-y-1.5 text-sm text-slate-500">
-              {(session.startDate || session.endDate) && (
-                <span className="inline-flex items-center gap-1.5">
-                  <CalendarDays className="h-4 w-4 text-slate-400" />
-                  อบรม {formatDate(session.startDate)} – {formatDate(session.endDate)}
-                </span>
-              )}
-              {session.venue && (
-                <span className="inline-flex items-center gap-1.5">
-                  <MapPin className="h-4 w-4 text-slate-400" />
-                  {session.venue}
-                </span>
-              )}
-              {(session.applicationOpenDate || session.applicationDeadline) && (
-                <span className="inline-flex items-center gap-1.5">
-                  <Clock className="h-4 w-4 text-slate-400" />
-                  รับสมัคร {formatDate(session.applicationOpenDate) ?? "ตอนนี้"} – {formatDate(session.applicationDeadline) ?? "ไม่กำหนด"}
-                </span>
-              )}
-              <span className="inline-flex items-center gap-1.5">
-                <Users className="h-4 w-4 text-slate-400" />
-                {live}
-                {session.capacity != null ? `/${session.capacity}` : ""} คน
-              </span>
-            </div>
+            <p className="mt-1.5 text-[15px] text-adm-soft">
+              {[
+                session.name,
+                session.startDate || session.endDate ? `อบรม ${formatDate(session.startDate) ?? "?"} – ${formatDate(session.endDate) ?? "?"}` : null,
+                session.venue,
+                session.status === "OPEN" ? (session.applicationDeadline ? `รับสมัครถึง ${formatDate(session.applicationDeadline)}` : "ไม่กำหนดวันปิดรับ") : null,
+                `${live}${session.capacity != null ? ` จาก ${session.capacity}` : ""} คน`,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </p>
           </div>
           <div className="flex flex-wrap gap-2">
             <CopyLinkButton path={`/apply/${session.id}`} className={btn.secondary} />
-            <a href={`/apply/${session.id}`} target="_blank" rel="noreferrer" className={btn.ghost}>
-              <ExternalLink className="h-4 w-4" />
-              หน้าสมัคร
-            </a>
-            <ModalTrigger
-              label="แก้ไขรายละเอียดรุ่น"
-              buttonClassName={btn.ghost}
-              buttonContent={
-                <>
-                  <Pencil className="h-4 w-4" />
-                  แก้ไข
-                </>
-              }
-            >
-              <SessionForm
-                defaults={{
-                  id: session.id,
-                  name: session.name,
-                  venue: session.venue ?? "",
-                  capacity: session.capacity?.toString() ?? "",
-                  startDate: toDateInput(session.startDate),
-                  endDate: toDateInput(session.endDate),
-                  applicationOpenDate: toDateInput(session.applicationOpenDate),
-                  applicationDeadline: toDateInput(session.applicationDeadline),
-                }}
-              />
-            </ModalTrigger>
-            {session.status !== "COMPLETED" && (
+            <details className="group relative">
+              <summary className={`${btn.secondary} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>
+                จัดการรุ่น
+                <ChevronDown className="h-4 w-4" />
+              </summary>
+              <div className="absolute right-0 z-20 mt-2 w-60 rounded-xl bg-white p-1.5 shadow-lg ring-1 ring-adm-line max-sm:left-0 max-sm:right-auto">
+                {manager && (
+                  <Link href={`/course-sessions/${session.id}/edit`} className={menuItem}>
+                    <Pencil className="h-4 w-4" />
+                    แก้ไขรายละเอียด
+                  </Link>
+                )}
+                <a href={`/apply/${session.id}`} target="_blank" rel="noreferrer" className={menuItem}>
+                  <ExternalLink className="h-4 w-4" />
+                  เปิดหน้าสมัคร
+                </a>
+                {session.status !== "COMPLETED" && (
               <form action={setCourseSessionStatus}>
                 <input type="hidden" name="id" value={session.id} />
                 <input type="hidden" name="status" value={session.status === "OPEN" ? "CLOSED" : "OPEN"} />
-                <button className={btn.ghost}>
+                <button className={menuItem}>
                   {session.status === "OPEN" ? <Lock className="h-4 w-4" /> : <Unlock className="h-4 w-4" />}
                   {session.status === "OPEN" ? "ปิดรับสมัคร" : "เปิดรับสมัคร"}
                 </button>
               </form>
-            )}
-            {issuedCount === 0 && (
+                )}
+                {issuedCount === 0 && (
               <ModalTrigger
                 label="ลบรุ่นอบรมนี้"
-                buttonClassName={btn.ghostDanger}
+                buttonClassName={`${menuItem} text-red-600!`}
                 buttonContent={
                   <>
                     <Trash2 className="h-4 w-4" />
-                    ลบ
+                    ลบรุ่น
                   </>
                 }
               >
@@ -296,7 +299,9 @@ export default async function CourseSessionPage({
                   </button>
                 </form>
               </ModalTrigger>
-            )}
+                )}
+              </div>
+            </details>
           </div>
         </div>
       </div>
@@ -306,7 +311,10 @@ export default async function CourseSessionPage({
           คัดลอกลิงก์ไปประกาศใน Facebook / LINE ได้เลย คนที่ยังไม่มีบัญชีก็สมัครได้ · ต่อไปจัดสรรวิทยากรในขั้นที่ 2
         </Callout>
       )}
+      {sp.saved && <Callout tone="good" title="บันทึกรายละเอียดรุ่นแล้ว" />}
       {sp.error && <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700 ring-1 ring-red-200">{sp.error}</p>}
+      <StepBar steps={steps} active={tab} />
+
       {!sp.created && next && next.tab !== tab && (
         <Callout
           tone={next.tone}
@@ -321,13 +329,11 @@ export default async function CourseSessionPage({
         </Callout>
       )}
 
-      <StepBar steps={steps} active={tab} />
-
       {/* ---------- 1 ผู้สมัคร ---------- */}
       {tab === "applicants" && (
         <section className="space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-slate-500">เลือกหลายคนแล้วกดอนุมัติที่แถบด้านล่างได้ทีเดียว · คนที่ไม่ได้สมัครออนไลน์ เพิ่มจากรายชื่อในระบบได้</p>
+            <p className="text-sm text-slate-500">เลือกคนที่ได้เข้าอบรมแล้วกดอนุมัติ ระบบส่งอีเมลให้ยืนยันว่ามาได้ · คนที่ตอบว่ามาไม่ได้ ที่นั่งจะว่างให้คนอื่น</p>
             <ModalTrigger
               label="เพิ่มผู้เข้าอบรมจากรายชื่อในระบบ"
               buttonClassName={btn.secondary}
@@ -341,13 +347,25 @@ export default async function CourseSessionPage({
               <AddParticipants sessionId={session.id} />
             </ModalTrigger>
           </div>
+          {kit.length > 0 && (
+            <Panel title="ขนาดชุดที่ต้องเตรียม" description={`เฉพาะคนที่ได้เข้าอบรม ${accepted.length} คน${noSize ? ` · ยังไม่ระบุขนาด ${noSize} คน` : ""}`}>
+              <dl className="grid gap-4 sm:grid-cols-2">
+                {kit.map(([k, text]) => (
+                  <div key={k}>
+                    <dt className="text-sm text-adm-soft">{k}</dt>
+                    <dd className="mt-0.5 text-[15px] font-semibold">{text}</dd>
+                  </div>
+                ))}
+              </dl>
+            </Panel>
+          )}
           {apps.length === 0 ? <EmptyBox title="ยังไม่มีผู้สมัคร">คัดลอกลิงก์สมัครด้านบนไปประกาศ หรือกด “เพิ่มผู้เข้าอบรมเอง”</EmptyBox> : <ApplicantsBoard sessionId={session.id} rows={applicantRows} />}
         </section>
       )}
 
       {/* ---------- 2 วิทยากร ---------- */}
       {tab === "instructors" && (
-        <section className="rounded-xl border border-slate-200 bg-white px-6 py-6">
+        <section className="rounded-2xl bg-white shadow-adm px-6 py-6">
           <SessionInstructors sessionId={session.id} needed={session.instructorsNeeded} links={links} pool={instData.poolFor(session.id)} locked={session.status === "COMPLETED"} />
         </section>
       )}
@@ -365,22 +383,35 @@ export default async function CourseSessionPage({
             <EmptyBox title="ยังไม่มีผู้เข้าอบรมที่รอผล">อนุมัติผู้สมัครในขั้นที่ 1 ก่อน แล้วกลับมาบันทึกผลเมื่ออบรมจบ</EmptyBox>
           ) : null}
 
+          {counts.resit > 0 && (
+            <Callout
+              tone="warn"
+              title={`รอสอบซ่อม ${counts.resit} คน`}
+              action={
+                <Link href="/course-sessions/resits" className={btn.secondary}>
+                  ไปจัดรอบสอบซ่อม
+                </Link>
+              }
+            >
+              นัดวันสอบซ่อมรวมกับรุ่นอื่นได้ ผ่านแล้วได้ใบอนุญาตทันที
+            </Callout>
+          )}
           {decided.length > 0 && (
             <div>
-              <SectionTitle aside={`ผ่าน ${counts.passed} · ไม่ผ่าน ${counts.failed}`}>บันทึกผลแล้ว</SectionTitle>
-              <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
+              <SectionTitle aside={`ผ่าน ${counts.passed} · สอบซ่อม ${counts.resit} · ตก ${counts.failed}`}>บันทึกผลแล้ว</SectionTitle>
+              <ul className="divide-y divide-slate-100 rounded-2xl bg-white shadow-adm">
                 {decided.map((a) => (
                   <li key={a.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-6 py-3.5">
-                    <Chip tone={a.status === "PASSED" ? "good" : "bad"} className="w-16 justify-center">
-                      {a.status === "PASSED" ? "ผ่าน" : "ไม่ผ่าน"}
+                    <Chip tone={a.status === "PASSED" ? "good" : a.status === "RESIT" ? "warn" : "bad"} className="min-w-16 justify-center">
+                      {a.status === "PASSED" ? "ผ่าน" : a.status === "RESIT" ? resitLabel(a.resitPart) : "ตก"}
                     </Chip>
                     <div className="min-w-44 flex-1">
                       <Link href={`/coaches/${a.coachId}`} className="text-sm font-semibold text-slate-900 hover:underline">
                         {coachName(a.coach)}
                       </Link>
-                      {a.resultNote && <p className="text-xs text-slate-500">{a.resultNote}</p>}
+                      {a.resultNote && <p className="text-[13px] text-slate-500">{a.resultNote}</p>}
                     </div>
-                    {a.licenseRecord?.certificateNo && <span className="font-mono text-xs text-slate-600">{a.licenseRecord.certificateNo}</span>}
+                    {a.licenseRecord?.certificateNo && <span className="font-mono text-[13px] text-slate-600">{a.licenseRecord.certificateNo}</span>}
                     <UndoResultButton sessionId={session.id} applicationId={a.id} name={coachName(a.coach)} />
                   </li>
                 ))}
@@ -394,13 +425,13 @@ export default async function CourseSessionPage({
       {tab === "certificates" && (
         <section className="space-y-8">
           {licenseType && (
-            <div className="rounded-xl border border-slate-200 bg-white">
+            <div className="rounded-2xl bg-white shadow-adm">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-6 py-4">
                 <div>
                   <h2 className="normal-case text-[15px] font-semibold text-slate-900">ลายเซ็นบนใบประกาศของรุ่นนี้</h2>
-                  <p className="text-xs text-slate-500">ตามวันที่ออกใบ {formatDate(issueOfBatch)}</p>
+                  <p className="text-[13px] text-slate-500">เลือกได้ว่าใช้ลายเซ็นใครในแต่ละช่อง · มีผลกับใบประกาศทุกใบของรุ่นนี้</p>
                 </div>
-                {canManage(user, "coach") && (
+                {manager && (
                   <Link href="/signatures" className={btn.small}>
                     จัดการลายเซ็น
                   </Link>
@@ -411,14 +442,19 @@ export default async function CourseSessionPage({
                   <div key={s.slot} className="flex flex-col items-center px-6 py-5 text-center">
                     <div className="flex h-14 w-full items-end justify-center">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img loading="lazy" decoding="async" src={`/signatures/image/${s.id ?? `default-${s.slot}`}`} alt="" className="max-h-full max-w-[80%] object-contain" />
+                      <img loading="lazy" decoding="async" src={s.image} alt="" className="max-h-full max-w-[80%] object-contain" />
                     </div>
                     <span className="mt-1 h-px w-32 bg-slate-300" />
                     <p className="mt-2 text-sm font-semibold text-slate-900">{s.name}</p>
-                    <p className="text-xs text-slate-500">{s.title}</p>
+                    <p className="text-[13px] text-slate-500">{s.title}</p>
                   </div>
                 ))}
               </div>
+              {manager && (
+                <div className="border-t border-adm-line px-6 py-5">
+                  <SignerPicker sessionId={session.id} options={options} current={signerChoice(session.signers)} />
+                </div>
+              )}
             </div>
           )}
 
@@ -441,16 +477,16 @@ export default async function CourseSessionPage({
           {passedApps.length === 0 ? (
             <EmptyBox title="ยังไม่มีผู้ผ่านการอบรม">บันทึกผลในขั้นที่ 3 ก่อน ระบบจะออกใบอนุญาตให้คนที่ผ่านทันที</EmptyBox>
           ) : (
-            <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
+            <ul className="divide-y divide-slate-100 rounded-2xl bg-white shadow-adm">
               {passedApps.map((a) => (
                 <li key={a.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-6 py-3.5">
-                  <span className="min-w-24 font-mono text-xs font-semibold text-emerald-700">{a.licenseRecord?.certificateNo ?? "ผ่าน"}</span>
+                  <span className="min-w-24 font-mono text-[13px] font-semibold text-emerald-700">{a.licenseRecord?.certificateNo ?? "ผ่าน"}</span>
                   <div className="min-w-44 flex-1">
                     <Link href={`/coaches/${a.coachId}`} className="text-sm font-semibold text-slate-900 hover:underline">
                       {coachName(a.coach)}
                     </Link>
                     {a.licenseRecord && (
-                      <p className="text-xs text-slate-500">
+                      <p className="text-[13px] text-slate-500">
                         ออก {formatDate(a.licenseRecord.issueDate)}
                         {a.licenseRecord.expireDate && ` · หมดอายุ ${formatDate(a.licenseRecord.expireDate)}`}
                       </p>
@@ -497,13 +533,13 @@ export default async function CourseSessionPage({
               const myEval = staff.find((e) => e.evaluator === user?.email) ?? null;
               const comments = mine.filter((e) => e.comment);
               return (
-                <article key={l.instructorId} className="rounded-xl border border-slate-200 bg-white">
+                <article key={l.instructorId} className="rounded-2xl bg-white shadow-adm">
                   <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-6 py-4">
                     <div>
                       <Link href={`/instructors/${l.instructorId}`} className="text-base font-semibold text-slate-900 hover:underline">
                         {l.name}
                       </Link>
-                      <p className="text-xs text-slate-500">{ASSIGNMENT_ROLE[l.role]}</p>
+                      <p className="text-[13px] text-slate-500">{ASSIGNMENT_ROLE[l.role]}</p>
                     </div>
                     <ModalTrigger
                       label={`ประเมิน ${l.name}`}
@@ -515,7 +551,7 @@ export default async function CourseSessionPage({
                   </header>
                   <div className="grid gap-8 px-6 py-5 lg:grid-cols-[1fr_16rem]">
                     <table className="w-full text-sm">
-                      <thead className="text-left text-xs text-slate-500">
+                      <thead className="text-left text-[13px] text-slate-500">
                         <tr>
                           <th className="pb-2 font-medium">เกณฑ์</th>
                           <th className="pb-2 font-medium">
@@ -553,7 +589,7 @@ export default async function CourseSessionPage({
                     <ul className="space-y-2 border-t border-slate-100 px-6 py-4">
                       {comments.map((e) => (
                         <li key={e.id} className="text-sm text-slate-700">
-                          “{e.comment}” <span className="text-xs text-slate-400">— {e.source === "STAFF" ? e.evaluator : "ผู้เข้าอบรม"}</span>
+                          “{e.comment}” <span className="text-[13px] text-slate-400">— {e.source === "STAFF" ? e.evaluator : "ผู้เข้าอบรม"}</span>
                         </li>
                       ))}
                     </ul>
@@ -563,6 +599,15 @@ export default async function CourseSessionPage({
             })
           )}
         </section>
+      )}
+
+      {hasCourseDetails(session) && (
+        <details className="rounded-2xl bg-white px-6 py-4 shadow-adm">
+          <summary className="cursor-pointer text-[15px] font-medium text-adm-ink">รายละเอียดที่ผู้สมัครเห็น</summary>
+          <div className="mt-3">
+            <CourseDetails s={session} />
+          </div>
+        </details>
       )}
     </div>
   );

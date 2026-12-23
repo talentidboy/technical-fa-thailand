@@ -184,7 +184,7 @@ export async function loadTrainingReport(fromYear: number, toYear: number, now =
         endDate: s.endDate,
         status: s.status,
         applicants: s.applications.length,
-        approved: count("APPROVED") + passed + failed,
+        approved: count("APPROVED") + count("RESIT") + passed + failed,
         passed,
         failed,
         passRate: passed + failed > 0 ? passed / (passed + failed) : null,

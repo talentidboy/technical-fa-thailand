@@ -30,13 +30,13 @@ module.exports = {
     const resetCoach = await ctx.login("COACH", { coachId: resetCoachId });
     const before = await fetchAs("/me", resetCoach);
     const ap = await ctx.page(await ctx.login("ADMIN"));
-    await ap.goto(`${BASE}/coaches/accounts`, { waitUntil: "networkidle", timeout: 240_000 });
-    const resetForm = ap
-      .locator("form")
-      .filter({ has: ap.locator(`input[name="coachId"][value="${resetCoachId}"]`) })
-      .filter({ has: ap.locator('input[name="newPassword"]') });
-    await resetForm.locator('input[name="newPassword"]').fill("New-Pass-123");
-    await resetForm.getByRole("button", { name: "รีเซ็ตรหัสผ่าน" }).click();
+    ap.on("dialog", (d) => d.accept());
+    const side = ap.getByRole("navigation", { name: "เมนูศูนย์อบรมผู้ฝึกสอน" });
+    await ap.goto(`${BASE}/coaches/accounts`, { waitUntil: "networkidle" });
+    check("ลิงก์บัญชีเดิมพาไปรายชื่อ และไม่มีเมนูบัญชีแล้ว", new URL(ap.url()).pathname === "/coaches" && (await side.count()) > 0 && (await ap.getByRole("link", { name: "บัญชีผู้ฝึกสอน" }).count()) === 0, ap.url());
+    await ap.goto(`${BASE}/coaches/${resetCoachId}`, { waitUntil: "networkidle" });
+    await ap.getByRole("button", { name: "ตั้งรหัสผ่านใหม่" }).click();
+    await ap.getByRole("button", { name: "บันทึกรหัสผ่านใหม่" }).click();
     let sessionsLeft = 1;
     for (let i = 0; i < 40 && sessionsLeft > 0; i++) {
       await new Promise((r) => setTimeout(r, 250));
@@ -47,6 +47,16 @@ module.exports = {
       "แอดมินตั้งรหัสใหม่ให้โค้ช → โค้ชที่ล็อกอินค้างอยู่ถูกออกจากระบบ",
       !(before.headers.get("location") ?? "").includes("login") && sessionsLeft === 0 && (after.headers.get("location") ?? "").includes("/coach-center/login"),
       `before=${before.status} sessionsLeft=${sessionsLeft} after=${after.status} ${after.headers.get("location")}`,
+    );
+    // ลบบัญชีจากหน้าของแต่ละคน: ประวัติต้องยังอยู่
+    const loginName = (await sql(`select email from system_users where coach_id=$1`, [resetCoachId]))[0].email;
+    const found = await ap.request.get(`${BASE}/coaches?q=${encodeURIComponent(loginName)}`);
+    check("ค้นหาผู้ฝึกสอนด้วยชื่อผู้ใช้ได้", (await found.text()).includes(`/coaches/${resetCoachId}`));
+    await ap.getByRole("button", { name: "ลบบัญชี" }).click();
+    await ap.getByText("ยังไม่มีบัญชี").first().waitFor();
+    check(
+      "ลบบัญชีจากหน้าของแต่ละคน → ประวัติยังอยู่",
+      (await sql(`select count(*)::int n from system_users where coach_id=$1`, [resetCoachId]))[0].n === 0 && (await sql(`select count(*)::int n from coaches where id=$1`, [resetCoachId]))[0].n === 1,
     );
     await ap.close();
 

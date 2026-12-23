@@ -1,21 +1,25 @@
-import { BrandLogo } from "@/components/brand/BrandLogo";
 import Link from "next/link";
 import { parseId } from "@/lib/route-id";
-import Image from "next/image";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { getHighestCoreLevel, getNextCoreLevel } from "@/lib/license/rank";
 import { LIVE_APPLICATION_STATUSES, APPLICATION_STATUS } from "@/lib/course/workflow";
 import { applyToSession } from "@/app/me/courses/actions";
-import { COVER_URL } from "@/lib/brand";
-import { ApplyForm } from "./ApplyForm";
-import { ArrowLeft, CalendarDays, MapPin, Users, Clock, LogIn, CheckCircle2, Lock, Send } from "lucide-react";
+import { CoachHeader } from "@/components/coach/CoachHeader";
+import { LevelTile, Notice } from "@/components/coach/CoachUi";
+import { Panel, btn, cardCls } from "@/components/admin/ui";
+import { CourseDetails, detailsInclude, hasCourseDetails } from "@/components/course/CourseDetails";
+import { AccountForm } from "./ApplyForm";
+import { ChoiceRow } from "@/components/coach/ProfileExtraFields";
+import { KIT_SIZES } from "@/lib/coach/profile-fields";
+import { applicationCompleteness, applicationSelect } from "@/lib/coach/profile-completeness";
+import { ArrowLeft, Check } from "lucide-react";
 import { pageMeta } from "@/lib/seo";
 
 function formatDate(date: Date | null) {
   if (!date) return null;
-  return date.toLocaleDateString("th-TH", { year: "numeric", month: "short", day: "numeric" });
+  return date.toLocaleDateString("th-TH", { timeZone: "Asia/Bangkok", year: "numeric", month: "short", day: "numeric" });
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ sessionId: string }> }) {
@@ -30,8 +34,8 @@ export async function generateMetadata({ params }: { params: Promise<{ sessionId
 }
 
 // หน้าสมัครอบรมสาธารณะของแต่ละรุ่น — ลิงก์นี้แอดมินคัดลอกไปประกาศได้เลย (Facebook / LINE)
-export default async function ApplyPage({ params }: { params: Promise<{ sessionId: string }> }) {
-  const { sessionId } = await params;
+export default async function ApplyPage({ params, searchParams }: { params: Promise<{ sessionId: string }>; searchParams: Promise<{ error?: string; ready?: string }> }) {
+  const [{ sessionId }, { error, ready }] = await Promise.all([params, searchParams]);
   const id = parseId(sessionId);
   if (id == null) notFound();
 
@@ -39,7 +43,7 @@ export default async function ApplyPage({ params }: { params: Promise<{ sessionI
     prisma.courseSession.findUnique({
       where: { id },
       include: {
-        course: true,
+        ...detailsInclude,
         _count: { select: { applications: { where: { status: { in: LIVE_APPLICATION_STATUSES } } } } },
       },
     }),
@@ -61,135 +65,175 @@ export default async function ApplyPage({ params }: { params: Promise<{ sessionI
             ? "รุ่นนี้รับสมัครเต็มแล้ว"
             : null;
 
-  // ผู้ฝึกสอนที่ล็อกอินอยู่แล้ว: กดสมัครได้ปุ่มเดียว
+  // ผู้ฝึกสอนที่ล็อกอินอยู่แล้ว: ข้อมูลส่วนตัวครบ → เลือกแค่ขนาดเสื้อ/กางเกงแล้วส่ง
   let coachBlock: React.ReactNode = null;
+  let step = user ? 0 : 1;
   if (user?.role === "COACH" && user.coachId) {
-    const [records, mine] = await Promise.all([
+    const [records, mine, coach, last] = await Promise.all([
       prisma.licenseRecord.findMany({ where: { coachId: user.coachId }, select: { licenseType: true } }),
       prisma.application.findUnique({
         where: { coachId_courseSessionId: { coachId: user.coachId, courseSessionId: id } },
       }),
+      prisma.coach.findUniqueOrThrow({ where: { id: user.coachId }, select: applicationSelect }),
+      // ขนาดที่เลือกครั้งล่าสุด ใส่มาให้ก่อน
+      prisma.application.findFirst({ where: { coachId: user.coachId, shirtSize: { not: null } }, orderBy: { appliedAt: "desc" }, select: { shirtSize: true, pantsSize: true } }),
     ]);
+    const { missing } = applicationCompleteness(coach);
     const next = getNextCoreLevel(getHighestCoreLevel(records));
     const eligible = isGeneral || session.course.licenseType === next;
     coachBlock =
       mine && LIVE_APPLICATION_STATUSES.includes(mine.status) ? (
-        <div className="flex items-center gap-3 rounded-xl bg-emerald-50 p-4 text-sm text-emerald-800 ring-1 ring-emerald-200">
-          <CheckCircle2 className="h-5 w-5 flex-none" />
-          <span>
-            คุณสมัครรุ่นนี้แล้ว — สถานะ: <b>{APPLICATION_STATUS[mine.status]?.label}</b>{" "}
-            <Link href="/me/courses" className="font-semibold underline">
-              ดูใบสมัครของฉัน
-            </Link>
-          </span>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-[15px]">
+            คุณสมัครรุ่นนี้แล้ว สถานะ <b>{APPLICATION_STATUS[mine.status]?.label}</b>
+          </p>
+          <Link href="/me/courses" className={btn.secondary}>
+            ดูใบสมัครของฉัน
+          </Link>
         </div>
       ) : !eligible ? (
-        <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-4 text-sm text-slate-600 ring-1 ring-slate-200">
-          <Lock className="h-5 w-5 flex-none" />
-          {next ? `ตามประวัติของคุณ สมัครได้ที่ระดับ ${next} — หลักสูตรนี้ต้องผ่านระดับก่อนหน้าก่อน` : "คุณผ่านระดับสูงสุดแล้ว"}
+        <p className="text-[15px] text-adm-soft">{next ? `ตามประวัติของคุณ สมัครได้ที่ระดับ ${next} — หลักสูตรนี้ต้องผ่านระดับก่อนหน้าก่อน` : "คุณผ่านระดับสูงสุดแล้ว"}</p>
+      ) : missing.length > 0 ? (
+        <div>
+          <p className="text-[15px]">
+            กรอกข้อมูลส่วนตัวให้ครบก่อน จึงจะสมัครได้ (กรอกครั้งเดียว ใช้ได้ทุกรุ่น) ยังขาด <b>{missing.length} เรื่อง</b>
+          </p>
+          <ul className="mt-3 flex flex-wrap gap-2">
+            {missing.map((m) => (
+              <li key={m.key} className="rounded-lg bg-adm-bg px-3 py-1.5 text-[15px]">
+                {m.label}
+              </li>
+            ))}
+          </ul>
+          <Link href={`/me/settings?apply=${id}`} className={`${btn.primary} mt-6 w-full sm:w-auto`}>
+            กรอกข้อมูลส่วนตัว
+          </Link>
         </div>
       ) : (
-        <form action={applyToSession} className="space-y-3">
+        <form action={applyToSession} className="space-y-6">
           <input type="hidden" name="courseSessionId" value={id} />
-          <p className="text-sm text-slate-600">
-            เข้าสู่ระบบในชื่อ <b>{user.email}</b> — ใช้ข้อมูลในโปรไฟล์ของคุณสมัครได้ทันที
-          </p>
-          <button className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-3 text-base font-semibold text-white shadow-sm shadow-indigo-200 hover:bg-indigo-700">
-            <Send className="h-5 w-5" />
-            ยืนยันสมัครรุ่นนี้
-          </button>
+          {(
+            [
+              ["shirtSize", "ขนาดเสื้อ", last?.shirtSize],
+              ["pantsSize", "ขนาดกางเกง", last?.pantsSize],
+            ] as const
+          ).map(([name, label, value]) => (
+            <fieldset key={name}>
+              <legend className="mb-2 text-[15px] font-medium">{label}</legend>
+              <ChoiceRow name={name} options={KIT_SIZES.map((x) => ({ value: x, label: x }))} value={value} required />
+            </fieldset>
+          ))}
+          <div>
+            <button className={`${btn.primary} w-full sm:w-auto`}>ส่งใบสมัคร</button>
+            <p className="mt-3 text-sm text-adm-soft">
+              ข้อมูลอื่นใช้จาก{" "}
+              <Link href={`/me/settings?apply=${id}`} className="font-medium text-adm-blue underline-offset-4 hover:underline">
+                ข้อมูลส่วนตัว
+              </Link>{" "}
+              ของคุณ การส่งใบสมัครเป็นการรับรองว่าข้อมูลทั้งหมดถูกต้องเป็นความจริง
+            </p>
+          </div>
         </form>
       );
+    // ขั้นที่กำลังทำ: 2 = กรอกข้อมูลส่วนตัว · 3 = ส่งใบสมัคร (แสดงเฉพาะตอนที่ยังสมัครได้)
+    if (!(mine && LIVE_APPLICATION_STATUSES.includes(mine.status)) && eligible) step = missing.length > 0 ? 2 : 3;
   }
 
+  const seatsLeft = session.capacity != null ? Math.max(0, session.capacity - session._count.applications) : null;
+  const facts: [string, React.ReactNode][] = [
+    ["วันอบรม", [formatDate(session.startDate), formatDate(session.endDate)].filter(Boolean).join(" – ") || "รอกำหนด"],
+    ["สถานที่", session.venue ?? "รอกำหนด"],
+    ["สมัครได้ถึง", formatDate(session.applicationDeadline) ?? "ไม่กำหนดวันปิดรับ"],
+    ...(session.capacity != null ? [["จำนวนรับ", `${session.capacity} คน เหลือ ${seatsLeft} ที่`] as [string, string]] : []),
+  ];
+
   return (
-    <div className="relative min-h-screen overflow-hidden px-4 py-8 sm:py-12">
-      <div className="fixed inset-0 -z-10">
-        <Image src={COVER_URL} alt="" fill priority className="object-cover" />
-        <div className="absolute inset-0 bg-linear-to-br from-indigo-950/90 via-indigo-900/85 to-indigo-700/90" />
-      </div>
-      <div className="fixed inset-x-0 top-0 h-1 bg-linear-to-r from-amber-600 via-amber-400 to-amber-600" />
-
-      <div className="relative mx-auto w-full max-w-2xl overflow-hidden rounded-2xl bg-white shadow-2xl">
-        <div className="bg-linear-to-br from-indigo-900 to-indigo-700 px-6 py-7 text-white sm:px-8">
-          <Link
-            href="/coach-center"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-indigo-200 hover:text-white"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            ศูนย์อบรมผู้ฝึกสอน
-          </Link>
-          <div className="mt-4 flex items-start gap-4">
-            <BrandLogo tone="white" className="h-13" />
-            <div className="min-w-0">
-              <span className="inline-block rounded-full bg-amber-400 px-2.5 py-0.5 text-xs font-bold text-amber-950">
-                {isGeneral ? "อบรมทั่วไป" : `License ${session.course.licenseType}`}
-              </span>
-              <h1 className="mt-1.5 text-xl font-bold leading-snug sm:text-2xl">{session.course.title}</h1>
-              <p className="text-sm text-indigo-200">{session.name}</p>
-            </div>
+    <div className="min-h-svh bg-adm-bg text-adm-ink">
+      <CoachHeader />
+      <main className="mx-auto max-w-6xl px-4 pb-20 pt-8 sm:px-6 sm:pt-10">
+        <Link href="/coach-center#open" className="inline-flex min-h-10 items-center gap-1.5 text-[15px] font-medium text-adm-soft hover:text-adm-ink">
+          <ArrowLeft className="h-4 w-4" />
+          รุ่นที่เปิดรับทั้งหมด
+        </Link>
+        <div className="mt-3 flex items-center gap-5">
+          <LevelTile level={isGeneral ? null : session.course.licenseType} size="lg" />
+          <div className="min-w-0">
+            <h1 className="normal-case text-2xl font-semibold leading-snug sm:text-4xl">{session.course.title}</h1>
+            <p className="mt-1 text-base text-adm-soft sm:text-lg">{session.name}</p>
           </div>
-          <div className="mt-5 grid grid-cols-1 gap-2 text-sm text-indigo-100 sm:grid-cols-2">
-            {(session.startDate || session.endDate) && (
-              <span className="inline-flex items-center gap-2">
-                <CalendarDays className="h-4 w-4 flex-none text-amber-300" />
-                อบรม {formatDate(session.startDate)} – {formatDate(session.endDate)}
-              </span>
-            )}
-            {session.venue && (
-              <span className="inline-flex items-center gap-2">
-                <MapPin className="h-4 w-4 flex-none text-amber-300" />
-                {session.venue}
-              </span>
-            )}
-            {session.applicationDeadline && (
-              <span className="inline-flex items-center gap-2">
-                <Clock className="h-4 w-4 flex-none text-amber-300" />
-                สมัครได้ถึง {formatDate(session.applicationDeadline)}
-              </span>
-            )}
-            {session.capacity != null && (
-              <span className="inline-flex items-center gap-2">
-                <Users className="h-4 w-4 flex-none text-amber-300" />
-                รับ {session.capacity} คน · เหลือ {Math.max(0, session.capacity - session._count.applications)} ที่
-              </span>
-            )}
-          </div>
-          {session.course.requirement && (
-            <p className="mt-4 rounded-lg bg-white/10 px-3 py-2 text-xs text-indigo-100">
-              คุณสมบัติ: {session.course.requirement}
-            </p>
-          )}
         </div>
 
-        <div className="p-6 sm:p-8">
-          {closedReason ? (
-            <p className="rounded-xl bg-slate-50 px-4 py-8 text-center text-sm font-medium text-slate-500 ring-1 ring-slate-200">
-              {closedReason}
-            </p>
-          ) : coachBlock ? (
-            coachBlock
-          ) : user ? (
-            <p className="rounded-xl bg-amber-50 px-4 py-4 text-sm text-amber-800 ring-1 ring-amber-200">
-              คุณเข้าสู่ระบบด้วยบัญชีเจ้าหน้าที่ — ผู้สมัครจะเห็นฟอร์มสมัครที่หน้านี้
-            </p>
-          ) : (
-            <>
-              <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-indigo-50 px-4 py-3 text-sm text-indigo-900">
-                <span>มีบัญชีผู้ฝึกสอนอยู่แล้ว?</span>
-                <Link
-                  href="/coach-center/login"
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-indigo-700 shadow-sm hover:bg-indigo-100"
-                >
-                  <LogIn className="h-3.5 w-3.5" />
-                  เข้าสู่ระบบแล้วกดสมัคร
-                </Link>
-              </div>
-              <ApplyForm sessionId={session.id} />
-            </>
-          )}
+        <div className="mt-8 grid items-start gap-6 lg:grid-cols-[22rem_minmax(0,1fr)]">
+          <div className="space-y-6 lg:sticky lg:top-24">
+            <dl className={`space-y-4 p-6 ${cardCls}`}>
+              {facts.map(([k, v]) => (
+                <div key={k}>
+                  <dt className="text-sm text-adm-soft">{k}</dt>
+                  <dd className="mt-0.5 text-[17px] font-semibold leading-snug">{v}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+
+          <div className="space-y-6">
+            {hasCourseDetails(session) && (
+              <Panel title="รายละเอียด">
+                <CourseDetails s={session} />
+              </Panel>
+            )}
+            <Panel title="สมัครรุ่นนี้">
+              {!closedReason && step > 0 && <ApplySteps step={step} />}
+              {ready && step === 3 && !closedReason && (
+                <div className="mb-6">
+                  <Notice tone="good">ข้อมูลส่วนตัวครบแล้ว เลือกขนาดชุดแล้วส่งใบสมัครได้เลย</Notice>
+                </div>
+              )}
+              {error && (
+                <div className="mb-6">
+                  <Notice tone="bad">{error}</Notice>
+                </div>
+              )}
+              {closedReason ? (
+                <p className="text-[15px] font-medium text-adm-soft">{closedReason}</p>
+              ) : coachBlock ? (
+                coachBlock
+              ) : user ? (
+                <p className="rounded-xl bg-amber-50 px-4 py-3.5 text-[15px] text-amber-950">คุณเข้าสู่ระบบด้วยบัญชีเจ้าหน้าที่ — ผู้สมัครจะเห็นฟอร์มสมัครที่หน้านี้</p>
+              ) : (
+                <>
+                  <div className="mb-8 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-adm-tint px-4 py-3 text-[15px]">
+                    <span>มีบัญชีผู้ฝึกสอนแล้ว</span>
+                    <Link href={`/coach-center/login?next=/apply/${session.id}`} className={btn.small}>
+                      เข้าสู่ระบบ
+                    </Link>
+                  </div>
+                  <AccountForm sessionId={session.id} />
+                </>
+              )}
+            </Panel>
+          </div>
         </div>
-      </div>
+      </main>
     </div>
+  );
+}
+
+// 3 ขั้นของการสมัคร: คนที่เคยกรอกข้อมูลครบแล้วเริ่มที่ขั้น 3 ทันที
+function ApplySteps({ step }: { step: number }) {
+  return (
+    <ol className="mb-7 grid grid-cols-3 gap-2" aria-label="ขั้นตอนการสมัคร">
+      {["สร้างบัญชี", "ข้อมูลส่วนตัว", "ส่งใบสมัคร"].map((label, i) => {
+        const done = i + 1 < step;
+        const now = i + 1 === step;
+        return (
+          <li key={label} aria-current={now ? "step" : undefined}>
+            <span className={`block h-1.5 rounded-full ${done ? "bg-emerald-600" : now ? "bg-adm-blue" : "bg-[#dfe4eb]"}`} />
+            <span className={`mt-2 flex items-center gap-1 text-sm ${done ? "text-emerald-800" : now ? "font-semibold text-adm-blue" : "text-adm-faint"}`}>
+              {done ? <Check className="h-4 w-4 flex-none" strokeWidth={3} aria-label="เสร็จแล้ว" /> : `${i + 1}.`} {label}
+            </span>
+          </li>
+        );
+      })}
+    </ol>
   );
 }

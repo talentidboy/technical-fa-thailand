@@ -121,7 +121,7 @@ export default async function RenewalsPage({
       history.length === 0 ? (
         <div className="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center text-sm text-slate-500">ยังไม่มีประวัติการต่ออายุ</div>
       ) : (
-        <ul className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <ul className="divide-y divide-slate-100 overflow-hidden rounded-2xl bg-white shadow-adm">
           {history.map((h) => {
             const c = h.licenseRecord.coach;
             const st = RENEWAL_STATUS[h.status] ?? RENEWAL_STATUS.PENDING;
@@ -130,14 +130,14 @@ export default async function RenewalsPage({
               <li key={h.id} className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center">
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <Link href={`/coaches/${c.id}`} className="font-semibold text-slate-900 hover:text-indigo-700">
+                    <Link href={`/coaches/${c.id}`} className="font-semibold text-slate-900 hover:text-adm-blue">
                       {coachName(c)}
                     </Link>
-                    <span className="rounded-md bg-indigo-600 px-1.5 py-0.5 text-[11px] font-bold text-white">{h.licenseRecord.licenseType}</span>
-                    <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ${st.className}`}>{st.label}</span>
-                    {h.requestedByCoach && <span className="text-[11px] text-slate-400">คำขอจากโค้ช</span>}
+                    <span className="rounded-md bg-adm-blue px-1.5 py-0.5 text-[13px] font-bold text-white">{h.licenseRecord.licenseType}</span>
+                    <span className={`rounded-full px-2 py-0.5 text-[13px] font-semibold ring-1 ${st.className}`}>{st.label}</span>
+                    {h.requestedByCoach && <span className="text-[13px] text-slate-400">คำขอจากโค้ช</span>}
                   </div>
-                  <p className="mt-1 text-xs text-slate-500">
+                  <p className="mt-1 text-[13px] text-slate-500">
                     {h.status === "APPROVED" ? (
                       <>
                         หมดอายุ {formatThaiDate(h.previousExpireDate)} <ArrowRight className="inline h-3 w-3" />{" "}
@@ -150,7 +150,7 @@ export default async function RenewalsPage({
                     {formatThaiDate(h.reviewedAt)} โดย {h.reviewedBy}
                   </p>
                   {(h.note || (h.status === "APPROVED" && h.reviewNote)) && (
-                    <p className="mt-0.5 text-xs text-slate-400">{[h.note, h.status === "APPROVED" ? h.reviewNote : null].filter(Boolean).join(" · ")}</p>
+                    <p className="mt-0.5 text-[13px] text-slate-400">{[h.note, h.status === "APPROVED" ? h.reviewNote : null].filter(Boolean).join(" · ")}</p>
                   )}
                 </div>
                 {undoable && <UndoRenewalButton id={h.id} />}

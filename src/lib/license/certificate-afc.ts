@@ -14,7 +14,7 @@ import {
 import fontkit from "@pdf-lib/fontkit";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { SIG_BOX, signerPicker, type Signer } from "./signatures";
+import { SIG_BOX, signerPicker, type Signer, type SignerChoice } from "./signatures";
 
 // ใบประกาศผู้ฝึกสอนระดับ C / B / A / PRO ตามแบบของสมาคม (Main Cer Diploma / Main Cer Licence)
 //   - Diploma = A4 แนวตั้ง 1 หน้า
@@ -114,7 +114,7 @@ async function loadPhoto(doc: PDFDocument, url: string | null): Promise<PDFImage
   }
 }
 
-async function setup(kind: "diploma" | "licence") {
+async function setup(kind: "diploma" | "licence", choice?: SignerChoice) {
   const read = (f: string) => readFile(path.join(ASSET_DIR, f));
   const [bg, afc, cc, crest, regular, bold, title, thai, pick] = await Promise.all([
     read("fat-backgrounds.pdf"),
@@ -125,7 +125,7 @@ async function setup(kind: "diploma" | "licence") {
     read("fonts/carlito-latin-700-normal.woff"),
     read("fonts/montserrat-latin-800-normal.woff"),
     readFile(path.join(THAI_FONT_DIR, "noto-sans-thai-thai-400-normal.woff")),
-    signerPicker(),
+    signerPicker(choice),
   ]);
   const doc = await PDFDocument.create();
   doc.registerFontkit(fontkit);
@@ -178,23 +178,23 @@ function levelOf(c: CoachCertificateInput) {
   return level;
 }
 
-export async function generateAfcDiplomaPdf(c: CoachCertificateInput) {
-  const ctx = await setup("diploma");
+export async function generateAfcDiplomaPdf(c: CoachCertificateInput, choice?: SignerChoice) {
+  const ctx = await setup("diploma", choice);
   ctx.doc.setTitle(`AFC ${levelOf(c)} Diploma — ${displayName(c)}`);
   await drawDiploma(ctx, c);
   return ctx.doc.save();
 }
 
-export async function generateAfcLicencePdf(c: CoachCertificateInput) {
-  const ctx = await setup("licence");
+export async function generateAfcLicencePdf(c: CoachCertificateInput, choice?: SignerChoice) {
+  const ctx = await setup("licence", choice);
   ctx.doc.setTitle(`AFC ${levelOf(c)} Licence — ${displayName(c)}`);
   await drawLicence(ctx, c);
   return ctx.doc.save();
 }
 
 // พิมพ์ทั้งรุ่นเป็นไฟล์เดียว — ใช้ฟอนต์/โลโก้/ลายเซ็นชุดเดียวกันทุกหน้า ไฟล์จึงเล็กกว่ารวมไฟล์ทีละคนมาก
-export async function generateAfcBatchPdf(kind: "diploma" | "licence", list: CoachCertificateInput[], title: string) {
-  const ctx = await setup(kind);
+export async function generateAfcBatchPdf(kind: "diploma" | "licence", list: CoachCertificateInput[], title: string, choice?: SignerChoice) {
+  const ctx = await setup(kind, choice);
   ctx.doc.setTitle(title);
   // โหลดรูปถ่ายพร้อมกันทั้งรุ่นก่อน (แต่ละรูปรอได้ไม่เกิน 8 วินาที)
   const photos = kind === "licence" ? await Promise.all(list.map((c) => loadPhoto(ctx.doc, c.photoUrl))) : [];

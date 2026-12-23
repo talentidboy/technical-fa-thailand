@@ -4,6 +4,7 @@ import { parseId } from "@/lib/route-id";
 import { prisma } from "@/lib/prisma";
 import { requireArea } from "@/lib/auth";
 import { generateCertificatePdf } from "@/lib/license/certificate-pdf";
+import { signerChoice } from "@/lib/license/signatures";
 import { LICENSE_TYPES, RECORD_TYPES, labelFor } from "@/lib/constants";
 
 export async function GET(
@@ -16,7 +17,7 @@ export async function GET(
 
   const record = await prisma.licenseRecord.findUnique({
     where: { id: parseId(recordId) ?? 0 },
-    include: { coach: true },
+    include: { coach: true, application: { select: { courseSession: { select: { signers: true } } } } },
   });
 
   if (!record) {
@@ -38,6 +39,7 @@ export async function GET(
     expireDate: record.expireDate,
     photoUrl: record.coach.photoUrl,
     kind,
+    signers: signerChoice(record.application?.courseSession.signers),
   });
 
   return new NextResponse(Buffer.from(pdfBytes), {

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { parseId } from "@/lib/route-id";
 import { prisma } from "@/lib/prisma";
 import { requireCoachManager } from "@/lib/auth";
+import { signerChoice } from "@/lib/license/signatures";
 import { generateCertificateBatchPdf } from "@/lib/license/certificate-pdf";
 
 // ใบประกาศของทุกคนที่ผ่านในรุ่นนี้เป็น PDF ไฟล์เดียว (?type=licence = บัตรใบอนุญาต, ค่าเริ่มต้น = Diploma)
@@ -29,7 +30,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ sess
   if (records.length === 0) return NextResponse.json({ error: "ยังไม่มีผู้ผ่านการอบรมในรุ่นนี้" }, { status: 404 });
 
   const title = `${session.course.title} — ${session.name}`;
-  const pdf = await generateCertificateBatchPdf(kind, records, title);
+  const pdf = await generateCertificateBatchPdf(kind, records, title, signerChoice(session.signers));
   return new NextResponse(Buffer.from(pdf), {
     headers: {
       "Content-Type": "application/pdf",

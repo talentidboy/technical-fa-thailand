@@ -25,6 +25,9 @@ export function buildCoachWhere(
         { familyNameEn: { contains: query } },
         { afcId: { contains: query } },
         { residence: { contains: query } },
+        { email: { contains: query, mode: "insensitive" } },
+        // ชื่อผู้ใช้ของบัญชี (อีเมล เลขบัตร หรือเบอร์โทร)
+        { systemUser: { email: { contains: query, mode: "insensitive" } } },
       ],
     });
   }

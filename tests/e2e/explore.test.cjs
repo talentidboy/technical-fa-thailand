@@ -114,7 +114,9 @@ module.exports = {
     const phoneDone = new Set();
     const issue = (kind, who, url, detail = "") => log({ t: "issue", kind, who, url: url.replace(BASE, ""), detail });
 
-    for (const r of roles) {
+    // EXPLORE_ROLES=แอดมิน,โค้ช → สำรวจเฉพาะบทบาทนั้น (แบ่งรันพร้อมกันหลายเครื่องทดสอบ)
+    const only = process.env.EXPLORE_ROLES?.split(",");
+    for (const r of roles.filter((x) => !only || only.includes(x.who))) {
       if (doneRoles.has(r.who)) {
         console.log(`  … ข้าม ${r.who} (สำรวจแล้ว)`);
         continue;

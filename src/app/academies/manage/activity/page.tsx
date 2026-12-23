@@ -41,7 +41,7 @@ export default async function ActivityPage({ searchParams }: { searchParams: Pro
       </PageHeader>
       <PageBody>
         {logs.length === 0 ? (
-          <p className="rounded-3xl bg-white px-5 py-12 text-center text-sm text-slate-400 ring-1 ring-slate-200">ยังไม่มีรายการ</p>
+          <p className="rounded-2xl bg-white px-5 py-12 text-center text-sm text-slate-400 shadow-adm">ยังไม่มีรายการ</p>
         ) : (
           <HistoryTimeline logs={logs} academies={academies} />
         )}

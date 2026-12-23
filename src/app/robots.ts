@@ -18,6 +18,7 @@ export default function robots(): MetadataRoute.Robots {
         "/play-and-learn/manage",
         "/training-centre/manage",
         "/verify/",
+        "/apply/confirm/",
         "/dashboard",
         "/coaches",
         "/course-sessions",

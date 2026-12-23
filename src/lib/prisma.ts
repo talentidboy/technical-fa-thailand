@@ -16,7 +16,8 @@ const testSchema = process.env.TEST_DB_SCHEMA;
 // ยังอ่านตารางจริง (เคยเห็นแดชบอร์ดตอนทดสอบขึ้น 8,118 คนจากข้อมูลจริง) → ใช้การเชื่อมต่อแบบ session (DIRECT_URL)
 // แล้วตั้ง search_path ทุกครั้งที่เปิดการเชื่อมต่อใหม่ ให้ทุกคำสั่งอยู่ใน schema ทดสอบ
 function testPool(schema: string) {
-  const pool = new Pool({ connectionString: process.env.DIRECT_URL, max: 5, idleTimeoutMillis: 10_000 });
+  // TEST_DB_POOL: ลดจำนวนช่องเมื่อรันชุดทดสอบ 2 ชุดพร้อมกัน (ช่องแบบ session ของ Supabase มีรวม 15 · เว็บ 1 ตัวเปิด pool ได้ 2 ชุด)
+  const pool = new Pool({ connectionString: process.env.DIRECT_URL, max: Number(process.env.TEST_DB_POOL) || 5, idleTimeoutMillis: 10_000 });
   pool.on("connect", (client) => {
     client.query(`set search_path to "${schema}"`).catch((err) => console.error("[prisma] ตั้ง search_path ไม่สำเร็จ", err));
   });

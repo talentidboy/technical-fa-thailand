@@ -2,7 +2,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { createSession, hashPassword } from "@/lib/auth";
-import { isValidThaiIdNumber } from "@/lib/validation";
+import { isValidThaiIdNumber, thaiIdVariants } from "@/lib/validation";
 import { saveUploadedPhoto } from "@/lib/upload";
 import { redirect } from "next/navigation";
 
@@ -46,12 +46,12 @@ export async function registerCoach(formData: FormData) {
 
   // ต้องพบข้อมูลโค้ชที่มีอยู่จริงในระบบเท่านั้น (นำเข้าไว้ล่วงหน้าโดยเจ้าหน้าที่) — ไม่สร้างประวัติโค้ชใหม่จากฟอร์มสมัครอีกต่อไป
   const match = await prisma.coach.findFirst({
-    where: { systemUser: null, idNumber },
+    where: { systemUser: null, idNumber: { in: thaiIdVariants(idNumber) } },
   });
   if (!match) {
     err(
       "/register",
-      "ไม่พบข้อมูลโค้ชที่ตรงกับเลขบัตรประชาชนนี้ในระบบ กรุณาติดต่อผู้ดูแลระบบให้นำเข้าข้อมูลก่อนสมัครสมาชิก",
+      "ไม่พบประวัติผู้ฝึกสอนของเลขบัตรนี้ ถ้ายังไม่เคยอบรม ให้เลือกรุ่นที่เปิดรับในศูนย์อบรมแล้วสร้างบัญชีจากหน้าสมัครได้เลย ถ้าเคยอบรมแล้ว กรุณาติดต่อเจ้าหน้าที่",
     );
   }
   // ถ้าข้อมูลเบอร์โทร/วันเกิดมีอยู่แล้วในระบบ ต้องตรงกันเพื่อยืนยันตัวตนอีกชั้น (กันเดาแค่เลขบัตรมั่วๆ)

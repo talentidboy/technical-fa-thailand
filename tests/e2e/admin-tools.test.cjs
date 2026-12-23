@@ -56,6 +56,8 @@ module.exports = {
 
     // ===== บันทึกการแก้ไข: เพิ่ม / แก้ไข / ลบ =====
     await ad.goto(`${BASE}/coaches/${s.otherA}`, { waitUntil: "networkidle", timeout: 240_000 });
+    const openAdd = () => ad.locator("summary", { hasText: "เพิ่มใบที่มีอยู่แล้ว" }).click();
+    await openAdd();
     const addForm = ad.locator("form", { has: ad.getByRole("button", { name: "เพิ่มใบอนุญาต" }) });
     await addForm.locator('select[name="licenseType"]').selectOption("C");
     await addForm.locator('select[name="recordType"]').selectOption("TRAINING");
@@ -112,6 +114,7 @@ module.exports = {
 
     // ===== 1 คน 1 ใบต่อ 1 ระดับ: เพิ่มใบ C ซ้ำให้คนที่มี C แล้ว → แจ้งในฟอร์ม ไม่บันทึก =====
     await ad.goto(`${BASE}/coaches/${s.dupNew}`, { waitUntil: "networkidle" });
+    await openAdd();
     const add2 = ad.locator("form", { has: ad.getByRole("button", { name: "เพิ่มใบอนุญาต" }) });
     await add2.locator('select[name="licenseType"]').selectOption("C");
     await add2.locator('select[name="recordType"]').selectOption("TRAINING");

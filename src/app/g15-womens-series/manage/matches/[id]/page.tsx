@@ -175,7 +175,7 @@ export default async function G15ManageMatchPage({
       .sort((a, b) => Number(b.starter) - Number(a.starter));
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-adm-bg">
 
       <div className="mx-auto max-w-5xl space-y-8 px-6 py-10">
         <div>
@@ -303,7 +303,7 @@ export default async function G15ManageMatchPage({
                   inputMode="url"
                   defaultValue={match.liveVideoUrl ?? ""}
                   placeholder="https://www.youtube.com/live/... หรือ https://www.facebook.com/.../videos/..."
-                  className="rounded-lg border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+                  className="rounded-lg border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-adm-blue/40 focus:outline-none focus:ring-2 focus:ring-adm-blue/15"
                 />
                 <span className="text-xs text-slate-400">
                   ลิงก์ YouTube และ Facebook จะเล่นในหน้ารายละเอียดนัดได้เลย ลิงก์อื่นแสดงเป็นปุ่มเปิดลิงก์ · เว้นว่างแล้วบันทึก = ลบลิงก์
@@ -392,7 +392,7 @@ export default async function G15ManageMatchPage({
         </div>
 
         {/* แก้ผลด้วยตนเอง — สำหรับกรอกผลย้อนหลัง/แก้สกอร์ (ไม่ได้ใช้นาฬิกาเกมสด) */}
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <div className="overflow-hidden rounded-2xl bg-white shadow-adm">
           <div className="border-b border-slate-100 px-6 py-3 text-sm font-semibold text-slate-900">
             แก้ผลด้วยตนเอง <span className="font-normal text-slate-400">(กรอกผลย้อนหลัง / แก้สกอร์)</span>
           </div>

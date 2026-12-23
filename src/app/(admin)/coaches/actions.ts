@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { requireCoachManager } from "@/lib/auth";
 import { audit, changedFields } from "@/lib/audit";
 import { saveUploadedPhoto } from "@/lib/upload";
+import { extraFieldsFromForm, withoutSensitive } from "@/lib/coach/profile-fields";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
@@ -32,6 +33,7 @@ function coachFieldsFromForm(formData: FormData) {
     provinceCode: optionalString(formData, "provinceCode"),
     districtCode: optionalString(formData, "districtCode"),
     subdistrictCode: optionalString(formData, "subdistrictCode"),
+    ...extraFieldsFromForm(formData),
   };
 }
 
@@ -87,7 +89,7 @@ export async function updateCoach(formData: FormData) {
   };
   await prisma.coach.update({ where: { id }, data });
   if (before) {
-    const diff = changedFields(before as unknown as Record<string, unknown>, data);
+    const diff = changedFields(before as unknown as Record<string, unknown>, withoutSensitive(data));
     if (Object.keys(diff).length) await audit(admin.email, "COACH_UPDATE", { coachId: id, summary: `แก้ไข ${Object.keys(diff).join(", ")}`, details: diff });
   }
 
@@ -108,7 +110,7 @@ export async function deleteCoach(formData: FormData) {
     await audit(admin.email, "COACH_DELETE", {
       coachId: id,
       summary: `ลบผู้ฝึกสอน ${snapshot.nameTh || snapshot.nameEn} ${snapshot.surnameTh || snapshot.familyNameEn} (ใบอนุญาต ${snapshot.licenseRecords.length} ใบ)`,
-      details: snapshot,
+      details: withoutSensitive(snapshot),
     });
   }
   revalidatePath("/coaches");

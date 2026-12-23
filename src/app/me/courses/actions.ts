@@ -3,21 +3,28 @@
 import { prisma } from "@/lib/prisma";
 import { requireCoach } from "@/lib/auth";
 import { getHighestCoreLevel, getNextCoreLevel } from "@/lib/license/rank";
-import { LIVE_APPLICATION_STATUSES } from "@/lib/course/workflow";
+import { ATTENDED_STATUSES, LIVE_APPLICATION_STATUSES } from "@/lib/course/workflow";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { sessionEnded } from "@/lib/course/instructors";
 import { scoresFromForm } from "@/lib/course/evaluation";
+import { applicationCompleteness, applicationSelect } from "@/lib/coach/profile-completeness";
+import { KIT_SIZES } from "@/lib/coach/profile-fields";
 import type { FormResult } from "@/components/ui/ResultForm";
 
 export async function applyToSession(formData: FormData) {
   const user = await requireCoach();
   const coachId = user.coachId!;
   const courseSessionId = Number(formData.get("courseSessionId"));
-  // สมัครจากหน้าแรกของโค้ช (/me) ให้กลับไปหน้าเดิม ไม่งั้นกลับหน้าสมัครอบรม
-  const base = formData.get("from") === "home" ? "/me" : "/me/courses";
   // ระบุชนิดของตัวแปรตรงๆ (never) เพื่อให้ TypeScript รู้ว่าโค้ดหลังเรียก back() จะไม่ทำงานต่อ
-  const back: (query: string) => never = (query) => redirect(`${base}?${query}`);
+  const back: (query: string) => never = (query) => redirect(Number.isInteger(courseSessionId) && courseSessionId > 0 ? `/apply/${courseSessionId}?${query}` : `/me/courses?${query}`);
+
+  // ต้องกรอกข้อมูลส่วนตัวครบก่อน (ตรวจที่เซิร์ฟเวอร์ทุกครั้ง ไม่ใช่แค่ซ่อนปุ่ม)
+  const coach = await prisma.coach.findUniqueOrThrow({ where: { id: coachId }, select: applicationSelect });
+  if (applicationCompleteness(coach).missing.length > 0) back("error=" + encodeURIComponent("กรอกข้อมูลส่วนตัวให้ครบก่อนสมัคร"));
+  const shirtSize = String(formData.get("shirtSize") ?? "");
+  const pantsSize = String(formData.get("pantsSize") ?? "");
+  if (!KIT_SIZES.includes(shirtSize) || !KIT_SIZES.includes(pantsSize)) back("error=" + encodeURIComponent("กรุณาเลือกขนาดเสื้อและกางเกง"));
 
   const session = await prisma.courseSession.findUnique({
     where: { id: courseSessionId },
@@ -61,18 +68,18 @@ export async function applyToSession(formData: FormData) {
   if (existing) {
     await prisma.application.update({
       where: { id: existing.id },
-      data: { status: "PENDING", appliedAt: new Date(), reviewedAt: null, reviewedBy: null },
+      data: { status: "PENDING", shirtSize, pantsSize, appliedAt: new Date(), reviewedAt: null, reviewedBy: null, resultNote: null, resitPart: null, confirmStatus: null, confirmToken: null, confirmRequestedAt: null, confirmDeadline: null, confirmedAt: null },
     });
   } else {
     await prisma.application.create({
-      data: { coachId, courseSessionId, status: "PENDING" },
+      data: { coachId, courseSessionId, status: "PENDING", shirtSize, pantsSize },
     });
   }
 
   revalidatePath("/me/courses");
   revalidatePath("/me");
   revalidatePath(`/course-sessions/${courseSessionId}`);
-  back("applied=1");
+  redirect("/me/courses?applied=1");
 }
 
 // ผู้เข้าอบรมประเมินวิทยากรของรุ่นที่ตัวเองเข้าอบรม (หลังวันสุดท้ายของการอบรม) — ไม่แสดงชื่อผู้ประเมินให้วิทยากร/เจ้าหน้าที่เห็น
@@ -83,7 +90,7 @@ export async function saveParticipantEvaluation(fd: FormData): Promise<FormResul
   const instructorId = Number(fd.get("instructorId"));
   try {
     const app = await prisma.application.findFirst({
-      where: { coachId: user.coachId!, courseSessionId: sessionId, status: { in: ["APPROVED", "PASSED", "FAILED"] } },
+      where: { coachId: user.coachId!, courseSessionId: sessionId, status: { in: ATTENDED_STATUSES } },
       include: { courseSession: true },
     });
     if (!app) throw new Error("ประเมินได้เฉพาะรุ่นที่ท่านเข้าอบรม");

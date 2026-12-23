@@ -1,7 +1,7 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
+import { PageHeader, Tabs } from "@/components/admin/ui";
 import { minuteNow } from "@/lib/cached-db";
 
 // ความเร็วจากผู้ใช้จริง (Core Web Vitals) — เก็บจากเบราว์เซอร์ของผู้เข้าชมทุกหน้า (components/WebVitals.tsx)
@@ -22,7 +22,7 @@ const tone = (k: MetricKey, v: number | null) =>
 
 export default async function WebVitalsPage({ searchParams }: { searchParams: Promise<{ days?: string }> }) {
   const user = await getCurrentUser();
-  if (user?.role !== "ADMIN") redirect("/dashboard");
+  if (user?.role !== "ADMIN") redirect("/admin");
   const days = (await searchParams).days === "7" ? 7 : 28;
   const since = new Date(minuteNow().getTime() - days * 86_400_000);
 
@@ -44,24 +44,13 @@ export default async function WebVitalsPage({ searchParams }: { searchParams: Pr
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">ความเร็วจากผู้ใช้จริง</h1>
-          <p className="mt-1 text-sm text-slate-500">
-            วัดจากเบราว์เซอร์ของผู้เข้าชมจริง {days} วันล่าสุด ({total.toLocaleString("en-US")} ครั้งที่เปิดหน้า) — ค่า p75 คือ 75% ของการเปิดหน้าเร็วกว่าค่านี้ ·
-            สีเขียว = ดี · เหลือง = ควรปรับ · แดง = ช้า (เกณฑ์ของ Google)
-          </p>
-        </div>
-        <div className="flex overflow-hidden rounded-lg border border-slate-200 bg-white text-sm font-medium">
-          {[7, 28].map((d) => (
-            <Link key={d} href={`/dashboard/web-vitals?days=${d}`} className={`px-3.5 py-2 ${d === days ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-50"}`}>
-              {d} วัน
-            </Link>
-          ))}
-        </div>
-      </div>
+      <PageHeader
+        title="ความเร็วเว็บ"
+        description={`วัดจากเครื่องของผู้เข้าชมจริง ${days} วันล่าสุด (${total.toLocaleString("en-US")} ครั้งที่เปิดหน้า) — ผู้เข้าชม 3 ใน 4 ได้ความเร็วดีกว่าค่าที่แสดง · เขียว = ดี · เหลือง = ควรปรับ · แดง = ช้า`}
+      />
+      <Tabs tabs={[7, 28].map((d) => ({ key: String(d), href: `/dashboard/web-vitals?days=${d}`, label: `${d} วัน` }))} active={String(days)} />
 
-      <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+      <div className="overflow-x-auto rounded-2xl bg-white shadow-adm">
         <table className="w-full text-sm">
           <thead className="border-b border-slate-100 text-left text-xs font-semibold text-slate-500">
             <tr>
@@ -89,7 +78,7 @@ export default async function WebVitalsPage({ searchParams }: { searchParams: Pr
         </table>
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+      <div className="overflow-x-auto rounded-2xl bg-white shadow-adm">
         <div className="border-b border-slate-100 px-5 py-3">
           <h2 className="font-semibold text-slate-900">แยกตามหน้า (25 หน้าที่เปิดมากที่สุด)</h2>
         </div>

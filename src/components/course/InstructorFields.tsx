@@ -61,7 +61,7 @@ export function InstructorFields({ d }: { d?: Defaults }) {
             { name: "teachesFitness", label: "ฟิตเนส", on: d?.teachesFitness },
           ].map((c) => (
             <label key={c.name} className="flex items-center gap-2 text-sm text-slate-700">
-              <input type="checkbox" name={c.name} defaultChecked={c.on} className="h-4 w-4 rounded border-slate-300 accent-[#04223a]" />
+              <input type="checkbox" name={c.name} defaultChecked={c.on} className="h-4 w-4 rounded border-slate-300 accent-adm-blue" />
               {c.label}
             </label>
           ))}

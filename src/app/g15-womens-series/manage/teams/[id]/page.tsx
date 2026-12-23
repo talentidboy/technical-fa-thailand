@@ -114,7 +114,7 @@ export default async function G15ManageTeamPage({
     );
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-adm-bg">
 
       <div className="mx-auto max-w-6xl space-y-8 px-6 py-10">
         <div>
@@ -123,7 +123,7 @@ export default async function G15ManageTeamPage({
         </div>
 
         {/* ข้อมูลทีม */}
-        <div className="rounded-xl border border-slate-200 bg-white">
+        <div className="rounded-2xl bg-white shadow-adm">
           <div className="flex items-center gap-2 border-b border-slate-100 px-6 py-4">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-g15-50 text-g15-600">
               <Shield className="h-4 w-4" />
@@ -147,14 +147,14 @@ export default async function G15ManageTeamPage({
         </div>
 
         {/* นักกีฬา */}
-        <div className="rounded-xl border border-slate-200 bg-white">
+        <div className="rounded-2xl bg-white shadow-adm">
           <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-6 py-4">
             <div className="flex items-center gap-2">
               <h2 className="font-semibold text-slate-900">นักกีฬา ({activePlayers.length})</h2>
             </div>
             <ModalTrigger
               label="เพิ่มนักกีฬาใหม่"
-              buttonClassName="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-medium text-white shadow-sm transition-colors hover:bg-indigo-700 sm:text-sm"
+              buttonClassName="inline-flex items-center gap-1.5 rounded-lg bg-adm-blue px-3.5 py-2 text-xs font-medium text-white shadow-sm transition-colors hover:bg-adm-blue-dark sm:text-sm"
             >
               <form action={createPlayer} className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                 <input type="hidden" name="teamId" value={team.id} />
@@ -173,7 +173,7 @@ export default async function G15ManageTeamPage({
                 <div className="col-span-full">
                   <button
                     type="submit"
-                    className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-indigo-700"
+                    className="inline-flex items-center gap-2 rounded-lg bg-adm-blue px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-adm-blue-dark"
                   >
                     เพิ่มนักกีฬา
                   </button>
@@ -291,7 +291,7 @@ export default async function G15ManageTeamPage({
         </div>
 
         {/* เจ้าหน้าที่ */}
-        <div className="rounded-xl border border-slate-200 bg-white">
+        <div className="rounded-2xl bg-white shadow-adm">
           <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-6 py-4">
             <div className="flex items-center gap-2">
               <h2 className="font-semibold text-slate-900">เจ้าหน้าที่ ({activeOfficials.length})</h2>

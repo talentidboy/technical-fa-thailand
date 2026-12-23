@@ -4,6 +4,7 @@ import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { searchMergeCandidates, getMergePreview, mergeCoachAction, type MergeCandidate } from "@/app/(admin)/coaches/[id]/merge-actions";
 import { Combine, Search, AlertTriangle, ArrowRight, KeyRound } from "lucide-react";
+import { btn, inputCls } from "@/components/admin/ui";
 
 type Preview = Awaited<ReturnType<typeof getMergePreview>>;
 type Side = Extract<Preview, { ok: true }>["source"];
@@ -11,14 +12,14 @@ type Side = Extract<Preview, { ok: true }>["source"];
 function SideCard({ s, keep }: { s: Side; keep: boolean }) {
   return (
     <div className={`flex-1 rounded-xl p-3 text-sm ring-1 ${keep ? "bg-emerald-50 ring-emerald-300" : "bg-slate-50 ring-slate-200"}`}>
-      <p className={`text-[11px] font-bold ${keep ? "text-emerald-700" : "text-slate-500"}`}>{keep ? "เก็บประวัตินี้ไว้" : "รวมเข้าแล้วลบ"}</p>
-      <p className="mt-0.5 font-semibold text-slate-900">
+      <p className={`text-[13px] font-bold ${keep ? "text-emerald-700" : "text-slate-500"}`}>{keep ? "เก็บประวัตินี้ไว้" : "รวมเข้าแล้วลบ"}</p>
+      <p className="mt-0.5 text-[17px] font-semibold">
         #{s.id} {s.name}
       </p>
-      <p className="mt-1 text-xs text-slate-500">
+      <p className="mt-1 text-sm text-adm-soft">
         ใบอนุญาต: {s.licenses.length ? s.licenses.join(", ") : "-"} · ทำงาน {s.employments} · ใบสมัคร {s.applications}
       </p>
-      <p className="text-xs text-slate-500">
+      <p className="text-sm text-adm-soft">
         {s.afcId ?? "ไม่มี AFC ID"} · {s.idTail ? `เลขบัตร …${s.idTail}` : "ไม่มีเลขบัตร"}
         {s.hasAccount && (
           <span className="ml-1 inline-flex items-center gap-0.5 text-emerald-700">
@@ -77,7 +78,7 @@ export function MergeCoachPanel({ coachId, initialOtherId }: { coachId: number; 
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50"
+        className={btn.secondary}
       >
         <Combine className="h-4 w-4" />
         รวมประวัติซ้ำ
@@ -87,17 +88,17 @@ export function MergeCoachPanel({ coachId, initialOtherId }: { coachId: number; 
 
   const ready = preview?.ok === true;
   return (
-    <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-5">
+    <div className="w-full space-y-4 rounded-2xl bg-white p-6 shadow-adm">
       <div className="flex items-center justify-between gap-2">
-        <p className="flex items-center gap-2 font-semibold text-slate-900">
+        <p className="flex items-center gap-2 text-[17px] font-semibold">
           <Combine className="h-4 w-4 text-slate-400" />
           รวมประวัติผู้ฝึกสอนที่ซ้ำกัน
         </p>
-        <button type="button" onClick={() => setOpen(false)} className="text-xs text-slate-500 hover:text-slate-800">
+        <button type="button" onClick={() => setOpen(false)} className="text-sm text-adm-soft hover:text-slate-800">
           ปิด
         </button>
       </div>
-      <p className="text-xs text-slate-500">ใบอนุญาต ใบสมัคร ประวัติการทำงาน และบัญชีเข้าสู่ระบบ จะย้ายไปไว้ที่ประวัติที่เก็บไว้ ช่องที่ว่างจะเติมจากอีกประวัติ แล้วลบประวัติที่ซ้ำ (บันทึกสำเนาไว้ในบันทึกการแก้ไข)</p>
+      <p className="text-sm text-adm-soft">ใบอนุญาต ใบสมัคร ประวัติการทำงาน และบัญชีเข้าสู่ระบบ จะย้ายไปไว้ที่ประวัติที่เก็บไว้ ช่องที่ว่างจะเติมจากอีกประวัติ แล้วลบประวัติที่ซ้ำ (บันทึกสำเนาไว้ในบันทึกการแก้ไข)</p>
 
       {!otherId && (
         <>
@@ -109,10 +110,10 @@ export function MergeCoachPanel({ coachId, initialOtherId }: { coachId: number; 
                 onChange={(e) => setQ(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), search())}
                 placeholder="ค้นชื่อ / AFC ID / เลขบัตร / รหัส #"
-                className="w-full rounded-xl border border-slate-200 py-2 pl-9 pr-3 text-sm focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+                className={`${inputCls} pl-10!`}
               />
             </div>
-            <button type="button" onClick={search} disabled={pending} className="rounded-lg border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50">
+            <button type="button" onClick={search} disabled={pending} className={btn.secondary}>
               ค้นหา
             </button>
           </div>
@@ -124,7 +125,7 @@ export function MergeCoachPanel({ coachId, initialOtherId }: { coachId: number; 
                   <button type="button" onClick={() => setOtherId(r.id)} className="flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left text-sm hover:bg-slate-50">
                     <span>
                       <b>#{r.id}</b> {r.name}
-                      <span className="ml-2 text-xs text-slate-400">
+                      <span className="ml-2 text-[13px] text-slate-400">
                         {r.afcId ?? ""} {r.idTail ? `…${r.idTail}` : ""} · ใบอนุญาต {r.licenses}
                       </span>
                     </span>
@@ -168,7 +169,7 @@ export function MergeCoachPanel({ coachId, initialOtherId }: { coachId: number; 
               type="button"
               onClick={merge}
               disabled={pending || !ready || (preview?.ok === true && preview.conflicts.length > 0)}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-40"
+              className={btn.primary}
             >
               <Combine className="h-4 w-4" />
               {pending ? "กำลังรวม..." : "ยืนยันรวมประวัติ"}
@@ -180,7 +181,7 @@ export function MergeCoachPanel({ coachId, initialOtherId }: { coachId: number; 
                 setPreview(null);
                 setError(null);
               }}
-              className="rounded-xl px-3 py-2 text-sm text-slate-500 hover:bg-slate-100"
+              className={btn.ghost}
             >
               เลือกประวัติอื่น
             </button>

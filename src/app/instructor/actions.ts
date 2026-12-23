@@ -15,6 +15,7 @@ const fail = (e: unknown): FormResult => ({ ok: false, error: e instanceof Error
 
 function revalidate(sessionId?: number) {
   revalidatePath("/instructor");
+  revalidatePath("/me/teaching");
   revalidatePath("/instructors/allocation");
   revalidatePath("/dashboard");
   if (sessionId) revalidatePath(`/course-sessions/${sessionId}`);

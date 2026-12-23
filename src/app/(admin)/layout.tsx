@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { can, canManage } from "@/lib/auth/permissions";
 import { prisma } from "@/lib/prisma";
+import { resitTodoCount } from "@/lib/course/resits";
 import { Sidebar } from "@/components/admin/Sidebar";
 import { AdminTopBar } from "@/components/admin/AdminTopBar";
 
@@ -29,9 +30,9 @@ export default async function AdminLayout({
     expiringSoon,
     expiringSoonCount,
     renewalRequestCount,
-    errorCount,
     trainingCount,
     interestCount,
+    resitCount,
   ] = await Promise.all([
     manager
       ? prisma.profileEditRequest.count({ where: { status: "PENDING" } })
@@ -54,8 +55,6 @@ export default async function AdminLayout({
       where: { expireDate: { gte: now, lte: ninetyDaysFromNow } },
     }),
     manager ? prisma.licenseRenewal.count({ where: { status: "PENDING" } }) : Promise.resolve(0),
-    // ตารางบันทึก error อ่านไม่ได้ (เช่น ยังไม่สร้างตาราง) ต้องไม่ทำให้ทั้งหน้าแอดมินพัง
-    user.role === "ADMIN" ? prisma.errorLog.count({ where: { resolved: false } }).catch(() => 0) : Promise.resolve(0),
     // งานอบรมที่รอ: ผู้สมัครรออนุมัติ + ผู้เข้าอบรมของรุ่นที่อบรมจบแล้วแต่ยังไม่ได้ผลผ่าน/ไม่ผ่าน
     manager
       ? prisma.application.count({
@@ -67,19 +66,20 @@ export default async function AdminLayout({
           where: { status: "INTERESTED", session: { status: { not: "COMPLETED" }, OR: [{ endDate: null }, { endDate: { gte: now } }] } },
         })
       : Promise.resolve(0),
+    manager ? resitTodoCount(now) : Promise.resolve(0),
   ]);
 
   return (
-    <div className="min-h-full bg-slate-50 lg:flex lg:h-full">
+    <div className="min-h-full bg-adm-bg text-adm-ink lg:flex lg:h-full">
       <Sidebar
         email={user.email}
         role={user.role}
         manager={manager}
         pendingRequestCount={pendingRequestCount}
         renewalRequestCount={renewalRequestCount}
-        errorCount={errorCount}
         trainingCount={trainingCount}
         interestCount={interestCount}
+        resitCount={resitCount}
       />
       <main className="min-w-0 lg:h-screen lg:flex-1 lg:overflow-y-auto">
         <AdminTopBar
@@ -99,7 +99,7 @@ export default async function AdminLayout({
             createdAt: r.createdAt,
           }))}
         />
-        <div className="mx-auto max-w-6xl px-4 py-8 sm:px-10 sm:py-10">{children}</div>
+        <div className="mx-auto max-w-6xl px-4 pb-24 pt-8 sm:px-8 lg:pt-10">{children}</div>
       </main>
     </div>
   );

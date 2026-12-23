@@ -1,6 +1,8 @@
 // ความครบถ้วนของข้อมูลผู้ฝึกสอน — ใช้ทั้งหน้าโค้ช (ชวนกรอกให้ครบ) หน้าแอดมิน และรายงาน
 // ไฟล์นี้ไม่แตะฐานข้อมูล ใช้ได้ทั้งฝั่ง server และ client
 
+import { extraSelect, type ExtraProfile } from "./profile-fields";
+
 export type ProfileFields = {
   photoUrl: string | null;
   nameEn: string | null;
@@ -18,7 +20,8 @@ export type ProfileFields = {
 };
 
 // self = โค้ชแก้เองได้ในหน้าตั้งค่า · ช่องยืนยันตัวตน (เลขบัตร/วันเกิด) แก้ได้เฉพาะเจ้าหน้าที่
-export const PROFILE_CHECKS: { key: string; label: string; why: string; self: boolean; ok: (c: ProfileFields) => boolean }[] = [
+type Check<T> = { key: string; label: string; why: string; self: boolean; ok: (c: T) => boolean };
+export const PROFILE_CHECKS: Check<ProfileFields>[] = [
   { key: "photo", label: "รูปถ่าย", why: "ใช้บนบัตรประจำตัวและใบอนุญาต", self: true, ok: (c) => !!c.photoUrl },
   { key: "nameEn", label: "ชื่อ-นามสกุลภาษาอังกฤษ", why: "ใช้บนใบประกาศ AFC", self: true, ok: (c) => !!c.nameEn?.trim() && !!c.familyNameEn?.trim() },
   { key: "tel", label: "เบอร์โทรศัพท์", why: "ใช้ติดต่อเรื่องการอบรม", self: true, ok: (c) => !!c.telNo?.trim() },
@@ -30,14 +33,39 @@ export const PROFILE_CHECKS: { key: string; label: string; why: string; self: bo
   { key: "dob", label: "วันเกิด", why: "ยืนยันตัวตน", self: false, ok: (c) => !!c.dob },
 ];
 
-export function profileCompleteness(c: ProfileFields) {
-  const missing = PROFILE_CHECKS.filter((x) => !x.ok(c));
-  return {
-    done: PROFILE_CHECKS.length - missing.length,
-    total: PROFILE_CHECKS.length,
-    percent: Math.round(((PROFILE_CHECKS.length - missing.length) / PROFILE_CHECKS.length) * 100),
-    missing,
-  };
+export type FullProfileFields = ProfileFields & ExtraProfile & { subdistrictCode: string | null };
+
+// ข้อมูลที่ต้องครบก่อนสมัครอบรม = ข้อมูลพื้นฐาน + ทุกช่องบังคับในใบสมัครเข้ารับการอบรม
+// (หมู่ ซอย ถนน สาขาที่จบ ความสัมพันธ์ของผู้ติดต่อ ไม่บังคับ เพราะบางคนไม่มี)
+export const APPLICATION_CHECKS: Check<FullProfileFields>[] = [
+  ...PROFILE_CHECKS.filter((c) => c.key !== "province"),
+  { key: "address", label: "ที่อยู่ (บ้านเลขที่ ตำบล อำเภอ จังหวัด)", why: "ใช้ในใบสมัครอบรม", self: true, ok: (c) => !!c.houseNo && !!c.subdistrictCode },
+  { key: "race", label: "เชื้อชาติ", why: "ใช้ในใบสมัครอบรม", self: true, ok: (c) => !!c.race },
+  { key: "religion", label: "ศาสนา", why: "ใช้จัดอาหารและเวลา", self: true, ok: (c) => !!c.religion },
+  { key: "medical", label: "โรคประจำตัว", why: "ใช้ดูแลความปลอดภัยระหว่างอบรม", self: true, ok: (c) => !!c.medicalNotes },
+  { key: "education", label: "ระดับการศึกษา", why: "ใช้ในใบสมัครอบรม", self: true, ok: (c) => !!c.educationLevel },
+  { key: "occupation", label: "ตำแหน่งงาน", why: "ใช้ในใบสมัครอบรม", self: true, ok: (c) => !!c.occupation },
+  { key: "club", label: "องค์กร / สโมสร", why: "ใช้ในใบสมัครอบรม", self: true, ok: (c) => !!c.currentClub },
+  { key: "english", label: "ความรู้ภาษาอังกฤษ", why: "ใช้ในใบสมัครอบรม", self: true, ok: (c) => !!c.englishSpeaking && !!c.englishReading && !!c.englishWriting },
+  { key: "emergency", label: "ผู้ติดต่อกรณีฉุกเฉิน", why: "ใช้ติดต่อเมื่อเกิดเหตุ", self: true, ok: (c) => !!c.emergencyName && !!c.emergencyTel },
+];
+
+function completenessOf<T>(checks: Check<T>[], c: T) {
+  const missing = checks.filter((x) => !x.ok(c));
+  const done = checks.length - missing.length;
+  // ปัดลง: ขาดแม้เรื่องเดียวต้องไม่ขึ้น 100%
+  return { done, total: checks.length, percent: Math.floor((done / checks.length) * 100), missing };
+}
+
+// ข้อมูลพื้นฐาน — ใช้ในรายงานภาพรวมของผู้ฝึกสอนทุกคน
+export const profileCompleteness = (c: ProfileFields) => completenessOf(PROFILE_CHECKS, c);
+// ข้อมูลครบพอสมัครอบรมหรือยัง — ใช้ในหน้าโค้ช หน้าประวัติของแอดมิน และตอนรับใบสมัคร
+export const applicationCompleteness = (c: FullProfileFields) => completenessOf(APPLICATION_CHECKS, c);
+
+// รายชื่อช่องที่ขาดแบบสั้น (หน้าที่มีที่จำกัด)
+export function missingSummary(missing: { label: string }[], max = 4) {
+  const head = missing.slice(0, max).map((m) => m.label).join(", ");
+  return missing.length > max ? `${head} และอีก ${missing.length - max} เรื่อง` : head;
 }
 
 export const profileSelect = {
@@ -55,3 +83,5 @@ export const profileSelect = {
   provinceCode: true,
   residence: true,
 } as const;
+
+export const applicationSelect = { ...profileSelect, ...extraSelect, subdistrictCode: true } as const;

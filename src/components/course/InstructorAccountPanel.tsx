@@ -73,7 +73,7 @@ export function InstructorAccountPanel({
       {result?.ok && (
         <div className="rounded-lg border border-emerald-200 bg-emerald-50/60 p-4">
           <p className="text-sm font-semibold text-emerald-800">คัดลอกข้อความนี้ส่งให้วิทยากร — รหัสผ่านจะไม่แสดงอีก</p>
-          <pre className="mt-2 whitespace-pre-wrap break-all font-mono text-xs leading-relaxed text-slate-800">{message}</pre>
+          <pre className="mt-2 whitespace-pre-wrap break-all font-mono text-[13px] leading-relaxed text-slate-800">{message}</pre>
           <button
             type="button"
             onClick={async () => {

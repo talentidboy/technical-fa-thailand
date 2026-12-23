@@ -96,7 +96,7 @@ export function SessionInstructors({
                   <Link href={`/instructors/${l.instructorId}`} className="text-sm font-semibold text-slate-900 hover:underline">
                     {l.name}
                   </Link>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-[13px] text-slate-500">
                     {[l.affiliation, l.maxLevel ? `สอนได้ถึง ${l.maxLevel}` : null, `สอนมาแล้ว ${l.taught} รุ่น`].filter(Boolean).join(" · ")}
                   </p>
                 </div>
@@ -138,7 +138,7 @@ export function SessionInstructors({
                     <Link href={`/instructors/${l.instructorId}`} className="text-sm font-semibold text-slate-900 hover:underline">
                       {l.name}
                     </Link>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-[13px] text-slate-500">
                       {[l.interestedAt ? `ลงชื่อ ${fmt(l.interestedAt)}` : null, l.maxLevel ? `สอนได้ถึง ${l.maxLevel}` : null, `สอนมาแล้ว ${l.taught} รุ่น`].filter(Boolean).join(" · ")}
                     </p>
                     {l.interestNote && <p className="mt-1 text-sm text-slate-700">“{l.interestNote}”</p>}

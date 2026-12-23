@@ -1,3 +1,4 @@
+import { EDUCATION_LEVELS, ENGLISH_LEVELS, addressLine } from "@/lib/coach/profile-fields";
 import { can, canManage } from "@/lib/auth/permissions";
 import { coachName, coachInitial } from "@/lib/coach/name";
 import Link from "next/link";
@@ -22,7 +23,7 @@ import {
   AFC_CERTIFICATE_LEVELS,
   labelFor,
 } from "@/lib/constants";
-import { getLicenseStatus, LICENSE_STATUS_STYLES } from "@/lib/license/status";
+import { getLicenseStatus, LICENSE_STATUS_STYLES, type LicenseStatus } from "@/lib/license/status";
 import { getHighestCoreLevel, getNextCoreLevel } from "@/lib/license/rank";
 import { currentLicenseRecords, formatThaiDate, RENEWAL_STATUS } from "@/lib/license/renewal";
 import { RenewOneButton } from "@/components/renewal/RenewOneButton";
@@ -30,25 +31,16 @@ import { MergeCoachPanel } from "@/components/coach/MergeCoachPanel";
 import { LicenseEditForm } from "@/components/coach/LicenseEditForm";
 import { ResultForm } from "@/components/ui/ResultForm";
 import { ConfirmSubmit } from "@/components/ui/ConfirmSubmit";
-import { profileCompleteness } from "@/lib/coach/profile-completeness";
+import { applicationCompleteness, missingSummary } from "@/lib/coach/profile-completeness";
 import { AUDIT_ACTIONS } from "@/lib/audit-actions";
 import { UndoRenewalButton } from "@/components/renewal/UndoRenewalButton";
 import { getCountryByCode, getFlagEmoji } from "@/lib/geo/countries";
 import { formatThaiAddress } from "@/lib/geo/thai-address";
-import {
-  ArrowLeft,
-  Trash2,
-  Plus,
-  Mail,
-  Phone,
-  MapPin,
-  Cake,
-  Flag,
-  Pencil,
-  IdCard,
-  Download,
-  ArrowUpCircle,
-} from "lucide-react";
+import { ArrowLeft, Trash2, Plus, Pencil, IdCard, Download } from "lucide-react";
+import { Callout, Chip, Panel, btn, type ChipTone } from "@/components/admin/ui";
+import { LevelTile } from "@/components/coach/CoachUi";
+
+const STATUS_CHIP: Record<LicenseStatus, ChipTone> = { active: "good", expiring: "warn", expired: "bad", unknown: "neutral" };
 
 function formatDate(date: Date | null) {
   if (!date) return "-";
@@ -92,7 +84,7 @@ export default async function CoachDetailPage({
   ]);
 
   if (!coach) notFound();
-  const completeness = profileCompleteness(coach);
+  const completeness = applicationCompleteness(coach);
   const isAdmin = canManage(user, "coach");
   const canConfirmUpgrade = can(user, "coach");
 
@@ -123,180 +115,148 @@ export default async function CoachDetailPage({
     label: inst.name,
   }));
 
+  const contact: [string, React.ReactNode][] = [
+    ["โทรศัพท์", coach.telNo ?? "-"],
+    ["อีเมล", coach.email ?? "-"],
+    ["ที่อยู่", [addressLine(coach), formatThaiAddress(coach) ?? coach.residence].filter(Boolean).join(" ") || "-"],
+    ["วันเกิด", formatDate(coach.dob)],
+    [
+      "สัญชาติ / เพศ",
+      `${coach.nationalityCode ? `${getFlagEmoji(coach.nationalityCode) ?? ""} ${getCountryByCode(coach.nationalityCode)?.nameTh ?? coach.nationalityCode}`.trim() : (coach.nationality ?? "-")} · ${labelFor(GENDER_OPTIONS, coach.gender) ?? "-"}`,
+    ],
+    ["เลขบัตร / พาสปอร์ต", coach.idNumber ?? coach.passportNumber ?? "-"],
+  ];
+  const english = ([["พูด", coach.englishSpeaking], ["อ่าน", coach.englishReading], ["เขียน", coach.englishWriting]] as const).filter(([, x]) => x).map(([k, x]) => `${k} ${labelFor(ENGLISH_LEVELS, x)}`);
+  const application = (
+    [
+      ["โรคประจำตัว / ปัญหาสุขภาพ", coach.medicalNotes],
+      ["ผู้ติดต่อฉุกเฉิน", [coach.emergencyName, coach.emergencyRelation && `(${coach.emergencyRelation})`, coach.emergencyTel].filter(Boolean).join(" ")],
+      ["การศึกษา", [labelFor(EDUCATION_LEVELS, coach.educationLevel), coach.educationField].filter(Boolean).join(" · ")],
+      ["งานปัจจุบัน", [coach.occupation, coach.currentClub].filter(Boolean).join(" · ")],
+      ["ภาษาอังกฤษ", english.join(" · ")],
+      ["เชื้อชาติ / ศาสนา", [coach.race, coach.religion].filter(Boolean).join(" · ")],
+    ] as [string, string | null][]
+  ).filter(([, x]) => x);
+  const merge = <MergeCoachPanel key={mergeWith ?? 0} coachId={coach.id} initialOtherId={mergeWith} />;
+
   return (
     <div className="space-y-8">
-      <Link
-        href="/coaches"
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-slate-900"
-      >
-        <ArrowLeft className="h-4 w-4" />
-        กลับไปรายชื่อผู้ฝึกสอน
-      </Link>
-
-      <div className="rounded-xl border border-slate-200 bg-white p-6">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="flex items-center gap-4">
-            {coach.photoUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={coach.photoUrl}
-                alt=""
-                className="h-16 w-16 shrink-0 rounded-full object-cover"
-              />
-            ) : (
-              <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-slate-100 text-2xl font-medium text-slate-600">
-                {coachInitial(coach)}
-              </div>
-            )}
-            <div>
-              <h1 className="text-xl font-semibold text-slate-900">
-                {coachName(coach)}
-              </h1>
-              {(coach.nameEn || coach.familyNameEn) && (
-                <p className="text-sm text-slate-500">
-                  {coach.nameEn} {coach.familyNameEn}
-                </p>
-              )}
-              <p className="mt-1 text-sm text-slate-600">
-                {coach.afcId ?? "ไม่มี AFC ID"}
-              </p>
-              <p
-                title={completeness.missing.map((m) => m.label).join(", ")}
-                className={`mt-1.5 inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                  completeness.percent === 100 ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"
-                }`}
-              >
-                ข้อมูลครบ {completeness.done}/{completeness.total}
-                {completeness.missing.length > 0 && ` · ขาด ${completeness.missing.map((m) => m.label).join(", ")}`}
-              </p>
-            </div>
+      <div>
+        <Link href="/coaches" className="-ml-1 inline-flex min-h-9 items-center gap-1.5 rounded-lg px-1 text-sm font-medium text-adm-soft hover:text-adm-ink">
+          <ArrowLeft className="h-4 w-4" />
+          รายชื่อผู้ฝึกสอน
+        </Link>
+        <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-5">
+          {coach.photoUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={coach.photoUrl} alt="" className="h-24 w-24 flex-none rounded-2xl object-cover" />
+          ) : (
+            <span className="flex h-24 w-24 flex-none items-center justify-center rounded-2xl bg-adm-tint text-4xl font-semibold text-adm-blue">{coachInitial(coach)}</span>
+          )}
+          <div className="min-w-0 flex-1 basis-64">
+            <h1 className="normal-case text-[1.75rem] font-semibold leading-tight">{coachName(coach)}</h1>
+            <p className="mt-1.5 text-[15px] text-adm-soft">{[[coach.nameEn, coach.familyNameEn].filter(Boolean).join(" "), coach.afcId ? `AFC ID ${coach.afcId}` : "ไม่มี AFC ID"].filter(Boolean).join(" · ")}</p>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <Link
-              href={`/coaches/${coach.id}/card`}
-              className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-50"
-            >
+          <div className="flex flex-wrap gap-2">
+            {isAdmin && (
+              <Link href={`/coaches/${coach.id}/edit`} className={btn.secondary}>
+                <Pencil className="h-4 w-4" />
+                แก้ไขข้อมูล
+              </Link>
+            )}
+            <Link href={`/coaches/${coach.id}/card`} className={btn.secondary}>
               <IdCard className="h-4 w-4" />
               บัตรประจำตัว
             </Link>
-            {isAdmin && (
-              <>
-                <Link
-                  href={`/coaches/${coach.id}/edit`}
-                  className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-50"
-                >
-                  <Pencil className="h-4 w-4" />
-                  แก้ไขข้อมูล
-                </Link>
-                <form action={deleteCoach}>
-                  <input type="hidden" name="id" value={coach.id} />
-                  <ConfirmSubmit
-                    message={`ลบ ${coachName(coach)} และใบอนุญาตทั้งหมด ${coach.licenseRecords.length} ใบ? ย้อนกลับไม่ได้ (ถ้าเป็นประวัติซ้ำ ให้ใช้ "รวมประวัติซ้ำ" แทน)`}
-                    className="inline-flex items-center gap-2 rounded-lg border border-red-200 px-4 py-2 text-sm font-medium text-red-600 transition-colors hover:bg-red-50"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                    ลบผู้ฝึกสอน
-                  </ConfirmSubmit>
-                </form>
-              </>
-            )}
           </div>
         </div>
-
-        <dl className="mt-6 grid grid-cols-1 gap-4 border-t border-slate-100 pt-6 sm:grid-cols-2 lg:grid-cols-3">
-          <div className="flex items-center gap-2.5 text-sm">
-            <Mail className="h-4 w-4 text-slate-400" />
-            <span className="text-slate-600">{coach.email ?? "-"}</span>
-          </div>
-          <div className="flex items-center gap-2.5 text-sm">
-            <Phone className="h-4 w-4 text-slate-400" />
-            <span className="text-slate-600">{coach.telNo ?? "-"}</span>
-          </div>
-          <div className="flex items-center gap-2.5 text-sm">
-            <MapPin className="h-4 w-4 text-slate-400" />
-            <span className="text-slate-600">
-              {formatThaiAddress(coach) ?? coach.residence ?? "-"}
-            </span>
-          </div>
-          <div className="flex items-center gap-2.5 text-sm">
-            <Cake className="h-4 w-4 text-slate-400" />
-            <span className="text-slate-600">{formatDate(coach.dob)}</span>
-          </div>
-          <div className="flex items-center gap-2.5 text-sm">
-            <Flag className="h-4 w-4 text-slate-400" />
-            <span className="text-slate-600">
-              {coach.nationalityCode
-                ? `${getFlagEmoji(coach.nationalityCode) ?? ""} ${getCountryByCode(coach.nationalityCode)?.nameTh ?? coach.nationalityCode}`.trim()
-                : (coach.nationality ?? "-")}{" "}
-              ·{" "}
-              {labelFor(GENDER_OPTIONS, coach.gender) ?? "-"}
-            </span>
-          </div>
-          <div className="flex items-center gap-2.5 text-sm">
-            <span className="text-slate-400">เลขบัตร/พาสปอร์ต:</span>
-            <span className="text-slate-600">
-              {coach.idNumber ?? coach.passportNumber ?? "-"}
-            </span>
-          </div>
-        </dl>
       </div>
 
-      {isAdmin && (
-        <CoachAccountPanel
-          coachId={coach.id}
-          coachName={coachName(coach)}
-          suggestedUsername={suggestedUsername}
-          account={
-            coach.systemUser
-              ? {
-                  username: coach.systemUser.email,
-                  isActive: coach.systemUser.isActive,
-                  lastLogin: coach.systemUser.lastLoginAt
-                    ? coach.systemUser.lastLoginAt.toLocaleString("th-TH", {
-                        year: "numeric",
-                        month: "short",
-                        day: "numeric",
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })
-                    : null,
-                }
-              : null
+      {/* มาจากหน้า "ตรวจข้อมูล" เพื่อรวมประวัติ → ขึ้นก่อนเรื่องอื่น */}
+      {isAdmin && mergeWith && merge}
+
+      {completeness.missing.length > 0 && (
+        <Callout
+          tone="warn"
+          title={`ข้อมูลครบ ${completeness.done} จาก ${completeness.total} เรื่อง`}
+          action={
+            isAdmin && (
+              <Link href={`/coaches/${coach.id}/edit`} className={btn.secondary}>
+                กรอกให้ครบ
+              </Link>
+            )
           }
-        />
+        >
+          ยังสมัครอบรมไม่ได้จนกว่าจะครบ ขาด{missingSummary(completeness.missing)}
+        </Callout>
       )}
 
-      {/* Level upgrade */}
-      {canConfirmUpgrade && (
-        <div className="rounded-xl border border-amber-200 bg-amber-50/40">
-          <div className="flex items-center gap-2 border-b border-amber-200 px-6 py-4">
-            <h2 className="font-semibold text-slate-900">
-              อัปเกรดระดับใบอนุญาต
-            </h2>
-          </div>
-
-          {nextCoreLevel ? (
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_21rem]">
+        <div className="min-w-0 space-y-6">
+          <Panel title="ใบอนุญาต" description={currentCoreLevel ? `ระดับปัจจุบัน ${labelFor(LICENSE_TYPES, currentCoreLevel)}` : "ยังไม่มีใบอนุญาตหลัก"} flush>
+            {coach.licenseRecords.length === 0 ? (
+              <p className="px-6 pb-6 pt-1 text-[15px] text-adm-soft">ยังไม่มีประวัติใบอนุญาต</p>
+            ) : (
+              <ul className="divide-y divide-adm-line border-t border-adm-line">
+                {coach.licenseRecords.map((record) => {
+                  const isCurrent = currentIds.has(record.id);
+                  const status = getLicenseStatus(record.expireDate);
+                  return (
+                    <li key={record.id} className="px-6 py-5">
+                      <div className="flex gap-4">
+                        <LevelTile level={record.licenseType} muted={!isCurrent} />
+                        <div className="min-w-0 flex-1">
+                          <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-semibold">
+                            {labelFor(LICENSE_TYPES, record.licenseType)}
+                            <span className="font-normal text-adm-soft">เลขที่ {record.certificateNo ?? "-"}</span>
+                            {isCurrent ? <Chip tone={STATUS_CHIP[status]}>{LICENSE_STATUS_STYLES[status].label}</Chip> : <Chip>มีระดับสูงกว่าแล้ว</Chip>}
+                          </p>
+                          <p className="mt-1 text-[15px] text-adm-soft">
+                            ออก {formatDate(record.issueDate)} · หมดอายุ {formatDate(record.expireDate)}
+                          </p>
+                          <p className="mt-0.5 text-sm text-adm-faint">
+                            {[labelFor(RECORD_TYPES, record.recordType), record.isLevelUp ? "อัปเกรด" : null, record.instructor ? `วิทยากร ${record.instructor.name}` : null, record.confirmedBy ? `ยืนยันโดย ${record.confirmedBy}` : null].filter(Boolean).join(" · ")}
+                          </p>
+                          <div className="mt-3 flex flex-wrap items-start gap-2">
+                            <a href={`/coaches/${coach.id}/certificate/${record.id}`} className={btn.small}>
+                              <Download className="h-4 w-4" />
+                              ใบประกาศ
+                            </a>
+                            {AFC_CERTIFICATE_LEVELS.includes(record.licenseType) && (
+                              <a href={`/coaches/${coach.id}/certificate/${record.id}?type=licence`} className={btn.small}>
+                                <Download className="h-4 w-4" />
+                                บัตรใบอนุญาต
+                              </a>
+                            )}
+                            {isAdmin && isCurrent && record.expireDate && <RenewOneButton recordId={record.id} expireIso={record.expireDate.toISOString()} nowIso={nowIso} />}
+                            {isAdmin && <LicenseEditForm record={record} />}
+                            {isAdmin && (
+                              <form action={deleteLicenseRecord}>
+                                <input type="hidden" name="id" value={record.id} />
+                                <input type="hidden" name="coachId" value={coach.id} />
+                                <ConfirmSubmit ariaLabel="ลบใบอนุญาต" message={`ลบใบอนุญาต ${record.licenseType} ${record.certificateNo ?? ""}? ย้อนกลับไม่ได้`} className={btn.smallDanger}>
+                                  ลบ
+                                </ConfirmSubmit>
+                              </form>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+            {canConfirmUpgrade && (
+              <Fold title={nextCoreLevel ? `เลื่อนเป็นระดับ ${labelFor(LICENSE_TYPES, nextCoreLevel)}` : "ได้ระดับสูงสุด (PRO) แล้ว"} disabled={!nextCoreLevel}>
+                {nextCoreLevel && (
             <form
               action={confirmLicenseUpgrade}
-              className="grid grid-cols-1 gap-4 p-6 sm:grid-cols-2 lg:grid-cols-4"
+              className="grid grid-cols-1 gap-4 sm:grid-cols-2"
             >
               <input type="hidden" name="coachId" value={coach.id} />
               <input type="hidden" name="licenseType" value={nextCoreLevel} />
 
-              <div className="sm:col-span-2 lg:col-span-4">
-                <p className="text-sm text-slate-600">
-                  ระดับปัจจุบัน:{" "}
-                  <span className="font-semibold text-slate-900">
-                    {currentCoreLevel
-                      ? labelFor(LICENSE_TYPES, currentCoreLevel)
-                      : "ยังไม่มี"}
-                  </span>{" "}
-                  → อัปเกรดเป็นระดับ:{" "}
-                  <span className="font-semibold text-amber-600">
-                    {labelFor(LICENSE_TYPES, nextCoreLevel)}
-                  </span>
-                </p>
-              </div>
 
               <SelectField
                 label="ประเภทการได้มา"
@@ -314,47 +274,36 @@ export default async function CoachDetailPage({
               <Field label="วันที่ออกใบ" name="issueDate" type="date" />
               <Field label="วันหมดอายุ" name="expireDate" type="date" />
 
-              <div className="rounded-lg border border-amber-300 bg-white px-4 py-3 sm:col-span-2 lg:col-span-4">
+              <div className="rounded-xl bg-adm-bg px-4 py-3 sm:col-span-2">
                 <CheckboxField
                   label="ยืนยันว่าผู้ฝึกสอนผ่านการอบรม/ประเมินระดับนี้แล้ว"
                   name="confirmedPass"
                   required
                 />
-                <p className="mt-1 pl-6 text-xs text-slate-500">
+                <p className="mt-1 pl-6 text-sm text-adm-soft">
                   ระบบจะบันทึกชื่อผู้ยืนยัน ({user?.email}) ไว้กับใบอนุญาตนี้
                 </p>
               </div>
 
-              <div className="sm:col-span-2 lg:col-span-4">
+              <div className="sm:col-span-2">
                 <button
                   type="submit"
-                  className="inline-flex items-center gap-2 rounded-lg bg-amber-600 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-amber-700"
+                  className={btn.primary}
                 >
-                  <ArrowUpCircle className="h-4 w-4" />
                   ยืนยันอัปเกรดเป็นระดับ {labelFor(LICENSE_TYPES, nextCoreLevel)}
                 </button>
               </div>
             </form>
-          ) : (
-            <p className="px-6 py-6 text-sm text-slate-600">
-              ผู้ฝึกสอนได้รับใบอนุญาตระดับสูงสุด (PRO) แล้ว ไม่มีระดับให้อัปเกรดเพิ่มเติม
-            </p>
-          )}
-        </div>
-      )}
-
-      {/* License records */}
-      <div className="rounded-xl border border-slate-200 bg-white">
-        <div className="flex items-center gap-2 border-b border-slate-100 px-6 py-4">
-          <h2 className="font-semibold text-slate-900">ประวัติใบอนุญาต</h2>
-        </div>
-
-        {isAdmin && (
+                )}
+              </Fold>
+            )}
+            {isAdmin && (
+              <Fold title="เพิ่มใบที่มีอยู่แล้ว">
           <ResultForm
             action={createLicenseRecord}
             resetOnSuccess
             successText="เพิ่มใบอนุญาตแล้ว"
-            className="grid grid-cols-1 gap-4 border-b border-slate-100 p-6 sm:grid-cols-2 lg:grid-cols-3"
+            className="grid grid-cols-1 gap-4 sm:grid-cols-2"
           >
             <input type="hidden" name="coachId" value={coach.id} />
             <SelectField
@@ -380,161 +329,43 @@ export default async function CoachDetailPage({
             <div className="flex items-center">
               <CheckboxField label="เป็นการอัปเกรดระดับ" name="isLevelUp" />
             </div>
-            <div className="sm:col-span-2 lg:col-span-3">
+            <div className="sm:col-span-2">
               <button
                 type="submit"
-                className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-700"
+                className={btn.primary}
               >
-                <Plus className="h-4 w-4" />
                 เพิ่มใบอนุญาต
               </button>
             </div>
           </ResultForm>
-        )}
+              </Fold>
+            )}
+          </Panel>
 
-        {coach.licenseRecords.length === 0 ? (
-          <p className="px-6 py-8 text-center text-sm text-slate-400">
-            ยังไม่มีประวัติใบอนุญาต
-          </p>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-slate-50 text-xs font-medium text-slate-500">
-                <tr>
-                  <th className="px-6 py-3">ระดับ</th>
-                  <th className="px-6 py-3">ประเภท</th>
-                  <th className="px-6 py-3">เลขที่ใบประกาศ</th>
-                  <th className="px-6 py-3">ออกเมื่อ</th>
-                  <th className="px-6 py-3">หมดอายุ</th>
-                  <th className="px-6 py-3">สถานะ</th>
-                  <th className="px-6 py-3" />
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {coach.licenseRecords.map((record) => {
-                  const isCurrent = currentIds.has(record.id);
-                  const style = isCurrent
-                    ? LICENSE_STATUS_STYLES[getLicenseStatus(record.expireDate)]
-                    : { label: "มีระดับสูงกว่าแล้ว", className: "bg-slate-100 text-slate-500" };
-                  return (
-                    <tr key={record.id}>
-                      <td className="px-6 py-3 font-medium text-slate-900">
-                        {labelFor(LICENSE_TYPES, record.licenseType)}
-                        {record.isLevelUp && (
-                          <span className="ml-2 rounded-full bg-indigo-50 px-2 py-0.5 text-xs text-indigo-600">
-                            อัปเกรด
-                          </span>
-                        )}
-                        {record.confirmedBy && (
-                          <p className="mt-0.5 text-xs font-normal text-slate-400">
-                            ยืนยันโดย {record.confirmedBy}
-                          </p>
-                        )}
-                        {record.instructor && (
-                          <p className="mt-0.5 text-xs font-normal text-slate-400">
-                            วิทยากร: {record.instructor.name}
-                          </p>
-                        )}
-                      </td>
-                      <td className="px-6 py-3 text-slate-600">
-                        {labelFor(RECORD_TYPES, record.recordType)}
-                      </td>
-                      <td className="px-6 py-3 text-slate-600">
-                        {record.certificateNo ?? "-"}
-                      </td>
-                      <td className="px-6 py-3 text-slate-600">
-                        {formatDate(record.issueDate)}
-                      </td>
-                      <td className="px-6 py-3 text-slate-600">
-                        {formatDate(record.expireDate)}
-                      </td>
-                      <td className="px-6 py-3">
-                        <span
-                          className={`rounded-full px-2.5 py-1 text-xs font-medium ${style.className}`}
-                        >
-                          {style.label}
-                        </span>
-                      </td>
-                      <td className="px-6 py-3 text-right">
-                        <div className="flex items-center justify-end gap-1">
-                          {isAdmin && isCurrent && record.expireDate && (
-                            <RenewOneButton recordId={record.id} expireIso={record.expireDate.toISOString()} nowIso={nowIso} />
-                          )}
-                          <a
-                            href={`/coaches/${coach.id}/certificate/${record.id}`}
-                            aria-label="ดาวน์โหลดใบประกาศ (Diploma)"
-                            title="ดาวน์โหลดใบประกาศ (Diploma)"
-                            className="inline-flex items-center justify-center rounded-lg p-2 text-slate-400 transition-colors hover:bg-indigo-50 hover:text-indigo-600"
-                          >
-                            <Download className="h-4 w-4" />
-                          </a>
-                          {AFC_CERTIFICATE_LEVELS.includes(record.licenseType) && (
-                            <a
-                              href={`/coaches/${coach.id}/certificate/${record.id}?type=licence`}
-                              aria-label="ดาวน์โหลดบัตรใบอนุญาต (Licence)"
-                              title="ดาวน์โหลดบัตรใบอนุญาต (Licence)"
-                              className="inline-flex items-center justify-center rounded-lg p-2 text-slate-400 transition-colors hover:bg-amber-50 hover:text-amber-600"
-                            >
-                              <IdCard className="h-4 w-4" />
-                            </a>
-                          )}
-                          {isAdmin && <LicenseEditForm record={record} />}
-                          {isAdmin && (
-                            <form action={deleteLicenseRecord}>
-                              <input
-                                type="hidden"
-                                name="id"
-                                value={record.id}
-                              />
-                              <input
-                                type="hidden"
-                                name="coachId"
-                                value={coach.id}
-                              />
-                              <ConfirmSubmit
-                                ariaLabel="ลบใบอนุญาต"
-                                message={`ลบใบอนุญาต ${record.licenseType} ${record.certificateNo ?? ""}? ย้อนกลับไม่ได้`}
-                                className="inline-flex items-center justify-center rounded-lg p-2 text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600"
-                              >
-                                <Trash2 className="h-4 w-4" />
-                              </ConfirmSubmit>
-                            </form>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
-
-        {renewals.length > 0 && (
-          <div className="border-t border-slate-100 px-6 py-4">
-            <p className="mb-2 text-xs font-semibold text-slate-500">ประวัติการต่ออายุ</p>
-            <ul className="space-y-2">
+          {renewals.length > 0 && (
+            <Panel title="ประวัติการต่ออายุ">
+              <ul className="space-y-3">
               {renewals.map((r) => {
                 const st = RENEWAL_STATUS[r.status] ?? RENEWAL_STATUS.PENDING;
                 return (
                   <li key={r.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-                    <span className="rounded-md bg-indigo-600 px-1.5 py-0.5 text-[11px] font-bold text-white">{r.licenseType}</span>
-                    <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ${st.className}`}>{st.label}</span>
-                    <span className="text-slate-600">
+                    <span className="rounded-md bg-adm-blue px-1.5 py-0.5 text-[13px] font-bold text-white">{r.licenseType}</span>
+                    <span className={`rounded-full px-2 py-0.5 text-[13px] font-semibold ring-1 ${st.className}`}>{st.label}</span>
+                    <span className="text-adm-ink">
                       {r.status === "APPROVED"
                         ? `${formatThaiDate(r.previousExpireDate)} → ${formatThaiDate(r.newExpireDate)}`
                         : r.status === "REJECTED"
                           ? `เหตุผล: ${r.reviewNote}`
                           : `ยื่นคำขอ ${formatThaiDate(r.requestedAt)}`}
                     </span>
-                    {r.note && <span className="text-xs text-slate-400">“{r.note}”</span>}
+                    {r.note && <span className="text-[13px] text-adm-soft">“{r.note}”</span>}
                     {r.reviewedBy && (
-                      <span className="text-xs text-slate-400">
+                      <span className="text-[13px] text-adm-soft">
                         {formatThaiDate(r.reviewedAt)} · {r.reviewedBy}
                       </span>
                     )}
                     {isAdmin && r.status === "PENDING" && (
-                      <Link href="/renewals?tab=requests" className="text-xs font-semibold text-indigo-600 hover:underline">
+                      <Link href="/renewals?tab=requests" className="text-[13px] font-semibold text-adm-blue hover:underline">
                         ตรวจคำขอ →
                       </Link>
                     )}
@@ -544,23 +375,39 @@ export default async function CoachDetailPage({
                   </li>
                 );
               })}
-            </ul>
-          </div>
-        )}
-      </div>
+              </ul>
+            </Panel>
+          )}
 
-      {isAdmin && <MergeCoachPanel key={mergeWith ?? 0} coachId={coach.id} initialOtherId={mergeWith} />}
-
-      {/* Employment history */}
-      <div className="rounded-xl border border-slate-200 bg-white">
-        <div className="flex items-center gap-2 border-b border-slate-100 px-6 py-4">
-          <h2 className="font-semibold text-slate-900">ประวัติการทำงาน</h2>
-        </div>
-
-        {isAdmin && (
+          <Panel title="ประวัติการทำงาน" flush>
+            {coach.employments.length === 0 ? (
+              <p className="px-6 pb-6 pt-1 text-[15px] text-adm-soft">ยังไม่มีประวัติการทำงาน</p>
+            ) : (
+              <ul className="divide-y divide-adm-line border-t border-adm-line">
+                {coach.employments.map((job) => (
+                  <li key={job.id} className="flex items-center justify-between gap-4 px-6 py-4">
+                    <div className="min-w-0">
+                      <p className="font-medium">{job.clubName}</p>
+                      <p className="text-[15px] text-adm-soft">{[job.division, job.position].filter(Boolean).join(" · ") || "-"}</p>
+                    </div>
+                    {isAdmin && (
+                      <form action={deleteEmployment}>
+                        <input type="hidden" name="id" value={job.id} />
+                        <input type="hidden" name="coachId" value={coach.id} />
+                        <button type="submit" aria-label="ลบประวัติการทำงาน" className={btn.smallDanger}>
+                          ลบ
+                        </button>
+                      </form>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {isAdmin && (
+              <Fold title="เพิ่มประวัติการทำงาน">
           <form
             action={createEmployment}
-            className="grid grid-cols-1 gap-4 border-b border-slate-100 p-6 sm:grid-cols-3"
+            className="grid grid-cols-1 gap-4 sm:grid-cols-3"
           >
             <input type="hidden" name="coachId" value={coach.id} />
             <Field label="สโมสร" name="clubName" required placeholder="..." />
@@ -569,92 +416,124 @@ export default async function CoachDetailPage({
             <div className="sm:col-span-3">
               <button
                 type="submit"
-                className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-700"
+                className={btn.primary}
               >
-                <Plus className="h-4 w-4" />
                 เพิ่มประวัติการทำงาน
               </button>
             </div>
           </form>
-        )}
+              </Fold>
+            )}
+          </Panel>
 
-        {coach.employments.length === 0 ? (
-          <p className="px-6 py-8 text-center text-sm text-slate-400">
-            ยังไม่มีประวัติการทำงาน
-          </p>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-slate-50 text-xs font-medium text-slate-500">
-                <tr>
-                  <th className="px-6 py-3">สโมสร</th>
-                  <th className="px-6 py-3">ดิวิชัน</th>
-                  <th className="px-6 py-3">ตำแหน่ง</th>
-                  <th className="px-6 py-3" />
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {coach.employments.map((job) => (
-                  <tr key={job.id}>
-                    <td className="px-6 py-3 font-medium text-slate-900">
-                      {job.clubName}
-                    </td>
-                    <td className="px-6 py-3 text-slate-600">
-                      {job.division ?? "-"}
-                    </td>
-                    <td className="px-6 py-3 text-slate-600">
-                      {job.position ?? "-"}
-                    </td>
-                    <td className="px-6 py-3 text-right">
-                      {isAdmin && (
-                        <form action={deleteEmployment}>
-                          <input type="hidden" name="id" value={job.id} />
-                          <input
-                            type="hidden"
-                            name="coachId"
-                            value={coach.id}
-                          />
-                          <button
-                            type="submit"
-                            aria-label="ลบประวัติการทำงาน"
-                            className="inline-flex items-center justify-center rounded-lg p-2 text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </button>
-                        </form>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
-      {isAdmin && auditLogs.length > 0 && (
-        <div className="rounded-xl border border-slate-200 bg-white">
-          <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-6 py-4">
-            <h2 className="font-semibold text-slate-900">ประวัติการแก้ไข</h2>
-            <Link href={`/audit?coach=${coach.id}`} className="text-xs font-semibold text-indigo-600 hover:underline">
-              ดูทั้งหมด →
-            </Link>
-          </div>
-          <ul className="divide-y divide-slate-100">
+          {isAdmin && auditLogs.length > 0 && (
+            <Panel
+              title="ประวัติการแก้ไข"
+              actions={
+                <Link href={`/audit?coach=${coach.id}`} className={btn.link}>
+                  ดูทั้งหมด
+                </Link>
+              }
+            >
+              <ul className="divide-y divide-adm-line">
             {auditLogs.map((a) => {
               const meta = AUDIT_ACTIONS[a.action] ?? { label: a.action, tone: "bg-slate-100 text-slate-600" };
               return (
-                <li key={a.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-6 py-2.5 text-sm">
-                  <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${meta.tone}`}>{meta.label}</span>
-                  <span className="min-w-0 flex-1 text-slate-700">{a.summary}</span>
-                  <span className="text-xs text-slate-400">
+                <li key={a.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-3 text-[15px]">
+                  <span className={`rounded-full px-2 py-0.5 text-[13px] font-semibold ${meta.tone}`}>{meta.label}</span>
+                  <span className="min-w-0 flex-1 text-adm-ink">{a.summary}</span>
+                  <span className="text-sm text-adm-soft">
                     {a.createdAt.toLocaleString("th-TH", { day: "numeric", month: "short", year: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Bangkok" })} · {a.actorEmail}
                   </span>
                 </li>
               );
             })}
-          </ul>
+              </ul>
+            </Panel>
+          )}
         </div>
+
+        <aside className="space-y-6">
+          <Panel title="ข้อมูลติดต่อ">
+            <dl className="space-y-3.5">
+              {contact.map(([k, v]) => (
+                <div key={k}>
+                  <dt className="text-sm text-adm-soft">{k}</dt>
+                  <dd className="break-words text-[15px] font-medium">{v}</dd>
+                </div>
+              ))}
+            </dl>
+          </Panel>
+
+          {isAdmin && application.length > 0 && (
+            <Panel title="ข้อมูลสำหรับการอบรม">
+              <dl className="space-y-3.5">
+                {application.map(([k, val]) => (
+                  <div key={k}>
+                    <dt className="text-sm text-adm-soft">{k}</dt>
+                    <dd className="whitespace-pre-line break-words text-[15px] font-medium">{val}</dd>
+                  </div>
+                ))}
+              </dl>
+            </Panel>
+          )}
+
+          {isAdmin && (
+        <CoachAccountPanel
+          coachId={coach.id}
+          coachName={coachName(coach)}
+          suggestedUsername={suggestedUsername}
+          account={
+            coach.systemUser
+              ? {
+                  username: coach.systemUser.email,
+                  isActive: coach.systemUser.isActive,
+                  lastLogin: coach.systemUser.lastLoginAt
+                    ? coach.systemUser.lastLoginAt.toLocaleString("th-TH", {
+                        year: "numeric",
+                        month: "short",
+                        day: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })
+                    : null,
+                }
+              : null
+          }
+        />
+          )}
+        </aside>
+      </div>
+
+      {isAdmin && (
+        <section className="flex flex-wrap items-start gap-3 border-t border-adm-line pt-6">
+          {!mergeWith && merge}
+          <form action={deleteCoach}>
+            <input type="hidden" name="id" value={coach.id} />
+            <ConfirmSubmit
+              message={`ลบ ${coachName(coach)} และใบอนุญาตทั้งหมด ${coach.licenseRecords.length} ใบ? ย้อนกลับไม่ได้ (ถ้าเป็นประวัติซ้ำ ให้ใช้ "รวมประวัติซ้ำ" แทน)`}
+              className={btn.ghostDanger}
+            >
+              <Trash2 className="h-4 w-4" />
+              ลบผู้ฝึกสอน
+            </ConfirmSubmit>
+          </form>
+        </section>
       )}
     </div>
+  );
+}
+
+// ฟอร์มที่ใช้นานๆ ครั้ง พับไว้ท้ายกล่อง
+function Fold({ title, disabled = false, children }: { title: string; disabled?: boolean; children?: React.ReactNode }) {
+  if (disabled) return <p className="border-t border-adm-line px-6 py-4 text-[15px] text-adm-soft">{title}</p>;
+  return (
+    <details className="group border-t border-adm-line">
+      <summary className="flex min-h-13 cursor-pointer list-none items-center gap-2 px-6 text-[15px] font-medium text-adm-blue hover:bg-adm-bg [&::-webkit-details-marker]:hidden">
+        <Plus className="h-4 w-4 transition-transform group-open:rotate-45" />
+        {title}
+      </summary>
+      <div className="px-6 pb-6 pt-3">{children}</div>
+    </details>
   );
 }

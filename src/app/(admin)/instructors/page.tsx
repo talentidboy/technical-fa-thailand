@@ -8,9 +8,10 @@ import { instructorStats, pct } from "@/lib/course/instructors";
 import { fmtScore } from "@/lib/course/evaluation";
 import { ModalTrigger } from "@/components/ui/Modal";
 import { ResultForm } from "@/components/ui/ResultForm";
+import { CoachInstructorPicker } from "@/components/course/CoachInstructorPicker";
 import { InstructorFields } from "@/components/course/InstructorFields";
 import { Chip, EmptyBox, PageHeader, Stat, StatGrid, btn } from "@/components/admin/ui";
-import { Plus, UserRound } from "lucide-react";
+import { Plus, UserRound, UserRoundPlus } from "lucide-react";
 
 export const metadata = { title: "วิทยากร | ศูนย์อบรมผู้ฝึกสอน" };
 
@@ -62,16 +63,30 @@ export default async function InstructorsPage({ searchParams }: { searchParams: 
     <div className="space-y-8">
       <PageHeader
         title="วิทยากร"
-        description="ทำเนียบวิทยากรและสถิติการไปสอนแต่ละรุ่น — กดชื่อเพื่อดูประวัติการสอน ผลประเมิน และบัญชีเข้าสู่ระบบ"
+        description="กดชื่อเพื่อดูประวัติการสอน ผลประเมิน และบัญชีเข้าสู่ระบบ"
         actions={
           isAdmin && (
+            <>
             <ModalTrigger
-              label="เพิ่มวิทยากร"
+              label="ดึงจากรายชื่อผู้ฝึกสอน"
               buttonClassName={btn.primary}
               buttonContent={
                 <>
+                  <UserRoundPlus className="h-4 w-4" />
+                  ดึงจากรายชื่อผู้ฝึกสอน
+                </>
+              }
+            >
+              <p className="mb-4 text-[15px] text-adm-soft">คนที่เลือกเข้าสู่ระบบด้วยบัญชีผู้ฝึกสอนเดิม แล้วจะเห็นเมนู “งานวิทยากร” เพิ่ม</p>
+              <CoachInstructorPicker />
+            </ModalTrigger>
+            <ModalTrigger
+              label="เพิ่มวิทยากรภายนอก"
+              buttonClassName={btn.secondary}
+              buttonContent={
+                <>
                   <Plus className="h-4 w-4" />
-                  เพิ่มวิทยากร
+                  เพิ่มวิทยากรภายนอก
                 </>
               }
             >
@@ -80,19 +95,20 @@ export default async function InstructorsPage({ searchParams }: { searchParams: 
                 <button className={btn.primary}>บันทึกวิทยากร</button>
               </ResultForm>
             </ModalTrigger>
+            </>
           )
         }
       />
 
       <StatGrid cols={4}>
-        <Stat label="วิทยากรที่ใช้งานอยู่" value={active.length.toLocaleString()} hint={`มีบัญชีเข้าสู่ระบบ ${active.filter((i) => i.userId).length} คน`} />
+        <Stat label="วิทยากรที่ใช้งานอยู่" value={active.length.toLocaleString()} hint={`มีบัญชีเข้าสู่ระบบ ${active.filter((i) => i.userId || i.coachId).length} คน`} />
         <Stat label={`รุ่นที่สอนในปี ${thisYear}`} value={taughtThisYear.toLocaleString()} hint="นับวิทยากรรายคน" />
         <Stat label="รอจัดสรร" value={all.reduce((s, x) => s + x.interested, 0).toLocaleString()} hint="ลงชื่อสนใจรุ่นที่ยังไม่เริ่ม" tone={all.some((x) => x.interested) ? "warn" : "default"} href={isAdmin ? "/instructors/allocation" : undefined} />
         <Stat label="คะแนนเฉลี่ยจากผู้เข้าอบรม" value={fmtScore(avg)} hint="เต็ม 5" href="/instructors/evaluations" />
       </StatGrid>
 
       {rows.length === 0 ? (
-        <EmptyBox title="ยังไม่มีวิทยากร">{isAdmin ? "กด “เพิ่มวิทยากร” แล้วสร้างบัญชีให้วิทยากรลงชื่อรุ่นที่สนใจได้เอง" : null}</EmptyBox>
+        <EmptyBox title="ยังไม่มีวิทยากร">{isAdmin ? "ดึงจากรายชื่อผู้ฝึกสอนในระบบได้เลย" : null}</EmptyBox>
       ) : (
         <section>
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3 text-sm">
@@ -108,9 +124,9 @@ export default async function InstructorsPage({ searchParams }: { searchParams: 
               </Link>
             )}
           </div>
-          <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+          <div className="overflow-x-auto rounded-2xl bg-white shadow-adm">
             <table className="w-full min-w-[56rem] text-left text-sm">
-              <thead className="border-b border-slate-200 text-xs text-slate-500">
+              <thead className="border-b border-slate-200 text-[13px] text-slate-500">
                 <tr>
                   <th className="px-6 py-3 font-medium">วิทยากร</th>
                   <th className="px-3 py-3 text-right font-medium">สอนแล้ว</th>
@@ -138,9 +154,10 @@ export default async function InstructorsPage({ searchParams }: { searchParams: 
                           <span className="flex flex-wrap items-center gap-2">
                             <span className="font-semibold text-slate-900 group-hover:underline">{i.name}</span>
                             {!i.isActive && <Chip>พักงาน</Chip>}
+                            {i.coachId && <Chip tone="navy">ผู้ฝึกสอนในระบบ</Chip>}
                             {s.interested > 0 && <Chip tone="warn">ลงชื่อรอจัดสรร {s.interested}</Chip>}
                           </span>
-                          <span className="block text-xs text-slate-500">
+                          <span className="block text-[13px] text-slate-500">
                             {[i.maxLevel ? `สอนได้ถึง ${i.maxLevel}` : null, i.affiliation, i.userId ? (i.user?.isActive === false ? "บัญชีถูกระงับ" : "มีบัญชี") : "ยังไม่มีบัญชี"].filter(Boolean).join(" · ")}
                           </span>
                         </span>
@@ -152,11 +169,11 @@ export default async function InstructorsPage({ searchParams }: { searchParams: 
                     <td className="px-3 py-3.5 text-right tabular-nums text-slate-600">{pct(s.passRate)}</td>
                     <td className="px-3 py-3.5 text-right tabular-nums">
                       <span className="font-semibold text-slate-900">{fmtScore(s.participantEval?.average)}</span>
-                      {s.participantEval && <span className="ml-1 text-xs text-slate-400">({s.participantEval.count})</span>}
+                      {s.participantEval && <span className="ml-1 text-[13px] text-slate-400">({s.participantEval.count})</span>}
                     </td>
                     <td className="px-3 py-3.5 text-right tabular-nums">
                       <span className="font-semibold text-slate-900">{fmtScore(s.staffEval?.average)}</span>
-                      {s.staffEval && <span className="ml-1 text-xs text-slate-400">({s.staffEval.count})</span>}
+                      {s.staffEval && <span className="ml-1 text-[13px] text-slate-400">({s.staffEval.count})</span>}
                     </td>
                     <td className="whitespace-nowrap px-6 py-3.5 text-slate-500">
                       {s.lastTaught ? s.lastTaught.toLocaleDateString("th-TH", { timeZone: "Asia/Bangkok", month: "short", year: "numeric" }) : "–"}
@@ -166,7 +183,7 @@ export default async function InstructorsPage({ searchParams }: { searchParams: 
               </tbody>
             </table>
           </div>
-          <p className="mt-3 text-xs text-slate-400">สอนแล้ว = รุ่นที่ได้รับมอบหมายและอบรมจบแล้ว · อัตราผ่านนับจากผู้เข้าอบรมที่ยืนยันผลแล้ว · ตัวเลขในวงเล็บ = จำนวนแบบประเมิน</p>
+          <p className="mt-3 text-[13px] text-slate-400">สอนแล้ว = รุ่นที่ได้รับมอบหมายและอบรมจบแล้ว · อัตราผ่านนับจากผู้เข้าอบรมที่ยืนยันผลแล้ว · ตัวเลขในวงเล็บ = จำนวนแบบประเมิน</p>
         </section>
       )}
     </div>

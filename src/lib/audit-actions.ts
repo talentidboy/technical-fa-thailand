@@ -13,6 +13,11 @@ export const AUDIT_ACTIONS: Record<string, { label: string; tone: string }> = {
   RENEWAL_UNDO: { label: "ยกเลิกการต่ออายุ", tone: "bg-red-50 text-red-700" },
   APPLICATION_REVIEW: { label: "พิจารณาผู้สมัคร", tone: "bg-sky-50 text-sky-700" },
   APPLICATION_ADD: { label: "เพิ่มผู้เข้าอบรม", tone: "bg-sky-50 text-sky-700" },
+  APPLICATION_CONFIRM: { label: "ยืนยันเข้าร่วมอบรม", tone: "bg-sky-50 text-sky-700" },
+  COURSE_CREATE: { label: "เปิดรุ่นอบรม", tone: "bg-emerald-50 text-emerald-700" },
+  COURSE_UPDATE: { label: "แก้ไขรุ่นอบรม", tone: "bg-sky-50 text-sky-700" },
+  COURSE_DELETE: { label: "ลบรุ่นอบรม", tone: "bg-red-50 text-red-700" },
+  COURSE_RESIT: { label: "สอบซ่อม", tone: "bg-amber-50 text-amber-800" },
   COURSE_RESULT: { label: "ยืนยันผลการอบรม", tone: "bg-emerald-50 text-emerald-700" },
   COURSE_RESULT_UNDO: { label: "ยกเลิกผลการอบรม", tone: "bg-red-50 text-red-700" },
   INSTRUCTOR_CREATE: { label: "เพิ่มวิทยากร", tone: "bg-emerald-50 text-emerald-700" },
@@ -29,6 +34,7 @@ export const AUDIT_ACTIONS: Record<string, { label: string; tone: string }> = {
   ACCOUNT_RENAME: { label: "เปลี่ยนชื่อผู้ใช้", tone: "bg-indigo-50 text-indigo-700" },
   ACCOUNT_TOGGLE: { label: "ระงับ/เปิดบัญชี", tone: "bg-amber-50 text-amber-700" },
   ACCOUNT_DELETE: { label: "ลบบัญชีโค้ช", tone: "bg-red-50 text-red-700" },
+  ACCOUNT_EMAIL: { label: "ส่งอีเมลแจ้งบัญชี", tone: "bg-slate-100 text-slate-700" },
   PASSWORD_CHANGE: { label: "เปลี่ยนรหัสผ่านตัวเอง", tone: "bg-indigo-50 text-indigo-700" },
   PROFILE_REQUEST: { label: "คำขอแก้ไขข้อมูล", tone: "bg-sky-50 text-sky-700" },
   DATA_FIX: { label: "แก้ข้อมูลอัตโนมัติ", tone: "bg-slate-100 text-slate-700" },
@@ -69,3 +75,17 @@ export const AUDIT_ACTIONS: Record<string, { label: string; tone: string }> = {
   ACADEMY_APPLICATION: { label: "ใบสมัครอคาเดมี", tone: "bg-sky-50 text-sky-700" },
   ACADEMY_REVIEW: { label: "ตรวจใบสมัครอคาเดมี", tone: "bg-emerald-50 text-emerald-700" },
 };
+
+// บันทึกแยกตามหมวดงาน — ดูทีละหมวด ไม่รวมกัน (หน้า /audit)
+export const AUDIT_AREAS = [
+  { key: "coach", label: "อบรมผู้ฝึกสอน" },
+  { key: "academy", label: "Academy Licensing" },
+  { key: "talent", label: "Talent ID" },
+  { key: "fa", label: "เว็บ FA Thailand" },
+  { key: "account", label: "บัญชีเจ้าหน้าที่" },
+] as const;
+export type AuditArea = (typeof AUDIT_AREAS)[number]["key"];
+
+export const auditAreaOf = (action: string): AuditArea =>
+  ["STAFF_USER", "FA_USER", "PASSWORD_CHANGE"].includes(action) ? "account" : action.startsWith("ACADEMY_") ? "academy" : action.startsWith("TALENT_") ? "talent" : action.startsWith("FA_") ? "fa" : "coach";
+export const auditActionsIn = (area: AuditArea) => Object.keys(AUDIT_ACTIONS).filter((a) => auditAreaOf(a) === area);

@@ -5,7 +5,7 @@ import { fetchDistrictOptions, fetchSubdistrictOptions } from "@/lib/geo/thai-ad
 import type { AddressOption, SubdistrictOption } from "@/lib/geo/thai-address";
 
 const selectClass =
-  "rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100 disabled:bg-slate-50 disabled:text-slate-400";
+  "h-11 w-full rounded-xl border border-[#d3dae4] bg-white px-3.5 text-[15px] text-adm-ink placeholder:text-[#8f9aab] transition-colors hover:border-[#b4bfce] focus:border-adm-blue focus:outline-none focus:ring-3 focus:ring-adm-blue/15 disabled:bg-adm-bg disabled:text-adm-faint";
 
 export function ThaiAddressFields({
   provinces,
@@ -15,6 +15,7 @@ export function ThaiAddressFields({
   initialDistricts = [],
   initialSubdistricts = [],
   legacyResidence,
+  mark = false,
 }: {
   provinces: AddressOption[];
   initialProvinceCode?: string;
@@ -23,6 +24,7 @@ export function ThaiAddressFields({
   initialDistricts?: AddressOption[];
   initialSubdistricts?: SubdistrictOption[];
   legacyResidence?: string | null;
+  mark?: boolean; // แสดง * ว่าต้องกรอกก่อนสมัครอบรม
 }) {
   const [provinceCode, setProvinceCode] = useState(initialProvinceCode);
   const [districtCode, setDistrictCode] = useState(initialDistrictCode);
@@ -64,7 +66,7 @@ export function ThaiAddressFields({
       <input type="hidden" name="subdistrictCode" value={subdistrictCode} />
 
       <label className="flex flex-col gap-1.5">
-        <span className="text-sm font-medium text-slate-700">จังหวัด</span>
+        <span className="text-sm font-medium text-adm-ink">จังหวัด{mark && " *"}</span>
         <select
           value={provinceCode}
           onChange={(e) => onProvinceChange(e.target.value)}
@@ -83,7 +85,7 @@ export function ThaiAddressFields({
       </label>
 
       <label className="flex flex-col gap-1.5">
-        <span className="text-sm font-medium text-slate-700">อำเภอ / เขต</span>
+        <span className="text-sm font-medium text-adm-ink">อำเภอ / เขต{mark && " *"}</span>
         <select
           value={districtCode}
           onChange={(e) => onDistrictChange(e.target.value)}
@@ -100,7 +102,7 @@ export function ThaiAddressFields({
       </label>
 
       <label className="flex flex-col gap-1.5">
-        <span className="text-sm font-medium text-slate-700">ตำบล / แขวง</span>
+        <span className="text-sm font-medium text-adm-ink">ตำบล / แขวง{mark && " *"}</span>
         <select
           value={subdistrictCode}
           onChange={(e) => setSubdistrictCode(e.target.value)}
@@ -117,12 +119,12 @@ export function ThaiAddressFields({
       </label>
 
       <label className="flex flex-col gap-1.5">
-        <span className="text-sm font-medium text-slate-700">รหัสไปรษณีย์</span>
+        <span className="text-sm font-medium text-adm-ink">รหัสไปรษณีย์</span>
         <input
           readOnly
           value={selectedSubdistrict?.postalCode ?? ""}
           placeholder="เลือกตำบลก่อน"
-          className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-500 placeholder:text-slate-400"
+          className="h-11 w-full rounded-xl border border-adm-line bg-adm-bg px-3.5 text-[15px] text-adm-soft placeholder:text-adm-faint"
         />
       </label>
     </>

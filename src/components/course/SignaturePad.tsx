@@ -148,7 +148,7 @@ export function SignaturePad({
         setError(null);
       }}
       aria-pressed={mode === m}
-      className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium ${mode === m ? "bg-[#04223a] text-white" : "text-slate-600 hover:bg-slate-100"}`}
+      className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium ${mode === m ? "bg-adm-blue text-white" : "text-slate-600 hover:bg-slate-100"}`}
     >
       <Icon className="h-4 w-4" />
       {label}
@@ -207,7 +207,7 @@ export function SignaturePad({
             {/* เส้นบรรทัดสำหรับเซ็น */}
             <span aria-hidden className="pointer-events-none absolute inset-x-8 bottom-[28%] border-b border-dashed border-slate-300" />
           </div>
-          <div className="mt-2 flex items-center justify-between text-xs text-slate-500">
+          <div className="mt-2 flex items-center justify-between text-[13px] text-slate-500">
             <span>เซ็นด้วยนิ้ว ปากกา หรือเมาส์ในกรอบ</span>
             <button type="button" onClick={clear} className="inline-flex items-center gap-1 font-medium text-slate-600 hover:text-slate-900">
               <Eraser className="h-3.5 w-3.5" />
@@ -223,7 +223,7 @@ export function SignaturePad({
             onChange={(e) => onFile(e.target.files?.[0])}
             className="block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-slate-100 file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-slate-700"
           />
-          <p className="text-xs text-slate-500">รูปถ่าย/สแกนลายเซ็นบนกระดาษขาว — ระบบลบพื้นกระดาษและตัดขอบให้อัตโนมัติ</p>
+          <p className="text-[13px] text-slate-500">รูปถ่าย/สแกนลายเซ็นบนกระดาษขาว — ระบบลบพื้นกระดาษและตัดขอบให้อัตโนมัติ</p>
           {preview && (
             <div className="flex h-28 items-center justify-center rounded-lg border border-slate-200 bg-[repeating-conic-gradient(#f1f5f9_0%_25%,#fff_0%_50%)] bg-[length:16px_16px] p-3">
               {/* eslint-disable-next-line @next/next/no-img-element */}

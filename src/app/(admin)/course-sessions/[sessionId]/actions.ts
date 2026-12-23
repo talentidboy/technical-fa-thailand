@@ -4,10 +4,13 @@ import { coachName } from "@/lib/coach/name";
 import { prisma } from "@/lib/prisma";
 import { requireCoachManager } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
-import { CORE_LICENSE_PROGRESSION } from "@/lib/constants";
+import { Prisma } from "@/generated/prisma/client";
+import { findCoaches } from "@/lib/coach/search";
+import { needsConfirm, requestConfirmation } from "@/lib/course/confirm";
+import { createLicence, leadInstructorId, prepareIssue } from "@/lib/course/issue";
+import { signerChoice } from "@/lib/license/signatures";
 import { getHighestCoreLevel } from "@/lib/license/rank";
-import { ONE_PER_LEVEL_HINT } from "@/lib/license/guard";
-import { nthCertificateNo, LIVE_APPLICATION_STATUSES } from "@/lib/course/workflow";
+import { APPLICATION_STATUS, LIVE_APPLICATION_STATUSES, RESIT_PARTS } from "@/lib/course/workflow";
 import { audit } from "@/lib/audit";
 import { notifyCoaches } from "@/lib/coach/notify";
 
@@ -34,7 +37,8 @@ function revalidateSession(sessionId: number, coachIds: number[] = []) {
   for (const id of coachIds) revalidatePath(`/coaches/${id}`);
 }
 
-// อนุมัติ / ไม่อนุมัติ / ย้อนกลับเป็นรออนุมัติ ทีละหลายคน (ยังไม่ออกใบอนุญาต — ออกตอนยืนยันผลการอบรม)
+// คัดเลือก: อนุมัติ / ไม่อนุมัติ / ย้อนกลับเป็นรออนุมัติ ทีละหลายคน (ยังไม่ออกใบอนุญาต — ออกตอนยืนยันผลการอบรม)
+// อนุมัติแล้วระบบส่งอีเมลให้ผู้สมัครกดยืนยันว่ามาอบรมได้ (รุ่นที่เริ่มอบรมแล้วไม่ต้องยืนยัน)
 export async function reviewApplications(
   sessionId: number,
   ids: number[],
@@ -43,21 +47,27 @@ export async function reviewApplications(
   const admin = await requireCoachManager();
   return attempt(async () => {
     if (!["APPROVED", "REJECTED", "PENDING"].includes(decision)) throw new Error("คำสั่งไม่ถูกต้อง");
-    const coachIds = (await prisma.application.findMany({ where: { id: { in: ids }, courseSessionId: sessionId }, select: { coachId: true } })).map((a) => a.coachId);
-    const { count } = await prisma.application.updateMany({
-      // คนที่ยืนยันผลไปแล้ว (PASSED/FAILED) เปลี่ยนจากตรงนี้ไม่ได้ ต้องยกเลิกผลก่อน
-      where: { id: { in: ids }, courseSessionId: sessionId, status: { in: ["PENDING", "APPROVED", "REJECTED", "CANCELLED"] } },
-      data:
-        decision === "PENDING"
-          ? { status: "PENDING", reviewedAt: null, reviewedBy: null }
-          : { status: decision, reviewedAt: new Date(), reviewedBy: admin.email },
+    const session = await prisma.courseSession.findUnique({ where: { id: sessionId }, include: { course: { select: { title: true } } } });
+    if (!session) throw new Error("ไม่พบรุ่นอบรม");
+    // คนที่มีผลแล้ว (ผ่าน/ซ่อม/ตก) เปลี่ยนจากตรงนี้ไม่ได้ ต้องยกเลิกผลก่อน · คนที่สถานะเป็นแบบนั้นอยู่แล้วข้าม (ไม่ส่งอีเมลซ้ำ)
+    const apps = await prisma.application.findMany({
+      where: { id: { in: ids }, courseSessionId: sessionId, status: { in: ["PENDING", "APPROVED", "REJECTED", "CANCELLED"].filter((x) => x !== decision) } },
+      select: { id: true, coachId: true },
     });
-    const label = await sessionLabel(sessionId);
+    const count = apps.length;
+    const noConfirm = { confirmStatus: null, confirmToken: null, confirmRequestedAt: null, confirmDeadline: null, confirmedAt: null };
+    await prisma.application.updateMany({
+      where: { id: { in: apps.map((x) => x.id) } },
+      data: { ...(decision === "PENDING" ? { reviewedAt: null, reviewedBy: null } : { reviewedAt: new Date(), reviewedBy: admin.email }), status: decision, ...noConfirm },
+    });
+    const label = `${session.course.title} ${session.name}`;
     const verb = decision === "APPROVED" ? "อนุมัติเข้าอบรม" : decision === "REJECTED" ? "ไม่อนุมัติ" : "ย้อนเป็นรออนุมัติ";
-    await audit(admin.email, "APPLICATION_REVIEW", { summary: `${verb} ${count} คน — ${label}`, details: { sessionId, applicationIds: ids, decision } });
-    if (decision !== "PENDING") {
+    await audit(admin.email, "APPLICATION_REVIEW", { summary: `${verb} ${count} คน — ${label}`, details: { sessionId, applicationIds: apps.map((x) => x.id), decision } });
+    const ask = decision === "APPROVED" && needsConfirm(session);
+    if (ask) await requestConfirmation(apps, session);
+    else if (decision !== "PENDING") {
       await notifyCoaches(
-        coachIds.map((coachId) => ({
+        apps.map(({ coachId }) => ({
           coachId,
           type: decision === "APPROVED" ? "APPLICATION_APPROVED" : "APPLICATION_REJECTED",
           title: decision === "APPROVED" ? `ได้รับการอนุมัติเข้าอบรม ${label}` : `ใบสมัคร ${label} ไม่ได้รับอนุมัติ`,
@@ -67,7 +77,56 @@ export async function reviewApplications(
       );
     }
     revalidateSession(sessionId);
-    return `${verb} ${count} คน`;
+    return `${verb} ${count} คน${ask && count ? " — ส่งแจ้งเตือนให้ยืนยันเข้าร่วมแล้ว" : ""}`;
+  });
+}
+
+// ส่งอีเมลขอยืนยันอีกครั้ง (คนที่ยังไม่ตอบ) — ลิงก์เดิมใช้ไม่ได้แล้ว ใช้ลิงก์ในอีเมลฉบับใหม่
+export async function resendConfirmation(sessionId: number, ids: number[]): Promise<ActionResult> {
+  const admin = await requireCoachManager();
+  return attempt(async () => {
+    const session = await prisma.courseSession.findUnique({ where: { id: sessionId }, include: { course: { select: { title: true } } } });
+    if (!session) throw new Error("ไม่พบรุ่นอบรม");
+    if (!needsConfirm(session)) throw new Error("รุ่นนี้เริ่มอบรมแล้ว ไม่ต้องยืนยันเข้าร่วม");
+    const apps = await prisma.application.findMany({
+      where: { id: { in: ids }, courseSessionId: sessionId, status: "APPROVED", OR: [{ confirmStatus: null }, { confirmStatus: "PENDING" }] },
+      select: { id: true, coachId: true },
+    });
+    if (apps.length === 0) throw new Error("ไม่มีคนที่รอยืนยัน");
+    await requestConfirmation(apps, session);
+    await audit(admin.email, "APPLICATION_CONFIRM", { summary: `ส่งคำขอยืนยันเข้าร่วมอีกครั้ง ${apps.length} คน — ${session.course.title} ${session.name}` });
+    revalidateSession(sessionId);
+    return `ส่งคำขอยืนยันอีกครั้ง ${apps.length} คน`;
+  });
+}
+
+// เจ้าหน้าที่บันทึกแทน (เช่น โทรถามแล้ว) — มาไม่ได้ = คืนที่นั่ง
+export async function setConfirmation(sessionId: number, applicationId: number, answer: "CONFIRMED" | "DECLINED"): Promise<ActionResult> {
+  const admin = await requireCoachManager();
+  return attempt(async () => {
+    if (!["CONFIRMED", "DECLINED"].includes(answer)) throw new Error("คำสั่งไม่ถูกต้อง");
+    const app = await prisma.application.findFirst({ where: { id: applicationId, courseSessionId: sessionId, status: "APPROVED" }, include: { coach: true } });
+    if (!app) throw new Error("ไม่พบผู้ที่รอยืนยัน");
+    await prisma.application.update({ where: { id: app.id }, data: { confirmStatus: answer, confirmedAt: new Date(), ...(answer === "DECLINED" ? { status: "CANCELLED" } : {}) } });
+    const what = answer === "CONFIRMED" ? "ยืนยันเข้าร่วม" : "มาไม่ได้";
+    await audit(admin.email, "APPLICATION_CONFIRM", { coachId: app.coachId, summary: `บันทึกแทน ${coachName(app.coach)}: ${what} — ${await sessionLabel(sessionId)}` });
+    revalidateSession(sessionId);
+    return `บันทึกแล้ว: ${coachName(app.coach)} ${what}`;
+  });
+}
+
+// ลายเซ็นบนใบประกาศของรุ่นนี้ (แต่ละช่องเลือกได้ · "auto" = ตามวันที่ออกใบ)
+export async function saveSessionSigners(fd: FormData): Promise<ActionResult> {
+  const admin = await requireCoachManager();
+  return attempt(async () => {
+    const sessionId = Number(fd.get("sessionId"));
+    const choice = signerChoice(Object.fromEntries([1, 2, 3].map((slot) => [slot, String(fd.get(`slot${slot}`) ?? "")])));
+    const picked = Object.values(choice);
+    if (new Set(picked).size !== picked.length) throw new Error("เลือกลายเซ็นเดียวกันซ้ำหลายช่อง");
+    const empty = picked.length === 0;
+    await prisma.courseSession.update({ where: { id: sessionId }, data: { signers: empty ? Prisma.DbNull : (choice as Prisma.InputJsonObject) } });
+    await audit(admin.email, "SIGNATURE_UPDATE", { summary: `เลือกลายเซ็นใบประกาศของ ${await sessionLabel(sessionId)}`, details: { sessionId, choice } });
+    revalidateSession(sessionId);
   });
 }
 
@@ -84,38 +143,7 @@ export type CoachSearchRow = {
 // ค้นหาผู้ฝึกสอนในระบบเพื่อเพิ่มเป็นผู้เข้าอบรมเอง (คนที่ไม่ได้สมัครออนไลน์ / walk-in)
 export async function searchCoaches(sessionId: number, q: string): Promise<CoachSearchRow[]> {
   await requireCoachManager();
-  const text = q.trim();
-  if (text.length < 2) return [];
-  const digits = text.replace(/\D/g, "");
-  const words = text.split(/\s+/).filter(Boolean);
-
-  const coaches = await prisma.coach.findMany({
-    where: {
-      OR: [
-        // ชื่อ + นามสกุล (พิมพ์ "สมชาย ใจ" ได้)
-        {
-          AND: words.map((w) => ({
-            OR: [
-              { nameTh: { contains: w, mode: "insensitive" as const } },
-              { surnameTh: { contains: w, mode: "insensitive" as const } },
-              { nameEn: { contains: w, mode: "insensitive" as const } },
-              { familyNameEn: { contains: w, mode: "insensitive" as const } },
-            ],
-          })),
-        },
-        ...(digits.length >= 4 ? [{ idNumber: { contains: digits } }] : []),
-        { afcId: { contains: text, mode: "insensitive" as const } },
-        { licenseRecords: { some: { certificateNo: { contains: text, mode: "insensitive" as const } } } },
-      ],
-    },
-    take: 12,
-    orderBy: [{ nameTh: "asc" }],
-    include: {
-      licenseRecords: { select: { licenseType: true, certificateNo: true, issueDate: true }, orderBy: { issueDate: "desc" } },
-      applications: { where: { courseSessionId: sessionId }, select: { status: true } },
-    },
-  });
-
+  const coaches = await findCoaches(q);
   return coaches.map((c) => ({
     id: c.id,
     name: coachName(c),
@@ -123,7 +151,7 @@ export async function searchCoaches(sessionId: number, q: string): Promise<Coach
     idTail: c.idNumber ? c.idNumber.replace(/\D/g, "").slice(-4) : null,
     level: getHighestCoreLevel(c.licenseRecords),
     certificateNo: c.licenseRecords.find((r) => r.certificateNo)?.certificateNo ?? null,
-    inSession: c.applications.some((a) => LIVE_APPLICATION_STATUSES.includes(a.status)),
+    inSession: c.applications.some((a) => a.courseSessionId === sessionId && LIVE_APPLICATION_STATUSES.includes(a.status)),
   }));
 }
 
@@ -131,31 +159,34 @@ export async function searchCoaches(sessionId: number, q: string): Promise<Coach
 export async function addParticipants(sessionId: number, coachIds: number[]): Promise<ActionResult> {
   const admin = await requireCoachManager();
   return attempt(async () => {
-    // ทั้งชุดในคำสั่งเดียว (เดิม upsert ทีละคน): ใบสมัครที่มีอยู่แล้ว → อนุมัติ · ที่ยังไม่มี → สร้างใหม่
+    const session = await prisma.courseSession.findUnique({ where: { id: sessionId }, include: { course: { select: { title: true } } } });
+    if (!session) throw new Error("ไม่พบรุ่นอบรม");
+    // ใบสมัครที่มีอยู่แล้วแต่ยังไม่มีผล → อนุมัติ · ที่ยังไม่มี → สร้างใหม่ (คนที่มีผลแล้วไม่ถูกแก้)
     const now = new Date();
+    const review = { status: "APPROVED", reviewedAt: now, reviewedBy: admin.email };
     await prisma.$transaction([
-      prisma.application.updateMany({
-        where: { courseSessionId: sessionId, coachId: { in: coachIds } },
-        data: { status: "APPROVED", reviewedAt: now, reviewedBy: admin.email },
-      }),
-      prisma.application.createMany({
-        data: coachIds.map((coachId) => ({ coachId, courseSessionId: sessionId, status: "APPROVED" as const, reviewedAt: now, reviewedBy: admin.email, note: "เพิ่มโดยเจ้าหน้าที่" })),
-        skipDuplicates: true,
-      }),
+      prisma.application.updateMany({ where: { courseSessionId: sessionId, coachId: { in: coachIds }, status: { in: ["PENDING", "REJECTED", "CANCELLED"] } }, data: { ...review, confirmStatus: null } }),
+      prisma.application.createMany({ data: coachIds.map((coachId) => ({ coachId, courseSessionId: sessionId, ...review, note: "เพิ่มโดยเจ้าหน้าที่" })), skipDuplicates: true }),
     ]);
-    const label = await sessionLabel(sessionId);
+    const label = `${session.course.title} ${session.name}`;
     await audit(admin.email, "APPLICATION_ADD", { summary: `เพิ่มผู้เข้าอบรม ${coachIds.length} คน — ${label}`, details: { sessionId, coachIds } });
-    await notifyCoaches(coachIds.map((coachId) => ({ coachId, type: "APPLICATION_APPROVED", title: `มีรายชื่อเข้าอบรม ${label}`, href: "/me/courses" })));
+    if (needsConfirm(session)) {
+      await requestConfirmation(await prisma.application.findMany({ where: { courseSessionId: sessionId, coachId: { in: coachIds }, status: "APPROVED", confirmStatus: null }, select: { id: true, coachId: true } }), session);
+    } else {
+      await notifyCoaches(coachIds.map((coachId) => ({ coachId, type: "APPLICATION_APPROVED", title: `มีรายชื่อเข้าอบรม ${label}`, href: "/me/courses" })));
+    }
     revalidateSession(sessionId, coachIds);
     return `เพิ่มผู้เข้าอบรม ${coachIds.length} คน`;
   });
 }
 
-// ยืนยันผลการอบรม: เลือกผ่าน/ไม่ผ่านรายคน (พร้อมหมายเหตุ/เหตุผล) — คนที่ผ่านได้ใบอนุญาตพร้อมเลขที่ใบประกาศเรียงต่อกัน
+// ยืนยันผลการอบรมรายคน: ผ่าน = ได้ใบอนุญาตพร้อมเลขที่ใบประกาศเรียงต่อกัน · โปร (ไม่ผ่านข้อเขียน) / เฟรม (ไม่ผ่านปฏิบัติ) = รอสอบซ่อม · ตก = เรียนใหม่
 // ยืนยันบางคนก่อนได้ (คนที่ยังไม่เลือกยังรอผลอยู่) · ใบอนุญาตบันทึกวิทยากรหลักของรุ่นเป็นผู้สอน
 export async function confirmResults(input: {
   sessionId: number;
   passedIds: number[];
+  writtenIds: number[];
+  practicalIds: number[];
   failedIds: number[];
   issueDate: string;
   expireDate: string;
@@ -164,106 +195,64 @@ export async function confirmResults(input: {
 }): Promise<ActionResult> {
   const admin = await requireCoachManager();
   return attempt(async () => {
+    const ids = [...input.passedIds, ...input.writtenIds, ...input.practicalIds, ...input.failedIds];
+    if (new Set(ids).size !== ids.length) throw new Error("มีคนที่ถูกเลือกผลซ้ำ");
     const session = await prisma.courseSession.findUnique({
       where: { id: input.sessionId },
       include: {
         course: true,
-        applications: {
-          where: { id: { in: [...input.passedIds, ...input.failedIds] }, status: "APPROVED" },
-          include: { coach: { include: { licenseRecords: { select: { licenseType: true } } } } },
-        },
+        applications: { where: { id: { in: ids }, status: "APPROVED" }, include: { coach: { include: { licenseRecords: { select: { licenseType: true } } } } } },
       },
     });
     if (!session) throw new Error("ไม่พบรุ่นอบรม");
     const byId = new Map(session.applications.map((a) => [a.id, a]));
     // เรียงตามลำดับที่หน้าจอส่งมา (= ลำดับเลขที่ใบประกาศที่แสดงให้ดู)
-    const passed = input.passedIds.map((id) => byId.get(id)).filter((a) => a !== undefined);
-    const failed = input.failedIds.map((id) => byId.get(id)).filter((a) => a !== undefined);
-    if (passed.length + failed.length === 0) throw new Error("ไม่มีผู้เข้าอบรมที่รอยืนยันผล");
+    const pick = (list: number[]) => list.map((id) => byId.get(id)).filter((a) => a !== undefined);
+    const passed = pick(input.passedIds);
+    const rest = [
+      ...pick(input.writtenIds).map((app) => ({ app, status: "RESIT", resitPart: "WRITTEN" as string | null })),
+      ...pick(input.practicalIds).map((app) => ({ app, status: "RESIT", resitPart: "PRACTICAL" as string | null })),
+      ...pick(input.failedIds).map((app) => ({ app, status: "FAILED", resitPart: null as string | null })),
+    ];
+    if (passed.length + rest.length === 0) throw new Error("ไม่มีผู้เข้าอบรมที่รอยืนยันผล");
 
     const licenseType = session.course.licenseType;
     const issueDate = input.issueDate ? new Date(input.issueDate) : null;
     const expireDate = input.expireDate ? new Date(input.expireDate) : null;
-    if (licenseType && passed.length > 0) {
-      if (!issueDate || Number.isNaN(issueDate.getTime())) throw new Error("กรุณาระบุวันที่ออกใบ");
-      if (expireDate && expireDate <= issueDate) throw new Error("วันหมดอายุต้องหลังวันที่ออกใบ");
-      if (!input.startNo.trim()) throw new Error("กรุณาระบุเลขที่ใบประกาศเริ่มต้น");
-    }
-
-    // 1 คน 1 ใบต่อ 1 ระดับ: คนที่มีใบระดับนี้อยู่แล้วออกใบใหม่ไม่ได้ (ให้ต่ออายุใบเดิมแทน หรือย้ายไปกลุ่ม "ไม่ผ่าน/ไม่ออกใบ")
-    if (licenseType) {
-      const holders = passed.filter((a) => a.coach.licenseRecords.some((r) => r.licenseType === licenseType));
-      if (holders.length > 0) {
-        throw new Error(`มีใบอนุญาตระดับนี้อยู่แล้ว ${holders.length} คน: ${holders.map((a) => coachName(a.coach)).join(", ")} — ${ONE_PER_LEVEL_HINT}`);
-      }
-    }
-
-    const numbers = passed.map((_, i) => nthCertificateNo(input.startNo.trim(), i));
-    if (licenseType && numbers.length > 0) {
-      const taken = await prisma.licenseRecord.findMany({
-        where: { certificateNo: { in: numbers } },
-        select: { certificateNo: true },
-      });
-      if (taken.length > 0) {
-        throw new Error(`เลขที่ใบประกาศซ้ำกับที่มีอยู่แล้ว: ${taken.map((t) => t.certificateNo).join(", ")} — กรุณาเปลี่ยนเลขเริ่มต้น`);
-      }
-    }
+    const numbers = licenseType ? await prepareIssue(passed, licenseType, issueDate, expireDate, input.startNo) : [];
 
     const now = new Date();
-    const levelIdx = licenseType ? CORE_LICENSE_PROGRESSION.indexOf(licenseType) : -1;
     const note = (id: number) => input.notes?.[id]?.trim().slice(0, 500) || null;
-    // วิทยากรผู้สอนในใบอนุญาต = วิทยากรหลักของรุ่น (ไม่มี = วิทยากรคนแรกที่ได้รับมอบหมาย)
-    const lead = await prisma.courseSessionInstructor.findFirst({
-      where: { sessionId: session.id, status: "ASSIGNED" },
-      orderBy: [{ role: "desc" }, { decidedAt: "asc" }],
-      select: { instructorId: true, role: true },
-    });
-    const instructorId = lead?.instructorId ?? null;
+    const instructorId = await leadInstructorId(session.id);
     await prisma.$transaction(async (tx) => {
       for (const [i, app] of passed.entries()) {
-        let licenseRecordId: number | null = null;
-        if (licenseType) {
-          const prevIdx = CORE_LICENSE_PROGRESSION.indexOf(getHighestCoreLevel(app.coach.licenseRecords) ?? "");
-          const record = await tx.licenseRecord.create({
-            data: {
-              coachId: app.coachId,
-              licenseType,
-              recordType: "TRAINING",
-              isLevelUp: prevIdx >= 0 && prevIdx < levelIdx,
-              certificateNo: numbers[i],
-              issueDate,
-              expireDate,
-              confirmedBy: admin.email,
-              instructorId,
-            },
-          });
-          licenseRecordId = record.id;
-        }
+        const licenseRecordId = licenseType
+          ? await createLicence(tx, app, { licenseType, certificateNo: numbers[i], issueDate: issueDate!, expireDate, confirmedBy: admin.email, instructorId })
+          : null;
         await tx.application.update({
           where: { id: app.id },
-          data: { status: "PASSED", licenseRecordId, reviewedAt: now, reviewedBy: admin.email, resultNote: note(app.id) },
+          data: { status: "PASSED", licenseRecordId, resitPart: null, reviewedAt: now, reviewedBy: admin.email, resultNote: note(app.id) },
         });
       }
-      // ไม่ผ่านที่ไม่มีหมายเหตุ → คำสั่งเดียวทั้งกลุ่ม · มีหมายเหตุ → ทีละคน (หมายเหตุต่างกัน)
-      const failedPlain = failed.filter((app) => !note(app.id)).map((app) => app.id);
-      if (failedPlain.length) {
-        await tx.application.updateMany({ where: { id: { in: failedPlain } }, data: { status: "FAILED", reviewedAt: now, reviewedBy: admin.email, resultNote: null } });
+      for (const { app, status, resitPart } of rest) {
+        await tx.application.update({ where: { id: app.id }, data: { status, resitPart, reviewedAt: now, reviewedBy: admin.email, resultNote: note(app.id) } });
       }
-      for (const app of failed.filter((a) => note(a.id))) {
-        await tx.application.update({
-          where: { id: app.id },
-          data: { status: "FAILED", reviewedAt: now, reviewedBy: admin.email, resultNote: note(app.id) },
-        });
-      }
-      // ไม่มีใครรอยืนยันผลแล้ว = จบรุ่น
+      // ไม่มีใครรอยืนยันผลแล้ว = จบรุ่น (คนที่รอสอบซ่อมไปต่อที่หน้า "สอบซ่อม")
       const remaining = await tx.application.count({ where: { courseSessionId: session.id, status: "APPROVED" } });
       if (remaining === 0) await tx.courseSession.update({ where: { id: session.id }, data: { status: "COMPLETED" } });
     });
 
+    const resit = rest.filter((x) => x.status === "RESIT");
+    const failed = rest.filter((x) => x.status === "FAILED");
     const label = `${session.course.title} ${session.name}`;
     await audit(admin.email, "COURSE_RESULT", {
-      summary: `ยืนยันผล ${label}: ผ่าน ${passed.length} ไม่ผ่าน ${failed.length}`,
-      details: { sessionId: session.id, passed: passed.map((a, i) => ({ coachId: a.coachId, certificateNo: licenseType ? numbers[i] : null })), failed: failed.map((a) => a.coachId) },
+      summary: `ยืนยันผล ${label}: ผ่าน ${passed.length} · สอบซ่อม ${resit.length} · ตก ${failed.length}`,
+      details: {
+        sessionId: session.id,
+        passed: passed.map((a, i) => ({ coachId: a.coachId, certificateNo: licenseType ? numbers[i] : null })),
+        resit: resit.map((x) => ({ coachId: x.app.coachId, part: x.resitPart })),
+        failed: failed.map((x) => x.app.coachId),
+      },
     });
     await notifyCoaches([
       ...passed.map((a) => ({
@@ -275,19 +264,31 @@ export async function confirmResults(input: {
           : "ช่วยประเมินวิทยากรได้ที่หน้าสมัครอบรม",
         href: "/me",
       })),
-      ...failed.map((a) => ({
-        coachId: a.coachId,
+      ...resit.map(({ app, resitPart }) => ({
+        coachId: app.coachId,
+        type: "COURSE_RESIT",
+        title: `ผลการอบรม ${label}: ${RESIT_PARTS[resitPart!].label} — รอสอบซ่อม`,
+        body: [note(app.id), "ไม่ต้องเรียนใหม่ เจ้าหน้าที่จะแจ้งวันสอบซ่อมทางอีเมลและในระบบ"].filter(Boolean).join(" — "),
+        href: "/me/courses",
+      })),
+      ...failed.map(({ app }) => ({
+        coachId: app.coachId,
         type: "COURSE_FAILED",
-        title: `ผลการอบรม ${label}: ยังไม่ผ่าน`,
-        body: [note(a.id), "สมัครรุ่นถัดไปได้เมื่อเปิดรับ"].filter(Boolean).join(" — "),
+        title: `ผลการอบรม ${label}: ไม่ผ่าน`,
+        body: [note(app.id), "ต้องเรียนใหม่ — สมัครรุ่นถัดไปได้เมื่อเปิดรับ"].filter(Boolean).join(" — "),
         href: "/me/courses",
       })),
     ]);
-    revalidateSession(session.id, [...passed, ...failed].map((a) => a.coachId));
+    revalidateSession(session.id, [...passed, ...rest.map((x) => x.app)].map((a) => a.coachId));
+    revalidatePath("/course-sessions/resits");
     revalidatePath("/me");
-    return licenseType
-      ? `ยืนยันผลแล้ว — ออกใบอนุญาต ${passed.length} คน${failed.length ? ` · ไม่ผ่าน ${failed.length} คน` : ""}`
-      : `ยืนยันผลแล้ว — ผ่าน ${passed.length} คน${failed.length ? ` · ไม่ผ่าน ${failed.length} คน` : ""}`;
+    return [
+      licenseType ? `ยืนยันผลแล้ว — ออกใบอนุญาต ${passed.length} คน` : `ยืนยันผลแล้ว — ผ่าน ${passed.length} คน`,
+      resit.length ? `รอสอบซ่อม ${resit.length} คน` : null,
+      failed.length ? `ตก ${failed.length} คน` : null,
+    ]
+      .filter(Boolean)
+      .join(" · ");
   });
 }
 
@@ -296,15 +297,17 @@ export async function undoResult(sessionId: number, applicationId: number): Prom
   const admin = await requireCoachManager();
   return attempt(async () => {
     const app = await prisma.application.findFirst({ where: { id: applicationId, courseSessionId: sessionId } });
-    if (!app || !["PASSED", "FAILED"].includes(app.status)) throw new Error("ไม่พบผลการอบรมที่จะยกเลิก");
+    if (!app || !["PASSED", "FAILED", "RESIT"].includes(app.status)) throw new Error("ไม่พบผลการอบรมที่จะยกเลิก");
     await prisma.$transaction(async (tx) => {
-      await tx.application.update({ where: { id: app.id }, data: { status: "APPROVED", licenseRecordId: null, resultNote: null } });
+      await tx.application.update({ where: { id: app.id }, data: { status: "APPROVED", licenseRecordId: null, resultNote: null, resitPart: null } });
+      // ผลสอบซ่อมที่ผูกกับผลเดิมถูกยกเลิกไปด้วย
+      await tx.resitEntry.deleteMany({ where: { applicationId: app.id } });
       if (app.licenseRecordId) await tx.licenseRecord.delete({ where: { id: app.licenseRecordId } });
       await tx.courseSession.updateMany({ where: { id: sessionId, status: "COMPLETED" }, data: { status: "CLOSED" } });
     });
     await audit(admin.email, "COURSE_RESULT_UNDO", {
       coachId: app.coachId,
-      summary: `ยกเลิกผลการอบรม (${app.status === "PASSED" ? "ผ่าน" : "ไม่ผ่าน"}) — ${await sessionLabel(sessionId)}`,
+      summary: `ยกเลิกผลการอบรม (${APPLICATION_STATUS[app.status].label}) — ${await sessionLabel(sessionId)}`,
       details: { sessionId, applicationId, licenseRecordId: app.licenseRecordId },
     });
     revalidateSession(sessionId, [app.coachId]);
@@ -324,7 +327,7 @@ export async function mergeIntoExistingCoach(
   return attempt(async () => {
     const app = await prisma.application.findFirst({
       where: { id: applicationId, courseSessionId: sessionId },
-      include: { coach: { include: { systemUser: true, _count: { select: { licenseRecords: true, employments: true } } } } },
+      include: { coach: { include: { systemUser: true, instructor: { select: { id: true } }, _count: { select: { licenseRecords: true, employments: true } } } } },
     });
     if (!app) throw new Error("ไม่พบใบสมัคร");
     const source = app.coach;
@@ -333,6 +336,7 @@ export async function mergeIntoExistingCoach(
     if (source._count.licenseRecords > 0 || source._count.employments > 0) {
       throw new Error("ประวัติของผู้สมัครมีข้อมูลใบอนุญาต/การทำงานอยู่แล้ว รวมอัตโนมัติไม่ได้");
     }
+    if (source.instructor) throw new Error("ผู้สมัครถูกตั้งเป็นวิทยากรอยู่ — ยกเลิกการผูกวิทยากรก่อน");
     if (target.systemUser && source.systemUser) throw new Error("ประวัติเดิมมีบัญชีเข้าสู่ระบบอยู่แล้ว");
 
     await prisma.$transaction(async (tx) => {

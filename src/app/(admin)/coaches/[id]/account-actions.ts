@@ -5,6 +5,8 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { hashPassword, requireCoachManager } from "@/lib/auth";
 import { audit } from "@/lib/audit";
+import { coachName } from "@/lib/coach/name";
+import { isEmailConfigured, sendEmail } from "@/lib/email";
 
 export type AccountResult =
   | { ok: true; message: string; username?: string; password?: string }
@@ -38,7 +40,6 @@ async function run(coachId: number, action: string, fn: () => Promise<AccountRes
     // ไม่เก็บรหัสผ่านในบันทึก
     if (result.ok) await audit(admin.email, action, { coachId, summary: `${result.message}${result.username ? ` (${result.username})` : ""}` });
     revalidatePath(`/coaches/${coachId}`);
-    revalidatePath("/coaches/accounts");
     return result;
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : "บันทึกไม่สำเร็จ" };
@@ -97,5 +98,44 @@ export async function toggleCoachLogin(coachId: number) {
     if (!user) throw new Error("ยังไม่มีบัญชี");
     await prisma.systemUser.update({ where: { id: user.id }, data: { isActive: !user.isActive } });
     return { ok: true, message: user.isActive ? "ระงับบัญชีแล้ว" : "เปิดใช้งานบัญชีแล้ว" };
+  });
+}
+
+// แจ้งโค้ชทางอีเมลว่ามีบัญชีแล้ว (ไม่ส่งรหัสผ่าน ให้ตั้งเองผ่าน "ลืมรหัสผ่าน")
+export async function emailCoachLogin(coachId: number) {
+  return run(coachId, "ACCOUNT_EMAIL", async () => {
+    const user = await prisma.systemUser.findUnique({ where: { coachId }, include: { coach: { select: { nameTh: true, surnameTh: true, nameEn: true, familyNameEn: true, email: true } } } });
+    if (!user) throw new Error("ยังไม่มีบัญชี");
+    // ชื่อผู้ใช้อาจเป็นเลขบัตรหรือเบอร์โทร → ใช้อีเมลติดต่อแทน
+    const to = user.email.includes("@") ? user.email : user.coach?.email;
+    if (!to) throw new Error("ผู้ฝึกสอนคนนี้ยังไม่มีอีเมล กรุณาเพิ่มอีเมลในข้อมูลก่อน");
+    if (!isEmailConfigured()) throw new Error("เว็บไซต์ยังไม่ได้ตั้งค่าระบบส่งอีเมล กรุณาคัดลอกข้อมูลบัญชีส่งให้ผู้ฝึกสอนเอง");
+    const esc = (x: string) => x.replace(/[&<>"]/g, (ch) => `&#${ch.charCodeAt(0)};`);
+    try {
+      await sendEmail({
+        to,
+        subject: "บัญชีผู้ฝึกสอนของคุณพร้อมใช้งานแล้ว — FA Thailand Technical",
+        html: `
+        <div style="font-family: sans-serif; max-width: 480px; margin: 0 auto;">
+          <h2 style="color: #1a3a6b;">FA Thailand Technical</h2>
+          <p>สวัสดีคุณ${user.coach ? esc(coachName(user.coach)) : ""}</p>
+          <p>บัญชีผู้ฝึกสอนของคุณพร้อมใช้งานแล้ว เข้าสู่ระบบด้วยชื่อผู้ใช้ ${esc(user.email)} ที่หน้าเข้าสู่ระบบของเว็บไซต์
+          หากลืมรหัสผ่าน กด "ลืมรหัสผ่าน?" ที่หน้าเข้าสู่ระบบเพื่อรับรหัสทางอีเมลและตั้งรหัสใหม่ได้เอง</p>
+        </div>`,
+      });
+    } catch {
+      throw new Error("ส่งอีเมลไม่สำเร็จ กรุณาลองใหม่อีกครั้ง");
+    }
+    return { ok: true, message: `ส่งอีเมลไปที่ ${to} แล้ว` };
+  });
+}
+
+// ลบเฉพาะบัญชีเข้าสู่ระบบ — ประวัติ ใบอนุญาต และใบสมัครยังอยู่ครบ
+export async function deleteCoachLogin(coachId: number) {
+  return run(coachId, "ACCOUNT_DELETE", async () => {
+    const user = await prisma.systemUser.findFirst({ where: { coachId, role: "COACH" }, select: { id: true, email: true } });
+    if (!user) throw new Error("ยังไม่มีบัญชี");
+    await prisma.systemUser.delete({ where: { id: user.id } });
+    return { ok: true, message: `ลบบัญชี ${user.email} แล้ว` };
   });
 }

@@ -1,100 +1,43 @@
-import { BrandLogo } from "@/components/brand/BrandLogo";
 import { LOCKED_MESSAGE } from "@/lib/auth/login-guard";
 import Link from "next/link";
+import { applyPath } from "@/lib/route-id";
 import Image from "next/image";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { coachLogin } from "./actions";
 import { coachCentreBg } from "@/lib/section-images";
-import { display } from "@/components/typefaces/display";
-import { CoachCentreLogo } from "@/components/brand/SectionLogos";
+import { CoachHeader } from "@/components/coach/CoachHeader";
+import { btn } from "@/components/admin/ui";
 import { authInputClass } from "@/components/academy/AcademyShell";
 import { ForgotPassword, LoginSubmit, PasswordInput } from "@/components/academy/AuthFields";
-import { HomeButton } from "@/components/ui/HomeButton";
-import { AlertCircle, ArrowLeft, CheckCircle2, User, UserPlus } from "lucide-react";
+import { AlertCircle, User } from "lucide-react";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({ title: "เข้าสู่ระบบผู้ฝึกสอน", description: "เข้าสู่ระบบศูนย์อบรมผู้ฝึกสอน ดูใบอนุญาต ประวัติการอบรม และสมัครหลักสูตร", path: "/coach-center/login" });
 
-const POINTS = [
-  { title: "ใบอนุญาตทุกระดับในที่เดียว", text: "ดูสถานะและวันหมดอายุ พร้อมบัตรผู้ฝึกสอนดิจิทัลที่ตรวจสอบได้ด้วย QR" },
-  { title: "ดาวน์โหลดเอกสารได้เอง", text: "Diploma และ Licence ของทุกหลักสูตรที่ผ่านการอบรม" },
-  { title: "สมัครอบรมและต่ออายุออนไลน์", text: "ติดตามสถานะใบสมัครและคำขอต่ออายุได้ทันที" },
-];
-
 export default async function CoachLoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: "1" | "disabled" | "locked" }>;
+  searchParams: Promise<{ error?: "1" | "disabled" | "locked"; next?: string }>;
 }) {
-  const currentUser = await getCurrentUser();
+  const [currentUser, { error, next: nextRaw }] = await Promise.all([getCurrentUser(), searchParams]);
+  const next = applyPath(nextRaw);
   if (currentUser) {
-    redirect(currentUser.role === "COACH" ? "/me" : "/technical");
+    redirect(currentUser.role === "COACH" ? (next ?? "/me") : "/technical");
   }
 
-  const { error } = await searchParams;
-
   return (
-    <div className="min-h-screen bg-white lg:grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
-      <aside className="relative isolate overflow-hidden bg-[#031a2c] text-white lg:sticky lg:top-0 lg:h-screen">
-        <Image src={coachCentreBg} alt="" fill priority placeholder="blur" sizes="(min-width: 1024px) 55vw, 100vw" className="-z-10 object-cover opacity-35" />
-        <div className="absolute inset-x-0 top-0 h-1 bg-[#e3bb63]" />
-        <div className="flex h-full flex-col justify-between gap-10 px-6 py-6 sm:px-10 lg:py-10">
-          <div className="flex items-center justify-between gap-3">
-            <Link href="/coach-center" className="flex min-w-0 items-center gap-3">
-              <BrandLogo tone="white" className="h-10" />
-              <span className="h-7 w-px flex-none bg-white/25" />
-              <CoachCentreLogo tone="white" className="hidden h-7 sm:block" />
-              <span className="min-w-0 leading-tight">
-                <span className={`${display.className} block truncate font-semibold`}>ศูนย์อบรมผู้ฝึกสอนฟุตบอล</span>
-                <span className="block truncate text-[11px] text-white/60">Coach Education · FA Thailand</span>
-              </span>
-            </Link>
-            {/* จอเล็ก: แผงซ้ายกลายเป็นแถบบน ปุ่มกลับหน้าแรกอยู่มุมขวาของแถบนี้ */}
-            <div className="flex-none lg:hidden">
-              <HomeButton tone="dark" />
-            </div>
-          </div>
-
-          <div className="hidden max-w-lg lg:block">
-            <h1 className={`${display.className} text-5xl font-semibold leading-[1.08]`}>
-              ใบอนุญาต ใบประกาศ
-              <br />
-              และการต่ออายุ
-              <br />
-              ในบัญชีเดียว
-            </h1>
-            <ul className="mt-10 space-y-5 border-t border-white/15 pt-6">
-              {POINTS.map((p) => (
-                <li key={p.title} className="flex gap-4">
-                  <CheckCircle2 className="mt-0.5 h-5 w-5 flex-none text-[#e3bb63]" />
-                  <span>
-                    <span className="block font-semibold">{p.title}</span>
-                    <span className="block text-sm text-white/60">{p.text}</span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <p className="hidden text-xs text-white/45 lg:block">ฝ่ายเทคนิค สมาคมกีฬาฟุตบอลแห่งประเทศไทย ในพระบรมราชูปถัมภ์</p>
-        </div>
-      </aside>
-
-      <main className="relative flex items-center justify-center px-5 py-10 sm:px-10 lg:py-16">
-        <div className="absolute right-4 top-4 hidden lg:block">
-          <HomeButton />
-        </div>
-        <div className="w-full max-w-sm">
-          <Link href="/coach-center" className="inline-flex min-h-10 items-center gap-1 text-sm text-slate-500 hover:text-slate-800">
-            <ArrowLeft className="h-4 w-4" />
-            กลับหน้าศูนย์อบรมผู้ฝึกสอน
-          </Link>
-          <h2 className={`${display.className} mt-6 text-4xl font-semibold text-[#073c5e]`}>เข้าสู่ระบบ</h2>
-          <p className="mt-2 text-sm text-slate-500">ด้วยอีเมลหรือ Username ของบัญชีผู้ฝึกสอน</p>
+    <div className="flex min-h-svh flex-col bg-white text-adm-ink">
+      <CoachHeader />
+      {/* ฟอร์มซ้าย · ภาพการอบรมสีเต็มขวา ไม่มีตัวหนังสือทับ (จอเล็กไม่แสดงภาพ ให้เห็นฟอร์มทันที) */}
+      <div className="grid flex-1 lg:grid-cols-2">
+        <main className="flex justify-center px-5 py-10 sm:py-14 lg:items-center">
+          <div className="w-full max-w-sm">
+            <h1 className="normal-case text-3xl font-semibold sm:text-4xl">เข้าสู่ระบบผู้ฝึกสอน</h1>
+            <p className="mt-2 text-[15px] text-adm-soft">ใช้อีเมลหรือ Username ของบัญชีผู้ฝึกสอน</p>
 
           {error && (
-            <p role="alert" className="mt-6 flex items-start gap-2 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700 ring-1 ring-red-100">
+            <p role="alert" className="mt-6 flex items-start gap-2 rounded-xl bg-red-50 px-4 py-3 text-[15px] text-red-700 ring-1 ring-red-100">
               <AlertCircle className="mt-0.5 h-4 w-4 flex-none" />
               <span>
                 {error === "locked"
@@ -107,37 +50,36 @@ export default async function CoachLoginPage({
           )}
 
           <form action={coachLogin} className="mt-8 space-y-5">
+            {next && <input type="hidden" name="next" value={next} />}
             <label className="block">
-              <span className="text-sm font-semibold text-slate-700">อีเมล / Username</span>
+              <span className="text-[15px] font-medium text-adm-ink">อีเมล / Username</span>
               <span className="relative mt-1.5 block">
-                <User className="pointer-events-none absolute left-4 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-slate-400" />
+                <User className="pointer-events-none absolute left-4 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-adm-faint" />
                 <input name="email" type="text" autoComplete="username" autoCapitalize="none" spellCheck={false} required autoFocus className={authInputClass} />
               </span>
             </label>
             <label className="block">
-              <span className="text-sm font-semibold text-slate-700">รหัสผ่าน</span>
+              <span className="text-[15px] font-medium text-adm-ink">รหัสผ่าน</span>
               <span className="mt-1.5 block">
                 <PasswordInput name="password" autoComplete="current-password" />
               </span>
             </label>
-            <LoginSubmit tone="bg-[#031a2c] hover:bg-[#073c5e]" />
+            <LoginSubmit tone="bg-adm-blue hover:bg-adm-blue-dark" />
           </form>
           <ForgotPassword who="coach" />
 
-          <div className="mt-10 flex items-center gap-3 text-xs text-slate-400">
-            <span className="h-px flex-1 bg-slate-200" />
-            ยังไม่มีบัญชี?
-            <span className="h-px flex-1 bg-slate-200" />
+          <div className="mt-8 border-t border-adm-line pt-6">
+            <p className="text-[15px] text-adm-soft">ยังไม่มีบัญชี</p>
+            <Link href="/register" className={`${btn.secondary} mt-3 w-full`}>
+              สมัครบัญชีผู้ฝึกสอน
+            </Link>
           </div>
-          <Link
-            href="/register"
-            className="mt-4 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-slate-200 text-sm font-bold text-slate-800 transition hover:border-[#073c5e] hover:text-[#073c5e]"
-          >
-            <UserPlus className="h-4 w-4" />
-            สมัครสมาชิกผู้ฝึกสอน
-          </Link>
+          </div>
+        </main>
+        <div className="relative hidden lg:block">
+          <Image src={coachCentreBg} alt="วิทยากรอธิบายแผนการฝึกให้ผู้เข้าอบรมหลักสูตรผู้ฝึกสอนในสนามฝึก" fill priority placeholder="blur" sizes="50vw" className="object-cover" />
         </div>
-      </main>
+      </div>
     </div>
   );
 }

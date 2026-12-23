@@ -12,7 +12,7 @@ export default function Loading() {
         <Tabs tabs={DASHBOARD_TABS} active="report" />
       </div>
       <div className="space-y-4" aria-busy="true">
-        <div className="rounded-xl border border-slate-200 bg-white p-5">
+        <div className="rounded-2xl bg-white shadow-adm p-5">
           <p className="flex items-center gap-2 text-sm text-slate-500">
             <Loader2 className="h-4 w-4 animate-spin text-slate-400" aria-hidden />
             กำลังโหลดรายงาน…
@@ -26,12 +26,12 @@ export default function Loading() {
         </div>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           {Array.from({ length: 6 }, (_, i) => (
-            <div key={i} className="h-20 rounded-xl border border-slate-200 bg-white" />
+            <div key={i} className="h-20 rounded-2xl bg-white shadow-adm" />
           ))}
         </div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 3 }, (_, i) => (
-            <div key={i} className="h-64 rounded-xl border border-slate-200 bg-white" />
+            <div key={i} className="h-64 rounded-2xl bg-white shadow-adm" />
           ))}
         </div>
       </div>

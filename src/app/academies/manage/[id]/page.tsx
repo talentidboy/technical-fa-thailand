@@ -598,8 +598,8 @@ export default async function AcademyManagePage({ params, searchParams }: { para
           <section aria-label="ประวัติการแก้ไข" className="space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="flex items-center gap-2.5 text-lg font-bold text-[#0b1220]">
-                  <span aria-hidden className="h-6 w-1.5 rounded-full bg-[#1e96dc]" />
+                <h2 className="flex items-center gap-2.5 text-lg font-bold text-[color:var(--ac-ink,#0b1220)]">
+                  <span aria-hidden className="h-6 w-1.5 rounded-full bg-[var(--ac-blue,#1e96dc)]" />
                   ประวัติการแก้ไข
                 </h2>
                 <p className="mt-0.5 text-sm text-slate-500">ใครแก้อะไร เมื่อไร — ล่าสุดอยู่บนสุด</p>
@@ -618,7 +618,7 @@ export default async function AcademyManagePage({ params, searchParams }: { para
               />
             </div>
             {shownLogs.length === 0 ? (
-              <p className="rounded-3xl bg-white px-5 py-12 text-center text-sm text-slate-400 ring-1 ring-slate-200">ยังไม่มีการแก้ไข{historyFilter ? "ในหมวดนี้" : ""}</p>
+              <p className="rounded-2xl bg-white px-5 py-12 text-center text-sm text-slate-400 shadow-adm">ยังไม่มีการแก้ไข{historyFilter ? "ในหมวดนี้" : ""}</p>
             ) : (
               <HistoryTimeline logs={shownLogs} />
             )}

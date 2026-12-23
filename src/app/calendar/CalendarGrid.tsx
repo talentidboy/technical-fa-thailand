@@ -221,7 +221,7 @@ export default function CalendarGrid({
   }
 
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+    <div className="overflow-hidden rounded-2xl bg-white shadow-adm">
       <div className="flex items-center gap-2 border-b border-slate-100 px-6 py-4">
         <div>
           <h2 className="font-semibold text-slate-900">
@@ -279,7 +279,7 @@ export default function CalendarGrid({
                     style={{ gridColumn: i + 2, gridRow: 1 }}
                     className={`flex flex-col items-center justify-center gap-0.5 rounded text-[11px] transition-colors ${
                       isToday
-                        ? "bg-indigo-600 text-white hover:bg-indigo-500"
+                        ? "bg-adm-blue text-white hover:bg-adm-tint0"
                         : isWeekend
                           ? "text-slate-500 hover:bg-slate-200"
                           : "text-slate-400 hover:bg-slate-100"
@@ -319,7 +319,7 @@ export default function CalendarGrid({
                         backgroundColor: bar.event.color,
                         color: textColorFor(bar.event.color),
                       }}
-                      className="relative z-0 flex items-center truncate rounded px-2 text-left text-[11px] font-medium ring-1 ring-black/10 transition-all hover:z-30 hover:ring-2 hover:ring-indigo-400 focus:outline-none focus-visible:z-30 focus-visible:ring-2 focus-visible:ring-indigo-500"
+                      className="relative z-0 flex items-center truncate rounded px-2 text-left text-[11px] font-medium ring-1 ring-black/10 transition-all hover:z-30 hover:ring-2 hover:ring-adm-blue focus:outline-none focus-visible:z-30 focus-visible:ring-2 focus-visible:ring-adm-blue"
                     >
                       {bar.event.title}
                     </button>
@@ -371,7 +371,7 @@ export default function CalendarGrid({
                   href={hoverEvent.sourceUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="pointer-events-auto mt-1.5 inline-flex items-center gap-1 text-indigo-600 hover:underline"
+                  className="pointer-events-auto mt-1.5 inline-flex items-center gap-1 text-adm-blue hover:underline"
                 >
                   ลิงก์อ้างอิง <ExternalLink className="h-3 w-3" />
                 </a>
@@ -414,7 +414,7 @@ export default function CalendarGrid({
                   required
                   defaultValue={editingEvent.category}
                   list="edit-category-suggestions"
-                  className="rounded-lg border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+                  className="rounded-lg border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 focus:border-adm-blue/40 focus:outline-none focus:ring-2 focus:ring-adm-blue/15"
                 />
                 <datalist id="edit-category-suggestions">
                   {categoryRows.map((c) => (
@@ -494,7 +494,7 @@ export default function CalendarGrid({
                   type="button"
                   onClick={handleSave}
                   disabled={pending}
-                  className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-700 disabled:opacity-50"
+                  className="rounded-lg bg-adm-blue px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-adm-blue-dark disabled:opacity-50"
                 >
                   {pending ? "กำลังบันทึก..." : "บันทึก"}
                 </button>
@@ -536,7 +536,7 @@ export default function CalendarGrid({
                   required
                   placeholder="เช่น FIFA DAY"
                   list="add-category-suggestions"
-                  className="rounded-lg border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+                  className="rounded-lg border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-adm-blue/40 focus:outline-none focus:ring-2 focus:ring-adm-blue/15"
                 />
                 <datalist id="add-category-suggestions">
                   {categoryRows.map((c) => (
@@ -575,7 +575,7 @@ export default function CalendarGrid({
                 type="button"
                 onClick={handleCreate}
                 disabled={pending}
-                className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-700 disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-lg bg-adm-blue px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-adm-blue-dark disabled:opacity-50"
               >
                 <Plus className="h-4 w-4" />
                 {pending ? "กำลังเพิ่ม..." : "เพิ่มกิจกรรม"}

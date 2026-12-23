@@ -89,11 +89,14 @@ export async function requireFaUser() {
   return user;
 }
 
-// บัญชีวิทยากร + ข้อมูลวิทยากรที่ผูกไว้ (พอร์ทัล /instructor) — วิทยากรที่ถูกพักงานเข้าไม่ได้
+// บัญชีวิทยากร + ข้อมูลวิทยากรที่ผูกไว้ (พอร์ทัล /instructor · เมนู "งานวิทยากร" ใน /me) — วิทยากรที่ถูกพักงานเข้าไม่ได้
 export const getInstructorUser = cache(async function getInstructorUser() {
   const user = await getSessionUser();
-  if (!user || user.role !== "INSTRUCTOR") return null;
-  const instructor = await prisma.instructor.findUnique({ where: { userId: user.id } });
+  if (!user) return null;
+  // ผู้ฝึกสอนที่แอดมินดึงมาเป็นวิทยากร ใช้บัญชีผู้ฝึกสอนเดิม · วิทยากรภายนอกใช้บัญชี INSTRUCTOR
+  const where = user.role === "INSTRUCTOR" ? { userId: user.id } : user.role === "COACH" && user.coachId ? { coachId: user.coachId } : null;
+  if (!where) return null;
+  const instructor = await prisma.instructor.findUnique({ where });
   return instructor && instructor.isActive ? { user, instructor } : null;
 });
 
@@ -139,6 +142,13 @@ export async function requireArea(area: Area) {
 export async function requireCoachManager() {
   const user = await requireUser();
   if (!canManage(user, "coach")) throw new Error("บัญชีของคุณไม่มีสิทธิ์จัดการข้อมูลศูนย์อบรมผู้ฝึกสอน");
+  return user;
+}
+
+// หน้าที่ต้องมีสิทธิ์จัดการ: ไม่มีสิทธิ์ → พากลับหน้าภาพรวม (ไม่โยน error ให้ไปขึ้นในบันทึกข้อผิดพลาด)
+export async function requireCoachManagerPage() {
+  const user = await requireArea("coach");
+  if (!canManage(user, "coach")) redirect("/dashboard");
   return user;
 }
 

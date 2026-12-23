@@ -13,14 +13,14 @@ function PasswordInput({ name, label, autoComplete, show }: { name: string; labe
         type={show ? "text" : "password"}
         required
         autoComplete={autoComplete}
-        className="h-11 rounded-xl border border-slate-200 px-3.5 text-sm text-slate-900 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+        className="h-11 w-full rounded-xl border border-[#d3dae4] bg-white px-3.5 text-[15px] text-adm-ink placeholder:text-[#8f9aab] transition-colors hover:border-[#b4bfce] focus:border-adm-blue focus:outline-none focus:ring-3 focus:ring-adm-blue/15"
       />
     </label>
   );
 }
 
 // ฟอร์มเปลี่ยนรหัสผ่าน — แสดงผลสำเร็จ/ผิดพลาดในฟอร์มทันที, ล้างช่องเมื่อสำเร็จ
-// buttonCls = หน้าตาปุ่มของหมวดที่ใช้สีอื่น (ค่าเริ่มต้น = ม่วงคราม)
+// buttonCls = หน้าตาปุ่มของหมวดที่ใช้สีอื่น (ค่าเริ่มต้น = น้ำเงิน)
 export function ChangePasswordForm({ action, buttonCls }: { action: (prev: PasswordState, fd: FormData) => Promise<PasswordState>; buttonCls?: string }) {
   const [state, formAction, pending] = useActionState(action, null);
   const [show, setShow] = useState(false);
@@ -58,7 +58,7 @@ export function ChangePasswordForm({ action, buttonCls }: { action: (prev: Passw
       <button
         type="submit"
         disabled={pending}
-        className={buttonCls ?? "inline-flex h-11 items-center gap-2 rounded-xl bg-indigo-700 px-5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-indigo-800 disabled:opacity-60"}
+        className={buttonCls ?? "inline-flex h-11 items-center gap-2 rounded-xl bg-adm-blue px-5 text-[15px] font-medium text-white transition-colors hover:bg-adm-blue-dark disabled:opacity-60"}
       >
         {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <KeyRound className="h-4 w-4" />}
         เปลี่ยนรหัสผ่าน

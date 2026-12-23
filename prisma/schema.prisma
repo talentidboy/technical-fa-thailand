@@ -12,29 +12,47 @@ datasource db {
 
 // ข้อมูลประจำตัวผู้ฝึกสอน
 model Coach {
-  id              Int       @id @default(autoincrement())
-  afcId           String?   @unique @map("afc_id")
-  nameTh          String    @map("name_th")
-  surnameTh       String    @map("surname_th")
-  nameEn          String?   @map("name_en")
-  familyNameEn    String?   @map("family_name_en")
-  gender          String?
-  dob             DateTime?
-  idNumber        String?   @map("id_number")
-  passportNumber  String?   @map("passport_number")
-  email           String?
-  telNo           String?   @map("tel_no")
-  nationality     String? // ข้อมูลเดิมเป็นข้อความอิสระ — ใช้ nationalityCode แทนสำหรับข้อมูลใหม่
-  residence       String? // ข้อมูลเดิมเป็นข้อความอิสระ — ใช้ provinceCode/districtCode/subdistrictCode แทนสำหรับข้อมูลใหม่
-  nationalityCode String?   @map("nationality_code") // ISO 3166-1 alpha-2 เช่น "TH"
-  provinceCode    String?   @map("province_code") // รหัสจังหวัดจาก geothai
-  districtCode    String?   @map("district_code") // รหัสอำเภอจาก geothai
-  subdistrictCode String?   @map("subdistrict_code") // รหัสตำบลจาก geothai
-  photoUrl        String?   @map("photo_url")
+  id                Int       @id @default(autoincrement())
+  afcId             String?   @unique @map("afc_id")
+  nameTh            String    @map("name_th")
+  surnameTh         String    @map("surname_th")
+  nameEn            String?   @map("name_en")
+  familyNameEn      String?   @map("family_name_en")
+  gender            String?
+  dob               DateTime?
+  idNumber          String?   @map("id_number")
+  passportNumber    String?   @map("passport_number")
+  email             String?
+  telNo             String?   @map("tel_no")
+  nationality       String? // ข้อมูลเดิมเป็นข้อความอิสระ — ใช้ nationalityCode แทนสำหรับข้อมูลใหม่
+  residence         String? // ข้อมูลเดิมเป็นข้อความอิสระ — ใช้ provinceCode/districtCode/subdistrictCode แทนสำหรับข้อมูลใหม่
+  nationalityCode   String?   @map("nationality_code") // ISO 3166-1 alpha-2 เช่น "TH"
+  provinceCode      String?   @map("province_code") // รหัสจังหวัดจาก geothai
+  districtCode      String?   @map("district_code") // รหัสอำเภอจาก geothai
+  subdistrictCode   String?   @map("subdistrict_code") // รหัสตำบลจาก geothai
+  photoUrl          String?   @map("photo_url")
+  // ข้อมูลตามใบสมัครเข้ารับการอบรม (โค้ชกรอกครั้งเดียวในข้อมูลส่วนตัว · ต้องครบก่อนสมัครอบรม) — รายการช่อง: lib/coach/profile-fields.ts
+  race              String?
+  religion          String?
+  medicalNotes      String?   @map("medical_notes")
+  educationLevel    String?   @map("education_level")
+  educationField    String?   @map("education_field")
+  occupation        String?
+  currentClub       String?   @map("current_club")
+  englishSpeaking   String?   @map("english_speaking")
+  englishReading    String?   @map("english_reading")
+  englishWriting    String?   @map("english_writing")
+  houseNo           String?   @map("house_no")
+  moo               String?
+  soi               String?
+  road              String?
+  emergencyName     String?   @map("emergency_name")
+  emergencyRelation String?   @map("emergency_relation")
+  emergencyTel      String?   @map("emergency_tel")
   // รหัสสุ่มใน QR บนบัตร (/verify/<รหัส>) — เดาไม่ได้ ไล่ดูประวัติผู้ฝึกสอนทุกคนด้วยการเปลี่ยนเลขไม่ได้
-  verifyToken     String    @unique @default(dbgenerated("substr(replace((gen_random_uuid())::text, '-'::text, ''::text), 1, 16)")) @map("verify_token")
-  createdAt       DateTime  @default(now()) @map("created_at")
-  updatedAt       DateTime  @updatedAt @map("updated_at")
+  verifyToken       String    @unique @default(dbgenerated("substr(replace((gen_random_uuid())::text, '-'::text, ''::text), 1, 16)")) @map("verify_token")
+  createdAt         DateTime  @default(now()) @map("created_at")
+  updatedAt         DateTime  @updatedAt @map("updated_at")
 
   licenseRecords      LicenseRecord[]
   employments         Employment[]
@@ -43,6 +61,7 @@ model Coach {
   applications        Application[]
   notifications       Notification[]
   academyStaff        AcademyStaff[]
+  instructor          Instructor?
 
   @@map("coaches")
 }
@@ -117,6 +136,9 @@ model Instructor {
   // บัญชีวิทยากร (SystemUser role INSTRUCTOR · เข้าที่ /instructor/login) — แอดมินเป็นคนสร้าง
   userId            Int?        @unique @map("user_id")
   user              SystemUser? @relation(fields: [userId], references: [id], onDelete: SetNull)
+  // ผู้ฝึกสอนที่แอดมินดึงมาเป็นวิทยากร — ใช้บัญชีผู้ฝึกสอนเดิม เห็นเมนู "งานวิทยากร" ใน /me · null = วิทยากรภายนอก
+  coachId           Int?        @unique @map("coach_id")
+  coach             Coach?      @relation(fields: [coachId], references: [id], onDelete: SetNull)
   createdAt         DateTime    @default(now()) @map("created_at")
   updatedAt         DateTime    @updatedAt @map("updated_at")
 
@@ -340,6 +362,21 @@ model CourseSession {
   capacity            Int?
   // จำนวนวิทยากรที่ต้องการ (ใช้ในหน้าจัดสรรวิทยากร) — null = ไม่กำหนด
   instructorsNeeded   Int?      @map("instructors_needed")
+  // รายละเอียดที่ผู้สมัครเห็นในหน้าสมัคร
+  description         String?
+  qualifications      String?
+  documents           String?
+  schedule            String?
+  totalHours          Int?      @map("total_hours")
+  fee                 String?
+  mapUrl              String?   @map("map_url")
+  contactName         String?   @map("contact_name")
+  contactTel          String?   @map("contact_tel")
+  contactLine         String?   @map("contact_line")
+  // ผู้ได้รับคัดเลือกต้องยืนยันเข้าร่วมภายในกี่วัน
+  confirmDays         Int       @default(3) @map("confirm_days")
+  // ลายเซ็นบนใบประกาศของรุ่นนี้ {"1":"auto"|"d2"|"15",...} (ช่อง → ลายเซ็น) · null = ตามวันที่ออกใบ
+  signers             Json?
   status              String    @default("OPEN")
   createdAt           DateTime  @default(now()) @map("created_at")
 
@@ -355,27 +392,75 @@ model CourseSession {
 // status: PENDING (รออนุมัติ) → APPROVED (อนุมัติเข้าอบรม) → PASSED (ผ่าน ออกใบอนุญาตแล้ว) / FAILED (ไม่ผ่าน)
 //         หรือ REJECTED (ไม่อนุมัติเข้าอบรม), CANCELLED
 model Application {
-  id              Int                    @id @default(autoincrement())
-  coachId         Int                    @map("coach_id")
-  coach           Coach                  @relation(fields: [coachId], references: [id], onDelete: Cascade)
-  courseSessionId Int                    @map("course_session_id")
-  courseSession   CourseSession          @relation(fields: [courseSessionId], references: [id], onDelete: Cascade)
-  status          String                 @default("PENDING")
-  appliedAt       DateTime               @default(now()) @map("applied_at")
-  reviewedAt      DateTime?              @map("reviewed_at")
-  reviewedBy      String?                @map("reviewed_by")
-  note            String?
+  id                 Int                    @id @default(autoincrement())
+  coachId            Int                    @map("coach_id")
+  coach              Coach                  @relation(fields: [coachId], references: [id], onDelete: Cascade)
+  courseSessionId    Int                    @map("course_session_id")
+  courseSession      CourseSession          @relation(fields: [courseSessionId], references: [id], onDelete: Cascade)
+  status             String                 @default("PENDING")
+  appliedAt          DateTime               @default(now()) @map("applied_at")
+  reviewedAt         DateTime?              @map("reviewed_at")
+  reviewedBy         String?                @map("reviewed_by")
+  note               String?
+  // ขนาดชุดอบรม (ผู้สมัครเลือกตอนสมัครแต่ละรุ่น)
+  shirtSize          String?                @map("shirt_size")
+  pantsSize          String?                @map("pants_size")
   // หมายเหตุผลการอบรม เช่น เหตุผลที่ไม่ผ่าน (แอดมินกรอกตอนยืนยันผล · ผู้ฝึกสอนเห็นในหน้าของตัวเอง)
-  resultNote      String?                @map("result_note")
+  resultNote         String?                @map("result_note")
   // ใบอนุญาตที่ออกให้เมื่อยืนยันผลผ่าน (ลบใบอนุญาต = ผลถูกยกเลิก)
-  licenseRecordId Int?                   @unique @map("license_record_id")
-  licenseRecord   LicenseRecord?         @relation(fields: [licenseRecordId], references: [id], onDelete: SetNull)
-  evaluations     InstructorEvaluation[]
+  licenseRecordId    Int?                   @unique @map("license_record_id")
+  licenseRecord      LicenseRecord?         @relation(fields: [licenseRecordId], references: [id], onDelete: SetNull)
+  evaluations        InstructorEvaluation[]
+  // ยืนยันเข้าร่วมหลังได้รับคัดเลือก: PENDING = รอตอบ · CONFIRMED = มาได้ · DECLINED = มาไม่ได้ (ใบสมัครเป็น CANCELLED) · null = ไม่ต้องยืนยัน
+  confirmStatus      String?                @map("confirm_status")
+  confirmToken       String?                @unique @map("confirm_token")
+  confirmRequestedAt DateTime?              @map("confirm_requested_at")
+  confirmDeadline    DateTime?              @map("confirm_deadline")
+  confirmedAt        DateTime?              @map("confirmed_at")
+  // ส่วนที่ต้องสอบซ่อม (status = RESIT): WRITTEN = โปร (ข้อเขียน) · PRACTICAL = เฟรม (ปฏิบัติ)
+  resitPart          String?                @map("resit_part")
+  resits             ResitEntry[]
 
   @@unique([coachId, courseSessionId])
   @@index([courseSessionId])
   @@index([status])
   @@map("applications")
+}
+
+// รอบสอบซ่อม 1 นัด (วัน เวลา สถานที่) — รวมผู้รอสอบซ่อมจากหลายรุ่นได้ · status: OPEN | COMPLETED
+model ResitRound {
+  id        Int      @id @default(autoincrement())
+  title     String
+  examDate  DateTime @map("exam_date")
+  venue     String?
+  note      String?
+  status    String   @default("OPEN")
+  createdBy String?  @map("created_by")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  entries ResitEntry[]
+
+  @@map("resit_rounds")
+}
+
+// ผู้เข้าสอบซ่อม 1 คนใน 1 รอบ — result: PENDING | PASSED | FAILED · confirmStatus: PENDING | CONFIRMED | DECLINED
+model ResitEntry {
+  id            Int         @id @default(autoincrement())
+  roundId       Int         @map("round_id")
+  round         ResitRound  @relation(fields: [roundId], references: [id], onDelete: Cascade)
+  applicationId Int         @map("application_id")
+  application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  part          String
+  result        String      @default("PENDING")
+  note          String?
+  confirmStatus String      @default("PENDING") @map("confirm_status")
+  confirmToken  String      @unique @map("confirm_token")
+  confirmedAt   DateTime?   @map("confirmed_at")
+  createdAt     DateTime    @default(now()) @map("created_at")
+
+  @@unique([roundId, applicationId])
+  @@index([applicationId])
+  @@map("resit_entries")
 }
 
 // กิจกรรม/ปฏิทินกิจกรรมของสมาคม (นำเข้าจาก FA Thailand Technical Calendar)
@@ -789,24 +874,24 @@ model AcademyMember {
 
 // บุคลากรของอคาเดมี — ผูกกับฐานข้อมูลผู้ฝึกสอนได้ (ระบบตรวจระดับใบอนุญาตจริงให้)
 model AcademyStaff {
-  id        Int      @id @default(autoincrement())
-  academyId Int      @map("academy_id")
-  academy   Academy  @relation(fields: [academyId], references: [id], onDelete: Cascade)
-  name      String
-  role      String // HEAD | COACH | ASSISTANT | GK_COACH | FITNESS | MEDICAL | ADMIN | OTHER
-  licence   String? // ใบอนุญาตที่แจ้ง: PRO | A | B | C | OTHER
-  coachId   Int?     @map("coach_id")
-  coach     Coach?   @relation(fields: [coachId], references: [id], onDelete: SetNull)
-  phone     String?
-  email     String?
-  note      String?
+  id            Int               @id @default(autoincrement())
+  academyId     Int               @map("academy_id")
+  academy       Academy           @relation(fields: [academyId], references: [id], onDelete: Cascade)
+  name          String
+  role          String // HEAD | COACH | ASSISTANT | GK_COACH | FITNESS | MEDICAL | ADMIN | OTHER
+  licence       String? // ใบอนุญาตที่แจ้ง: PRO | A | B | C | OTHER
+  coachId       Int?              @map("coach_id")
+  coach         Coach?            @relation(fields: [coachId], references: [id], onDelete: SetNull)
+  phone         String?
+  email         String?
+  note          String?
   // รุ่นอายุที่ดูแล คั่นด้วยจุลภาค เช่น "10,12" (เฉพาะส่วนเทคนิค)
   ageGroups     String?           @map("age_groups")
   // เลขที่ใบอนุญาตที่แจ้ง แต่ไม่พบในฐานข้อมูลผู้ฝึกสอน — รอสมาคมฯ ตรวจจากใบเซอร์ที่แนบ (documents)
   certificateNo String?           @map("certificate_no")
   documents     AcademyDocument[]
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
+  createdAt     DateTime          @default(now()) @map("created_at")
+  updatedAt     DateTime          @updatedAt @map("updated_at")
 
   @@index([academyId])
   @@index([coachId])

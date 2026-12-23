@@ -48,7 +48,7 @@ export default async function AllocationPage({ searchParams }: { searchParams: P
     <Link
       href={key === "all" ? "/instructors/allocation" : `/instructors/allocation?f=${key}`}
       aria-current={filter === key ? "true" : undefined}
-      className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm ${filter === key ? "bg-[#04223a] text-white" : "bg-white text-slate-600 ring-1 ring-slate-200 hover:text-slate-900"}`}
+      className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm ${filter === key ? "bg-adm-blue text-white" : "bg-white text-slate-600 ring-1 ring-slate-200 hover:text-slate-900"}`}
     >
       {label}
       <span className="tabular-nums opacity-70">{count[key]}</span>
@@ -84,7 +84,7 @@ export default async function AllocationPage({ searchParams }: { searchParams: P
       ) : (
         <div className="space-y-6">
           {shown.map(({ s, links, assigned, waiting, short }) => (
-            <section key={s.id} className="rounded-xl border border-slate-200 bg-white">
+            <section key={s.id} className="rounded-2xl bg-white shadow-adm">
               <header className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 px-6 py-5">
                 <div className="min-w-0">
                   <Link href={`/course-sessions/${s.id}?tab=instructors`} className="text-base font-semibold text-slate-900 hover:underline">

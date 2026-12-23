@@ -41,7 +41,7 @@ export default async function G15CountdownPage() {
   const todayKey = dayKey(now);
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-adm-bg">
 
       <div className="mx-auto max-w-4xl space-y-8 px-4 py-8 sm:px-6 sm:py-10">
         <div className="flex items-start gap-3">

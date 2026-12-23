@@ -1,5 +1,6 @@
 import { prisma } from "../prisma";
 import { coachName } from "./name";
+import { EXTRA_FIELDS, SENSITIVE_FIELDS } from "./profile-fields";
 import { normalizeCertNo } from "../license/cert-no";
 
 // รวมประวัติผู้ฝึกสอนที่ซ้ำ: ย้ายใบอนุญาต / ใบสมัคร / ประวัติทำงาน / การแจ้งเตือน / บัญชี จาก "source" ไปไว้ที่ "target"
@@ -12,6 +13,7 @@ async function load(id: number) {
     where: { id },
     include: {
       systemUser: { select: { id: true, email: true } },
+      instructor: { select: { id: true } },
       licenseRecords: { select: { id: true, licenseType: true, certificateNo: true, issueDate: true, expireDate: true } },
       _count: { select: { employments: true, applications: true, notifications: true } },
     },
@@ -28,6 +30,7 @@ function conflicts(source: Loaded, target: Loaded) {
   if (source.afcId && target.afcId && source.afcId.trim().toUpperCase() !== target.afcId.trim().toUpperCase())
     out.push("AFC ID ไม่ตรงกัน — น่าจะไม่ใช่คนเดียวกัน");
   if (source.systemUser && target.systemUser) out.push("ทั้งสองประวัติมีบัญชีเข้าสู่ระบบ — ลบบัญชีของประวัติที่จะรวมออกก่อน");
+  if (source.instructor && target.instructor) out.push("ทั้งสองประวัติเป็นวิทยากร — ยกเลิกการผูกวิทยากรของประวัติที่จะรวมออกก่อน");
   // 1 คน 1 ใบต่อ 1 ระดับ: ระดับเดียวกันแต่เลขที่ใบต่างกัน → ต้องลบใบที่ผิดออกก่อน
   for (const r of source.licenseRecords) {
     const t = target.licenseRecords.find((x) => x.licenseType === r.licenseType);
@@ -70,6 +73,7 @@ const FILLABLE = [
   "districtCode",
   "subdistrictCode",
   "photoUrl",
+  ...EXTRA_FIELDS,
 ] as const;
 
 export async function mergeCoaches(sourceId: number, targetId: number) {
@@ -109,6 +113,7 @@ export async function mergeCoaches(sourceId: number, targetId: number) {
     await tx.academyStaff.updateMany({ where: { coachId: source.id }, data: { coachId: target.id } });
     await tx.profileEditRequest.updateMany({ where: { coachId: source.id }, data: { coachId: target.id } });
     await tx.notification.updateMany({ where: { coachId: source.id }, data: { coachId: target.id } });
+    if (source.instructor) await tx.instructor.update({ where: { id: source.instructor.id }, data: { coachId: target.id } });
     // ใบสมัครรุ่นเดียวกันซ้ำ → เก็บของ target
     const targetSessions = new Set((await tx.application.findMany({ where: { coachId: target.id }, select: { courseSessionId: true } })).map((a) => a.courseSessionId));
     await tx.application.deleteMany({ where: { coachId: source.id, courseSessionId: { in: [...targetSessions] } } });
@@ -123,7 +128,7 @@ export async function mergeCoaches(sourceId: number, targetId: number) {
     target: summary(target),
     // สำเนาข้อมูลประวัติที่ถูกรวม (เก็บในบันทึกการแก้ไข เผื่อต้องตรวจสอบภายหลัง)
     removed: {
-      ...Object.fromEntries(Object.entries(source).filter(([k]) => !["licenseRecords", "_count", "systemUser"].includes(k))),
+      ...Object.fromEntries(Object.entries(source).filter(([k]) => !["licenseRecords", "_count", "systemUser", "instructor", ...SENSITIVE_FIELDS].includes(k))),
       licenses: source.licenseRecords,
       account: source.systemUser?.email ?? null,
     },

@@ -5,7 +5,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { AFC_LEVELS, generateAfcBatchPdf, generateAfcDiplomaPdf, generateAfcLicencePdf } from "./certificate-afc";
 import { LICENSE_TYPES, RECORD_TYPES, labelFor } from "../constants";
-import { SIG_BOX, signerPicker } from "./signatures";
+import { SIG_BOX, signerPicker, type SignerChoice } from "./signatures";
 
 const FONT_DIR = path.join(
   process.cwd(),
@@ -34,6 +34,8 @@ export async function generateCertificatePdf(params: {
   kind?: "diploma" | "licence";
   // ตัวเลือกลายเซ็นที่โหลดไว้แล้ว (พิมพ์ทั้งรุ่น) — ไม่ส่ง = โหลดเอง
   pick?: Picker;
+  // ลายเซ็นที่เลือกไว้ของรุ่นอบรม
+  signers?: SignerChoice;
 }) {
   // ระดับ C / B / A / PRO ใช้แบบของสมาคมตาม AFC Coaching Convention — ระดับอื่น (G, GK ฯลฯ) ใช้แบบเดิมด้านล่าง
   if (params.licenseType && AFC_LEVELS[params.licenseType]) {
@@ -48,7 +50,7 @@ export async function generateCertificatePdf(params: {
       certificateNo: params.certificateNo,
       photoUrl: params.photoUrl ?? null,
     };
-    return params.kind === "licence" ? generateAfcLicencePdf(input) : generateAfcDiplomaPdf(input);
+    return params.kind === "licence" ? generateAfcLicencePdf(input, params.signers) : generateAfcDiplomaPdf(input, params.signers);
   }
 
   const doc = await PDFDocument.create();
@@ -144,7 +146,7 @@ export async function generateCertificatePdf(params: {
   }
 
   // ลายเซ็น 3 ตำแหน่ง (ชุดเดียวกับใบ AFC — เลือกตามวันที่ออกใบ)
-  const signers = (params.pick ?? (await signerPicker()))(params.issueDate);
+  const signers = (params.pick ?? (await signerPicker(params.signers)))(params.issueDate);
   for (const [i, s] of signers.entries()) {
     const cx = (width * (i + 1)) / 4;
     const img = await doc.embedPng(s.png);
@@ -207,7 +209,7 @@ function paramsFromRecord(record: RecordWithCoach, kind: "diploma" | "licence") 
 }
 
 // ใบประกาศทั้งรุ่นในไฟล์เดียว (เรียงตามลำดับที่ส่งมา) สำหรับสั่งพิมพ์ครั้งเดียว
-export async function generateCertificateBatchPdf(kind: "diploma" | "licence", records: RecordWithCoach[], title: string) {
+export async function generateCertificateBatchPdf(kind: "diploma" | "licence", records: RecordWithCoach[], title: string, signers?: SignerChoice) {
   if (records.length > 0 && records.every((r) => AFC_LEVELS[r.licenseType])) {
     return generateAfcBatchPdf(
       kind,
@@ -226,12 +228,13 @@ export async function generateCertificateBatchPdf(kind: "diploma" | "licence", r
         };
       }),
       title,
+      signers,
     );
   }
   // ระดับอื่น (G ฯลฯ) ใช้แบบเดิม — สร้างทีละคนแล้วรวมหน้า
   const merged = await PDFDocument.create();
   merged.setTitle(title);
-  const pick = await signerPicker();
+  const pick = await signerPicker(signers);
   for (const r of records) {
     const src = await PDFDocument.load(await generateCertificatePdf({ ...paramsFromRecord(r, kind), pick }));
     for (const page of await merged.copyPages(src, src.getPageIndices())) merged.addPage(page);

@@ -5,3 +5,6 @@ export function parseId(value: string | null | undefined): number | null {
   const n = Number(value);
   return n >= 1 && n <= 2_147_483_647 ? n : null;
 }
+
+// รับเฉพาะลิงก์หน้าสมัครอบรมของเรา (/apply/<เลข>) — กันลิงก์หลอกที่พาออกนอกเว็บหลังเข้าสู่ระบบ
+export const applyPath = (value: unknown) => (typeof value === "string" && /^\/apply\/\d{1,9}$/.test(value) ? value : null);

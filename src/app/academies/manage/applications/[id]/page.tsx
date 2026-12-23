@@ -16,7 +16,6 @@ import { ConfirmSubmit } from "@/components/ui/ConfirmSubmit";
 import { Card, btn } from "@/components/academy/ManageUi";
 import { AcademyCrest } from "@/components/academy/AcademyCrest";
 import { LEVEL_TEXT } from "@/components/academy/PortalUi";
-import { academyPoster } from "@/components/typefaces/academy";
 import { CategorySection, TOPIC_ICON, TOPIC_TONE, TopicTile, pct, type TopicTone } from "@/components/academy/ApplicationTopics";
 import { AutoCheckBox, DocumentLink, EvidenceStatusChip, StaffCertificate } from "@/components/academy/EvidenceBits";
 import { EvidenceReview } from "@/components/academy/EvidenceReview";
@@ -135,13 +134,13 @@ export default async function ReviewApplicationPage({ params, searchParams }: { 
 
   // ===== ผลการพิจารณา + บุคลากร/ทีม (หน้ารวม และหน้าทุกข้อ) =====
   const decision = (
-    <section id="decision" aria-labelledby="decision-title" className="scroll-mt-24 overflow-hidden rounded-3xl bg-white ring-1 ring-slate-200">
+    <section id="decision" aria-labelledby="decision-title" className="scroll-mt-24 overflow-hidden rounded-2xl bg-white shadow-adm">
       <div className="flex flex-wrap items-center gap-3 border-b border-slate-100 px-5 py-4 sm:px-6">
-        <span className="flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-[#0b1220] text-[#ffd426]">
+        <span className="flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-[var(--ac-ink,#0b1220)] text-[#ffd426]">
           <Gavel className="h-5 w-5" />
         </span>
         <div className="min-w-0 flex-1">
-          <h2 id="decision-title" className="font-bold text-[#0b1220]">
+          <h2 id="decision-title" className="font-bold text-[color:var(--ac-ink,#0b1220)]">
             {reviewing ? "ผลการพิจารณา" : "สถานะใบสมัคร"}
           </h2>
           <p className="text-sm text-slate-500">{reviewing ? "ตรวจครบทุกหัวข้อแล้ว เลือกผลการพิจารณาของใบสมัครนี้" : STATE_HELP[app.status]}</p>
@@ -270,7 +269,7 @@ export default async function ReviewApplicationPage({ params, searchParams }: { 
               {app.decidedBy && ` โดย ${app.decidedBy}`}
             </p>
           )}
-          {app.decisionNote && <p className="whitespace-pre-line rounded-xl bg-[#f4f8fc] p-3 text-sm text-slate-700">ข้อความถึงอคาเดมี: {app.decisionNote}</p>}
+          {app.decisionNote && <p className="whitespace-pre-line rounded-xl bg-[var(--ac-bg,#f4f8fc)] p-3 text-sm text-slate-700">ข้อความถึงอคาเดมี: {app.decisionNote}</p>}
           <div className="flex flex-wrap gap-2">
             {(app.status === "NEEDS_FIX" || app.status === "REJECTED") && (
               <ResultForm action={reopenApplication}>
@@ -356,11 +355,11 @@ export default async function ReviewApplicationPage({ params, searchParams }: { 
       <article key={c.code} id={`c-${c.code}`} className={`scroll-mt-24 rounded-2xl border border-l-4 border-slate-200 bg-white p-5 ${BORDER[e.status] ?? BORDER.PENDING}`}>
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="min-w-0 flex-1">
-            <p className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#0b6cb0]">
+            <p className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[color:var(--ac-blue-dark,#0b6cb0)]">
               ข้อ {c.code}
               <SpecBadges spec={spec} />
             </p>
-            <p className="mt-1 font-semibold text-[#0b1220]">{title.th}</p>
+            <p className="mt-1 font-semibold text-[color:var(--ac-ink,#0b1220)]">{title.th}</p>
             <p className="text-xs text-slate-400">{title.en}</p>
           </div>
           <EvidenceStatusChip status={e.status} />
@@ -398,7 +397,7 @@ export default async function ReviewApplicationPage({ params, searchParams }: { 
   };
 
   const back = (href: string, label: string) => (
-    <Link href={href} className="inline-flex items-center gap-1 text-sm font-semibold text-[#0b6cb0] hover:underline">
+    <Link href={href} className="inline-flex items-center gap-1 text-sm font-semibold text-[color:var(--ac-blue-dark,#0b6cb0)] hover:underline">
       <ArrowLeft className="h-4 w-4" />
       {label}
     </Link>
@@ -413,7 +412,7 @@ export default async function ReviewApplicationPage({ params, searchParams }: { 
       <main className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
         {back(overviewHref, `กลับหน้าตรวจใบสมัคร ${app.academy.nameEn}`)}
 
-        <section className="flex flex-wrap items-center gap-4 rounded-3xl bg-white p-5 ring-1 ring-slate-200 sm:p-6">
+        <section className="flex flex-wrap items-center gap-4 rounded-2xl bg-white p-5 shadow-adm sm:p-6">
           <span className={`flex h-14 w-14 flex-none items-center justify-center rounded-2xl ${tone.icon}`}>
             <Icon className="h-7 w-7" />
           </span>
@@ -421,14 +420,14 @@ export default async function ReviewApplicationPage({ params, searchParams }: { 
             <p className="text-xs font-semibold text-slate-500">
               หมวดที่ {current.catNo} · {current.catTh}
             </p>
-            <h1 className={`${academyPoster.className} text-2xl font-bold leading-tight text-[#0b1220]`}>
+            <h1 className={`text-2xl font-bold leading-tight text-[color:var(--ac-ink,#0b1220)]`}>
               {current.th} <span className="text-base font-semibold text-slate-400">{current.en}</span>
             </h1>
           </div>
           <div className="w-full sm:w-60">
             <div className="flex items-baseline justify-between text-sm">
               <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${tone.chip}`}>{tt.label}</span>
-              <span className="font-semibold tabular-nums text-[#0b1220]">
+              <span className="font-semibold tabular-nums text-[color:var(--ac-ink,#0b1220)]">
                 ตรวจแล้ว {current.reviewed}/{current.total} ข้อ
               </span>
             </div>
@@ -443,7 +442,7 @@ export default async function ReviewApplicationPage({ params, searchParams }: { 
 
           <aside className="space-y-4 lg:sticky lg:top-6 lg:self-start">
             <nav aria-label="ข้อในหัวข้อนี้" className="overflow-hidden rounded-2xl bg-white ring-1 ring-slate-200">
-              <p className="border-b border-slate-100 px-4 py-3 text-sm font-bold text-[#0b1220]">ข้อในหัวข้อนี้</p>
+              <p className="border-b border-slate-100 px-4 py-3 text-sm font-bold text-[color:var(--ac-ink,#0b1220)]">ข้อในหัวข้อนี้</p>
               <ul className="py-1.5">
                 {shown.map((c) => {
                   const st = byCode.get(c.code)!.status;
@@ -459,10 +458,10 @@ export default async function ReviewApplicationPage({ params, searchParams }: { 
                     );
                   return (
                     <li key={c.code}>
-                      <a href={`#c-${c.code}`} className="flex items-start gap-2.5 px-4 py-2 text-sm hover:bg-[#f4f8fc]">
+                      <a href={`#c-${c.code}`} className="flex items-start gap-2.5 px-4 py-2 text-sm hover:bg-[var(--ac-bg,#f4f8fc)]">
                         <span className="mt-0.5 flex-none">{mark}</span>
                         <span className="min-w-0">
-                          <span className="block text-xs font-semibold text-[#0b6cb0]">ข้อ {c.code}</span>
+                          <span className="block text-xs font-semibold text-[color:var(--ac-blue-dark,#0b6cb0)]">ข้อ {c.code}</span>
                           <span className="line-clamp-2 text-slate-700">{c.th}</span>
                         </span>
                       </a>
@@ -474,17 +473,17 @@ export default async function ReviewApplicationPage({ params, searchParams }: { 
 
             <div className="grid gap-2">
               {next ? (
-                <Link href={topicHref(next.code)} className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#1e96dc] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#0b6cb0]">
+                <Link href={topicHref(next.code)} className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[var(--ac-blue,#1e96dc)] px-4 py-2.5 text-sm font-bold text-white hover:bg-[var(--ac-blue-dark,#0b6cb0)]">
                   หัวข้อถัดไป: {next.th}
                   <ChevronRight className="h-4 w-4" />
                 </Link>
               ) : (
-                <Link href={`${overviewHref}#decision`} className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#ffd426] px-4 py-2.5 text-sm font-bold text-[#0b1220] hover:bg-[#ffe066]">
+                <Link href={`${overviewHref}#decision`} className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#ffd426] px-4 py-2.5 text-sm font-bold text-[color:var(--ac-ink,#0b1220)] hover:bg-[#ffe066]">
                   หัวข้อสุดท้ายแล้ว — ไปผลการพิจารณา
                 </Link>
               )}
               {prev && (
-                <Link href={topicHref(prev.code)} className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 ring-1 ring-slate-300 hover:bg-[#f4f8fc]">
+                <Link href={topicHref(prev.code)} className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 ring-1 ring-slate-300 hover:bg-[var(--ac-bg,#f4f8fc)]">
                   <ChevronLeft className="h-4 w-4" />
                   {prev.th}
                 </Link>
@@ -502,14 +501,14 @@ export default async function ReviewApplicationPage({ params, searchParams }: { 
       {back(overview ? "/academies/manage/applications" : overviewHref, overview ? "ใบสมัครทั้งหมด" : `กลับหน้าตรวจใบสมัคร ${app.academy.nameEn}`)}
 
       {/* หัวใบสมัคร */}
-      <section className="overflow-hidden rounded-3xl bg-white ring-1 ring-slate-200">
+      <section className="overflow-hidden rounded-2xl bg-white shadow-adm">
         <div className="flex flex-wrap items-center gap-4 border-b border-slate-100 p-5 sm:p-6">
           <AcademyCrest name={app.academy.nameEn} logoUrl={app.academy.logoUrl} level={app.level} size="md" />
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold" style={{ color: LEVEL_TEXT[app.level] }}>
               ใบสมัคร FAT {LEVEL_META[app.level].label} · {APPLICATION_KINDS[app.kind]}
             </p>
-            <h1 className={`${academyPoster.className} text-2xl font-bold leading-tight text-[#0b1220] sm:text-3xl`}>
+            <h1 className={`text-2xl font-bold leading-tight text-[color:var(--ac-ink,#0b1220)] sm:text-3xl`}>
               <Link href={`/academies/manage/${app.academyId}`} className="hover:underline">
                 {app.academy.nameEn}
               </Link>
@@ -523,7 +522,7 @@ export default async function ReviewApplicationPage({ params, searchParams }: { 
             <span className={`rounded-full px-3 py-1 text-sm font-semibold ring-1 ${status.tone}`}>{status.label}</span>
             {overview && (
               <Link href={topicHref("all")} className={btn.secondary}>
-                <ListChecks className="h-4 w-4 text-[#1e96dc]" />
+                <ListChecks className="h-4 w-4 text-[color:var(--ac-blue,#1e96dc)]" />
                 ดูทุกข้อในหน้าเดียว
               </Link>
             )}
@@ -539,27 +538,27 @@ export default async function ReviewApplicationPage({ params, searchParams }: { 
               const text = i === 0 && app.status === "NEEDS_FIX" ? "รออคาเดมีแก้ไข" : i === 2 && app.status === "APPROVED" ? "อนุมัติแล้ว" : rejected ? "ไม่อนุมัติ" : label;
               return (
                 <li key={label} className="relative flex flex-1 flex-col items-center text-center">
-                  {i > 0 && <span aria-hidden className={`absolute right-1/2 top-4 h-0.5 w-full -translate-y-1/2 ${i <= step ? "bg-[#1e96dc]" : "bg-slate-200"}`} />}
+                  {i > 0 && <span aria-hidden className={`absolute right-1/2 top-4 h-0.5 w-full -translate-y-1/2 ${i <= step ? "bg-[var(--ac-blue,#1e96dc)]" : "bg-slate-200"}`} />}
                   <span
                     className={`relative z-10 flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold ring-4 ring-white ${
-                      rejected ? "bg-red-500 text-white" : done ? "bg-[#1e96dc] text-white" : now ? "bg-[#0b1220] text-[#ffd426]" : "bg-slate-200 text-slate-500"
+                      rejected ? "bg-red-500 text-white" : done ? "bg-[var(--ac-blue,#1e96dc)] text-white" : now ? "bg-[var(--ac-ink,#0b1220)] text-[#ffd426]" : "bg-slate-200 text-slate-500"
                     }`}
                   >
                     {done && !rejected ? <Check className="h-4 w-4" /> : i + 1}
                   </span>
-                  <span className={`mt-2 text-xs font-semibold sm:text-sm ${now || done ? "text-[#0b1220]" : "text-slate-400"}`}>{text}</span>
+                  <span className={`mt-2 text-xs font-semibold sm:text-sm ${now || done ? "text-[color:var(--ac-ink,#0b1220)]" : "text-slate-400"}`}>{text}</span>
                 </li>
               );
             })}
           </ol>
 
-          <div className="rounded-2xl bg-[#f4f8fc] p-4">
+          <div className="rounded-2xl bg-[var(--ac-bg,#f4f8fc)] p-4">
             <div className="flex items-end justify-between">
               <span className="text-sm font-semibold text-slate-600">ตรวจแล้ว</span>
-              <span className={`${academyPoster.className} text-3xl font-bold leading-none text-[#0b6cb0]`}>{percent}%</span>
+              <span className={`text-3xl font-bold leading-none text-[color:var(--ac-blue-dark,#0b6cb0)]`}>{percent}%</span>
             </div>
             <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-white">
-              <div className={`h-full rounded-full ${percent === 100 ? "bg-emerald-500" : "bg-[#1e96dc]"}`} style={{ width: `${percent}%` }} />
+              <div className={`h-full rounded-full ${percent === 100 ? "bg-emerald-500" : "bg-[var(--ac-blue,#1e96dc)]"}`} style={{ width: `${percent}%` }} />
             </div>
             <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs font-semibold">
               <span className="text-slate-500">
@@ -574,7 +573,7 @@ export default async function ReviewApplicationPage({ params, searchParams }: { 
 
         {!reviewing && (
           <p className="flex gap-2 border-t border-slate-100 px-5 py-4 text-sm text-slate-600 sm:px-6">
-            <Info className="mt-0.5 h-4 w-4 flex-none text-[#1e96dc]" />
+            <Info className="mt-0.5 h-4 w-4 flex-none text-[color:var(--ac-blue,#1e96dc)]" />
             {STATE_HELP[app.status]}
           </p>
         )}
@@ -593,7 +592,7 @@ export default async function ReviewApplicationPage({ params, searchParams }: { 
           ))}
 
           {reviewing && (
-            <section className="sticky bottom-4 z-10 flex flex-wrap items-center gap-2 rounded-2xl bg-[#0b1220] p-3 text-white shadow-xl sm:gap-3 sm:p-4">
+            <section className="sticky bottom-4 z-10 flex flex-wrap items-center gap-2 rounded-2xl bg-[var(--ac-ink,#0b1220)] p-3 text-white shadow-xl sm:gap-3 sm:p-4">
               <div className="min-w-0 flex-1 text-sm">
                 <p className="font-semibold">
                   ตรวจแล้ว {reviewed}/{total} ข้อ ({percent}%)
@@ -603,7 +602,7 @@ export default async function ReviewApplicationPage({ params, searchParams }: { 
                 </p>
               </div>
               {tally("PENDING") > 0 && firstOpen && (
-                <Link href={topicHref(firstOpen.code)} className="inline-flex items-center gap-1.5 rounded-xl bg-[#ffd426] px-4 py-2.5 text-sm font-bold text-[#0b1220] hover:bg-[#ffe066]">
+                <Link href={topicHref(firstOpen.code)} className="inline-flex items-center gap-1.5 rounded-xl bg-[#ffd426] px-4 py-2.5 text-sm font-bold text-[color:var(--ac-ink,#0b1220)] hover:bg-[#ffe066]">
                   ตรวจต่อ<span className="hidden sm:inline">: {firstOpen.th}</span>
                   <ChevronRight className="h-4 w-4" />
                 </Link>
@@ -619,8 +618,8 @@ export default async function ReviewApplicationPage({ params, searchParams }: { 
         // ทุกข้อในหน้าเดียว: แถบหมวด → หัวข้อ → การ์ดตรวจแต่ละข้อ
         groups.map((g) => (
           <section key={g.no} className="space-y-4">
-            <h2 className="flex items-center gap-3 rounded-2xl bg-[#0b1220] px-5 py-3 font-bold text-white">
-              <span className="flex h-8 w-8 flex-none items-center justify-center rounded-lg bg-[#ffd426] text-[#0b1220]">{g.no}</span>
+            <h2 className="flex items-center gap-3 rounded-2xl bg-[var(--ac-ink,#0b1220)] px-5 py-3 font-bold text-white">
+              <span className="flex h-8 w-8 flex-none items-center justify-center rounded-lg bg-[#ffd426] text-[color:var(--ac-ink,#0b1220)]">{g.no}</span>
               หมวดที่ {g.no} · {g.th}
             </h2>
             {g.subs.map((t) => {
@@ -632,7 +631,7 @@ export default async function ReviewApplicationPage({ params, searchParams }: { 
                     <span className={`flex h-9 w-9 flex-none items-center justify-center rounded-xl ${TOPIC_TONE[tt.tone].icon}`}>
                       <Icon className="h-5 w-5" />
                     </span>
-                    <span className="font-bold text-[#0b1220]">
+                    <span className="font-bold text-[color:var(--ac-ink,#0b1220)]">
                       {t.code} {t.th} <span className="text-sm font-normal text-slate-400">{t.en}</span>
                     </span>
                     <span className={`ml-auto rounded-full px-2 py-0.5 text-[11px] font-semibold ${TOPIC_TONE[tt.tone].chip}`}>
