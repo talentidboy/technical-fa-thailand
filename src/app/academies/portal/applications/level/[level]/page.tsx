@@ -36,7 +36,8 @@ export default async function PortalLevelPage({ params }: { params: Promise<{ le
   if (!isLevel(level)) notFound();
   const [licences, check] = await Promise.all([prisma.academyLicence.findMany({ where: { academyId: member.academyId } }), loadCheckData(member.academyId)]);
   const levels = await levelProgress(member.academyId, check);
-  const open = levels.find((p) => p.open);
+  const open = levels.find((p) => p.level === level && p.open);
+  const others = levels.filter((p) => p.level !== level && p.open);
   const current = currentLicence(licences);
   const state = licenceState(current, new Date());
   const holding = current && state !== "revoked" && state !== "expired" && isLevel(current.level) ? current.level : null;
@@ -63,7 +64,7 @@ export default async function PortalLevelPage({ params }: { params: Promise<{ le
         {open?.open ? (
           <>
             <p className="min-w-0 flex-1 text-sm text-slate-700">
-              {open.level === level ? "ใบสมัครระดับนี้เริ่มแล้ว" : `ยื่นได้ครั้งละ 1 ระดับ ตอนนี้มีใบสมัคร ${LEVEL_META[open.level].label} อยู่`} ({APPLICATION_STATUS[open.open.status].label})
+              ใบสมัครระดับนี้เริ่มแล้ว ({APPLICATION_STATUS[open.open.status].label})
             </p>
             <Link href={levelHref(open)} className={btn.primary}>
               เปิดใบสมัคร {LEVEL_META[open.level].label}
@@ -74,7 +75,10 @@ export default async function PortalLevelPage({ params }: { params: Promise<{ le
           <p className="text-sm text-slate-700">อคาเดมีได้ระดับ {LEVEL_META[holding!].label} อยู่แล้ว จึงขอระดับที่ต่ำกว่าไม่ได้</p>
         ) : (
           <>
-            <p className="min-w-0 flex-1 text-sm text-slate-700">พร้อมแล้วเริ่มใบสมัครระดับนี้ได้เลย กรอกทีละข้อและกลับมาทำต่อได้</p>
+            <p className="min-w-0 flex-1 text-sm text-slate-700">
+              พร้อมแล้วเริ่มใบสมัครระดับนี้ได้เลย กรอกทีละข้อและกลับมาทำต่อได้
+              {others.length > 0 && ` · ใบสมัคร ${others.map((p) => LEVEL_META[p.level].label).join(" และ ")} ที่เริ่มไว้ยังอยู่ครบ`}
+            </p>
             <ResultForm action={createApplication}>
               <input type="hidden" name="level" value={level} />
               <button type="submit" className={btn.primary}>

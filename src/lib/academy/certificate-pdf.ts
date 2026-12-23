@@ -24,13 +24,18 @@ const SIGN_LINES = [
   { slot: 2, x1: 1842, x2: 2554, file: "academy-sig-general-secretary.png" },
 ];
 
-export type AcademyCertificate = { name: string; level: AcademyLevel; approvedAt: Date; expiresAt: Date };
+export type AcademyCertificate = { name: string; level: AcademyLevel; approvedAt: Date | null; expiresAt: Date };
 
 
 const ddmmyyyy = (d: Date) => bangkokDay(d).split("-").reverse().join("/");
 
 // ฤดูกาล = ปีที่อนุมัติ - ปีที่หมดอายุ (หมดอายุในปีเดียวกัน = นับถึงปีถัดไป ตามใบต้นแบบ 22/01/2025–31/12/2025 → 2025 - 2026)
-export function seasonOf(approvedAt: Date, expiresAt: Date) {
+// ไม่มีวันที่อนุมัติ = ฤดูกาลสุดท้ายก่อนหมดอายุ
+export function seasonOf(approvedAt: Date | null, expiresAt: Date) {
+  if (!approvedAt) {
+    const to = Number(bangkokDay(expiresAt).slice(0, 4));
+    return `${to - 1} - ${to}`;
+  }
   const from = Number(bangkokDay(approvedAt).slice(0, 4));
   return `${from} - ${Math.max(from + 1, Number(bangkokDay(expiresAt).slice(0, 4)))}`;
 }
@@ -115,7 +120,7 @@ export async function academyCertificatePdf(c: AcademyCertificate) {
   center(page, [body("Thailand’s Club and Academy Licensing Regulations and therefore")], 1600, 1474);
   center(page, [body("has been granted the licence for the "), { text: seasonOf(c.approvedAt, c.expiresAt), font: sans, size: 53 }, body(" season")], 1600, 1539);
 
-  const signers = pick(c.approvedAt);
+  const signers = pick(c.approvedAt ?? new Date());
   for (const line of SIGN_LINES) {
     const s = signers.find((x) => x.slot === line.slot) as Signer;
     const cx = (line.x1 + line.x2) / 2;
@@ -131,7 +136,7 @@ export async function academyCertificatePdf(c: AcademyCertificate) {
     center(page, [{ text: s.title, font: mont, size: 48, tracking: 2 }], cx, 2105);
   }
 
-  draw(page, [{ text: `License on : ${ddmmyyyy(c.approvedAt)}`, font: sans, size: 41.6 }], 2547, 2114);
+  if (c.approvedAt) draw(page, [{ text: `License on : ${ddmmyyyy(c.approvedAt)}`, font: sans, size: 41.6 }], 2547, 2114);
   draw(page, [{ text: `Expiration Date : ${ddmmyyyy(c.expiresAt)}`, font: sans, size: 41.6 }], 2547, 2172);
   return doc.save();
 }

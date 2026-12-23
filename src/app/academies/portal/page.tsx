@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
-import { requireAcademy, APPLICATION_KINDS, APPLICATION_STATUS, OPEN_STATUSES } from "@/lib/academy/portal";
+import { requireAcademy, APPLICATION_KINDS, APPLICATION_STATUS, mainOpenApplication } from "@/lib/academy/portal";
 import { ACADEMY_LEVELS, LEVEL_META, STATE_META, currentLicence, daysUntil, isLevel, licenceState, showPublicly, thaiDate, tierLabel } from "@/lib/academy";
 import { autoChecks, teamCheck } from "@/lib/academy/checks";
 import { loadCheckData } from "@/lib/academy/data";
@@ -76,7 +76,7 @@ export default async function AcademyPortalHome() {
   const current = currentLicence(academy.licences);
   const state = licenceState(current, now);
   const level = current && isLevel(current.level) ? current.level : null;
-  const openApp = academy.applications.find((a) => OPEN_STATUSES.includes(a.status));
+  const openApp = mainOpenApplication(academy.applications);
   const players = check.teams.reduce((n, t) => n + t.players.length, 0);
   const keepers = check.teams.reduce((n, t) => n + t.players.filter((p) => p.position === "GK").length, 0);
   const teamsOk = check.teams.filter((t) => teamCheck(t).ok).length;
@@ -177,6 +177,16 @@ export default async function AcademyPortalHome() {
                     </div>
                   )}
                 </div>
+              )}
+              {level && !openApp && daysLeft !== null && state !== "revoked" && (
+                <p className="mt-3 max-w-md text-sm font-medium">
+                  {daysLeft >= 0
+                    ? `ถ้าต้องการมีใบอนุญาตระดับ ${LEVEL_META[level].label} ต่อ ต้องส่งใบสมัครและได้รับอนุมัติก่อน ${thaiDate(current!.expiresAt)}`
+                    : `ใบอนุญาตระดับ ${LEVEL_META[level].label} หมดอายุแล้ว ส่งใบสมัครเพื่อขอใหม่ได้`}{" "}
+                  <Link href="/academies/portal/applications" className="font-bold underline underline-offset-4">
+                    ไปที่ใบสมัคร
+                  </Link>
+                </p>
               )}
               {certificateReady(current) && (
                 <a href={certificateHref(current.id)} target="_blank" rel="noopener" className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#0b1220] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#1b2230]">

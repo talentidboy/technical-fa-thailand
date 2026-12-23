@@ -109,6 +109,10 @@ export const bangkokDay = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZo
 // ใบอนุญาตใช้ปีต่อปี: หมดอายุ 31 ธ.ค. ของปีที่อนุมัติ (ใช้เมื่อเจ้าหน้าที่ไม่ได้ระบุวันหมดอายุเอง)
 export const yearEnd = (approvedAt: Date) => new Date(`${bangkokDay(approvedAt).slice(0, 4)}-12-31T00:00:00+07:00`);
 
+// ออกใบใหม่แทนใบเดิม: วันหมดอายุอัตโนมัติไม่สั้นกว่าใบเดิมที่ยังมีผล (ใบเดิมในทะเบียนใช้ได้ถึง 31 ธ.ค. 2027)
+export const defaultExpiry = (approvedAt: Date, replaced: (Date | null | undefined)[]) =>
+  new Date(Math.max(yearEnd(approvedAt).getTime(), ...replaced.map((d) => d?.getTime() ?? 0)));
+
 // "YYYY-MM-DD" จากฟอร์ม → เที่ยงคืนเวลาไทย · ปี พ.ศ. (เกิน 2400) แปลงเป็น ค.ศ. ให้อัตโนมัติ
 export function parseFormDate(raw: string): Date | null {
   const m = raw.trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);

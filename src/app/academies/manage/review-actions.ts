@@ -7,7 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { requireUser, hashPassword, type CurrentUser } from "@/lib/auth";
 import { audit } from "@/lib/audit";
 import { notifyAcademy, APPLICATION_KINDS } from "@/lib/academy/portal";
-import { isLevel, parseFormDate, yearEnd, LEVEL_META } from "@/lib/academy";
+import { isLevel, parseFormDate, defaultExpiry, LEVEL_META } from "@/lib/academy";
 import { nextLicenceNo } from "@/lib/academy/data";
 import type { FormResult } from "@/components/ui/ResultForm";
 
@@ -184,6 +184,7 @@ export async function approveApplication(formData: FormData) {
     const licenceNo = optional(formData, "licenceNo") ?? (await nextLicenceNo(level, now));
     if (await prisma.academyLicence.findFirst({ where: { licenceNo } })) throw new Error(`เลขที่ใบอนุญาต ${licenceNo} ถูกใช้แล้ว`);
     await prisma.$transaction(async (tx) => {
+      const replaced = await tx.academyLicence.findMany({ where: { academyId: app.academyId, status: "ACTIVE" }, select: { expiresAt: true } });
       await tx.academyLicence.updateMany({ where: { academyId: app.academyId, status: "ACTIVE" }, data: { status: "SUPERSEDED" } });
       const licence = await tx.academyLicence.create({
         data: {
@@ -192,7 +193,7 @@ export async function approveApplication(formData: FormData) {
           tier: optional(formData, "tier"),
           licenceNo,
           approvedAt: now,
-          expiresAt: expiresAt ?? yearEnd(now),
+          expiresAt: expiresAt ?? defaultExpiry(now, replaced.map((l) => l.expiresAt)),
           note: `อนุมัติจากใบสมัคร #${app.id} (${APPLICATION_KINDS[app.kind]})`,
         },
       });

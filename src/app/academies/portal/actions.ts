@@ -6,7 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { audit, changedFields } from "@/lib/audit";
 import { saveUploadedPhoto } from "@/lib/upload";
 import { requireAcademy, EDITABLE_STATUSES, OPEN_STATUSES } from "@/lib/academy/portal";
-import { currentLicence, isLevel, levelRank, licenceState, parseFormDate, LEVEL_META } from "@/lib/academy";
+import { currentLicence, isLevel, levelRank, licenceState, parseFormDate, LEVEL_META, type AcademyLevel } from "@/lib/academy";
 import { criteriaList } from "@/lib/academy/criteria";
 import { autoChecks, LICENCE_RANK, POSITIONS, STAFF_ROLES, TECH_ROLES } from "@/lib/academy/checks";
 import { docsEnabled, removeStoredDocument, storeDocument } from "@/lib/academy/docs";
@@ -271,19 +271,29 @@ export async function deletePlayer(formData: FormData) {
 }
 
 // ===================== ใบสมัคร =====================
+// ชนิดของใบสมัครเทียบกับใบอนุญาตที่มีผลอยู่ตอนนี้ (ขอต่ำกว่าระดับที่มีอยู่ไม่ได้)
+function applicationKind(level: AcademyLevel, licences: Parameters<typeof currentLicence>[0]) {
+  const current = currentLicence(licences);
+  const state = licenceState(current, new Date());
+  const holding = current && state !== "revoked" && state !== "expired" && isLevel(current.level) ? current.level : null;
+  if (holding && levelRank(level) < levelRank(holding)) throw new Error(`ระดับที่ขอต่ำกว่าระดับปัจจุบัน (${LEVEL_META[holding].label})`);
+  return !holding ? "NEW" : level === holding ? "RENEWAL" : "UPGRADE";
+}
+
 export async function createApplication(formData: FormData): Promise<FormResult> {
   let newId = 0;
   const res = await attempt(async ({ user, member }) => {
     const level = text(formData, "level");
     if (!isLevel(level)) throw new Error("กรุณาเลือกระดับที่ต้องการขอ");
-    const academy = await prisma.academy.findUnique({ where: { id: member.academyId }, include: { licences: true, applications: { select: { status: true } } } });
+    const academy = await prisma.academy.findUnique({ where: { id: member.academyId }, include: { licences: true, applications: { select: { id: true, level: true, status: true } } } });
     if (!academy) throw new Error("ไม่พบอคาเดมี");
-    if (academy.applications.some((a) => OPEN_STATUSES.includes(a.status))) throw new Error("มีใบสมัครที่ยังดำเนินการอยู่ — ทำใบเดิมให้เสร็จก่อน");
-    const current = currentLicence(academy.licences);
-    const state = licenceState(current, new Date());
-    const holding = current && state !== "revoked" && state !== "expired" && isLevel(current.level) ? current.level : null;
-    if (holding && levelRank(level) < levelRank(holding)) throw new Error(`ระดับที่ขอต่ำกว่าระดับปัจจุบัน (${LEVEL_META[holding].label})`);
-    const kind = !holding ? "NEW" : level === holding ? "RENEWAL" : "UPGRADE";
+    // กรอกหลายระดับพร้อมกันได้ ระดับละ 1 ใบ — ระดับที่เริ่มไว้แล้วเปิดใบเดิมที่กรอกค้างไว้
+    const existing = academy.applications.find((a) => a.level === level && OPEN_STATUSES.includes(a.status));
+    if (existing) {
+      newId = existing.id;
+      return;
+    }
+    const kind = applicationKind(level, academy.licences);
     const app = await prisma.academyApplication.create({
       data: { academyId: academy.id, kind, level, evidence: { create: criteriaList(level).map((c) => ({ criterion: c.code })) } },
     });
@@ -399,6 +409,11 @@ export async function submitApplication(formData: FormData) {
     if (!EDITABLE_STATUSES.includes(app.status)) throw new Error("ใบสมัครนี้ส่งแล้ว");
     if (!isLevel(app.level)) throw new Error("ไม่พบระดับของใบสมัคร");
     const level = app.level;
+    // กรอกได้หลายใบ แต่ให้สมาคมฯ ตรวจทีละใบ — กันอนุมัติสองระดับทับกัน
+    const inReview = await prisma.academyApplication.findFirst({ where: { academyId: member.academyId, status: "SUBMITTED" }, select: { level: true } });
+    if (inReview) throw new Error(`สมาคมฯ กำลังตรวจใบสมัคร ${LEVEL_META[inReview.level as AcademyLevel]?.label} อยู่ — ส่งใบนี้ได้หลังทราบผล ข้อมูลที่กรอกไว้ยังอยู่`);
+    // ใบร่างอาจเริ่มไว้ก่อนได้ใบอนุญาตใหม่ → คิดชนิดใหม่ตอนส่ง
+    const kind = applicationKind(level, await prisma.academyLicence.findMany({ where: { academyId: member.academyId } }));
     // ส่งได้เมื่อกรอกครบทุกข้อเท่านั้น: ช่องบังคับครบ · ข้อแบบแนบไฟล์มีไฟล์ · ข้อที่ระบบตรวจ ข้อมูลบุคลากร/ทีมผ่านเกณฑ์
     const check = await loadCheckData(member.academyId);
     const states = evidenceStates(level, app.evidence.map((e) => ({ criterion: e.criterion, note: e.note, docCount: e._count.documents })), autoChecks(level, check.staff, check.teams), docsEnabled());
@@ -408,7 +423,7 @@ export async function submitApplication(formData: FormData) {
     await prisma.$transaction([
       // ข้อที่เคยถูกขอให้แก้ → กลับไปรอตรวจใหม่
       prisma.academyEvidence.updateMany({ where: { applicationId: app.id, status: { in: ["FIX", "FAIL"] } }, data: { status: "PENDING" } }),
-      prisma.academyApplication.update({ where: { id: app.id }, data: { status: "SUBMITTED", submittedAt: new Date() } }),
+      prisma.academyApplication.update({ where: { id: app.id }, data: { status: "SUBMITTED", submittedAt: new Date(), kind } }),
     ]);
     await audit(user.email, "ACADEMY_APPLICATION", {
       summary: `ส่งใบสมัคร ${LEVEL_META[level].label}${app.status === "NEEDS_FIX" ? " (ส่งแก้ไข)" : ""}`,

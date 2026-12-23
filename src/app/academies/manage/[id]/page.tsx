@@ -427,7 +427,7 @@ export default async function AcademyManagePage({ params, searchParams }: { para
                             ใบประกาศ (PDF)
                           </a>
                         ) : (
-                          l.status !== "REVOKED" && <span className="text-xs text-slate-500">ใส่ระดับ วันที่อนุมัติ และวันหมดอายุให้ครบเพื่อออกใบประกาศ</span>
+                          l.status !== "REVOKED" && <span className="text-xs text-slate-500">ใส่ระดับและวันหมดอายุให้ครบเพื่อออกใบประกาศ</span>
                         )}
                         <ResultForm action={deleteLicence} quiet>
                           <input type="hidden" name="id" value={l.id} />

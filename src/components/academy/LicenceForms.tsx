@@ -51,7 +51,7 @@ export function IssueLicenceForm({ academyId, kind, current }: { academyId: numb
           <input name="approvedAt" type="date" required defaultValue={bangkokDay(new Date())} className={input} />
         </label>
         <label className={label}>
-          วันหมดอายุ (เว้นว่าง = 31 ธ.ค. ของปีที่อนุมัติ)
+          วันหมดอายุ (เว้นว่าง = 31 ธ.ค. ของปีที่อนุมัติ หรือเท่าใบเดิมถ้านานกว่า)
           <input name="expiresAt" type="date" className={input} />
         </label>
         <label className={label}>

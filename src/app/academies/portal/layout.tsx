@@ -9,6 +9,7 @@ import { academyFont } from "@/components/typefaces/academy";
 import { academyLogout } from "../account-actions";
 import { LogOut, ExternalLink } from "lucide-react";
 import { AcademyWelcome } from "@/components/academy/AcademyWelcome";
+import { OPEN_STATUSES } from "@/lib/academy/portal";
 import { LEVEL_META, currentLicence, isLevel, thaiDate } from "@/lib/academy";
 
 // พอร์ทัลอคาเดมี — ต้องล็อกอินด้วยบัญชีอคาเดมี · ยังไม่ได้รับอนุมัติให้ดูแล = เห็นเฉพาะหน้าภาพรวม (สถานะคำขอ)
@@ -16,13 +17,13 @@ export default async function AcademyPortalLayout({ children }: { children: Reac
   const au = await getAcademyUser();
   if (!au) redirect("/academies/login");
   const approved = au.member.status === "APPROVED";
-  const [unread, licences, openApp] = approved
+  const [unread, licences, openApps] = approved
     ? await Promise.all([
         prisma.academyNotice.count({ where: { academyId: au.member.academyId, readAt: null } }),
         prisma.academyLicence.findMany({ where: { academyId: au.member.academyId } }),
-        prisma.academyApplication.findFirst({ where: { academyId: au.member.academyId, status: { in: ["DRAFT", "SUBMITTED", "NEEDS_FIX"] } }, select: { level: true } }),
+        prisma.academyApplication.findMany({ where: { academyId: au.member.academyId, status: { in: OPEN_STATUSES } }, select: { level: true }, orderBy: { createdAt: "asc" } }),
       ])
-    : [0, [], null];
+    : [0, [], []];
   const current = currentLicence(licences);
   const activeLevel = current?.status === "ACTIVE" && isLevel(current.level) ? current.level : null;
 
@@ -49,7 +50,7 @@ export default async function AcademyPortalLayout({ children }: { children: Reac
             academy: au.member.academy.nameEn,
             level: activeLevel,
             expires: activeLevel && current?.expiresAt ? thaiDate(current.expiresAt) : null,
-            openApplication: openApp && isLevel(openApp.level) ? `FAT ${LEVEL_META[openApp.level].label}` : null,
+            openApplication: openApps.flatMap((a) => (isLevel(a.level) ? [`FAT ${LEVEL_META[a.level].label}`] : [])).join(" และ ") || null,
           }}
         />
       )}

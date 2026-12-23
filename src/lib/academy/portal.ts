@@ -33,6 +33,10 @@ export const MEMBER_STATUS: Record<string, { label: string; tone: string }> = {
   REJECTED: { label: "ไม่อนุมัติ", tone: "bg-red-50 text-red-700" },
 };
 export const OPEN_STATUSES =["DRAFT", "SUBMITTED", "NEEDS_FIX"];
+// กรอกหลายระดับพร้อมกันได้ (ระดับละ 1 ใบ) — ใบที่ควรเปิดก่อน: ต้องแก้ไข → รอตรวจ → ฉบับร่างล่าสุด
+export function mainOpenApplication<T extends { status: string }>(newestFirst: T[]): T | undefined {
+  return ["NEEDS_FIX", "SUBMITTED", "DRAFT"].map((s) => newestFirst.find((a) => a.status === s)).find(Boolean);
+}
 export const EDITABLE_STATUSES = ["DRAFT", "NEEDS_FIX"];
 
 const SITE = () => process.env.NEXT_PUBLIC_SITE_URL || PRODUCTION_URL;

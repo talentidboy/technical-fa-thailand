@@ -1,5 +1,6 @@
 // Academy Licensing ระยะ 2: แผนที่ทำเนียบ → อคาเดมีสมัครเอง/ขอสิทธิ์ → พอร์ทัล (บุคลากร ทีม นักเตะ ใบสมัคร เอกสาร)
 // → แอดมินตรวจ ส่งกลับแก้ → อคาเดมีส่งใหม่ → อนุมัติออกใบอนุญาต · สิทธิ์เข้าถึงเอกสาร · บัญชีอคาเดมีแยกจากระบบหลัก
+const fs = require("fs");
 const path = require("path");
 
 async function until(fn, timeout = 20_000) {
@@ -249,8 +250,22 @@ module.exports = {
     await ac.waitForURL(/applications\/level\/gold$/);
     await ac.getByRole("heading", { name: /ข้อที่ต้องกรอก ระดับ Gold/ }).waitFor();
     const goldText = await ac.locator("main").innerText();
-    check("เหรียญ Gold → เห็นข้อที่ต้องกรอก แต่เริ่มซ้อนใบที่ค้างไม่ได้", goldText.includes("ปรัชญาในการทำอคาเดมี") && goldText.includes("ยื่นได้ครั้งละ 1 ระดับ") && (await ac.getByRole("button", { name: /เริ่มใบสมัคร/ }).count()) === 0);
+    check("เหรียญ Gold → เห็นข้อที่ต้องกรอก + บอกว่าใบ Bronze ที่เริ่มไว้ยังอยู่", goldText.includes("ปรัชญาในการทำอคาเดมี") && goldText.includes("ใบสมัคร Bronze ที่เริ่มไว้ยังอยู่ครบ"));
     await snap("level-gold");
+    // เปลี่ยนใจ: เริ่มระดับอื่นเพิ่มได้ ใบเดิมยังอยู่ · กดระดับที่เริ่มแล้วซ้ำ = เปิดใบเดิม ไม่สร้างใหม่
+    const apps = () => sql(`select id, level, status from academy_applications where academy_id=$1 order by id`, [nsId]);
+    const staleGold = await ac.context().newPage();
+    await staleGold.goto(`${BASE}/academies/portal/applications/level/gold`, { waitUntil: "networkidle" });
+    await ac.getByRole("button", { name: /เริ่มใบสมัคร Gold/ }).click();
+    await ac.waitForURL(/\/academies\/portal\/applications\/\d+$/, { timeout: 60_000 });
+    const goldAppId = Number(new URL(ac.url()).pathname.split("/").pop());
+    await staleGold.getByRole("button", { name: /เริ่มใบสมัคร Gold/ }).click();
+    await staleGold.waitForURL(new RegExp(`/applications/${goldAppId}$`), { timeout: 60_000 });
+    await staleGold.close();
+    check("เริ่ม Gold เพิ่มได้ ใบ Bronze ยังอยู่ และไม่มีใบซ้ำ", (await apps()).map((a) => `${a.id}:${a.level}:${a.status}`).join() === `${appId}:BRONZE:DRAFT,${goldAppId}:GOLD:DRAFT`, JSON.stringify(await apps()));
+    await ac.goto(`${BASE}/academies/portal/applications`, { waitUntil: "networkidle" });
+    check("หน้าใบสมัคร: เหลือให้เริ่มเฉพาะ Silver + เปิดต่อได้ทั้งสองใบ", (await ac.locator('input[name="level"]').evaluateAll((x) => x.map((e) => e.value).join())) === "SILVER" && (await medals.locator(`a[href$="/applications/${appId}"], a[href$="/applications/${goldAppId}"]`).count()) === 2);
+    await snap("applications-several");
     await ac.goto(topicUrl("1.1.2"), { waitUntil: "networkidle" });
     const boxes = await Promise.all(["title", "firstName", "lastName"].map((k) => ac.locator(`[id="c-1.1.2"] [name="f_${k}"]`).boundingBox()));
     check("ข้อ 1.1.2: คำนำหน้า ชื่อ นามสกุล อยู่บรรทัดเดียวกัน ช่องคำนำหน้าแคบสุด", boxes.every((b) => Math.abs(b.y - boxes[0].y) < 3) && boxes[0].width < boxes[2].width && boxes[0].width < boxes[1].width, JSON.stringify(boxes));
@@ -398,7 +413,13 @@ module.exports = {
     await ac.goto(appUrl, { waitUntil: "networkidle" });
     await ac.getByRole("button", { name: "ส่งใบสมัคร" }).click();
     check("ส่งใบสมัคร → รอตรวจ", await until(async () => (await one(`select status from academy_applications where id=$1`, [appId])).status === "SUBMITTED"));
-    await ac.reload({ waitUntil: "networkidle" });
+    // ส่งได้ทีละใบ: ใบ Gold ส่งซ้อนไม่ได้ระหว่างสมาคมฯ ตรวจ Bronze แต่ยังกรอกต่อได้
+    await ac.goto(`${BASE}/academies/portal/applications/${goldAppId}`, { waitUntil: "networkidle" });
+    const goldSend = ac.getByRole("button", { name: "ส่งใบสมัคร" });
+    await goldSend.evaluate((b) => (b.disabled = false));
+    const second = await submit(ac.locator("section", { has: goldSend }).locator("form").last(), "ส่งใบสมัคร");
+    check("ส่งซ้อนระหว่างรอตรวจไม่ได้ + ใบ Gold ยังเป็นฉบับร่าง", second.includes("กำลังตรวจใบสมัคร Bronze") && (await one(`select status from academy_applications where id=$1`, [goldAppId])).status === "DRAFT", second);
+    await ac.goto(appUrl, { waitUntil: "networkidle" });
     check("ระหว่างรอตรวจแก้ไขไม่ได้", (await ac.locator("textarea").count()) === 0);
 
     // ===== 5) ขอสิทธิ์ดูแลอคาเดมีที่มีในทะเบียน → รออนุมัติ =====
@@ -544,6 +565,15 @@ module.exports = {
     await ac.goto(`${BASE}/academies/portal`, { waitUntil: "networkidle" });
     check("พอร์ทัลมีปุ่มใบประกาศ", (await ac.locator(`a[href="/academies/certificate/${certId}"]`).count()) === 1);
     await ac.screenshot({ path: path.join(ctx.artifactsDir, "academy-certificate-button.png") });
+    // ใบเดิมในทะเบียน: ไม่มีวันที่อนุมัติก็ออกใบได้ (ไม่พิมพ์วันนั้น)
+    const orig = await one(`select approved_at::text a, expires_at::text e from academy_licences where id=$1`, [certId]);
+    await sql(`update academy_licences set approved_at=null, expires_at='2027-12-30 17:00:00' where id=$1`, [certId]);
+    const old = await ac.request.get(`${BASE}/academies/certificate/${certId}`);
+    fs.writeFileSync(path.join(ctx.artifactsDir, "academy-certificate-no-approval.pdf"), await old.body());
+    check("ใบเดิมไม่มีวันที่อนุมัติ → ออกใบประกาศได้", old.status() === 200);
+    await ac.reload({ waitUntil: "networkidle" });
+    check("พอร์ทัลบอกว่าต้องส่งใบสมัครก่อนวันหมดอายุ หรือมีใบสมัครค้างอยู่", /31 ธ\.ค\. 2570/.test(await ac.locator("main").innerText()));
+    await sql(`update academy_licences set approved_at=$2::timestamp, expires_at=$3::timestamp where id=$1`, [certId, orig.a, orig.e]);
     await sql(`update academy_licences set status='REVOKED' where id=$1`, [certId]);
     check("ใบอนุญาตถูกระงับ → เปิดใบประกาศไม่ได้", (await cert(ac)).status === 404);
     await sql(`update academy_licences set status='ACTIVE' where id=$1`, [certId]);

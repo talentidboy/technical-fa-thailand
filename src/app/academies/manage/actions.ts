@@ -6,7 +6,7 @@ import { redirect, unstable_rethrow } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { requireUser, type CurrentUser } from "@/lib/auth";
 import { audit, changedFields } from "@/lib/audit";
-import { ISSUE_KINDS, bangkokDay, yearEnd, currentLicence, isLevel, parseFormDate, LEVEL_META } from "@/lib/academy";
+import { ISSUE_KINDS, bangkokDay, defaultExpiry, yearEnd, currentLicence, isLevel, parseFormDate, LEVEL_META } from "@/lib/academy";
 import { nextLicenceNo } from "@/lib/academy/data";
 import { saveUploadedPhoto } from "@/lib/upload";
 import { removeStoredDocument } from "@/lib/academy/docs";
@@ -211,7 +211,7 @@ export async function issueLicence(formData: FormData) {
     if (!isLevel(level)) throw new Error("กรุณาเลือกระดับ");
     const approvedAt = input.approvedAt ?? parseFormDate(bangkokDay(new Date()))!;
     if (input.expiresAt && input.expiresAt <= approvedAt) throw new Error("วันหมดอายุต้องอยู่หลังวันที่อนุมัติ");
-    const expiresAt = input.expiresAt ?? yearEnd(approvedAt);
+    const expiresAt = input.expiresAt ?? defaultExpiry(approvedAt, [current?.expiresAt]);
     const licenceNo = input.licenceNo ?? (await nextLicenceNo(level, approvedAt));
     if (await prisma.academyLicence.findFirst({ where: { licenceNo } })) throw new Error(`เลขที่ใบอนุญาต ${licenceNo} ถูกใช้แล้ว`);
     const origin = kind === "RENEW" ? "ต่ออายุจากใบเดิม" : kind === "CHANGE" ? `เปลี่ยนระดับจาก ${levelText(current!.level)}` : null;

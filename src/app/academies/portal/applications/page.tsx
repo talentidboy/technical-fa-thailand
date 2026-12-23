@@ -12,7 +12,7 @@ import { levelProgress } from "@/lib/academy/level-progress";
 import { loadCheckData } from "@/lib/academy/data";
 import { LevelCompare } from "@/components/academy/LevelCompare";
 import { createApplication } from "../actions";
-import { ChevronRight, FilePlus2, History } from "lucide-react";
+import { FilePlus2, History } from "lucide-react";
 
 export const metadata: Metadata = { title: "Academy Licensing | พอร์ทัลอคาเดมี" };
 
@@ -26,8 +26,9 @@ export default async function PortalApplicationsPage() {
   const current = currentLicence(academy.licences);
   const state = licenceState(current, new Date());
   const holding = current && state !== "revoked" && state !== "expired" && isLevel(current.level) ? current.level : null;
-  const open = academy.applications.find((a) => OPEN_STATUSES.includes(a.status));
-  const levels = ACADEMY_LEVELS.filter((l) => !holding || levelRank(l) >= levelRank(holding));
+  const open = academy.applications.filter((a) => OPEN_STATUSES.includes(a.status));
+  // ระดับที่ยังไม่ได้เริ่ม (ระดับที่เริ่มแล้วเปิดต่อจากเหรียญด้านบน)
+  const levels = ACADEMY_LEVELS.filter((l) => (!holding || levelRank(l) >= levelRank(holding)) && !open.some((a) => a.level === l));
 
   return (
     <div className="space-y-6">
@@ -35,18 +36,9 @@ export default async function PortalApplicationsPage() {
 
       <LevelSwitch levels={progress} />
 
-      {open ? (
-        <Link href={`/academies/portal/applications/${open.id}`} className="flex items-center gap-3 rounded-2xl bg-[#1e96dc] p-5 text-[#0b1220] shadow-[0_4px_0_#0b6cb0] hover:bg-[#2ea3e6]">
-          <FilePlus2 className="h-6 w-6 flex-none" />
-          <span className="flex-1 text-sm font-semibold">
-            มีใบสมัคร FAT {LEVEL_META[open.level as keyof typeof LEVEL_META]?.label} ที่กำลังดำเนินการ ({APPLICATION_STATUS[open.status].label}) — ทำใบนี้ให้เสร็จก่อนเริ่มใบใหม่
-          </span>
-          <span className="flex flex-none items-center gap-1 rounded-lg bg-[#0b1220] px-3 py-1.5 text-xs font-bold text-white">
-            ทำต่อ <ChevronRight className="h-4 w-4 text-[#ffd426]" />
-          </span>
-        </Link>
-      ) : (
-        <Card title="เริ่มใบสมัครใหม่ — เลือกระดับที่ต้องการขอ" icon={FilePlus2} tone="amber">
+      {levels.length > 0 && (
+        <Card title={open.length ? "เปลี่ยนใจ? เริ่มใบสมัครระดับอื่นเพิ่มได้" : "เริ่มใบสมัครใหม่ — เลือกระดับที่ต้องการขอ"} icon={FilePlus2} tone="amber">
+          {open.length > 0 && <p className="-mt-1 mb-4 text-sm text-slate-600">ใบที่กรอกค้างไว้ยังอยู่ครบ กลับไปทำต่อได้จากเหรียญด้านบน กรอกได้หลายระดับพร้อมกัน แต่ส่งให้สมาคมฯ ตรวจได้ทีละใบ</p>}
           <ResultForm action={createApplication}>
             <div role="radiogroup" className="grid gap-3 md:grid-cols-3">
               {levels.map((l, i) => (
