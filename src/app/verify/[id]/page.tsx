@@ -196,7 +196,7 @@ export default async function VerifyPage({ params }: { params: Promise<{ id: str
 
         <footer className="mt-8 text-center text-xs leading-relaxed text-slate-500">
           <p className="font-semibold text-slate-600">ฝ่ายเทคนิค สมาคมกีฬาฟุตบอลแห่งประเทศไทย ในพระบรมราชูปถัมภ์</p>
-          <p className="mt-1">ข้อมูลในหน้านี้ดึงจากทะเบียนผู้ฝึกสอนของสมาคมฯ ทุกครั้งที่เปิด · หากพบข้อมูลไม่ถูกต้อง ติดต่อ technical@fathailand.org</p>
+          <p className="mt-1">ข้อมูลในหน้านี้ดึงจากทะเบียนผู้ฝึกสอนของสมาคมฯ ทุกครั้งที่เปิด · หากพบข้อมูลไม่ถูกต้อง กรุณาติดต่อเจ้าหน้าที่</p>
         </footer>
       </main>
     </div>

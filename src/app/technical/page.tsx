@@ -18,7 +18,7 @@ import tile from "@/components/home/showcase.module.css";
 import { Reveal } from "@/components/g15/Reveal";
 import { display } from "@/components/typefaces/display";
 import styles from "./home.module.css";
-import { ArrowDown, ArrowRight, Lock, Mail, MapPin } from "lucide-react";
+import { ArrowDown, ArrowRight, Lock, MapPin } from "lucide-react";
 import { pageMeta } from "@/lib/seo";
 import { OfficialPartners } from "@/components/OfficialPartners";
 
@@ -248,10 +248,6 @@ export default async function HomePage() {
             <BrandLogo tone="white" className="h-11 sm:h-14" />
             <p className="mt-5 max-w-sm text-sm leading-relaxed">ฝ่ายเทคนิค สมาคมกีฬาฟุตบอลแห่งประเทศไทย ในพระบรมราชูปถัมภ์</p>
             <p className="mt-4 flex items-center gap-2 text-sm">
-              <Mail className="h-4 w-4" />
-              technical@fathailand.org
-            </p>
-            <p className="mt-2 flex items-center gap-2 text-sm">
               <MapPin className="h-4 w-4" />
               กรุงเทพมหานคร ประเทศไทย
             </p>

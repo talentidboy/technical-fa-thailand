@@ -156,7 +156,7 @@ export default async function VerifySearchPage({ searchParams }: { searchParams:
           </>
         )}
         <p className="mt-8 text-xs leading-relaxed text-slate-400">
-          ข้อมูลจากทะเบียนผู้ฝึกสอนของสมาคมกีฬาฟุตบอลแห่งประเทศไทยฯ · แสดงเฉพาะชื่อและข้อมูลใบอนุญาต · หากข้อมูลไม่ถูกต้อง ติดต่อฝ่ายเทคนิค technical@fathailand.org
+          ข้อมูลจากทะเบียนผู้ฝึกสอนของสมาคมกีฬาฟุตบอลแห่งประเทศไทยฯ · แสดงเฉพาะชื่อและข้อมูลใบอนุญาต · หากข้อมูลไม่ถูกต้อง กรุณาติดต่อเจ้าหน้าที่ฝ่ายเทคนิค
         </p>
       </main>
     </div>
