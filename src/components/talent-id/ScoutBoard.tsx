@@ -48,7 +48,13 @@ export function ScoutBoard({ rows }: { rows: ScoutRow[] }) {
   const pushed = useRef(false);
 
   // คนที่เปิดอยู่อยู่ใน URL (?p=) → ปุ่มย้อนกลับของโทรศัพท์พากลับไปรายชื่อ
-  const openId = Number(useSearchParams().get("p"));
+  // เก็บใน state ด้วย: ระหว่างบันทึก Next.js รอคิวก่อนอัปเดต useSearchParams → กด "คนต่อไป" แล้วหน้าจะค้างจนบันทึกเสร็จ
+  const [openId, setOpenId] = useState(Number(useSearchParams().get("p")));
+  useEffect(() => {
+    const sync = () => setOpenId(Number(new URLSearchParams(window.location.search).get("p")));
+    window.addEventListener("popstate", sync);
+    return () => window.removeEventListener("popstate", sync);
+  }, []);
   const sheetOf = (r: ScoutRow) => edits[r.entryId] ?? r.sheet;
 
   const teams = useMemo(() => [...new Set(rows.map((r) => r.team).filter((t): t is number => t != null))].sort((a, b) => a - b), [rows]);
@@ -102,6 +108,7 @@ export function ScoutBoard({ rows }: { rows: ScoutRow[] }) {
   }, []);
 
   const go = (id: number) => {
+    setOpenId(id);
     if (!open) {
       listScroll.current = window.scrollY;
       pushed.current = true;
@@ -110,19 +117,45 @@ export function ScoutBoard({ rows }: { rows: ScoutRow[] }) {
   };
   const back = () => {
     if (pushed.current) window.history.back();
-    else window.history.replaceState(null, "", window.location.pathname);
+    else {
+      setOpenId(0);
+      window.history.replaceState(null, "", window.location.pathname);
+    }
     pushed.current = false;
   };
   const isOpen = !!open;
   useLayoutEffect(() => {
-    if (!isOpen) window.scrollTo(0, listScroll.current);
+    if (!isOpen) {
+      window.scrollTo(0, listScroll.current);
+      return;
+    }
+    // ใบประเมินเต็มจอ: หน้าข้างหลังไม่เลื่อนตาม
+    const root = document.documentElement;
+    root.style.overflow = "hidden";
+    return () => void (root.style.overflow = "");
   }, [isOpen]);
 
   if (open) {
     // ลำดับคนต่อไปตามตัวกรองที่เลือกไว้ (ไม่อยู่ในตัวกรอง = ตามรายชื่อทั้งหมด)
     const order = list.some((r) => r.entryId === open.entryId) ? list : rows;
     const at = order.findIndex((r) => r.entryId === open.entryId);
-    return <PlayerSheet key={open.entryId} row={open} sheet={sheetOf(open)} save={saves[open.entryId]} change={(p) => change(open, p)} prev={order[at - 1]} next={order[at + 1]} go={go} back={back} />;
+    return (
+      <div className="fixed inset-0 z-50 grid grid-rows-[minmax(0,1fr)] bg-tid-bg xl:grid-cols-[17rem_minmax(0,1fr)]">
+        <Roster rows={order} openId={open.entryId} sheetOf={sheetOf} go={go} />
+        <PlayerSheet
+          key={open.entryId}
+          row={open}
+          sheet={sheetOf(open)}
+          save={saves[open.entryId]}
+          change={(p) => change(open, p)}
+          place={`${at + 1} จาก ${order.length} คน`}
+          prev={order[at - 1]}
+          next={order[at + 1]}
+          go={go}
+          back={back}
+        />
+      </div>
+    );
   }
 
   const failed = Object.values(saves).filter((s) => s.at === "retry" || s.at === "error").length;
@@ -210,10 +243,53 @@ function Face({ row, sizes }: { row: ScoutRow; sizes: string }) {
 
 // เบอร์เสื้อบนสีของทีม (สีเดียวกับใบให้คะแนนแบบกระดาษ)
 function Shirt({ row, className }: { row: ScoutRow; className: string }) {
+  if (row.shirtNo == null) return null; // ยังไม่จัดทีม
   return (
     <span style={{ backgroundColor: teamColor(row.team) }} className={`${tf} grid flex-none place-items-center rounded-lg font-bold leading-none text-black ${className}`}>
-      {row.shirtNo ?? "–"}
+      {row.shirtNo}
     </span>
+  );
+}
+
+// รายชื่อด้านซ้าย (จอใหญ่): กดข้ามไปคนไหนก็ได้ เห็นว่าใครเสร็จแล้ว
+function Roster({ rows, openId, sheetOf, go }: { rows: ScoutRow[]; openId: number; sheetOf: (r: ScoutRow) => Sheet; go: (id: number) => void }) {
+  const box = useRef<HTMLElement>(null);
+  // ปีกกาจำเป็น: Chrome รุ่นใหม่คืน Promise จาก scrollIntoView — effect ห้ามคืนค่านั้น
+  useEffect(() => {
+    box.current?.querySelector("[aria-current]")?.scrollIntoView({ block: "nearest" });
+  }, [openId]);
+  return (
+    <aside ref={box} aria-label="รายชื่อนักกีฬา" className="hidden overflow-y-auto overscroll-contain border-r border-tid-line bg-tid-card p-2 xl:block">
+      {rows.map((r) => {
+        const s = sheetOf(r);
+        const left = missing(s).length;
+        const on = r.entryId === openId;
+        return (
+          <button
+            key={r.entryId}
+            type="button"
+            aria-current={on || undefined}
+            onClick={() => !on && go(r.entryId)}
+            className={`flex w-full scroll-my-2 items-center gap-3 rounded-lg p-2 text-left ${on ? "bg-tid-gold-wash" : "hover:bg-tid-hover"}`}
+          >
+            <span className="relative h-12 w-10 flex-none overflow-hidden rounded-md bg-tid-raised">
+              {r.photo && <Image src={r.photo} alt="" fill sizes="40px" className="object-cover object-top" />}
+            </span>
+            <span className="min-w-0 flex-1">
+              <b className="block truncate text-sm font-semibold">
+                {r.shirtNo != null && `${r.shirtNo} · `}
+                {r.name}
+              </b>
+              <span className="block truncate text-xs text-tid-muted">
+                {posLabel(r.position)}
+                {!isBlank(s) && left > 0 && ` · เหลือ ${left} ข้อ`}
+              </span>
+            </span>
+            {!left && <Check aria-label="ครบแล้ว" className="h-4 w-4 flex-none text-tid-green" strokeWidth={3} />}
+          </button>
+        );
+      })}
+    </aside>
   );
 }
 
@@ -222,6 +298,8 @@ type SheetProps = {
   sheet: Sheet;
   save?: SaveState;
   change: (p: Partial<Sheet>) => void;
+  /** ลำดับในรายชื่อ เช่น "3 จาก 44 คน" */
+  place: string;
   prev?: ScoutRow;
   next?: ScoutRow;
   go: (id: number) => void;
@@ -229,14 +307,12 @@ type SheetProps = {
 };
 
 // ใบประเมิน 1 คน: รูปหน้า + เบอร์ → กดปุ่ม 5 ข้อหลัก → เลือกคำที่ตรง → เขียนเพิ่มได้
-function PlayerSheet({ row, sheet: s, save, change, prev, next, go, back }: SheetProps) {
+function PlayerSheet({ row, sheet: s, save, change, place, prev, next, go, back }: SheetProps) {
   const own = stylesFor(row.position);
   const [allStyles, setAllStyles] = useState(() => s.style.some((k) => !own.some((g) => Object.hasOwn(STYLES[g].items, k))));
   const [badLink, setBadLink] = useState(false);
   const top = useRef<HTMLDivElement>(null);
-  // เปิดมาเห็นรูปและปุ่มทันที (จอคอม: เลื่อนพ้นหัวอีเวนต์)
   useLayoutEffect(() => {
-    top.current?.scrollIntoView();
     top.current?.focus({ preventScroll: true });
   }, []);
   const flip = (k: "men" | "style", v: string) =>
@@ -244,132 +320,149 @@ function PlayerSheet({ row, sheet: s, save, change, prev, next, go, back }: Shee
       [k]: s[k].includes(v) ? s[k].filter((x) => x !== v) : [...s[k], v],
     });
   const left = missing(s);
-  const facts = [posLabel(row.position), row.birthYear && `เกิด ${row.birthYear + 543}`, row.heightCm && `สูง ${row.heightCm} ซม.`, row.foot && `เท้า${footLabel(row.foot)}`].filter(Boolean);
+  const facts = [row.birthYear && `เกิด ${row.birthYear + 543}`, row.heightCm && `สูง ${row.heightCm} ซม.`, row.foot && `เท้า${footLabel(row.foot)}`].filter(Boolean);
 
   return (
-    <div ref={top} tabIndex={-1} className="scroll-mt-16 bg-tid-bg outline-none max-lg:fixed max-lg:inset-0 max-lg:z-50 max-lg:overflow-y-auto">
-      <div className="sticky top-0 z-10 flex min-h-14 items-center justify-between gap-3 border-b border-tid-line bg-tid-bg px-4 lg:static lg:mb-6 lg:px-0">
+    <div ref={top} tabIndex={-1} className="flex min-h-0 min-w-0 flex-col outline-none">
+      <div className="flex min-h-14 flex-none items-center justify-between gap-3 border-b border-tid-line px-4 lg:px-8">
         <button type="button" onClick={back} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold">
           <ArrowLeft aria-hidden className="h-5 w-5" /> รายชื่อ
         </button>
+        <span className="text-sm text-tid-muted">{place}</span>
         <SaveNote save={save} />
       </div>
 
-      <div className="mx-auto grid max-w-5xl gap-6 px-4 pb-28 pt-4 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-10 lg:px-0 lg:pb-6 lg:pt-0">
-        <header className="flex gap-4 lg:sticky lg:top-24 lg:block lg:self-start">
-          <span className="relative block aspect-[4/5] w-28 flex-none self-start lg:w-full overflow-hidden rounded-xl bg-tid-raised">
-            <Face row={row} sizes="(min-width:1024px) 240px, 112px" />
-          </span>
-          <div className="min-w-0 flex-1 lg:mt-4">
-            <div className="flex items-center gap-2.5">
-              <Shirt row={row} className="h-14 w-14 text-3xl" />
-              {row.team && <b className="text-lg">ทีม {teamName(row.team)}</b>}
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+        <div className="mx-auto grid max-w-6xl gap-4 px-4 pb-8 pt-3 lg:grid-cols-[12.5rem_minmax(0,1fr)] lg:gap-10 lg:px-8 lg:pt-6">
+          <header className="flex gap-4 lg:sticky lg:top-6 lg:block lg:self-start">
+            <span className="relative block aspect-[4/5] w-24 flex-none self-start overflow-hidden rounded-xl bg-tid-raised lg:w-full">
+              <Face row={row} sizes="(min-width:1024px) 200px, 96px" />
+            </span>
+            <div className="min-w-0 flex-1 lg:mt-4">
+              <div className="flex items-start gap-2.5">
+                <Shirt row={row} className="h-11 w-11 text-2xl" />
+                <div className="min-w-0">
+                  <h3 className="text-lg font-bold leading-tight">{row.name}</h3>
+                  <p className="text-sm font-medium">
+                    {posLabel(row.position)}
+                    {row.team && ` · ทีม ${teamName(row.team)}`}
+                  </p>
+                </div>
+              </div>
+              <p className="mt-1 text-sm text-tid-muted">{facts.join(" · ")}</p>
+              <p className="text-sm text-tid-muted max-lg:line-clamp-1">{row.school ?? row.club}</p>
+              <button
+                type="button"
+                aria-pressed={s.watch}
+                onClick={() => change({ watch: !s.watch })}
+                className={`mt-1.5 inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-semibold lg:mt-3 ${s.watch ? "bg-tid-gold text-tid-on-gold" : "bg-tid-raised hover:bg-tid-raised-hover"}`}
+              >
+                <Star aria-hidden className={`h-5 w-5 ${s.watch ? "fill-current" : ""}`} /> น่าจับตามอง
+              </button>
             </div>
-            <h3 className="mt-2 text-xl font-bold leading-tight">{row.name}</h3>
-            <p className="mt-1 text-sm leading-relaxed text-tid-muted">{facts.join(" · ")}</p>
-            <p className="text-sm leading-relaxed text-tid-muted max-lg:line-clamp-1">{row.school ?? row.club}</p>
-            <button
-              type="button"
-              aria-pressed={s.watch}
-              onClick={() => change({ watch: !s.watch })}
-              className={`mt-2 inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-semibold lg:mt-4 ${s.watch ? "bg-tid-gold text-tid-on-gold" : "bg-tid-raised hover:bg-tid-raised-hover"}`}
-            >
-              <Star aria-hidden className={`h-5 w-5 ${s.watch ? "fill-current" : ""}`} /> น่าจับตามอง
-            </button>
-          </div>
-        </header>
+          </header>
 
-        <div className="min-w-0 space-y-8">
-          <div className="space-y-5">
+          <div className="min-w-0 space-y-3">
             {SIDES.map((k) => (
               <Block key={k.key} title={`${k.code} ${k.th}`} hint={k.hint}>
-                <div role="radiogroup" aria-label={k.th} className="grid grid-cols-4 gap-2">
+                <div role="radiogroup" aria-label={k.th} className="grid grid-cols-4 gap-1.5 lg:gap-2">
                   {MARK_ORDER.map((m) => (
                     <MarkButton key={m} mark={m} side={k.th} on={s[k.key] === m} onClick={() => change({ [k.key]: s[k.key] === m ? null : m })} />
                   ))}
                 </div>
               </Block>
             ))}
+            <Block title="Performance" hint="ฟอร์มวันนี้">
+              <div role="radiogroup" aria-label="ฟอร์มวันนี้" className="grid grid-cols-4 gap-1.5 lg:gap-2">
+                {[4, 3, 2, 1].map((n) => (
+                  <Choice
+                    key={n}
+                    label={`ฟอร์ม ${n} ${PERFORMANCE[n]}`}
+                    big={String(n)}
+                    small={PERFORMANCE[n]}
+                    on={s.perf === n}
+                    tone="bg-tid-text text-tid-bg"
+                    onClick={() => change({ perf: s.perf === n ? null : n })}
+                  />
+                ))}
+              </div>
+            </Block>
+            <Block title="Potential" hint="ศักยภาพ">
+              <div role="radiogroup" aria-label="ศักยภาพ" className="grid grid-cols-4 gap-1.5 lg:gap-2">
+                {GRADES.map((g) => (
+                  <Choice
+                    key={g}
+                    label={`ศักยภาพ ${g} ${POTENTIAL[g].short}`}
+                    big={g}
+                    small={POTENTIAL[g].short}
+                    on={s.grade === g}
+                    tone={GRADE_TONE[g]}
+                    onClick={() => change({ grade: s.grade === g ? null : g })}
+                  />
+                ))}
+              </div>
+            </Block>
+
+            <p className="border-t border-tid-line pt-5 text-sm text-tid-muted">ด้านล่างนี้ไม่บังคับ กรอกเท่าที่เห็น</p>
+            <Block title="MEN จิตใจและพฤติกรรม" hint="เลือกได้หลายข้อ">
+              <Chips items={BEHAVIOURS} chosen={s.men} onFlip={(v) => flip("men", v)} />
+            </Block>
+
+            <Block title="Look Like สไตล์การเล่น" hint="เลือกได้หลายข้อ">
+              <div className="space-y-4">
+                {(allStyles ? Object.keys(STYLES) : own).map((g) => (
+                  <div key={g}>
+                    {(allStyles || own.length > 1) && <p className="mb-2 text-sm text-tid-muted">{STYLES[g].label}</p>}
+                    <Chips items={STYLES[g].items} chosen={s.style} onFlip={(v) => flip("style", v)} />
+                  </div>
+                ))}
+              </div>
+              {own.length < Object.keys(STYLES).length && (
+                <button
+                  type="button"
+                  onClick={() => setAllStyles(!allStyles)}
+                  className="mt-2 inline-flex min-h-11 items-center text-sm text-tid-muted underline decoration-tid-underline underline-offset-4"
+                >
+                  {allStyles ? "แสดงเฉพาะตำแหน่งนี้" : "แสดงของตำแหน่งอื่นด้วย"}
+                </button>
+              )}
+              <div className="mt-3">
+                <Text label="เล่นคล้ายใคร / สไตล์อื่นๆ" value={s.look} max={300} onSave={(look) => change({ look })} />
+              </div>
+            </Block>
+
+            <div className="space-y-4 lg:pl-[12rem]">
+              <Text label="Talent พรสวรรค์ที่เห็น" value={s.talent} max={300} onSave={(talent) => change({ talent })} />
+              <Text label="Comment ความเห็น" value={s.note} max={2000} rows={3} onSave={(note) => change({ note })} />
+              <Text
+                label="ลิงก์คลิปวิดีโอ"
+                value={s.video}
+                max={500}
+                type="url"
+                error={badLink ? "ลิงก์ไม่ถูกต้อง ยังไม่ได้บันทึก — คัดลอกลิงก์มาวางใหม่" : undefined}
+                onSave={(v) => {
+                  const url = videoUrl(v);
+                  setBadLink(!!v && !url);
+                  if (!v || url) change({ video: url ?? "" });
+                }}
+              />
+            </div>
           </div>
-
-          <Block title="Performance ฟอร์มวันนี้">
-            <div role="radiogroup" aria-label="ฟอร์มวันนี้" className="grid grid-cols-4 gap-2">
-              {[4, 3, 2, 1].map((n) => (
-                <Choice key={n} label={`ฟอร์ม ${n} ${PERFORMANCE[n]}`} on={s.perf === n} tone="bg-tid-text text-tid-bg" onClick={() => change({ perf: s.perf === n ? null : n })}>
-                  <span className={`${tf} text-2xl font-bold leading-none`}>{n}</span>
-                  <span className="text-xs leading-tight">{PERFORMANCE[n]}</span>
-                </Choice>
-              ))}
-            </div>
-          </Block>
-
-          <Block title="Potential ศักยภาพ">
-            <div role="radiogroup" aria-label="ศักยภาพ" className="grid grid-cols-4 gap-2">
-              {GRADES.map((g) => (
-                <Choice key={g} label={`ศักยภาพ ${g} ${POTENTIAL[g].short}`} on={s.grade === g} tone={GRADE_TONE[g]} onClick={() => change({ grade: s.grade === g ? null : g })}>
-                  <span className={`${tf} text-2xl font-bold leading-none`}>{g}</span>
-                  <span className="text-xs leading-tight">{POTENTIAL[g].short}</span>
-                </Choice>
-              ))}
-            </div>
-          </Block>
-
-          <Block title="MEN จิตใจและพฤติกรรม" hint="เลือกได้หลายข้อ">
-            <Chips items={BEHAVIOURS} chosen={s.men} onFlip={(v) => flip("men", v)} />
-          </Block>
-
-          <Block title="Look Like สไตล์การเล่น" hint="เลือกได้หลายข้อ">
-            <div className="space-y-4">
-              {(allStyles ? Object.keys(STYLES) : own).map((g) => (
-                <div key={g}>
-                  {(allStyles || own.length > 1) && <p className="mb-2 text-sm text-tid-muted">{STYLES[g].label}</p>}
-                  <Chips items={STYLES[g].items} chosen={s.style} onFlip={(v) => flip("style", v)} />
-                </div>
-              ))}
-            </div>
-            {own.length < Object.keys(STYLES).length && (
-              <button
-                type="button"
-                onClick={() => setAllStyles(!allStyles)}
-                className="mt-2 inline-flex min-h-11 items-center text-sm text-tid-muted underline decoration-tid-underline underline-offset-4"
-              >
-                {allStyles ? "แสดงเฉพาะตำแหน่งนี้" : "แสดงของตำแหน่งอื่นด้วย"}
-              </button>
-            )}
-            <Text label="เล่นคล้ายใคร / สไตล์อื่นๆ" value={s.look} max={300} onSave={(look) => change({ look })} />
-          </Block>
-
-          <div className="space-y-4">
-            <Text label="Talent พรสวรรค์ที่เห็น" value={s.talent} max={300} onSave={(talent) => change({ talent })} />
-            <Text label="Comment ความเห็น" value={s.note} max={2000} rows={3} onSave={(note) => change({ note })} />
-            <Text
-              label="ลิงก์คลิปวิดีโอ"
-              value={s.video}
-              max={500}
-              type="url"
-              error={badLink ? "ลิงก์ไม่ถูกต้อง ยังไม่ได้บันทึก — คัดลอกลิงก์มาวางใหม่" : undefined}
-              onSave={(v) => {
-                const url = videoUrl(v);
-                setBadLink(!!v && !url);
-                if (!v || url) change({ video: url ?? "" });
-              }}
-            />
-          </div>
-          <p className="text-sm text-tid-muted">{left.length ? `ยังไม่ได้กด: ${left.join(" · ")}` : "กดครบทุกข้อหลักแล้ว"}</p>
         </div>
       </div>
 
       <nav
         aria-label="เปลี่ยนนักกีฬา"
-        className="fixed inset-x-0 bottom-0 z-10 flex gap-2 border-t border-tid-line bg-tid-bg px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 lg:static lg:mx-auto lg:max-w-5xl lg:justify-end lg:px-0"
+        className="flex flex-none flex-wrap items-center gap-2 border-t border-tid-line bg-tid-card px-4 pb-[calc(0.625rem+env(safe-area-inset-bottom))] pt-2 lg:px-8 lg:pt-2.5"
       >
+        <p className={`w-full text-sm lg:w-auto lg:flex-1 ${left.length ? "text-tid-muted" : "font-semibold text-tid-green"}`}>{left.length ? `ยังไม่ได้กด: ${left.join(" · ")}` : "กดครบทุกข้อหลักแล้ว"}</p>
         {prev && (
           <button type="button" onClick={() => go(prev.entryId)} className={`${T.btn2} min-h-12`}>
             <ArrowLeft aria-hidden className="h-4 w-4" /> ก่อนหน้า
           </button>
         )}
-        <button type="button" onClick={() => (next ? go(next.entryId) : back())} className={`${T.btn} min-h-12 min-w-0 flex-1 lg:flex-none lg:px-6`}>
-          <span className="truncate">{next ? `คนต่อไป${next.shirtNo ? ` เบอร์ ${next.shirtNo}` : ""}` : "กลับไปรายชื่อ"}</span>
+        <button type="button" onClick={() => (next ? go(next.entryId) : back())} className={`${T.btn} min-h-12 min-w-0 flex-1 lg:max-w-80 lg:flex-none lg:px-6`}>
+          <span className="truncate">{next ? `คนต่อไป ${next.shirtNo != null ? `เบอร์ ${next.shirtNo} ` : ""}${next.name.split(" ")[0]}` : "กลับไปรายชื่อ"}</span>
           {next && <ArrowRight aria-hidden className="h-4 w-4 flex-none" />}
         </button>
       </nav>
@@ -392,27 +485,27 @@ function SaveNote({ save }: { save?: SaveState }) {
   );
 }
 
+// มือถือ: หัวข้ออยู่บนปุ่ม · จอใหญ่: หัวข้ออยู่ซ้าย ปุ่มอยู่ขวา (ข้อหลัก 5 ข้อเห็นครบในจอเดียว)
 function Block({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
   return (
-    <section>
-      <h4 className="text-base font-semibold">{title}</h4>
-      {hint && <p className="text-sm leading-snug text-tid-muted">{hint}</p>}
-      <div className="mt-2">{children}</div>
+    <section className="lg:grid lg:grid-cols-[11rem_minmax(0,1fr)] lg:gap-4">
+      <div className="mb-1.5 flex flex-wrap items-baseline gap-x-2 lg:mb-0 lg:block lg:pt-1.5">
+        <h4 className="text-base font-semibold leading-snug">{title}</h4>
+        {hint && <p className="text-sm leading-snug text-tid-muted">{hint}</p>}
+      </div>
+      <div className="min-w-0">{children}</div>
     </section>
   );
 }
 
-function Choice({ label, on, tone, onClick, children }: { label: string; on: boolean; tone: string; onClick: () => void; children: React.ReactNode }) {
+const CELL = "flex min-h-[3.25rem] flex-col items-center justify-center gap-0.5 rounded-xl text-center lg:px-1 transition-colors lg:min-h-14 lg:flex-row lg:gap-2";
+const CELL_OFF = "bg-tid-raised text-tid-text-2 hover:bg-tid-raised-hover";
+
+function Choice({ label, big, small, on, tone, onClick }: { label: string; big: string; small: string; on: boolean; tone: string; onClick: () => void }) {
   return (
-    <button
-      type="button"
-      role="radio"
-      aria-checked={on}
-      aria-label={label}
-      onClick={onClick}
-      className={`flex min-h-[4.75rem] flex-col items-center justify-center gap-1.5 rounded-xl px-1 text-center transition-colors ${on ? tone : "bg-tid-raised text-tid-text-2 hover:bg-tid-raised-hover"}`}
-    >
-      {children}
+    <button type="button" role="radio" aria-checked={on} aria-label={label} onClick={onClick} className={`${CELL} ${on ? tone : CELL_OFF}`}>
+      <span className={`${tf} text-xl font-bold leading-none lg:-translate-y-[3px] lg:text-2xl`}>{big}</span>
+      <span className="text-xs leading-tight lg:text-sm">{small}</span>
     </button>
   );
 }
@@ -426,14 +519,7 @@ const MARK_ON: Record<Mark, string> = {
 function MarkButton({ mark, side, on, onClick }: { mark: Mark; side: string; on: boolean; onClick: () => void }) {
   const Icon = MARK_ICON[mark];
   return (
-    <button
-      type="button"
-      role="radio"
-      aria-checked={on}
-      aria-label={`${side} ${MARKS[mark]}`}
-      onClick={onClick}
-      className={`flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-xl text-xs transition-colors ${on ? MARK_ON[mark] : "bg-tid-raised text-tid-text-2 hover:bg-tid-raised-hover"}`}
-    >
+    <button type="button" role="radio" aria-checked={on} aria-label={`${side} ${MARKS[mark]}`} onClick={onClick} className={`${CELL} text-xs lg:text-sm ${on ? MARK_ON[mark] : CELL_OFF}`}>
       <Icon aria-hidden className={`h-5 w-5 ${mark === "S" && on ? "fill-current" : ""}`} strokeWidth={2.75} /> {MARKS[mark]}
     </button>
   );

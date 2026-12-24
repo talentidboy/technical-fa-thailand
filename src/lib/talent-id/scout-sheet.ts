@@ -9,9 +9,9 @@ export type Mark = keyof typeof MARKS;
 export const MARK_ORDER: Mark[] = ["S", "G", "N", "X"];
 
 export const SIDES = [
-  { key: "phy", code: "PHY", th: "ร่างกาย", hint: "ความฟิต ความเร็ว ความคล่องตัว ความแข็งแรง" },
-  { key: "tec", code: "TEC", th: "เทคนิค", hint: "การส่งบอล การเลี้ยงบอล การยิงประตู การป้องกัน" },
-  { key: "tac", code: "TAC", th: "แทคติก", hint: "การตัดสินใจ การเล่นขณะไม่มีบอล" },
+  { key: "phy", code: "PHY", th: "ร่างกาย", hint: "ฟิต เร็ว คล่องตัว แข็งแรง" },
+  { key: "tec", code: "TEC", th: "เทคนิค", hint: "ส่ง เลี้ยง ยิง ป้องกัน" },
+  { key: "tac", code: "TAC", th: "แทคติก", hint: "ตัดสินใจ เล่นตอนไม่มีบอล" },
 ] as const;
 
 export const PERFORMANCE: Record<number, string> = { 4: "เด่นสุดในสนาม", 3: "เล่นดีในทีม", 2: "เฉยๆ", 1: "ฟอร์มแย่" };

@@ -201,6 +201,19 @@ module.exports = {
     await sc.setViewportSize({ width: 1536, height: 695 });
     await sc.waitForTimeout(500);
     await sc.screenshot({ path: path.join(ctx.artifactsDir, "talent-scout-sheet-pc.png") });
+    check("จอคอม: เห็นข้อหลัก 5 ข้อครบโดยไม่ต้องเลื่อน", await sc.getByRole("radio", { name: /^ศักยภาพ A/ }).evaluate((el) => el.getBoundingClientRect().bottom < document.querySelector('nav[aria-label="เปลี่ยนนักกีฬา"]').getBoundingClientRect().top));
+    // บันทึกค้าง (เน็ตช้า) ต้องไม่ทำให้เปลี่ยนคนช้า
+    await sc.route("**/talent-id/scout/**", async (r) => {
+      if (r.request().method() === "POST") await new Promise((ok) => setTimeout(ok, 3000));
+      await r.continue();
+    });
+    const other1 = sc.getByRole("complementary", { name: "รายชื่อนักกีฬา" }).getByRole("button", { name: /ผู้เล่น0/ });
+    await sc.getByRole("button", { name: "ไม่ย่อท้อ" }).click();
+    await sc.getByRole("button", { name: "ไม่ย่อท้อ" }).click();
+    await other1.click();
+    check("กดเปลี่ยนคนได้ทันทีแม้กำลังบันทึก", await sc.getByRole("heading", { name: "ผู้เล่น0 ทดสอบ" }).waitFor({ timeout: 1000 }).then(() => true).catch(() => false));
+    await sc.waitForTimeout(7000);
+    await sc.unroute("**/talent-id/scout/**");
     const ev1 = await one(`select v.grade, v.watch from talent_evaluations v join system_users u on u.user_id = v.scout_id where u.email = 'scout1@test.invalid'`);
     check("สเกาต์ให้เกรด A + ติดดาว (บันทึกอัตโนมัติ)", ev1?.grade === "A" && ev1?.watch === true, JSON.stringify(ev1));
     await shot(sc, "scout-board");
