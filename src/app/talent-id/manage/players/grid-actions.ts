@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@/generated/prisma/client";
 import { requireArea } from "@/lib/auth";
 import { audit } from "@/lib/audit";
+import { saveUploadedPhoto } from "@/lib/upload";
 import { followDobPassword, syncPlayerLogin } from "@/lib/talent-id/data";
 import { fieldDef, isPlayerField, parsePlayerField, type FieldValue, type PlayerField } from "@/lib/talent-id/player-fields";
 import { deletePlayers, gridRow, markDistinct, mergePlayers, parseSource, saveSource, sourceColumn, type GridRow } from "@/lib/talent-id/players";
@@ -64,6 +65,24 @@ export async function updatePlayerField(id: number, field: string, raw: string):
     const row = await gridRow(id);
     if (!row) throw new Error("ไม่พบนักกีฬา");
     return { ok: true, row, message };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+// รูปนักกีฬา: มีไฟล์ = ใส่/เปลี่ยนรูป · ไม่มีไฟล์ = เอารูปออก
+export async function setPlayerPhoto(fd: FormData): Promise<CellResult> {
+  const user = await requireArea("talent");
+  try {
+    const id = Number(fd.get("id"));
+    const before = Number.isInteger(id) ? await gridRow(id) : null;
+    if (!before) throw new Error("ไม่พบนักกีฬา (อาจถูกลบหรือรวมไปแล้ว) — โหลดหน้าใหม่");
+    const file = fd.get("photo");
+    const photoUrl = file instanceof File ? await saveUploadedPhoto(file) : null;
+    if (file && !photoUrl) throw new Error("ไฟล์รูปว่างเปล่า — เลือกรูปใหม่");
+    await prisma.talentPlayer.update({ where: { id }, data: { photoUrl } });
+    await audit(user.email, "TALENT_PLAYER_UPDATE", { summary: `${photoUrl ? (before.photo ? "เปลี่ยนรูป" : "ใส่รูป") : "เอารูปออก"}นักกีฬา ${before.code} ${before.firstName} ${before.lastName}` });
+    return { ok: true, row: { ...before, photo: photoUrl } };
   } catch (e) {
     return fail(e);
   }

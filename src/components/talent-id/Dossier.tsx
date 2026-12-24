@@ -18,6 +18,7 @@ import {
   thDate,
 } from "@/lib/talent-id/constants";
 import { averageGrade, playerQrSvg } from "@/lib/talent-id/data";
+import { PhotoButtons } from "./PlayerPhoto";
 import { averagePerf, readSheet } from "@/lib/talent-id/scout-sheet";
 import { SheetSummary } from "./SheetSummary";
 import { QrButton } from "./QrDialog";
@@ -26,6 +27,7 @@ import { EntryStatusPill, InfoLine, Pill, T, tf } from "./TidUi";
 // แฟ้มนักกีฬา ใช้ทั้งฝั่งเจ้าหน้าที่และหน้าของนักกีฬา
 // staff  = เห็นใบประเมินของสเกาต์ทุกใบ (ข้อมูลลับ) · player = ไม่มีผลประเมินเลย เห็นเฉพาะข้อมูลของตัวเองและประวัติอีเวนต์
 type Player = {
+  id: number;
   code: string;
   gender: string;
   firstName: string;
@@ -77,7 +79,10 @@ export async function Dossier({ p, entries, mode, editHref }: { p: Player; entri
         <div className="min-w-0">
           {/* หัวแฟ้ม */}
           <div className="grid items-center gap-6 rounded-xl border border-tid-line bg-tid-card p-6 sm:grid-cols-[140px_1fr]">
-            <PlayerArt photo={p.photoUrl} name={fullName(p)} number={number} />
+            <div className="mx-auto w-[140px] space-y-2 self-start">
+              <PlayerArt photo={p.photoUrl} name={fullName(p)} number={number} />
+              {staff && <PhotoButtons id={p.id} photo={p.photoUrl} />}
+            </div>
             <div className="min-w-0">
               <p className="text-sm text-tid-muted">
                 Player ID <b className={`${tf} text-tid-gold-ink`}>{p.code}</b>

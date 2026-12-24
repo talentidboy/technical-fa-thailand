@@ -12,6 +12,10 @@ export default async function NewPlayerPage() {
     <>
       <PageHead title="เพิ่มนักกีฬา" desc="ระบบออก Player ID ให้อัตโนมัติ (TID-xxxxx)" />
       <ResultForm action={savePlayer} className={`${T.card} max-w-3xl space-y-5 p-5 sm:p-6`}>
+        <label className="block">
+          <span className={T.label}>รูปนักกีฬา (ใส่ทีหลังได้)</span>
+          <input name="photo" type="file" accept="image/jpeg,image/png,image/webp" className={T.input} />
+        </label>
         <PlayerFields p={{ gender: await adminGender() }} staff />
         <button className={T.btn}>เพิ่มนักกีฬา</button>
       </ResultForm>

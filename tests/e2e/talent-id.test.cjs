@@ -332,7 +332,21 @@ module.exports = {
     await staff.waitForTimeout(1200);
     check("แก้ตำแหน่งรองหลายตำแหน่งในตาราง", (await one(`select position_2 from talent_players where code = 'TID-00093'`)).position_2 === "LCB,CDM");
     check("เปิดใหม่: เห็นค่าที่แก้", (await cell("TID-00093", "src.grade").innerText()).trim() === "A+" && !(await cell("TID-00093", "src.longlist").locator("input").isChecked()) && (await cell("TID-00093", "src.finalist").locator("input").isChecked()));
-    await cell("TID-00093", "firstName").click();
+    // รูปนักกีฬา: เปิดจากวงกลมหน้าชื่อ (ไม่อัปโหลดรูปจริง — ที่เก็บไฟล์เป็นของเว็บจริง)
+    await sql(`update talent_players set photo_url = '/changsuek/coaches/akira-nishino.webp' where code = 'TID-00093'`);
+    await staff.reload({ waitUntil: "networkidle" });
+    await cell("TID-00093", "firstName").getByRole("button").click();
+    await staff.getByRole("button", { name: "เปลี่ยนรูป", exact: true }).waitFor();
+    await shot(staff, "player-photo");
+    await staff.getByLabel("เลือกรูปนักกีฬา").setInputFiles({ name: "x.txt", mimeType: "text/plain", buffer: Buffer.from("x") });
+    check("ไฟล์ที่ไม่ใช่รูป → เซิร์ฟเวอร์ไม่รับ รูปเดิมอยู่", await staff.getByRole("alert").filter({ hasText: "รองรับไฟล์รูปภาพ" }).waitFor({ timeout: 15_000 }).then(() => true).catch(() => false) && !!(await one(`select photo_url from talent_players where code = 'TID-00093'`)).photo_url);
+    staff.once("dialog", (d) => d.accept());
+    await staff.getByRole("button", { name: "เอารูปออก" }).click();
+    await staff.getByRole("button", { name: "อัปโหลดรูป", exact: true }).waitFor({ timeout: 15_000 });
+    check("เอารูปนักกีฬาออกได้", !(await one(`select photo_url from talent_players where code = 'TID-00093'`)).photo_url);
+    await staff.keyboard.press("Escape");
+    await cell("TID-00093", "lastName").click();
+    await staff.keyboard.press("ArrowLeft");
     await staff.keyboard.press("Delete");
     await staff.waitForTimeout(1200);
     check("ช่องบังคับลบค่าไม่ได้ (ขึ้นข้อความเตือน)", (await staff.getByRole("status").innerText()).includes("ต้องไม่ว่าง"));

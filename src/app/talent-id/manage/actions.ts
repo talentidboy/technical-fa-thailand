@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { hashPassword, requireArea } from "@/lib/auth";
 import { audit } from "@/lib/audit";
+import { saveUploadedPhoto } from "@/lib/upload";
 import type { FormResult } from "@/components/ui/ResultForm";
 import { cleanSheet, isBlank } from "@/lib/talent-id/scout-sheet";
 import { EVENT_FLOW, GRADES, cleanNationalId, isDayPosition, isGender, isNationalId, ON_LIST, isPosition, joinPositions, type EventStatus } from "@/lib/talent-id/constants";
@@ -541,7 +542,7 @@ export async function savePlayer(fd: FormData): Promise<FormResult> {
       login = await syncPlayerLogin(p.id);
       await audit(user.email, "TALENT_PLAYER_UPDATE", { summary: `แก้ไขนักกีฬา ${p.code} ${p.firstName} ${p.lastName}` });
     } else {
-      const p = await prisma.talentPlayer.create({ data: { ...data, code: await nextPlayerCode() } });
+      const p = await prisma.talentPlayer.create({ data: { ...data, photoUrl: await saveUploadedPhoto(fd.get("photo") as File | null), code: await nextPlayerCode() } });
       code = p.code;
       await syncPlayerLogin(p.id);
       await audit(user.email, "TALENT_PLAYER_CREATE", { summary: `เพิ่มนักกีฬา ${p.code} ${p.firstName} ${p.lastName}` });

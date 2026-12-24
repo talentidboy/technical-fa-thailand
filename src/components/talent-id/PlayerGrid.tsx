@@ -3,7 +3,7 @@
 import { Thumb } from "@/components/ui/Thumb";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowDown, ArrowUp, ArrowUpRight, Columns3, Download, Merge, Pencil, Search, Trash2, Undo2, X } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpRight, Camera, Columns3, Download, Merge, Pencil, Search, Trash2, Undo2, X } from "lucide-react";
 import { useStoredValue } from "@/app/calendar/useStoredValue";
 import { POSITIONS, formatNationalId, isPosition, posLabel, posLabels, posList } from "@/lib/talent-id/constants";
 import { PLAYER_FIELDS, type PlayerField } from "@/lib/talent-id/player-fields";
@@ -11,6 +11,7 @@ import type { GridRow } from "@/lib/talent-id/players";
 import { bulkUpdatePlayers, deletePlayerRows, mergePlayerRows, updatePlayerField } from "@/app/talent-id/manage/players/grid-actions";
 import { T } from "./TidUi";
 import { GridDialog, MergePanel } from "./PlayerMerge";
+import { PhotoPanel } from "./PlayerPhoto";
 
 // ฐานข้อมูลนักกีฬาแบบตาราง (ใช้แบบ Airtable): ค้นหา กรอง เรียง ซ่อน/แสดงคอลัมน์ · คลิกช่องแล้วพิมพ์/ดับเบิลคลิกเพื่อแก้ ·
 // คัดลอก/วางได้ทั้งช่องเดียวและหลายช่อง (วางจาก Excel/Google Sheets) · เลือกหลายแถว → แก้พร้อมกัน รวมคนซ้ำ ส่งออก ลบ
@@ -480,6 +481,8 @@ export function PlayerGrid({ rows, sources, gender }: { rows: GridRow[]; sources
 
   // ---------- หน้าต่าง: แก้หลายคน · รวม · ลบ ----------
   const [dialog, setDialog] = useState<"bulk" | "merge" | "delete" | "cols" | null>(null);
+  const [photoOf, setPhotoOf] = useState<number | null>(null);
+  const photoRow = photoOf == null ? undefined : data.find((r) => r.id === photoOf);
   const [busy, setBusy] = useState(false);
   const runBulk = async (fn: () => Promise<{ ok: true; message: string } | { ok: false; error: string }>) => {
     setBusy(true);
@@ -746,9 +749,18 @@ export function PlayerGrid({ rows, sources, gender }: { rows: GridRow[]; sources
                       style={{ width: c.width, left: left ?? undefined }}
                     >
                       {c.key === "firstName" && (
-                        <span className="mr-2 h-6 w-6 flex-none overflow-hidden rounded-full bg-tid-raised">
-                          {r.photo && <Thumb width={32} height={32} decoding="async" src={r.photo} alt="" loading="lazy" className="h-full w-full object-cover" />}
-                        </span>
+                        <button
+                          type="button"
+                          tabIndex={-1}
+                          title={r.photo ? "ดู / เปลี่ยนรูป" : "อัปโหลดรูป"}
+                          aria-label={`${r.photo ? "เปลี่ยนรูป" : "อัปโหลดรูป"} ${r.firstName} ${r.lastName}`}
+                          onMouseDown={(e) => e.stopPropagation()}
+                          onDoubleClick={(e) => e.stopPropagation()}
+                          onClick={() => setPhotoOf(r.id)}
+                          className="mr-2 grid h-7 w-7 flex-none place-items-center overflow-hidden rounded-full bg-tid-raised text-tid-muted hover:text-tid-text hover:ring-2 hover:ring-tid-gold-ink"
+                        >
+                          {r.photo ? <Thumb width={32} height={32} decoding="async" src={r.photo} alt="" loading="lazy" className="h-full w-full object-cover" /> : <Camera className="h-3.5 w-3.5" />}
+                        </button>
                       )}
                       {c.key === "login" && r.login ? (
                         <span className="rounded-full bg-tid-green-soft px-2 py-0.5 text-xs font-medium text-tid-green">มีบัญชี</span>
@@ -800,10 +812,13 @@ export function PlayerGrid({ rows, sources, gender }: { rows: GridRow[]; sources
         {!view.length && <p className="absolute inset-x-0 top-24 text-center text-sm text-tid-muted">ไม่พบนักกีฬาตามที่ค้นหา</p>}
       </div>
       <p className="text-xs leading-relaxed text-tid-dim">
-        คลิกช่องแล้วพิมพ์ทับ หรือดับเบิลคลิกเพื่อแก้ · Enter บันทึก · Esc ยกเลิก · ลูกศร/Tab เลื่อนช่อง · Delete ลบค่า · Ctrl+C / Ctrl+V คัดลอก/วาง (วางจาก Excel ได้หลายช่อง) · Ctrl+Z ย้อนกลับ · Shift+คลิกช่องติ๊กเพื่อเลือกเป็นช่วง
+        กดวงกลมหน้าชื่อเพื่อใส่รูป · คลิกช่องแล้วพิมพ์ทับ หรือดับเบิลคลิกเพื่อแก้ · Enter บันทึก · Esc ยกเลิก · ลูกศร/Tab เลื่อนช่อง · Delete ลบค่า · Ctrl+C / Ctrl+V คัดลอก/วาง (วางจาก Excel ได้หลายช่อง) · Ctrl+Z ย้อนกลับ · Shift+คลิกช่องติ๊กเพื่อเลือกเป็นช่วง
       </p>
 
       {/* หน้าต่าง */}
+      <GridDialog open={!!photoRow} onClose={() => setPhotoOf(null)} title={photoRow ? `รูปของ ${photoRow.firstName} ${photoRow.lastName}` : "รูปนักกีฬา"}>
+        {photoRow && <PhotoPanel key={photoRow.id} row={photoRow} onSaved={(row) => setPatch((p) => ({ ...p, [row.id]: { ...(p[row.id] ?? row), photo: row.photo } }))} />}
+      </GridDialog>
       <GridDialog open={dialog === "cols"} onClose={() => setDialog(null)} title="แสดง / ซ่อนคอลัมน์">
         <ColumnPicker cols={allCols} visible={visibleKeys} onChange={(keys) => setVisibleKeys(() => keys)} defaults={defaultVisible} />
       </GridDialog>
