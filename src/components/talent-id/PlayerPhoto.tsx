@@ -7,10 +7,12 @@ import { Camera, Loader2, Trash2 } from "lucide-react";
 import { shrinkImage, UPLOAD_LIMIT_BYTES } from "@/lib/image-shrink";
 import type { GridRow } from "@/lib/talent-id/players";
 import { setPlayerPhoto } from "@/app/talent-id/manage/players/grid-actions";
+import { setMyPhoto } from "@/app/talent-id/test-actions";
 import { T } from "./TidUi";
 
-// เจ้าหน้าที่ใส่ / เปลี่ยน / เอารูปนักกีฬาออก — เลือกรูปแล้วบันทึกทันที (มือถือเปิดกล้องหรืออัลบั้มได้)
-export function PhotoButtons({ id, photo, onSaved }: { id: number; photo: string | null; onSaved?: (row: GridRow) => void }) {
+// ใส่ / เปลี่ยน / เอารูปนักกีฬาออก — เลือกรูปแล้วบันทึกทันที (มือถือเปิดกล้องหรืออัลบั้มได้)
+// id = เจ้าหน้าที่แก้รูปของนักกีฬาคนนั้น · ไม่ใส่ id = นักกีฬาแก้รูปของตัวเอง
+export function PhotoButtons({ id, photo, onSaved }: { id?: number; photo: string | null; onSaved?: (row: GridRow) => void }) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
@@ -21,16 +23,22 @@ export function PhotoButtons({ id, photo, onSaved }: { id: number; photo: string
     setError("");
     try {
       const fd = new FormData();
-      fd.set("id", String(id));
+      if (id) fd.set("id", String(id));
       if (file) {
         const small = await shrinkImage(file);
         if (small.size > UPLOAD_LIMIT_BYTES) throw new Error("รูปใหญ่เกิน 4MB — เลือกรูปที่เล็กกว่านี้");
         fd.set("photo", small);
       }
-      const res = await setPlayerPhoto(fd);
-      if (!res.ok) throw new Error(res.error);
-      if (onSaved) onSaved(res.row);
-      else router.refresh();
+      if (id) {
+        const res = await setPlayerPhoto(fd);
+        if (!res.ok) throw new Error(res.error);
+        if (onSaved) onSaved(res.row);
+        else router.refresh();
+      } else {
+        const res = await setMyPhoto(fd);
+        if (!res.ok) throw new Error(res.error);
+        router.refresh();
+      }
     } catch (e) {
       setError(e instanceof Error ? e.message : "บันทึกรูปไม่สำเร็จ ลองใหม่อีกครั้ง");
     } finally {
@@ -59,7 +67,7 @@ export function PhotoButtons({ id, photo, onSaved }: { id: number; photo: string
       {photo && !busy && (
         <button
           type="button"
-          onClick={() => confirm("เอารูปของนักกีฬาคนนี้ออก?") && void send(null)}
+          onClick={() => confirm(id ? "เอารูปของนักกีฬาคนนี้ออก?" : "เอารูปของคุณออก?") && void send(null)}
           className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2.5 text-sm text-tid-muted hover:bg-tid-hover hover:text-tid-red"
         >
           <Trash2 className="h-4 w-4" /> เอารูปออก

@@ -50,6 +50,8 @@ export const AUDIT_ACTIONS: Record<string, { label: string; tone: string }> = {
   TALENT_PLAYER_PASSWORD: { label: "ตั้งรหัสผ่านนักกีฬาเป็นวันเกิด", tone: "bg-indigo-50 text-indigo-700" },
   TALENT_PLAYER_MERGE: { label: "รวมนักกีฬาที่ซ้ำกัน", tone: "bg-amber-50 text-amber-700" },
   TALENT_PLAYER_DELETE: { label: "ลบนักกีฬา Talent ID", tone: "bg-red-50 text-red-700" },
+  TALENT_TEST_CREATE: { label: "บันทึกผลทดสอบนักกีฬา", tone: "bg-sky-50 text-sky-700" },
+  TALENT_TEST_DELETE: { label: "ลบผลทดสอบนักกีฬา", tone: "bg-red-50 text-red-700" },
   TALENT_IDP_UPDATE: { label: "บันทึก IDP นักกีฬา", tone: "bg-sky-50 text-sky-700" },
   TALENT_IDP_DELETE: { label: "ลบ IDP นักกีฬา", tone: "bg-red-50 text-red-700" },
   FA_NEWS_CREATE: { label: "เพิ่มข่าวเว็บ FA Thailand", tone: "bg-emerald-50 text-emerald-700" },

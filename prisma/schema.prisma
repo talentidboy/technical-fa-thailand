@@ -1217,8 +1217,10 @@ model TalentPlayer {
   createdAt     DateTime    @default(now()) @map("created_at")
   updatedAt     DateTime    @updatedAt @map("updated_at")
 
-  entries TalentEntry[]
-  idps    TalentIdp[]
+  entries       TalentEntry[]
+  idps          TalentIdp[]
+  physicalTests TalentPhysicalTest[]
+  mentalTests   TalentMentalTest[]
 
   @@index([gender])
   @@map("talent_players")
@@ -1344,6 +1346,39 @@ model TalentIdp {
   @@unique([playerId, season])
   @@index([season, status])
   @@map("talent_idps")
+}
+
+// ผลทดสอบสมรรถภาพร่างกาย 1 ครั้ง = 1 แถว (เก็บทุกครั้ง ดูพัฒนาการได้) · เกณฑ์และการแปลผลอยู่ใน src/lib/talent-id/physical.ts
+// recordedBy = อีเมลเจ้าหน้าที่ที่กรอกให้ · null = นักกีฬากรอกเอง
+model TalentPhysicalTest {
+  id         Int          @id @default(autoincrement())
+  playerId   Int          @map("player_id")
+  player     TalentPlayer @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  weightKg   Float        @map("weight_kg")
+  heightCm   Float        @map("height_cm")
+  sitReach   Float?       @map("sit_reach") // ซม.
+  sitUp      Float?       @map("sit_up") // ครั้ง/นาที
+  pushUp     Float?       @map("push_up") // ครั้ง
+  longJump   Float?       @map("long_jump") // ซม.
+  arrowhead  Float? // วินาที (น้อย = ดี)
+  cmj        Float? // ซม.
+  recordedBy String?      @map("recorded_by")
+  createdAt  DateTime     @default(now()) @map("created_at")
+
+  @@index([playerId, createdAt])
+  @@map("talent_physical_tests")
+}
+
+// แบบทดสอบความกดดัน (ACSI-28) 1 ครั้ง = 1 แถว · answers = คำตอบ 28 ข้อ (0–3) · คะแนนคำนวณจากคำตอบใน src/lib/talent-id/mental.ts
+model TalentMentalTest {
+  id        Int          @id @default(autoincrement())
+  playerId  Int          @map("player_id")
+  player    TalentPlayer @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  answers   Int[]
+  createdAt DateTime     @default(now()) @map("created_at")
+
+  @@index([playerId, createdAt])
+  @@map("talent_mental_tests")
 }
 
 // ผลและโปรแกรมทีมชาติจาก API-Football (หน้า /chang-suek/match-center) — เขียนโดย /api/cron/sync-matches วันละครั้งเท่านั้น

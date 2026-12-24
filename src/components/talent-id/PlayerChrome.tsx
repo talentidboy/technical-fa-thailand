@@ -3,18 +3,20 @@
 import Link from "next/link";
 import { useState } from "react";
 import { usePathname } from "next/navigation";
-import { CalendarRange, House, IdCard, LogOut, NotebookPen, QrCode } from "lucide-react";
+import { Activity, Brain, CalendarRange, House, IdCard, LogOut, NotebookPen, QrCode } from "lucide-react";
 import { playerLogout } from "@/app/talent-id/account-actions";
 import { Shell, pickActive } from "./Shell";
 import { QrDialog } from "./QrDialog";
 import { PLAYER_QR_NOTE } from "@/lib/talent-id/constants";
 
-// โครงหน้าของนักกีฬา: หน้าของนักกีฬา · อีเวนต์ · โปรไฟล์และ Player ID (แก้ไขข้อมูลอยู่ในโปรไฟล์) · กลุ่มเครื่องมือ (IDP แผนพัฒนาตัวเอง)
+// โครงหน้าของนักกีฬา: หน้าของนักกีฬา · อีเวนต์ · โปรไฟล์และ Player ID (แก้ไขข้อมูลอยู่ในโปรไฟล์) · กลุ่มเครื่องมือ (IDP · ทดสอบร่างกาย · ความกดดัน)
 const NAV = [
   { href: "/talent-id/me", label: "หน้าของนักกีฬา", icon: House, exact: true, group: "" },
   { href: "/talent-id/me/events", label: "อีเวนต์", icon: CalendarRange, group: "" },
   { href: "/talent-id/me/profile", label: "โปรไฟล์และ Player ID", icon: IdCard, group: "" },
   { href: "/talent-id/me/idp", label: "IDP แผนพัฒนาตัวเอง", icon: NotebookPen, group: "เครื่องมือ" },
+  { href: "/talent-id/me/physical", label: "ทดสอบสมรรถภาพร่างกาย", icon: Activity, group: "เครื่องมือ" },
+  { href: "/talent-id/me/mental", label: "แบบทดสอบความกดดัน", icon: Brain, group: "เครื่องมือ" },
 ];
 
 // qr = svg ของ QR ประจำตัว (สร้างใน layout) → แท็บ "QR วันงาน" บนโทรศัพท์กดแล้วเด้งขึ้นทันที

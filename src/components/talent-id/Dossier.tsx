@@ -18,6 +18,7 @@ import {
   thDate,
 } from "@/lib/talent-id/constants";
 import { averageGrade, playerQrSvg } from "@/lib/talent-id/data";
+import { AbilityPanel } from "./AbilityPanel";
 import { PhotoButtons } from "./PlayerPhoto";
 import { averagePerf, readSheet } from "@/lib/talent-id/scout-sheet";
 import { SheetSummary } from "./SheetSummary";
@@ -81,7 +82,7 @@ export async function Dossier({ p, entries, mode, editHref }: { p: Player; entri
           <div className="grid items-center gap-6 rounded-xl border border-tid-line bg-tid-card p-6 sm:grid-cols-[140px_1fr]">
             <div className="mx-auto w-[140px] space-y-2 self-start">
               <PlayerArt photo={p.photoUrl} name={fullName(p)} number={number} />
-              {staff && <PhotoButtons id={p.id} photo={p.photoUrl} />}
+              <PhotoButtons id={staff ? p.id : undefined} photo={p.photoUrl} />
             </div>
             <div className="min-w-0">
               <p className="text-sm text-tid-muted">
@@ -151,6 +152,8 @@ export async function Dossier({ p, entries, mode, editHref }: { p: Player; entri
           </div>
         </div>
       </div>
+
+      <AbilityPanel p={p} staff={staff} />
 
       {/* ประวัติอีเวนต์ + QR */}
       <div id="history" className="mt-4 grid scroll-mt-24 gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">

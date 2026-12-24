@@ -392,6 +392,80 @@ module.exports = {
     await mobGrid.goto(`${BASE}/talent-id/manage/players`, { waitUntil: "networkidle" });
     await mobGrid.screenshot({ path: path.join(ctx.artifactsDir, "talent-players-grid-mobile.png") });
 
+    // ===== เครื่องมือทดสอบ: ร่างกาย (BMI → ใส่ผล → ประมวลผล → บันทึก → หน้าสรุป) · ความกดดัน 28 ข้อ · โปรไฟล์ · หน้ารวมของเจ้าหน้าที่ =====
+    await pl2.goto(`${BASE}/talent-id/me/physical`, { waitUntil: "networkidle" });
+    await pl2.fill('input[name="weightKg"]', "68");
+    await pl2.fill('input[name="heightCm"]', "179");
+    await pl2.getByRole("button", { name: "คำนวณ BMI" }).click();
+    await pl2.getByRole("status").filter({ hasText: "21.22 ปกติ" }).waitFor({ timeout: 10_000 });
+    await pl2.waitForTimeout(1400);
+    check("BMI: 68 กก. 179 ซม. = 21.22 ปกติ (ตัวเลขวิ่งจบตรงค่า)", (await pl2.locator("main").innerText()).includes("21.22"));
+    await shot(pl2, "physical-bmi");
+    await pl2.fill('input[name="sitUp"]', "999");
+    await pl2.getByRole("button", { name: "ประมวลผล" }).click();
+    check("ใส่ค่าเกินจริง → เตือนที่ช่อง ไม่ขึ้นผล", (await pl2.getByText("ใส่ค่า 0–120 ครั้ง").isVisible()) && (await pl2.getByRole("button", { name: "บันทึกผล" }).count()) === 0);
+    for (const [k, v] of Object.entries({ sitReach: "36", sitUp: "50", pushUp: "28", longJump: "225", arrowhead: "8.02", cmj: "36.5" })) await pl2.fill(`input[name="${k}"]`, v);
+    await pl2.getByRole("button", { name: "ประมวลผล" }).click();
+    await pl2.getByText("ผลรายข้อและคำแนะนำ").waitFor({ timeout: 10_000 });
+    check("ประมวลผลแล้วเห็นผลทันที ยังไม่บันทึก", (await one(`select count(*)::int n from talent_physical_tests`)).n === 0);
+    await pl2.getByRole("button", { name: "บันทึกผล" }).click();
+    await pl2.waitForURL(/\/me\/physical\/\d+$/, { timeout: 60_000 });
+    await pl2.getByText("บันทึกเมื่อ").waitFor({ timeout: 30_000 });
+    const sum1 = await pl2.locator("main").innerText();
+    const pt = await one(`select t.cmj, t.arrowhead, t.recorded_by, p.weight_kg w, p.height_cm h from talent_physical_tests t join talent_players p on p.id = t.player_id where p.code = 'TID-00001'`);
+    check("บันทึกผล → หน้าสรุป (ชื่อ เวลา จุดแข็ง ควรพัฒนา) · น้ำหนักส่วนสูงเข้าโปรไฟล์", pt.cmj === 36.5 && pt.arrowhead === 8.02 && !pt.recorded_by && pt.w === 68 && pt.h === 179 && sum1.includes("จุดแข็ง") && sum1.includes("ความอ่อนตัว · ความคล่องตัว") && sum1.includes("TID-00001"), JSON.stringify(pt));
+    await pl2.waitForTimeout(1200);
+    await shot(pl2, "physical-summary");
+    await pl2.goto(`${BASE}/talent-id/me/mental`, { waitUntil: "networkidle" });
+    await pl2.getByRole("button", { name: "เริ่มทำแบบทดสอบ" }).click();
+    for (let i = 0; i < 28; i++) {
+      await pl2.getByText(`ข้อ ${i + 1} จาก 28`).waitFor({ timeout: 10_000 });
+      if (i === 5) await pl2.screenshot({ path: path.join(ctx.artifactsDir, "talent-mental-quiz.png") });
+      await pl2.getByRole("radio", { name: ["บ่อยครั้ง", "ทุกครั้ง", "บางครั้ง"][i % 3] }).click();
+    }
+    await pl2.getByRole("button", { name: "บันทึกและดูผล" }).click();
+    await pl2.waitForURL(/\/me\/mental\/\d+$/, { timeout: 60_000 });
+    await pl2.getByText("ผล 7 ด้านและคำแนะนำ").waitFor({ timeout: 30_000 });
+    check("แบบทดสอบความกดดัน: ตอบครบ 28 ข้อ → บันทึก → เห็นผล", (await one(`select array_length(answers, 1) n from talent_mental_tests`))?.n === 28);
+    await shot(pl2, "mental-summary");
+    await pl2.goto(`${BASE}/talent-id/me/profile`, { waitUntil: "networkidle" });
+    const ability = await pl2.getByRole("region", { name: "ค่าพลัง" }).innerText();
+    check("โปรไฟล์แสดงค่าพลังร่างกายและจิตใจ + ปุ่มอัปโหลดรูปของตัวเอง", ability.includes("พลังระเบิด") && ability.includes("เล่นภายใต้ความกดดัน") && (await pl2.getByRole("button", { name: /อัปโหลดรูป|เปลี่ยนรูป/ }).isVisible()));
+    await shot(pl2, "profile-ability");
+    const st2 = await ctx.page(await ctx.login("STAFF"));
+    await st2.context().addCookies([{ name: "tid_gender", value: "M", url: BASE }]);
+    const mate = await one(`select id, code from talent_players where gender = 'M' and code <> 'TID-00001' order by id limit 1`);
+    await st2.goto(`${BASE}/talent-id/manage/physical/${mate.code}`, { waitUntil: "networkidle" });
+    for (const [k, v] of Object.entries({ weightKg: "60", heightCm: "170", sitReach: "20", sitUp: "57", cmj: "41" })) await st2.fill(`input[name="${k}"]`, v);
+    await st2.getByRole("button", { name: "ประมวลผล" }).click();
+    await st2.getByRole("button", { name: "บันทึกผล" }).click();
+    await st2.waitForURL(/\/physical\/TID-\d+\/\d+$/, { timeout: 60_000 });
+    const byStaff = await one(`select id, recorded_by r from talent_physical_tests where player_id = $1`, [mate.id]);
+    check("เจ้าหน้าที่กรอกผลให้นักกีฬา → บันทึกว่าใครกรอก", !!byStaff?.r);
+    await st2.goto(`${BASE}/talent-id/manage/physical`, { waitUntil: "networkidle" });
+    const board = await st2.locator("main").innerText();
+    check("หน้ารวมร่างกาย: กราฟ + ตารางทุกคน", board.includes("ทั้งกลุ่มอยู่ระดับไหน") && board.includes("TID-00001") && board.includes(mate.code));
+    await shot(st2, "physical-admin");
+    await st2.getByRole("link", { name: /^พลังระเบิด/ }).click();
+    await st2.waitForURL(/sort=cmj/, { timeout: 30_000 });
+    await st2.waitForFunction((c) => document.querySelector("tbody tr")?.textContent.includes(c), mate.code, { timeout: 30_000 });
+    check("กดหัวตาราง → เรียงคนที่ดีที่สุดขึ้นก่อน", true);
+    await st2.goto(`${BASE}/talent-id/manage/mental`, { waitUntil: "networkidle" });
+    check("หน้ารวมความกดดัน", await st2.getByRole("row", { name: /TID-00001/ }).first().waitFor({ timeout: 30_000 }).then(() => true));
+    await shot(st2, "mental-admin");
+    const theirs = await pl2.goto(`${BASE}/talent-id/me/physical/${byStaff.id}`);
+    check("นักกีฬาเปิดผลของคนอื่นไม่ได้", theirs.status() === 404 || !(await pl2.locator("body").innerText()).includes(mate.code), String(theirs.status()));
+    await pl2.goto(`${BASE}/talent-id/manage/physical`, { waitUntil: "networkidle" });
+    check("นักกีฬาเข้าหน้ารวมของเจ้าหน้าที่ไม่ได้", !pl2.url().includes("/manage/physical"), pl2.url());
+    const mobTest = await ctx.page(await ctx.login("STAFF"), { width: 390, height: 844 });
+    await mobTest.context().addCookies([{ name: "tid_gender", value: "M", url: BASE }]);
+    for (const [u, n] of [["manage/physical", "physical-admin-mobile"], ["manage/players/TID-00001", "ability-mobile"], ["manage/physical/TID-00001", "physical-form-mobile"]]) {
+      await mobTest.goto(`${BASE}/talent-id/${u}`, { waitUntil: "networkidle" });
+      const over = await mobTest.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      check(`มือถือไม่ล้นจอ: ${n}`, over <= 1, String(over));
+      await shot(mobTest, n);
+    }
+
     // ===== IDP: นักกีฬากรอก 4 ขั้น เฉพาะส่วน IDP (ไม่ถามข้อมูลส่วนตัวซ้ำ · บันทึกทุกขั้น) → ส่งให้โค้ช → โค้ชประเมิน วางแผน ตรวจแล้ว → พิมพ์ / PDF / Excel =====
     await pl2.goto(`${BASE}/talent-id/me`, { waitUntil: "networkidle" });
     check("เมนูเครื่องมือของนักกีฬามี IDP", (await pl2.locator("aside").innerText()).includes("IDP แผนพัฒนาตัวเอง"));

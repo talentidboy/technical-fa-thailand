@@ -316,6 +316,8 @@ export async function mergePlayers(keepId: number, dropIds: number[]) {
   await prisma.$transaction([
     prisma.talentEntry.updateMany({ where: { playerId: { in: ids }, eventId: { notIn: [...taken] } }, data: { playerId: keepId } }),
     ...idpOps,
+    prisma.talentPhysicalTest.updateMany({ where: { playerId: { in: ids } }, data: { playerId: keepId } }),
+    prisma.talentMentalTest.updateMany({ where: { playerId: { in: ids } }, data: { playerId: keepId } }),
     // ปลดค่าที่ห้ามซ้ำก่อน (เลขบัตร บัญชี) แล้วลบแถวที่ถูกรวม (อีเวนต์ที่คนหลักมีอยู่แล้วหายไปพร้อมแถว)
     prisma.talentPlayer.deleteMany({ where: { id: { in: ids } } }),
     prisma.systemUser.deleteMany({ where: { id: { in: extraUsers }, role: "PLAYER" } }),

@@ -3,7 +3,7 @@
 import { useTransition } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Binoculars, CalendarClock, Database, NotebookPen, ScanLine } from "lucide-react";
+import { Activity, Binoculars, Brain, CalendarClock, Database, NotebookPen, ScanLine } from "lucide-react";
 import { setAdminGender } from "@/app/talent-id/manage/actions";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { AdminMenu, MenuBrand } from "@/components/admin/AdminMenu";
@@ -17,6 +17,8 @@ import "./tid-theme.css";
 const NAV = [
   { href: "/talent-id/manage/events", label: "อีเวนต์", icon: CalendarClock, group: "" },
   { href: "/talent-id/manage/players", label: "นักกีฬา", icon: Database, group: "" },
+  { href: "/talent-id/manage/physical", label: "สมรรถภาพร่างกาย", icon: Activity, group: "" },
+  { href: "/talent-id/manage/mental", label: "แบบทดสอบความกดดัน", icon: Brain, group: "" },
   { href: "/talent-id/manage/scouts", label: "บัญชีสเกาต์", icon: Binoculars, group: "" },
   { href: "/talent-id/manage/idp", label: "IDP แผนพัฒนารายบุคคล", icon: NotebookPen, group: "" },
 ];
