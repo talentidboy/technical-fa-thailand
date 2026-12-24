@@ -15,7 +15,8 @@ function err(path: string, message: string): never {
   redirect(`${path}?error=${encodeURIComponent(message)}`);
 }
 
-// ตรวจข้อมูลทั้งหมด + หาโค้ชที่ตรงในระบบ แล้วสร้างบัญชีทันที (ไม่ต้องรอยืนยัน OTP ทางอีเมล)
+// สมัครบัญชี (ไม่ใช่สมัครอบรม) — ใครก็สมัครได้ ไม่ต้องรอยืนยัน OTP ทางอีเมล
+// เลขบัตรตรงกับประวัติเดิม = ผูกกับประวัตินั้น, ไม่พบ = สร้างประวัติผู้ฝึกสอนใหม่
 export async function registerCoach(formData: FormData) {
   const nameTh = String(formData.get("nameTh") ?? "").trim();
   const surnameTh = String(formData.get("surnameTh") ?? "").trim();
@@ -44,21 +45,16 @@ export async function registerCoach(formData: FormData) {
     err("/register", "อีเมลนี้มีผู้ใช้งานแล้ว");
   }
 
-  // ต้องพบข้อมูลโค้ชที่มีอยู่จริงในระบบเท่านั้น (นำเข้าไว้ล่วงหน้าโดยเจ้าหน้าที่) — ไม่สร้างประวัติโค้ชใหม่จากฟอร์มสมัครอีกต่อไป
-  const match = await prisma.coach.findFirst({
-    where: { systemUser: null, idNumber: { in: thaiIdVariants(idNumber) } },
-  });
-  if (!match) {
-    err(
-      "/register",
-      "ไม่พบประวัติผู้ฝึกสอนของเลขบัตรนี้ ถ้ายังไม่เคยอบรม ให้เลือกรุ่นที่เปิดรับในศูนย์อบรมแล้วสร้างบัญชีจากหน้าสมัครได้เลย ถ้าเคยอบรมแล้ว กรุณาติดต่อเจ้าหน้าที่",
-    );
+  const idWhere = { idNumber: { in: thaiIdVariants(idNumber) } };
+  if (await prisma.coach.findFirst({ where: { ...idWhere, systemUser: { isNot: null } }, select: { id: true } })) {
+    err("/register", "เลขบัตรประชาชนนี้มีบัญชีอยู่แล้ว กรุณาเข้าสู่ระบบ ถ้าลืมรหัสผ่านให้กดลืมรหัสผ่านในหน้าเข้าสู่ระบบ");
   }
+  const match = await prisma.coach.findFirst({ where: idWhere });
   // ถ้าข้อมูลเบอร์โทร/วันเกิดมีอยู่แล้วในระบบ ต้องตรงกันเพื่อยืนยันตัวตนอีกชั้น (กันเดาแค่เลขบัตรมั่วๆ)
-  if (match.telNo && match.telNo.replace(/\D/g, "") !== telNo.replace(/\D/g, "")) {
+  if (match?.telNo && match.telNo.replace(/\D/g, "") !== telNo.replace(/\D/g, "")) {
     err("/register", "เบอร์โทรศัพท์ไม่ตรงกับข้อมูลที่มีอยู่ในระบบ กรุณาตรวจสอบอีกครั้ง");
   }
-  if (match.dob && match.dob.toISOString().slice(0, 10) !== dob.toISOString().slice(0, 10)) {
+  if (match?.dob && match.dob.toISOString().slice(0, 10) !== dob.toISOString().slice(0, 10)) {
     err("/register", "วันเกิดไม่ตรงกับข้อมูลที่มีอยู่ในระบบ กรุณาตรวจสอบอีกครั้ง");
   }
 
@@ -71,28 +67,28 @@ export async function registerCoach(formData: FormData) {
     err("/register", e instanceof Error ? e.message : "อัปโหลดรูปถ่ายไม่สำเร็จ");
   }
 
-  const user = await prisma.$transaction(async (tx) => {
-    await tx.coach.update({
-      where: { id: match.id },
-      data: {
-        telNo,
-        dob,
-        email,
-        nameEn: optionalString(formData, "nameEn"),
-        familyNameEn: optionalString(formData, "familyNameEn"),
-        gender: optionalString(formData, "gender"),
-        nationalityCode: optionalString(formData, "nationalityCode"),
-        provinceCode: optionalString(formData, "provinceCode"),
-        districtCode: optionalString(formData, "districtCode"),
-        subdistrictCode: optionalString(formData, "subdistrictCode"),
-        ...(photoUrl ? { photoUrl } : {}),
-      },
-    });
-    return tx.systemUser.create({
-      data: { email, passwordHash, role: "COACH", coachId: match.id },
-    });
-  });
+  // ช่องที่ไม่ได้กรอกไม่ส่งไปบันทึก — ไม่ให้ลบข้อมูลเดิมที่เจ้าหน้าที่บันทึกไว้
+  const optional = Object.fromEntries(
+    (["nameEn", "familyNameEn", "gender", "nationalityCode", "provinceCode", "districtCode", "subdistrictCode"] as const).flatMap((k) => {
+      const v = optionalString(formData, k);
+      return v ? [[k, v]] : [];
+    }),
+  );
+  const data = { telNo, dob, email, ...optional, ...(photoUrl ? { photoUrl } : {}) };
 
-  await createSession(user.id);
-  redirect("/me");
+  let userId: number;
+  try {
+    userId = await prisma.$transaction(async (tx) => {
+      const coach = match
+        ? await tx.coach.update({ where: { id: match.id }, data })
+        : await tx.coach.create({ data: { ...data, idNumber: idNumber.replace(/\D/g, ""), nameTh, surnameTh } });
+      const user = await tx.systemUser.create({ data: { email, passwordHash, role: "COACH", coachId: coach.id } });
+      return user.id;
+    });
+  } catch {
+    err("/register", "สร้างบัญชีไม่สำเร็จ (อีเมลหรือข้อมูลอาจถูกใช้ไปแล้ว) กรุณาลองใหม่อีกครั้ง");
+  }
+
+  await createSession(userId);
+  redirect(match ? "/me" : "/me?welcome=1");
 }

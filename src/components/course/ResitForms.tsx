@@ -9,7 +9,7 @@ import { Chip, FieldLabel, btn, inputCls } from "@/components/admin/ui";
 
 export type ResitPerson = { id: number; name: string; course: string; part: string | null; tries: number };
 
-// ช่องเลือกคน (ใช้ทั้งตอนเปิดรอบใหม่และเพิ่มเข้ารอบเดิม)
+// ช่องเลือกคนที่จะให้ไปสอบซ่อมร่วมรุ่น
 export function ResitPicker({ people, checked = false }: { people: ResitPerson[]; checked?: boolean }) {
   return (
     <ul className="divide-y divide-adm-line rounded-xl ring-1 ring-adm-line">
@@ -32,30 +32,6 @@ export function ResitPicker({ people, checked = false }: { people: ResitPerson[]
   );
 }
 
-export type RoundDefaults = { title: string; date: string; time: string; venue: string; note: string };
-
-export function RoundFields({ defaults }: { defaults: RoundDefaults }) {
-  return (
-    <div className="grid gap-5 sm:grid-cols-2">
-      <FieldLabel label="ชื่อรอบ" className="sm:col-span-2">
-        <input name="title" required maxLength={200} defaultValue={defaults.title} className={inputCls} />
-      </FieldLabel>
-      <FieldLabel label="วันสอบ">
-        <input name="date" type="date" required defaultValue={defaults.date} className={inputCls} />
-      </FieldLabel>
-      <FieldLabel label="เวลา">
-        <input name="time" type="time" required defaultValue={defaults.time} className={inputCls} />
-      </FieldLabel>
-      <FieldLabel label="สถานที่">
-        <input name="venue" maxLength={300} defaultValue={defaults.venue} className={inputCls} />
-      </FieldLabel>
-      <FieldLabel label="ข้อความถึงผู้สอบ">
-        <input name="note" maxLength={1000} defaultValue={defaults.note} placeholder="เช่น นำชุดฝึกซ้อมมาด้วย" className={inputCls} />
-      </FieldLabel>
-    </div>
-  );
-}
-
 const VERDICTS: { key: ResitVerdict; label: string; on: string }[] = [
   { key: "PASSED", label: "ผ่าน", on: "bg-emerald-600 text-white" },
   { key: "AGAIN", label: "ซ่อมอีก", on: "bg-amber-400 text-adm-ink" },
@@ -65,11 +41,13 @@ const VERDICTS: { key: ResitVerdict; label: string; on: string }[] = [
 export type GradeRow = { id: number; name: string; course: string; level: string | null; part: string };
 
 // ผลสอบซ่อมรายคน — ผ่านแล้วออกใบอนุญาตทันที (เลขที่ใบแยกตามระดับ)
-export function ResitGrading({ roundId, rows, startNos, defaultIssueDate }: { roundId: number; rows: GradeRow[]; startNos: Record<string, string>; defaultIssueDate: string }) {
+export function ResitGrading({ sessionId, rows, startNos, defaultIssueDate }: { sessionId: number; rows: GradeRow[]; startNos: Record<string, string>; defaultIssueDate: string }) {
   const [verdict, setVerdict] = useState<Record<number, ResitVerdict | undefined>>({});
   const [notes, setNotes] = useState<Record<number, string>>({});
   const [issueDate, setIssueDate] = useState(defaultIssueDate);
-  const [starts, setStarts] = useState(startNos);
+  // เลขที่แอดมินแก้เอง — ไม่แก้ = ใช้เลขถัดไปล่าสุดจากเซิร์ฟเวอร์เสมอ
+  const [typed, setTyped] = useState<Record<string, string>>({});
+  const starts = { ...startNos, ...typed };
   const [expiry, setExpiry] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -86,13 +64,14 @@ export function ResitGrading({ roundId, rows, startNos, defaultIssueDate }: { ro
     start(async () => {
       setError(null);
       const res = await gradeResits({
-        roundId,
+        sessionId,
         issueDate,
         issue: Object.fromEntries(levels.map((l) => [l, { startNo: starts[l] ?? "", expireDate: expiryOf(l) }])),
         results: chosen.map((r) => ({ entryId: r.id, verdict: verdict[r.id]!, note: notes[r.id] ?? "" })),
       });
       if (res.ok) {
         setVerdict({});
+        setTyped({});
         router.refresh();
       } else setError(res.error);
     });
@@ -142,7 +121,7 @@ export function ResitGrading({ roundId, rows, startNos, defaultIssueDate }: { ro
           {levels.map((l) => (
             <div key={l} className="grid gap-4 sm:grid-cols-2">
               <FieldLabel label={`เลขที่ใบประกาศเริ่มต้น (ระดับ ${l})`}>
-                <input value={starts[l] ?? ""} onChange={(e) => setStarts((p) => ({ ...p, [l]: e.target.value }))} className={inputCls} />
+                <input value={starts[l] ?? ""} onChange={(e) => setTyped((p) => ({ ...p, [l]: e.target.value }))} className={inputCls} />
               </FieldLabel>
               <FieldLabel label={`วันหมดอายุ (ระดับ ${l})`}>
                 <input type="date" value={expiryOf(l)} onChange={(e) => setExpiry((p) => ({ ...p, [l]: e.target.value }))} className={inputCls} />

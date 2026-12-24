@@ -43,8 +43,9 @@ async function loadTodos(isAdmin: boolean, now: Date): Promise<{ todos: Todo[]; 
     for (const r of rows.filter((r) => r.ended && r.d.counts.approved > 0))
       todos.push({ key: `r${r.s.id}`, title: `อบรมจบแล้ว รอบันทึกผล ${r.d.counts.approved} คน`, detail: label(r.s), href: `/course-sessions/${r.s.id}?tab=results`, tone: "warn" });
     const resit = await resitTodos(now);
+    if (resit.requests) todos.push({ key: "resitask", title: `ขอสอบซ่อมร่วมรุ่น รออนุมัติ ${resit.requests} คน`, href: "/course-sessions/resits", tone: "warn" });
     if (resit.toGrade) todos.push({ key: "regrade", title: `สอบซ่อมเสร็จแล้ว รอบันทึกผล ${resit.toGrade} คน`, href: "/course-sessions/resits", tone: "warn" });
-    if (resit.waiting) todos.push({ key: "resit", title: `รอนัดสอบซ่อม ${resit.waiting} คน`, href: "/course-sessions/resits", tone: "warn" });
+    if (resit.placeable) todos.push({ key: "resit", title: `ติดสอบซ่อม ${resit.placeable} คน ไปสอบกับรุ่นถัดไปได้แล้ว`, href: "/course-sessions/resits", tone: "info" });
     const interested = rows.filter((r) => !r.ended && r.s.status !== "COMPLETED" && r.d.interested > 0);
     if (interested.length)
       todos.push({

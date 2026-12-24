@@ -383,6 +383,8 @@ model CourseSession {
   applications Application[]
   instructors  CourseSessionInstructor[]
   evaluations  InstructorEvaluation[]
+  // คนจากรุ่นก่อนที่มาสอบซ่อมร่วมกับรุ่นนี้ (ไม่นับที่นั่งของรุ่น)
+  resitGuests  ResitEntry[]
 
   @@index([courseId])
   @@map("course_sessions")
@@ -427,7 +429,7 @@ model Application {
   @@map("applications")
 }
 
-// รอบสอบซ่อม 1 นัด (วัน เวลา สถานที่) — รวมผู้รอสอบซ่อมจากหลายรุ่นได้ · status: OPEN | COMPLETED
+// เลิกใช้แล้ว (เดิมเปิดรอบสอบซ่อมแยก) — ตอนนี้คนสอบซ่อมไปสอบร่วมกับรุ่นถัดไป ดู ResitEntry · เก็บตารางไว้ให้เว็บเวอร์ชันก่อนทำงานได้ระหว่างอัปเดต
 model ResitRound {
   id        Int      @id @default(autoincrement())
   title     String
@@ -443,22 +445,32 @@ model ResitRound {
   @@map("resit_rounds")
 }
 
-// ผู้เข้าสอบซ่อม 1 คนใน 1 รอบ — result: PENDING | PASSED | FAILED · confirmStatus: PENDING | CONFIRMED | DECLINED
+// คนรอสอบซ่อม 1 คน ไปสอบร่วมกับรุ่นถัดไปของหลักสูตรเดียวกัน 1 รุ่น (courseSession = รุ่นที่ไปสอบด้วย · application = ใบสมัครของรุ่นเดิม)
+// approval: REQUESTED (ผู้ฝึกสอนขอไปสอบ รอแอดมิน) | APPROVED | REJECTED · confirmStatus: PENDING | CONFIRMED | DECLINED (ผู้สอบตอบว่ามาได้ไหม)
+// result: PENDING | PASSED | FAILED
 model ResitEntry {
-  id            Int         @id @default(autoincrement())
-  roundId       Int         @map("round_id")
-  round         ResitRound  @relation(fields: [roundId], references: [id], onDelete: Cascade)
-  applicationId Int         @map("application_id")
-  application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
-  part          String
-  result        String      @default("PENDING")
-  note          String?
-  confirmStatus String      @default("PENDING") @map("confirm_status")
-  confirmToken  String      @unique @map("confirm_token")
-  confirmedAt   DateTime?   @map("confirmed_at")
-  createdAt     DateTime    @default(now()) @map("created_at")
+  id              Int           @id @default(autoincrement())
+  courseSessionId Int           @map("course_session_id")
+  courseSession   CourseSession @relation(fields: [courseSessionId], references: [id], onDelete: Cascade)
+  roundId         Int?          @map("round_id")
+  round           ResitRound?   @relation(fields: [roundId], references: [id], onDelete: Cascade)
+  applicationId   Int           @map("application_id")
+  application     Application   @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  part            String
+  approval        String        @default("REQUESTED")
+  // ข้อความจากแอดมินถึงผู้สอบ: วันเวลาที่ต้องมา / สิ่งที่ต้องเตรียม หรือเหตุผลที่ไม่อนุมัติ
+  message         String?
+  reviewedAt      DateTime?     @map("reviewed_at")
+  reviewedBy      String?       @map("reviewed_by")
+  result          String        @default("PENDING")
+  note            String?
+  confirmStatus   String        @default("PENDING") @map("confirm_status")
+  confirmToken    String        @unique @map("confirm_token")
+  confirmedAt     DateTime?     @map("confirmed_at")
+  createdAt       DateTime      @default(now()) @map("created_at")
 
   @@unique([roundId, applicationId])
+  @@unique([courseSessionId, applicationId])
   @@index([applicationId])
   @@map("resit_entries")
 }

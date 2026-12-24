@@ -10,6 +10,7 @@ import { sessionEnded } from "@/lib/course/instructors";
 import { scoresFromForm } from "@/lib/course/evaluation";
 import { applicationCompleteness, applicationSelect } from "@/lib/coach/profile-completeness";
 import { KIT_SIZES } from "@/lib/coach/profile-fields";
+import { REQUESTED_ENTRY, joinSession } from "@/lib/course/resits";
 import type { FormResult } from "@/components/ui/ResultForm";
 
 export async function applyToSession(formData: FormData) {
@@ -44,6 +45,11 @@ export async function applyToSession(formData: FormData) {
   }
   if (session.capacity != null && session._count.applications >= session.capacity) {
     back("error=" + encodeURIComponent("รุ่นอบรมนี้เต็มแล้ว"));
+  }
+
+  // ติดแค่โปร/เฟรมของหลักสูตรนี้ → ไปสอบซ่อมร่วมรุ่น ไม่ต้องสมัครเรียนใหม่
+  if (await prisma.application.findFirst({ where: { coachId, status: "RESIT", courseSession: { courseId: session.courseId } }, select: { id: true } })) {
+    back("error=" + encodeURIComponent("คุณรอสอบซ่อมหลักสูตรนี้อยู่ ไม่ต้องสมัครใหม่ กดขอสอบซ่อมกับรุ่นนี้ได้เลย"));
   }
 
   // หลักสูตรอบรมทั่วไป (GENERAL) เปิดรับทุกระดับ ไม่ต้องตรวจสอบลำดับขั้นใบอนุญาต
@@ -112,4 +118,32 @@ export async function saveParticipantEvaluation(fd: FormData): Promise<FormResul
   revalidatePath(`/instructors/${instructorId}`);
   revalidatePath("/instructors/evaluations");
   return { ok: true };
+}
+
+function refreshResit(sessionId: number) {
+  for (const p of ["/me", "/me/courses", `/apply/${sessionId}`, "/course-sessions/resits", `/course-sessions/${sessionId}`, "/course-sessions", "/dashboard"]) revalidatePath(p);
+}
+
+// ขอสอบซ่อมร่วมกับรุ่นถัดไป — ไปได้เมื่อเจ้าหน้าที่อนุมัติ
+export async function requestResit(fd: FormData): Promise<FormResult> {
+  const user = await requireCoach();
+  const applicationId = Number(fd.get("applicationId"));
+  const sessionId = Number(fd.get("courseSessionId"));
+  try {
+    if (![applicationId, sessionId].every((n) => Number.isInteger(n) && n > 0)) throw new Error("กรุณาเลือกรุ่น");
+    await joinSession(sessionId, [applicationId], { coachId: user.coachId! });
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : "ส่งคำขอไม่สำเร็จ" };
+  }
+  refreshResit(sessionId);
+  return { ok: true, message: "ส่งคำขอแล้ว รอเจ้าหน้าที่อนุมัติ" };
+}
+
+export async function cancelResitRequest(fd: FormData): Promise<FormResult> {
+  const user = await requireCoach();
+  const entry = await prisma.resitEntry.findFirst({ where: { id: Number(fd.get("entryId")) || 0, application: { coachId: user.coachId! } }, select: { id: true, courseSessionId: true } });
+  const { count } = entry ? await prisma.resitEntry.deleteMany({ where: { id: entry.id, ...REQUESTED_ENTRY } }) : { count: 0 };
+  if (!entry || count === 0) return { ok: false, error: "คำขอนี้มีคำตอบแล้ว กรุณาโหลดหน้าใหม่" };
+  refreshResit(entry.courseSessionId);
+  return { ok: true, message: "ยกเลิกคำขอแล้ว" };
 }

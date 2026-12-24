@@ -138,6 +138,34 @@ module.exports = {
     await evil.goto(`${BASE}/coach-center/login?next=https://evil.example/apply/1`, { waitUntil: "networkidle" });
     check("ลิงก์ next ออกนอกเว็บถูกตัดทิ้ง", (await evil.locator('[name="next"]').count()) === 0);
 
+    // ---------- สมัครบัญชีอย่างเดียว (/register) ไม่ต้องมีรุ่นอบรม ----------
+    const register = async (v) => {
+      const r = await ctx.page(null, { width: 1440, height: 900 });
+      await r.goto(`${BASE}/register`, { waitUntil: "networkidle" });
+      for (const [k, x] of Object.entries({ nameTh: "คนใหม่", surnameTh: "ไม่เคยอบรม", telNo: "0811112222", password: "Password-123", ...v })) await r.locator(`[name="${k}"]`).fill(x);
+      await r.getByLabel("วันที่", { exact: true }).selectOption("5");
+      await r.getByLabel("เดือน", { exact: true }).selectOption("3");
+      await r.getByLabel("ปี พ.ศ.", { exact: true }).selectOption("1995");
+      await r.getByRole("button", { name: "สมัครบัญชี" }).click();
+      await r.waitForURL(/\/me(\?|$)|\/register\?error=/);
+      return r;
+    };
+    const freshId = thaiId("110055507777");
+    const fresh = await register({ idNumber: freshId, email: "fresh@test.invalid" });
+    const made = await one(`select c.id, c.name_th, u.role::text from coaches c join system_users u on u.coach_id=c.id where c.id_number=$1`, [freshId]);
+    check("คนไม่เคยอบรมสมัครบัญชีได้เลย", fresh.url().endsWith("/me?welcome=1") && made?.name_th === "คนใหม่" && made.role === "COACH", `${fresh.url()} ${JSON.stringify(made)}`);
+    check("หน้าแรกบอกว่าสมัครบัญชีแล้ว", await fresh.getByText("สมัครบัญชีเรียบร้อยแล้ว").isVisible());
+    await shot(fresh, "register-new");
+    const again = await register({ idNumber: freshId, email: "fresh2@test.invalid" });
+    check("เลขบัตรที่มีบัญชีแล้วสมัครซ้ำไม่ได้", again.url().includes("error=") && (await again.getByText("เลขบัตรประชาชนนี้มีบัญชีอยู่แล้ว").isVisible()) && (await one(`select count(*)::int n from coaches where id_number=$1`, [freshId])).n === 1);
+    const pastId = thaiId("110055508888");
+    const past = (await one(`insert into coaches (name_th, surname_th, name_en, id_number, tel_no, dob, updated_at) values ('เคย','อบรม','KOEI',$1,'081-111-2222','1995-03-05',now()) returning id`, [pastId])).id;
+    const wrong = await register({ idNumber: pastId, telNo: "0899990000", email: "past@test.invalid" });
+    check("ประวัติเดิม: เบอร์ไม่ตรงผูกบัญชีไม่ได้", wrong.url().includes("error=") && !(await one(`select 1 as x from system_users where coach_id=$1`, [past])));
+    const linked = await register({ idNumber: pastId, email: "past@test.invalid" });
+    const kept = await one(`select c.name_th, c.name_en, u.email from coaches c join system_users u on u.coach_id=c.id where c.id=$1`, [past]);
+    check("ประวัติเดิม: ผูกบัญชีได้ ชื่อเดิมไม่หาย", linked.url().endsWith("/me") && kept?.name_th === "เคย" && kept.name_en === "KOEI", JSON.stringify(kept));
+
     // ---------- หลังบ้าน ----------
     const ad = await ctx.page(await login("ADMIN"), { width: 1440, height: 900 });
     await sql(`update applications set status='APPROVED' where id=$1`, [app.id]);

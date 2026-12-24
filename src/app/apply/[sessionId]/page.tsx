@@ -8,6 +8,8 @@ import { LIVE_APPLICATION_STATUSES, APPLICATION_STATUS } from "@/lib/course/work
 import { applyToSession } from "@/app/me/courses/actions";
 import { CoachHeader } from "@/components/coach/CoachHeader";
 import { LevelTile, Notice } from "@/components/coach/CoachUi";
+import { ResitJoin } from "@/components/coach/ResitJoin";
+import { coachResits } from "@/lib/course/resits";
 import { Panel, btn, cardCls } from "@/components/admin/ui";
 import { CourseDetails, detailsInclude, hasCourseDetails } from "@/components/course/CourseDetails";
 import { AccountForm } from "./ApplyForm";
@@ -67,9 +69,11 @@ export default async function ApplyPage({ params, searchParams }: { params: Prom
 
   // ผู้ฝึกสอนที่ล็อกอินอยู่แล้ว: ข้อมูลส่วนตัวครบ → เลือกแค่ขนาดเสื้อ/กางเกงแล้วส่ง
   let coachBlock: React.ReactNode = null;
+  let resitBlock: React.ReactNode = null; // ติดซ่อมหลักสูตรนี้อยู่ → ขอไปสอบร่วมกับรุ่นนี้ ไม่ต้องสมัครเรียนใหม่
   let step = user ? 0 : 1;
   if (user?.role === "COACH" && user.coachId) {
-    const [records, mine, coach, last] = await Promise.all([
+    const [resits, records, mine, coach, last] = await Promise.all([
+      coachResits(user.coachId, now),
       prisma.licenseRecord.findMany({ where: { coachId: user.coachId }, select: { licenseType: true } }),
       prisma.application.findUnique({
         where: { coachId_courseSessionId: { coachId: user.coachId, courseSessionId: id } },
@@ -137,6 +141,11 @@ export default async function ApplyPage({ params, searchParams }: { params: Prom
       );
     // ขั้นที่กำลังทำ: 2 = กรอกข้อมูลส่วนตัว · 3 = ส่งใบสมัคร (แสดงเฉพาะตอนที่ยังสมัครได้)
     if (!(mine && LIVE_APPLICATION_STATUSES.includes(mine.status)) && eligible) step = missing.length > 0 ? 2 : 3;
+    const resit = resits.find((r) => r.courseId === session.courseId);
+    if (resit && !(mine && LIVE_APPLICATION_STATUSES.includes(mine.status))) {
+      step = 0;
+      resitBlock = <ResitJoin app={resit} hosts={resit.hosts.filter((h) => h.id === id)} />;
+    }
   }
 
   const seatsLeft = session.capacity != null ? Math.max(0, session.capacity - session._count.applications) : null;
@@ -181,7 +190,7 @@ export default async function ApplyPage({ params, searchParams }: { params: Prom
                 <CourseDetails s={session} />
               </Panel>
             )}
-            <Panel title="สมัครรุ่นนี้">
+            <Panel title={resitBlock ? "สอบซ่อมร่วมกับรุ่นนี้" : "สมัครรุ่นนี้"}>
               {!closedReason && step > 0 && <ApplySteps step={step} />}
               {ready && step === 3 && !closedReason && (
                 <div className="mb-6">
@@ -193,7 +202,9 @@ export default async function ApplyPage({ params, searchParams }: { params: Prom
                   <Notice tone="bad">{error}</Notice>
                 </div>
               )}
-              {closedReason ? (
+              {resitBlock ? (
+                resitBlock
+              ) : closedReason ? (
                 <p className="text-[15px] font-medium text-adm-soft">{closedReason}</p>
               ) : coachBlock ? (
                 coachBlock

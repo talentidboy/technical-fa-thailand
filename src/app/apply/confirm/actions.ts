@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { needsConfirm } from "@/lib/course/confirm";
+import { ACTIVE_ENTRY } from "@/lib/course/resits";
 import type { FormResult } from "@/components/ui/ResultForm";
 
 // ผู้ได้รับคัดเลือกตอบจากลิงก์ในอีเมล: มาได้ / มาไม่ได้ — ใช้ได้ทั้งการเข้าอบรมและการสอบซ่อม
@@ -16,7 +17,7 @@ export async function answerConfirmation(fd: FormData): Promise<FormResult> {
     if (!token || !["CONFIRMED", "DECLINED"].includes(answer)) throw new Error("ลิงก์ไม่ถูกต้อง");
     const [app, entry] = await Promise.all([
       prisma.application.findUnique({ where: { confirmToken: token }, include: { coach: { select: { id: true, idNumber: true } }, courseSession: true } }),
-      prisma.resitEntry.findUnique({ where: { confirmToken: token }, include: { round: true, application: { include: { coach: { select: { id: true, idNumber: true } } } } } }),
+      prisma.resitEntry.findUnique({ where: { confirmToken: token }, include: { courseSession: true, application: { include: { coach: { select: { id: true, idNumber: true } } } } } }),
     ]);
     const coach = app?.coach ?? entry?.application.coach;
     if (!coach) throw new Error("ลิงก์นี้ใช้ไม่ได้แล้ว กรุณาใช้ลิงก์ในอีเมลฉบับล่าสุด หรือติดต่อเจ้าหน้าที่");
@@ -36,11 +37,11 @@ export async function answerConfirmation(fd: FormData): Promise<FormResult> {
       if (count === 0) throw new Error("คำขอนี้ปิดไปแล้ว กรุณาติดต่อเจ้าหน้าที่");
       revalidatePath(`/course-sessions/${app.courseSessionId}`);
     } else if (entry) {
-      if (entry.round.examDate < confirmedAt) throw new Error("เลยเวลาสอบซ่อมแล้ว กรุณาติดต่อเจ้าหน้าที่");
-      const { count } = await prisma.resitEntry.updateMany({ where: { id: entry.id, result: "PENDING", confirmStatus: { not: "DECLINED" } }, data: { confirmStatus: answer, confirmedAt } });
+      if (!needsConfirm(entry.courseSession)) throw new Error("รุ่นนี้เริ่มอบรมแล้ว กรุณาติดต่อเจ้าหน้าที่");
+      const { count } = await prisma.resitEntry.updateMany({ where: { id: entry.id, confirmToken: token, ...ACTIVE_ENTRY }, data: { confirmStatus: answer, confirmedAt } });
       if (count === 0) throw new Error("คำขอนี้ปิดไปแล้ว กรุณาติดต่อเจ้าหน้าที่");
       revalidatePath("/course-sessions/resits");
-      revalidatePath(`/course-sessions/resits/${entry.roundId}`);
+      revalidatePath(`/course-sessions/${entry.courseSessionId}`);
     }
     revalidatePath("/me/courses");
   } catch (e) {

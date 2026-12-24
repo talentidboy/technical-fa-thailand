@@ -11,6 +11,7 @@ import { createLicence, leadInstructorId, prepareIssue } from "@/lib/course/issu
 import { signerChoice } from "@/lib/license/signatures";
 import { getHighestCoreLevel } from "@/lib/license/rank";
 import { APPLICATION_STATUS, LIVE_APPLICATION_STATUSES, RESIT_PARTS } from "@/lib/course/workflow";
+import { closeIfFinished } from "@/lib/course/resits";
 import { audit } from "@/lib/audit";
 import { notifyCoaches } from "@/lib/coach/notify";
 
@@ -237,9 +238,8 @@ export async function confirmResults(input: {
       for (const { app, status, resitPart } of rest) {
         await tx.application.update({ where: { id: app.id }, data: { status, resitPart, reviewedAt: now, reviewedBy: admin.email, resultNote: note(app.id) } });
       }
-      // ไม่มีใครรอยืนยันผลแล้ว = จบรุ่น (คนที่รอสอบซ่อมไปต่อที่หน้า "สอบซ่อม")
-      const remaining = await tx.application.count({ where: { courseSessionId: session.id, status: "APPROVED" } });
-      if (remaining === 0) await tx.courseSession.update({ where: { id: session.id }, data: { status: "COMPLETED" } });
+      // ไม่มีใครรอผลแล้ว = จบรุ่น (คนที่ติดซ่อมไปสอบร่วมกับรุ่นถัดไป)
+      await closeIfFinished(tx, session.id);
     });
 
     const resit = rest.filter((x) => x.status === "RESIT");
@@ -268,7 +268,7 @@ export async function confirmResults(input: {
         coachId: app.coachId,
         type: "COURSE_RESIT",
         title: `ผลการอบรม ${label}: ${RESIT_PARTS[resitPart!].label} — รอสอบซ่อม`,
-        body: [note(app.id), "ไม่ต้องเรียนใหม่ เจ้าหน้าที่จะแจ้งวันสอบซ่อมทางอีเมลและในระบบ"].filter(Boolean).join(" — "),
+        body: [note(app.id), "ไม่ต้องเรียนใหม่ ขอสอบซ่อมร่วมกับรุ่นถัดไปได้ในหน้าการอบรม"].filter(Boolean).join(" — "),
         href: "/me/courses",
       })),
       ...failed.map(({ app }) => ({

@@ -9,7 +9,8 @@ import { LICENSE_TYPES, CORE_LICENSE_PROGRESSION, AFC_CERTIFICATE_LEVELS, labelF
 import { getLicenseStatus, LICENSE_STATUS_STYLES, type LicenseStatus } from "@/lib/license/status";
 import { getHighestCoreLevel, getNextCoreLevel } from "@/lib/license/rank";
 import { canRequestRenewal, currentLicenseRecords, daysUntil } from "@/lib/license/renewal";
-import { ATTENDED_STATUSES, LIVE_APPLICATION_STATUSES } from "@/lib/course/workflow";
+import { ATTENDED_STATUSES, LIVE_APPLICATION_STATUSES, examName } from "@/lib/course/workflow";
+import { coachResits, sessionDates } from "@/lib/course/resits";
 import { sessionEnded } from "@/lib/course/instructors";
 import { confirmPath } from "@/lib/course/confirm";
 import { Thumb } from "@/components/ui/Thumb";
@@ -32,13 +33,14 @@ const STATUS_CHIP: Record<LicenseStatus, ChipTone> = { active: "good", expiring:
 export default async function CoachHomePage({
   searchParams,
 }: {
-  searchParams: Promise<{ saved?: string; applied?: string; error?: string }>;
+  searchParams: Promise<{ saved?: string; applied?: string; welcome?: string; error?: string }>;
 }) {
   const user = await requireCoach();
   const coachId = user.coachId!;
-  const { saved, applied, error } = await searchParams;
+  const { saved, applied, welcome, error } = await searchParams;
 
-  const [coach, sessions, myApplications, newNotifications, teaching] = await Promise.all([
+  const [resits, coach, sessions, myApplications, newNotifications, teaching] = await Promise.all([
+    coachResits(coachId),
     prisma.coach.findUnique({
       where: { id: coachId },
       include: {
@@ -62,7 +64,6 @@ export default async function CoachHomePage({
       include: {
         courseSession: { include: { course: true, instructors: { where: { status: "ASSIGNED" }, select: { instructorId: true } } } },
         evaluations: { select: { instructorId: true } },
-        resits: { where: { result: "PENDING", confirmStatus: { not: "DECLINED" } }, include: { round: true }, orderBy: { id: "desc" }, take: 1 },
       },
       orderBy: { appliedAt: "desc" },
     }),
@@ -91,12 +92,15 @@ export default async function CoachHomePage({
       const deadlinePassed = s.applicationDeadline != null && s.applicationDeadline < now;
       const notYetOpen = s.applicationOpenDate != null && s.applicationOpenDate > now;
       const applied = appliedIds.has(s.id);
-      const canApply = eligible && !applied && !full && !deadlinePassed && !notYetOpen;
+      const waitingResit = resits.some((r) => r.courseId === s.courseId);
+      const canApply = eligible && !waitingResit && !applied && !full && !deadlinePassed && !notYetOpen;
       // หลักสูตรระดับที่ผ่านมาแล้ว (หรือต่ำกว่าระดับปัจจุบัน)
       const levelIdx = s.course.licenseType ? CORE_LICENSE_PROGRESSION.indexOf(s.course.licenseType) : -1;
       const passed = !isGeneral && levelIdx !== -1 && levelIdx <= currentIdx;
       const reason = passed
         ? "ผ่านระดับนี้แล้ว"
+        : waitingResit
+          ? "คุณรอสอบซ่อมหลักสูตรนี้"
         : !eligible
           ? `ต้องผ่านระดับก่อนหน้าก่อน`
         : full
@@ -132,17 +136,20 @@ export default async function CoachHomePage({
   const todos: Todo[] = [];
   for (const a of myApplications) {
     const name = `${a.courseSession.course.title} ${a.courseSession.name}`;
-    const resit = a.status === "RESIT" ? a.resits[0] : undefined;
+    const resit = a.status === "RESIT" ? resits.find((r) => r.id === a.id) : undefined;
     if (a.status === "APPROVED" && a.confirmStatus === "PENDING" && a.confirmToken)
       todos.push({ key: `c${a.id}`, title: `ยืนยันเข้าอบรม ${name}`, text: a.confirmDeadline ? `คุณได้รับคัดเลือกแล้ว ตอบภายใน ${formatDate(a.confirmDeadline)}` : "คุณได้รับคัดเลือกแล้ว แจ้งว่ามาได้หรือไม่", href: confirmPath(a.confirmToken), cta: "ตอบยืนยัน" });
-    if (resit)
+    const exam = resit?.open;
+    if (exam?.approval === "APPROVED")
       todos.push({
         key: `r${a.id}`,
-        title: `${resit.part === "PRACTICAL" ? "สอบซ่อมภาคปฏิบัติ" : "สอบซ่อมข้อเขียน"} ${name}`,
-        text: `${resit.round.examDate.toLocaleString("th-TH", { timeZone: "Asia/Bangkok", dateStyle: "medium", timeStyle: "short" })} น.${resit.round.venue ? ` ที่ ${resit.round.venue}` : ""}`,
-        href: resit.confirmStatus === "PENDING" && resit.confirmToken ? confirmPath(resit.confirmToken) : "/me/courses",
-        cta: resit.confirmStatus === "PENDING" ? "ตอบยืนยัน" : "ดูรายละเอียด",
+        title: `สอบซ่อมร่วมกับ ${a.courseSession.course.title} ${exam.courseSession.name}`,
+        text: [examName(exam.part), sessionDates(exam.courseSession), exam.courseSession.venue, exam.message].filter(Boolean).join(" · "),
+        href: exam.confirmStatus === "PENDING" ? confirmPath(exam.confirmToken) : "/me/courses",
+        cta: exam.confirmStatus === "PENDING" ? "ตอบยืนยัน" : "ดูรายละเอียด",
       });
+    else if (resit && !exam && resit.hosts.length > 0)
+      todos.push({ key: `r${a.id}`, title: `เลือกรุ่นที่จะไปสอบซ่อม ${a.courseSession.course.title}`, text: "ไม่ต้องเรียนใหม่ ไปสอบเฉพาะส่วนที่ไม่ผ่านร่วมกับรุ่นถัดไป", href: "/me/courses", cta: "เลือกรุ่น" });
     if (ATTENDED_STATUSES.includes(a.status) && sessionEnded(a.courseSession) && a.courseSession.instructors.some((l) => !a.evaluations.some((e) => e.instructorId === l.instructorId)))
       todos.push({ key: `e${a.id}`, title: `ประเมินวิทยากร ${name}`, text: "ใช้เวลาไม่กี่นาที ไม่แสดงชื่อผู้ประเมินให้วิทยากรเห็น", href: "/me/courses#evaluate", cta: "ประเมิน" });
   }
@@ -199,6 +206,7 @@ export default async function CoachHomePage({
         )}
       </header>
 
+      {welcome && !error && <Notice tone="good">สมัครบัญชีเรียบร้อยแล้ว ถ้าเคยอบรมมาก่อนแต่ไม่เห็นใบอนุญาตเดิมที่นี่ กรุณาแจ้งเจ้าหน้าที่ให้รวมประวัติให้</Notice>}
       {(saved || applied || error) && (
         <Notice tone={error ? "bad" : "good"}>{error ?? (saved ? "บันทึกข้อมูลเรียบร้อยแล้ว" : "ส่งใบสมัครแล้ว รอเจ้าหน้าที่ตรวจสอบ")}</Notice>
       )}

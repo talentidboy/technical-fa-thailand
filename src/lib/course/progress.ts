@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { sessionEnded } from "./instructors";
+import { ACTIVE_ENTRY, REQUESTED_ENTRY } from "./resits";
 
 // ความคืบหน้าของรุ่นอบรม 5 ขั้น (ใช้ร่วมกัน: รายการรุ่น · หน้าทำงานของรุ่น · ภาพรวม)
 // 1 ผู้สมัคร → 2 วิทยากร → 3 ผลการอบรม → 4 ใบประกาศ → 5 ประเมินวิทยากร
@@ -20,6 +21,8 @@ export type ProgressInput = {
   staffEvaluated: number; // วิทยากรที่ได้รับมอบหมายและเจ้าหน้าที่ประเมินแล้ว (คน)
   participantEvals: number; // แบบประเมินจากผู้เข้าอบรม (แบบ)
   participantRespondents: number; // ผู้เข้าอบรมที่ประเมินแล้ว (คน)
+  resitRequests: number; // คนจากรุ่นก่อนที่ขอมาสอบซ่อมร่วม รออนุมัติ
+  resitGuests: number; // คนที่มาสอบซ่อมร่วม อนุมัติแล้ว รอผล
 };
 
 export type ProgressStep = { key: StepKey; title: string; state: StepState; detail: string };
@@ -35,8 +38,8 @@ export function sessionProgress(p: ProgressInput, now = new Date()): { steps: Pr
     {
       key: "applicants",
       title: "ผู้สมัคร",
-      state: pending > 0 ? "attention" : attended > 0 ? "done" : "todo",
-      detail: pending > 0 ? `รออนุมัติ ${pending} คน` : p.unconfirmed > 0 && !ended ? `รอตอบยืนยัน ${p.unconfirmed} คน` : attended > 0 ? `เข้าอบรม ${attended} คน` : "ยังไม่มีผู้สมัคร",
+      state: pending + p.resitRequests > 0 ? "attention" : attended > 0 ? "done" : "todo",
+      detail: pending > 0 ? `รออนุมัติ ${pending} คน` : p.resitRequests > 0 ? `ขอสอบซ่อม ${p.resitRequests} คน` : p.unconfirmed > 0 && !ended ? `รอตอบยืนยัน ${p.unconfirmed} คน` : attended > 0 ? `เข้าอบรม ${attended} คน` : "ยังไม่มีผู้สมัคร",
     },
     {
       key: "instructors",
@@ -47,8 +50,8 @@ export function sessionProgress(p: ProgressInput, now = new Date()): { steps: Pr
     {
       key: "results",
       title: "ผลการอบรม",
-      state: approved > 0 && ended ? "attention" : approved === 0 && decided > 0 ? "done" : "todo",
-      detail: decided > 0 ? `ผ่าน ${passed}${resit ? ` · ซ่อม ${resit}` : ""} · ตก ${failed}${approved ? ` · รอ ${approved}` : ""}` : ended ? `รอผล ${approved} คน` : "หลังอบรมจบ",
+      state: approved + p.resitGuests > 0 && ended ? "attention" : approved + p.resitGuests === 0 && decided > 0 ? "done" : "todo",
+      detail: decided > 0 ? `ผ่าน ${passed}${resit ? ` · ซ่อม ${resit}` : ""} · ตก ${failed}${approved ? ` · รอ ${approved}` : ""}` : ended ? `รอผล ${approved + p.resitGuests} คน` : "หลังอบรมจบ",
     },
     {
       key: "certificates",
@@ -67,6 +70,8 @@ export function sessionProgress(p: ProgressInput, now = new Date()): { steps: Pr
   const next: NextAction | null =
     pending > 0
       ? { tab: "applicants", title: `มีผู้สมัครรออนุมัติ ${pending} คน`, text: "ตรวจคุณสมบัติแล้วเลือกคนที่ได้เข้าอบรม — ระบบส่งอีเมลให้ยืนยันเข้าร่วมทันที", tone: "warn" }
+      : p.resitRequests > 0
+        ? { tab: "applicants", title: `มีคนขอมาสอบซ่อมร่วมรุ่นนี้ ${p.resitRequests} คน`, text: "ตรวจแล้วกดอนุมัติ ระบบแจ้งผู้สอบให้ทันที", tone: "warn" }
       : p.assigned === 0 && !ended
         ? p.interested > 0
           ? { tab: "instructors", title: `มีวิทยากรลงชื่อสนใจ ${p.interested} คน รอจัดสรร`, text: "เลือกวิทยากรหลักและวิทยากรร่วมของรุ่นนี้", tone: "warn" }
@@ -78,6 +83,8 @@ export function sessionProgress(p: ProgressInput, now = new Date()): { steps: Pr
               text: p.licenseType ? `คนที่ผ่านได้ใบอนุญาตระดับ ${p.licenseType} พร้อมเลขที่ใบประกาศทันที` : undefined,
               tone: "warn",
             }
+          : p.resitGuests > 0 && ended
+            ? { tab: "results", title: `บันทึกผลสอบซ่อม ${p.resitGuests} คน`, text: "คนจากรุ่นก่อนที่มาสอบซ่อมร่วมกับรุ่นนี้", tone: "warn" }
           : ended && p.assigned > p.staffEvaluated
             ? { tab: "evaluation", title: `ประเมินวิทยากร ${p.assigned - p.staffEvaluated} คน`, text: `ผู้เข้าอบรมประเมินแล้ว ${p.participantRespondents} จาก ${attended} คน`, tone: "info" }
             : null;
@@ -87,14 +94,16 @@ export function sessionProgress(p: ProgressInput, now = new Date()): { steps: Pr
 
 // ข้อมูลประกอบความคืบหน้าของหลายรุ่นในครั้งเดียว (รายการรุ่น / ภาพรวม)
 export async function progressData(sessionIds: number[]) {
-  if (sessionIds.length === 0) return () => ({ counts: { pending: 0, approved: 0, passed: 0, failed: 0, resit: 0 }, unconfirmed: 0, assigned: 0, interested: 0, staffEvaluated: 0, participantEvals: 0, participantRespondents: 0 });
+  if (sessionIds.length === 0) return () => ({ counts: { pending: 0, approved: 0, passed: 0, failed: 0, resit: 0 }, unconfirmed: 0, assigned: 0, interested: 0, staffEvaluated: 0, participantEvals: 0, participantRespondents: 0, resitRequests: 0, resitGuests: 0 });
   const where = { in: sessionIds };
-  const [apps, links, staff, participant, unconfirmed] = await Promise.all([
+  const [apps, links, staff, participant, unconfirmed, requests, guests] = await Promise.all([
     prisma.application.groupBy({ by: ["courseSessionId", "status"], where: { courseSessionId: where }, _count: true }),
     prisma.courseSessionInstructor.groupBy({ by: ["sessionId", "status"], where: { sessionId: where }, _count: true }),
     prisma.instructorEvaluation.groupBy({ by: ["sessionId", "instructorId"], where: { sessionId: where, source: "STAFF" } }),
     prisma.instructorEvaluation.groupBy({ by: ["sessionId", "applicationId"], where: { sessionId: where, source: "PARTICIPANT" }, _count: true }),
     prisma.application.groupBy({ by: ["courseSessionId"], where: { courseSessionId: where, status: "APPROVED", confirmStatus: "PENDING" }, _count: true }),
+    prisma.resitEntry.groupBy({ by: ["courseSessionId"], where: { courseSessionId: where, ...REQUESTED_ENTRY }, _count: true }),
+    prisma.resitEntry.groupBy({ by: ["courseSessionId"], where: { courseSessionId: where, ...ACTIVE_ENTRY }, _count: true }),
   ]);
   return (sessionId: number) => {
     const a = (status: string) => apps.find((x) => x.courseSessionId === sessionId && x.status === status)?._count ?? 0;
@@ -108,6 +117,8 @@ export async function progressData(sessionIds: number[]) {
       staffEvaluated: staff.filter((x) => x.sessionId === sessionId).length,
       participantEvals: mine.reduce((t, x) => t + x._count, 0),
       participantRespondents: mine.length,
+      resitRequests: requests.find((x) => x.courseSessionId === sessionId)?._count ?? 0,
+      resitGuests: guests.find((x) => x.courseSessionId === sessionId)?._count ?? 0,
     };
   };
 }

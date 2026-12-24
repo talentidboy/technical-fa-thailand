@@ -9,6 +9,7 @@ import { audit } from "@/lib/audit";
 import { tellAssigned } from "@/lib/course/assign-notice";
 import { CORE_LICENSE_PROGRESSION } from "@/lib/constants";
 import { defaultCourseTitle } from "@/lib/course/workflow";
+import { tellWaitingResits } from "@/lib/course/resits";
 
 function optionalString(formData: FormData, key: string) {
   const value = String(formData.get(key) ?? "").trim();
@@ -118,6 +119,7 @@ export async function openCourseSession(_prev: FormResult, formData: FormData): 
     // อีเมลถึงวิทยากรส่งหลังตอบผู้ใช้เสร็จ (หลายคนก็ไม่ทำให้หน้ารอนาน)
     after(async () => {
       for (const i of active) await tellAssigned(i.id, label, team.get(i.id)!);
+      await tellWaitingResits(created);
     });
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : "เปิดรุ่นไม่สำเร็จ" };

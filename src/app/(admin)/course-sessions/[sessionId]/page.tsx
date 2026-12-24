@@ -12,7 +12,12 @@ import { SESSION_STATUS, LIVE_APPLICATION_STATUSES, resitLabel, toDateInput } fr
 import { ASSIGNMENT_ROLE, sessionEnded, sessionInstructorData } from "@/lib/course/instructors";
 import { EVAL_CRITERIA, fmtScore, formScore, summarize } from "@/lib/course/evaluation";
 import { currentSigners, signerChoice, signerOptions } from "@/lib/license/signatures";
-import { confirmPath } from "@/lib/course/confirm";
+import { confirmPath, needsConfirm } from "@/lib/course/confirm";
+import { hostsFor, sessionResits, waitingForResit } from "@/lib/course/resits";
+import { ResitGrading, ResitPicker } from "@/components/course/ResitForms";
+import { ResitGuests, ResitRequests } from "@/components/course/ResitPanels";
+import { ResultForm } from "@/components/ui/ResultForm";
+import { sendToSession } from "../resits/actions";
 import { nextCertificateNo } from "@/lib/course/issue";
 import { SignerPicker } from "@/components/course/SignerPicker";
 import { CourseDetails, detailsInclude, hasCourseDetails } from "@/components/course/CourseDetails";
@@ -27,7 +32,7 @@ import { ResultsForm, type ResultRow } from "@/components/course/ResultsForm";
 import { UndoResultButton } from "@/components/course/UndoResultButton";
 import { SessionInstructors } from "@/components/course/SessionInstructors";
 import { EvaluationForm } from "@/components/course/EvaluationForm";
-import { Callout, Chip, EmptyBox, Panel, ScoreBar, SectionTitle, StepBar, btn, type Step } from "@/components/admin/ui";
+import { Callout, Chip, EmptyBox, FieldLabel, Panel, ScoreBar, SectionTitle, StepBar, btn, inputCls, type Step } from "@/components/admin/ui";
 import { ArrowLeft, ChevronDown, Download, ExternalLink, IdCard, Lock, Pencil, Trash2, Unlock, UserPlus } from "lucide-react";
 
 const menuItem = "flex min-h-11 w-full items-center gap-2.5 rounded-lg px-3 text-left text-[15px] font-medium text-adm-ink hover:bg-adm-bg";
@@ -81,7 +86,7 @@ export default async function CourseSessionPage({
   const unconfirmed = apps.filter((a) => a.status === "APPROVED" && a.confirmStatus === "PENDING").length;
   const live = apps.filter((a) => LIVE_APPLICATION_STATUSES.includes(a.status)).length;
 
-  const [instData, evals] = await Promise.all([sessionInstructorData([session.id]), prisma.instructorEvaluation.findMany({ where: { sessionId: session.id } })]);
+  const [resits, instData, evals] = await Promise.all([sessionResits(session.id), sessionInstructorData([session.id]), prisma.instructorEvaluation.findMany({ where: { sessionId: session.id } })]);
   const links = instData.bySession(session.id);
   const assigned = links.filter((l) => l.status === "ASSIGNED");
   const interested = links.filter((l) => l.status === "INTERESTED");
@@ -89,6 +94,12 @@ export default async function CourseSessionPage({
   const needStaffEval = assigned.filter((l) => !evals.some((e) => e.source === "STAFF" && e.instructorId === l.instructorId));
   const participantEvals = evals.filter((e) => e.source === "PARTICIPANT");
   const attended = counts.approved + counts.passed + counts.failed + counts.resit;
+
+  // ---------- คนจากรุ่นก่อนที่มาสอบซ่อมร่วมกับรุ่นนี้ (ไม่นับที่นั่ง) ----------
+  const openResits = resits.filter((e) => e.result === "PENDING" && e.confirmStatus !== "DECLINED");
+  const resitRequests = openResits.filter((e) => e.approval === "REQUESTED");
+  const resitGuests = openResits.filter((e) => e.approval === "APPROVED");
+  const resitGraded = resits.filter((e) => e.result !== "PENDING");
 
   // ---------- ความคืบหน้า 5 ขั้น + ขั้นต่อไป ----------
   const { steps: progress, next } = sessionProgress(
@@ -104,6 +115,8 @@ export default async function CourseSessionPage({
       staffEvaluated: assigned.length - needStaffEval.length,
       participantEvals: participantEvals.length,
       participantRespondents: new Set(participantEvals.map((e) => e.applicationId)).size,
+      resitRequests: resitRequests.length,
+      resitGuests: resitGuests.length,
     },
     now,
   );
@@ -119,6 +132,9 @@ export default async function CourseSessionPage({
   const levelBefore = licenseType ? CORE_LICENSE_PROGRESSION[CORE_LICENSE_PROGRESSION.indexOf(licenseType) - 1] : undefined;
   const byThaiName = <T extends { coach: { nameTh: string; surnameTh: string; nameEn: string | null; familyNameEn: string | null } }>(list: T[]) =>
     [...list].sort((x, y) => coachName(x.coach).localeCompare(coachName(y.coach), "th"));
+
+  // คนรอสอบซ่อมหลักสูตรนี้ที่ยังไม่มีรุ่น — เพิ่มเข้ารุ่นนี้ได้จนกว่าจะอบรมจบ
+  const resitWaiting = tab === "applicants" && manager && !ended ? (await waitingForResit(session.courseId)).filter((a) => hostsFor(a, [session]).length > 0) : [];
 
   // ---------- 1 ผู้สมัคร ----------
   // สรุปขนาดเสื้อ/กางเกงของคนที่ได้เข้าอบรม ไว้สั่งชุด
@@ -208,7 +224,7 @@ export default async function CourseSessionPage({
       photoUrl: a.coach.photoUrl,
       warnings: printWarnings(a.coach),
     }));
-    if (licenseType) {
+    if (licenseType && (resultRows.length > 0 || resitGuests.length > 0)) {
       defaultStartNo = await nextCertificateNo(licenseType, issueDefault);
     }
   }
@@ -360,6 +376,29 @@ export default async function CourseSessionPage({
             </Panel>
           )}
           {apps.length === 0 ? <EmptyBox title="ยังไม่มีผู้สมัคร">คัดลอกลิงก์สมัครด้านบนไปประกาศ หรือกด “เพิ่มผู้เข้าอบรมเอง”</EmptyBox> : <ApplicantsBoard sessionId={session.id} rows={applicantRows} />}
+
+          {manager && resitRequests.length > 0 && (
+            <Panel title={`ขอมาสอบซ่อมร่วมรุ่นนี้ รออนุมัติ ${resitRequests.length} คน`} description="คนจากรุ่นก่อนที่ติดโปรหรือเฟรม มาสอบเฉพาะส่วนที่ไม่ผ่าน ไม่นับที่นั่งของรุ่น" flush>
+              <ResitRequests entries={resitRequests} />
+            </Panel>
+          )}
+          {manager && resitGuests.length > 0 && (
+            <Panel title={`มาสอบซ่อมร่วมรุ่นนี้ ${resitGuests.length} คน`} description="คนที่มาไม่ได้จะกลับไปรอรุ่นถัดไป" flush>
+              <ResitGuests entries={resitGuests} asking={needsConfirm(session, now)} />
+            </Panel>
+          )}
+          {resitWaiting.length > 0 && (
+            <Panel title={`ให้คนที่ติดซ่อมมาสอบร่วมรุ่นนี้ (รออยู่ ${resitWaiting.length} คน)`} description="เลือกคน แล้วระบบส่งอีเมลให้ยืนยันว่ามาได้">
+              <ResultForm key={resitWaiting.map((a) => a.id).join()} action={sendToSession} className="space-y-5">
+                <input type="hidden" name="sessionId" value={session.id} />
+                <ResitPicker people={resitWaiting.map((a) => ({ id: a.id, name: coachName(a.coach), course: `จาก ${a.courseSession.name}`, part: a.resitPart, tries: a.resits.filter((e) => e.result === "FAILED").length }))} />
+                <FieldLabel label="ข้อความถึงผู้สอบ">
+                  <input name="message" maxLength={1000} placeholder="เช่น สอบวันที่ 3 เวลา 09.00 น. นำชุดฝึกมาด้วย" className={inputCls} />
+                </FieldLabel>
+                <button className={btn.secondary}>ให้มาสอบร่วมรุ่นนี้</button>
+              </ResultForm>
+            </Panel>
+          )}
         </section>
       )}
 
@@ -379,9 +418,41 @@ export default async function CourseSessionPage({
               {!ended && <Callout tone="info" title={`ยังอบรมไม่จบ${session.endDate ? ` (วันสุดท้าย ${formatDate(session.endDate)})` : ""}`}>บันทึกผลก่อนได้ถ้าจำเป็น — ปกติบันทึกหลังวันสุดท้ายของการอบรม</Callout>}
               <ResultsForm sessionId={session.id} licenseType={licenseType} rows={resultRows} defaultIssueDate={toDateInput(issueDefault)} defaultStartNo={defaultStartNo} leadInstructor={lead?.name ?? null} />
             </div>
-          ) : decided.length === 0 ? (
+          ) : decided.length === 0 && resitGuests.length === 0 ? (
             <EmptyBox title="ยังไม่มีผู้เข้าอบรมที่รอผล">อนุมัติผู้สมัครในขั้นที่ 1 ก่อน แล้วกลับมาบันทึกผลเมื่ออบรมจบ</EmptyBox>
           ) : null}
+
+          {manager && resitGuests.length > 0 && (
+            <Panel title={`ผลสอบซ่อม ${resitGuests.length} คน`} description="คนจากรุ่นก่อนที่มาสอบร่วม · ผ่าน = ออกใบอนุญาตทันที · ซ่อมอีก = รอรุ่นถัดไป · ตก = เรียนใหม่" flush>
+              <ResitGrading
+                key={resitGuests.map((e) => e.id).join()}
+                sessionId={session.id}
+                startNos={licenseType ? { [licenseType]: defaultStartNo } : {}}
+                defaultIssueDate={toDateInput(issueDefault)}
+                rows={resitGuests.map((e) => ({ id: e.id, name: coachName(e.application.coach), course: `จาก ${e.application.courseSession.name}`, level: licenseType, part: e.part }))}
+              />
+            </Panel>
+          )}
+          {resitGraded.length > 0 && (
+            <Panel title="ผลสอบซ่อมที่บันทึกแล้ว" flush>
+              <ul className="divide-y divide-adm-line">
+                {resitGraded.map((e) => (
+                  <li key={e.id} className="flex flex-wrap items-center gap-x-5 gap-y-2 px-6 py-4">
+                    <div className="min-w-52 flex-1">
+                      <p className="text-[15px] font-medium text-adm-ink">{coachName(e.application.coach)}</p>
+                      <p className="text-sm text-adm-soft">
+                        {[`จาก ${e.application.courseSession.name}`, resitLabel(e.part), e.result === "PASSED" ? e.application.licenseRecord?.certificateNo : null, e.note].filter(Boolean).join(" · ")}
+                      </p>
+                    </div>
+                    <Chip tone={e.result === "PASSED" ? "good" : "bad"}>{e.result === "PASSED" ? "ผ่าน" : "ไม่ผ่าน"}</Chip>
+                    <Link href={`/course-sessions/${e.application.courseSessionId}?tab=${e.result === "PASSED" ? "certificates" : "results"}`} className={btn.small}>
+                      ไปที่รุ่นเดิม
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </Panel>
+          )}
 
           {counts.resit > 0 && (
             <Callout
@@ -389,11 +460,11 @@ export default async function CourseSessionPage({
               title={`รอสอบซ่อม ${counts.resit} คน`}
               action={
                 <Link href="/course-sessions/resits" className={btn.secondary}>
-                  ไปจัดรอบสอบซ่อม
+                  ดูคนที่ติดซ่อม
                 </Link>
               }
             >
-              นัดวันสอบซ่อมรวมกับรุ่นอื่นได้ ผ่านแล้วได้ใบอนุญาตทันที
+              ไปสอบร่วมกับรุ่นถัดไปของหลักสูตรนี้ ผ่านแล้วได้ใบอนุญาตทันที
             </Callout>
           )}
           {decided.length > 0 && (

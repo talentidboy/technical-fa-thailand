@@ -50,7 +50,7 @@ export default async function RegisterPage({
         />
         <form action={registerCoach} className="space-y-6">
           {error && <Notice tone="bad">{error}</Notice>}
-            <Panel title="ข้อมูลยืนยันตัวตน" description="ถ้าเคยอบรมมาก่อน เลขบัตร เบอร์โทร และวันเกิดต้องตรงกับที่แจ้งไว้ ระบบจะดึงใบอนุญาตเดิมมาให้">
+            <Panel title="ข้อมูลยืนยันตัวตน" description="ยังไม่เคยอบรมก็สมัครบัญชีได้ ถ้าเคยอบรมแล้ว ให้กรอกเลขบัตร เบอร์โทร และวันเกิดตามที่เคยแจ้งไว้ ระบบจะดึงใบอนุญาตเดิมมาให้">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Field label="ชื่อ (ไทย)" name="nameTh" required placeholder="สมชาย" />
                 <Field label="นามสกุล (ไทย)" name="surnameTh" required placeholder="ใจดี" />

@@ -3,7 +3,7 @@ import { Check, ChevronDown } from "lucide-react";
 import { requireCoach } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getHighestCoreLevel, getNextCoreLevel } from "@/lib/license/rank";
-import { APPLICATION_STATUS, ATTENDED_STATUSES, resitLabel, LIVE_APPLICATION_STATUSES } from "@/lib/course/workflow";
+import { APPLICATION_STATUS, ATTENDED_STATUSES, LIVE_APPLICATION_STATUSES } from "@/lib/course/workflow";
 import { saveParticipantEvaluation } from "./actions";
 import { ASSIGNMENT_ROLE, sessionEnded } from "@/lib/course/instructors";
 import { confirmPath } from "@/lib/course/confirm";
@@ -11,6 +11,8 @@ import { CourseDetails, detailsInclude, hasCourseDetails, type CourseDetailsData
 import { EvaluationForm } from "@/components/course/EvaluationForm";
 import { Chip, EmptyBox, PageHeader, SectionTitle, btn, cardCls, type ChipTone } from "@/components/admin/ui";
 import { LevelTile, Notice } from "@/components/coach/CoachUi";
+import { ResitJoin } from "@/components/coach/ResitJoin";
+import { coachResits } from "@/lib/course/resits";
 
 export const metadata = { title: "การอบรม — ศูนย์อบรมผู้ฝึกสอน" };
 
@@ -24,6 +26,7 @@ const STATUS_TONE: Record<string, ChipTone> = { PENDING: "warn", APPROVED: "good
 
 type SessionRowData = CourseDetailsData & {
   id: number;
+  courseId: number;
   name: string;
   venue: string | null;
   startDate: Date | null;
@@ -36,7 +39,7 @@ type SessionRowData = CourseDetailsData & {
 };
 
 // รุ่นที่เปิดรับ 1 รุ่น · อบรมทั่วไปเปิดรับทุกระดับ ส่วนหลักสูตรตามระดับต้องตรงกับระดับถัดไปของผู้ฝึกสอนเท่านั้น
-function SessionRow({ session, nextLevel, appliedSessionIds }: { session: SessionRowData; nextLevel: string | null; appliedSessionIds: Set<number> }) {
+function SessionRow({ session, nextLevel, appliedSessionIds, resitCourseIds }: { session: SessionRowData; nextLevel: string | null; appliedSessionIds: Set<number>; resitCourseIds: Set<number> }) {
   const isGeneral = session.course.courseType === "GENERAL";
   const eligible = isGeneral || session.course.licenseType === nextLevel;
   const alreadyApplied = appliedSessionIds.has(session.id);
@@ -63,6 +66,8 @@ function SessionRow({ session, nextLevel, appliedSessionIds }: { session: Sessio
         </div>
         {alreadyApplied ? (
           <Chip tone="good">สมัครแล้ว</Chip>
+        ) : resitCourseIds.has(session.courseId) ? (
+          <Chip tone="warn">คุณรอสอบซ่อมหลักสูตรนี้</Chip>
         ) : canApply ? (
           <Link href={`/apply/${session.id}`} className={`${btn.primary} w-full sm:w-auto`}>
             สมัครรุ่นนี้
@@ -110,7 +115,8 @@ export default async function MyCoursesPage({ searchParams }: { searchParams: Pr
   const coachId = user.coachId!;
   const { error, applied } = await searchParams;
 
-  const [licenseRecords, sessions, myApplications] = await Promise.all([
+  const [resits, licenseRecords, sessions, myApplications] = await Promise.all([
+    coachResits(coachId),
     prisma.licenseRecord.findMany({
       where: { coachId },
       select: { licenseType: true, expireDate: true, issueDate: true },
@@ -133,7 +139,6 @@ export default async function MyCoursesPage({ searchParams }: { searchParams: Pr
           },
         },
         evaluations: true,
-        resits: { where: { result: "PENDING", confirmStatus: { not: "DECLINED" } }, include: { round: true }, orderBy: { id: "desc" }, take: 1 },
       },
       orderBy: { appliedAt: "desc" },
     }),
@@ -153,6 +158,8 @@ export default async function MyCoursesPage({ searchParams }: { searchParams: Pr
       .filter((a) => LIVE_APPLICATION_STATUSES.includes(a.status))
       .map((a) => a.courseSessionId),
   );
+
+  const resitCourseIds = new Set(resits.map((r) => r.courseId));
 
   const licenseSessions = sessions.filter((s) => s.course.courseType !== "GENERAL");
   const generalSessions = sessions.filter((s) => s.course.courseType === "GENERAL");
@@ -177,9 +184,10 @@ export default async function MyCoursesPage({ searchParams }: { searchParams: Pr
           <ul className="space-y-4">
             {ongoing.map((app) => {
               const s = app.courseSession;
-              const resit = app.status === "RESIT" ? app.resits[0] : undefined;
-              const token = app.status === "APPROVED" ? app.confirmToken : resit?.confirmToken;
-              const answered = app.status === "APPROVED" ? app.confirmStatus : resit?.confirmStatus;
+              const resit = app.status === "RESIT" ? resits.find((r) => r.id === app.id) : undefined;
+              const exam = resit?.open?.approval === "APPROVED" ? resit.open : null; // ได้รับอนุมัติให้ไปสอบแล้ว
+              const token = app.status === "APPROVED" ? app.confirmToken : exam?.confirmToken;
+              const answered = app.status === "APPROVED" ? app.confirmStatus : exam?.confirmStatus;
               const stage = app.status === "PENDING" ? 1 : app.status === "RESIT" ? 4 : answered === "PENDING" ? 2 : sessionEnded(s, now) ? 4 : 3;
               return (
                 <li key={app.id} className={`p-5 sm:p-6 ${cardCls}`}>
@@ -204,13 +212,10 @@ export default async function MyCoursesPage({ searchParams }: { searchParams: Pr
                     )}
                   </div>
                   <Stages done={stage} />
-                  {app.status === "RESIT" && (
-                    <p className="mt-4 rounded-xl bg-amber-50 px-4 py-3 text-[15px] text-amber-950">
-                      <b className="font-semibold">{resitLabel(app.resitPart)}</b>{" "}
-                      {resit
-                        ? `สอบซ่อม ${resit.round.examDate.toLocaleString("th-TH", { timeZone: "Asia/Bangkok", dateStyle: "medium", timeStyle: "short" })} น.${resit.round.venue ? ` ที่ ${resit.round.venue}` : ""}`
-                        : "รอเจ้าหน้าที่แจ้งวันสอบซ่อม"}
-                    </p>
+                  {resit && (
+                    <div className="mt-4">
+                      <ResitJoin app={resit} hosts={resit.hosts} />
+                    </div>
                   )}
                   {app.resultNote && app.status === "RESIT" && <p className="mt-3 text-[15px] text-adm-soft">หมายเหตุจากเจ้าหน้าที่: {app.resultNote}</p>}
                 </li>
@@ -280,7 +285,7 @@ export default async function MyCoursesPage({ searchParams }: { searchParams: Pr
                   <h3 className="mb-2 text-[15px] text-adm-soft">{g.title}</h3>
                   <ul className={`divide-y divide-adm-line overflow-hidden ${cardCls}`}>
                     {g.list.map((session) => (
-                      <SessionRow key={session.id} session={session} nextLevel={nextLevel} appliedSessionIds={appliedSessionIds} />
+                      <SessionRow key={session.id} session={session} nextLevel={nextLevel} appliedSessionIds={appliedSessionIds} resitCourseIds={resitCourseIds} />
                     ))}
                   </ul>
                 </div>

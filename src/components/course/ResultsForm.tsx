@@ -45,7 +45,9 @@ export function ResultsForm({
   const [issueDate, setIssueDate] = useState(defaultIssueDate);
   const [expireDate, setExpireDate] = useState(toDateInput(defaultExpiry(licenseType, new Date(defaultIssueDate))));
   const [expiryTouched, setExpiryTouched] = useState(false);
-  const [startNo, setStartNo] = useState(defaultStartNo);
+  // ไม่แก้เอง = ใช้เลขถัดไปล่าสุดจากเซิร์ฟเวอร์เสมอ (เลขขยับเมื่อออกใบให้คนสอบซ่อมในหน้าเดียวกัน)
+  const [typedNo, setStartNo] = useState<string | null>(null);
+  const startNo = typedNo ?? defaultStartNo;
   const [result, setResult] = useState<ActionResult | null>(null);
   const [pending, startTransition] = useTransition();
   const router = useRouter();

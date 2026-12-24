@@ -154,40 +154,108 @@ module.exports = {
     check("ผล: ผ่าน/โปร/เฟรม/ตก", JSON.stringify(res.slice(0, 4).map((r) => [r.status, r.resit_part])) === JSON.stringify([["PASSED", null], ["RESIT", "WRITTEN"], ["RESIT", "PRACTICAL"], ["FAILED", null]]), JSON.stringify(res));
     check("โปร/เฟรม ยังไม่ได้ใบอนุญาต", !!res[0].license_record_id && res.slice(1).every((r) => !r.license_record_id));
 
-    // ---------- สอบซ่อม ----------
+    // ---------- สอบซ่อม: ไม่เปิดรอบแยก ไปสอบร่วมกับรุ่นถัดไปของหลักสูตรเดียวกัน ----------
+    const main = async (p) => p.locator("main").first().innerText();
     await ad.goto(`${BASE}/course-sessions/resits`, { waitUntil: "networkidle" });
-    check("สอบซ่อม: รอนัด 2 คน", (await ad.locator("main").innerText()).includes("รอนัดสอบซ่อม 2 คน"));
-    await ad.locator('[name="date"]').fill(day(7));
-    await ad.locator('[name="venue"]').fill("ห้องสอบ A");
+    check("ยังไม่มีรุ่นถัดไป: รอ 2 คน", (await main(ad)).includes("รอรุ่นถัดไป 2 คน"));
+    await shot(ad, "resits-waiting");
+    await c1.goto(`${BASE}/me/courses`, { waitUntil: "networkidle" });
+    check("ผู้ฝึกสอน: ยังไม่มีรุ่นให้ขอไปสอบ", (await main(c1)).includes("เมื่อเปิดรุ่นใหม่ระบบจะแจ้งให้ทราบ") && (await c1.getByRole("button", { name: "ขอสอบซ่อมกับรุ่นนี้" }).count()) === 0);
+
+    await ad.goto(`${BASE}/course-sessions/new`, { waitUntil: "networkidle" });
+    await ad.locator('[name="name"]').fill("รุ่นทดสอบ 2");
+    await ad.locator('[name="startDate"]').fill(day(30));
+    await ad.locator('[name="endDate"]').fill(day(35));
+    await ad.locator('[name="venue"]').fill("สนามรุ่นสอง");
+    await ad.locator('[name="capacity"]').fill("20");
+    await ad.getByRole("button", { name: "เปิดรับสมัครรุ่นนี้" }).click();
+    await ad.waitForURL(/created=1/);
+    const host = (await one(`select id, course_id from course_sessions where name='รุ่นทดสอบ 2'`)).id;
+    check("เปิดรุ่นใหม่: แจ้งคนที่ติดซ่อมทางอีเมล", !!(await waitMail("coach1@test.invalid", "ขอสอบซ่อมร่วมกับรุ่นนี้ได้")) && !!(await waitMail("coach2@test.invalid", "ขอสอบซ่อมร่วมกับรุ่นนี้ได้")));
+
+    // ผู้ฝึกสอนขอเอง → แอดมินอนุมัติ
+    const entryOf = (app, session = host) => one(`select approval, confirm_status, result, message from resit_entries where application_id=$1 and course_session_id=$2`, [app, session]);
+    await c1.goto(`${BASE}/apply/${host}`, { waitUntil: "networkidle" });
+    check("หน้ารุ่นใหม่: ให้ขอสอบซ่อม ไม่ให้สมัครเรียนใหม่", (await c1.getByRole("button", { name: "ขอสอบซ่อมกับรุ่นนี้" }).count()) === 1 && (await c1.getByRole("button", { name: "ส่งใบสมัคร" }).count()) === 0);
+    await shot(c1, "resit-apply");
+    await c1.goto(`${BASE}/me/courses`, { waitUntil: "networkidle" });
+    await shot(c1, "resit-choose");
+    await c1.getByRole("button", { name: "ขอสอบซ่อมกับรุ่นนี้" }).click();
+    await c1.getByText("รอเจ้าหน้าที่อนุมัติ").first().waitFor();
+    await c1.getByRole("button", { name: "ยกเลิกคำขอ" }).click();
+    await c1.getByRole("button", { name: "ขอสอบซ่อมกับรุ่นนี้" }).click();
+    await c1.getByRole("button", { name: "ยกเลิกคำขอ" }).waitFor();
+    check("ขอแล้ว (ยกเลิกแล้วขอใหม่ได้): ยังไปไม่ได้จนกว่าแอดมินอนุมัติ", (await entryOf(apps[1]))?.approval === "REQUESTED", JSON.stringify(await entryOf(apps[1])));
+    await shot(c1, "resit-requested");
+    const tok = (await one(`select confirm_token t from resit_entries where application_id=$1`, [apps[1]])).t;
+    await c1.goto(`${BASE}/apply/confirm/${tok}`, { waitUntil: "networkidle" });
+    check("ยังไม่อนุมัติ: กดยืนยันเองไม่ได้", (await c1.getByRole("button", { name: "ยืนยัน มาได้" }).count()) === 0);
+    await ad.goto(`${BASE}/course-sessions/resits`, { waitUntil: "networkidle" });
     await shot(ad, "resits");
-    await ad.getByRole("button", { name: "เปิดรอบสอบซ่อม" }).click();
-    await ad.waitForURL(/\/resits\/\d+/);
-    await ad.waitForLoadState("networkidle");
-    const rid = Number(new URL(ad.url()).pathname.split("/").pop());
-    const mr = await waitMail("coach1@test.invalid", "สอบซ่อม");
-    const m2 = await waitMail("coach2@test.invalid", "นัดสอบซ่อม");
-    check("ผู้สอบซ่อมได้รับอีเมลนัดสอบ", !!linkIn(m2) && m2.html.includes("ห้องสอบ A") && !!mr);
+    check("แอดมินเห็นคำขอรออนุมัติ และคนที่ยังไม่เลือกรุ่น", (await main(ad)).includes("รออนุมัติ 1 คน") && (await main(ad)).includes("ยังไม่ได้เลือกรุ่น 1 คน"));
+    await ad.goto(`${BASE}/course-sessions/${host}?tab=applicants`, { waitUntil: "networkidle" });
+    await shot(ad, "resit-host");
+    await ad.getByLabel(`ข้อความถึง ${NAMES[1]} ทดสอบ`).fill("มาวันสุดท้าย 09.00 น.");
+    await ad.getByRole("button", { name: "อนุมัติ", exact: true }).last().click();
+    const okd = await until(`select approval, confirm_status from resit_entries where application_id=$1`, [apps[1]], (r) => r.approval === "APPROVED");
+    const mr = await waitMail("coach1@test.invalid", "อนุมัติให้สอบซ่อม");
+    check("แอดมินอนุมัติ → ไปสอบได้ และแจ้งวันสถานที่", okd.approval === "APPROVED" && okd.confirm_status === "CONFIRMED" && mr?.html.includes("สนามรุ่นสอง") && mr.html.includes("09.00"), JSON.stringify(okd));
+    await c1.goto(`${BASE}/me/courses`, { waitUntil: "networkidle" });
+    check("ผู้ฝึกสอนเห็นรุ่นที่ได้ไปสอบ", (await main(c1)).includes("สอบซ่อมร่วมกับ รุ่นทดสอบ 2") && (await main(c1)).includes("มาวันสุดท้าย 09.00 น."));
+
+    // แอดมินส่งชื่อไปเอง → ผู้สอบยืนยันทางอีเมล
+    await ad.goto(`${BASE}/course-sessions/resits`, { waitUntil: "networkidle" });
+    await ad.getByRole("button", { name: "ให้ไปสอบร่วมรุ่นนี้" }).click();
+    const m2 = await waitMail("coach2@test.invalid", "กรุณายืนยันว่ามาได้");
+    check("แอดมินส่งชื่อไปเอง → ผู้สอบได้อีเมลให้ยืนยัน", !!linkIn(m2) && (await entryOf(apps[2]))?.confirm_status === "PENDING");
     await pub.goto(BASE + linkIn(m2), { waitUntil: "networkidle" });
     await shot(pub, "resit-confirm");
     await pub.locator('[name="idTail"]').fill("1002");
     await pub.getByRole("button", { name: "ยืนยัน มาได้" }).click();
     await pub.getByText("ยืนยันเข้าร่วมแล้ว").waitFor();
-    check("ยืนยันมาสอบซ่อมได้", (await one(`select confirm_status from resit_entries where application_id=$1`, [apps[2]])).confirm_status === "CONFIRMED");
-    await ad.reload({ waitUntil: "networkidle" });
-    await shot(ad, "resit-round");
-    await sql(`update resit_rounds set exam_date=now()-interval '1 hour' where id=$1`, [rid]);
-    await ad.reload({ waitUntil: "networkidle" });
+    check("ยืนยันมาสอบซ่อมได้", (await entryOf(apps[2])).confirm_status === "CONFIRMED");
+    await pub.goto(`${BASE}/apply/${host}`, { waitUntil: "networkidle" });
+    check("คนสอบซ่อมไม่กินที่นั่งของรุ่น", (await pub.locator("body").innerText()).includes("เหลือ 20 ที่"));
+
+    // สอบร่วมกับผู้เข้าอบรมปกติในรุ่นเดียวกัน
+    const mate = (await one(`insert into applications (coach_id, course_session_id, status, confirm_status) values ($1,$2,'APPROVED','CONFIRMED') returning id`, [coaches[4], host])).id;
+    await ad.goto(`${BASE}/course-sessions/${host}?tab=applicants`, { waitUntil: "networkidle" });
+    await shot(ad, "resit-host-ready");
+    await sql(`update course_sessions set start_date=now()-interval '10 days', end_date=now()-interval '2 days' where id=$1`, [host]);
+    await ad.goto(`${BASE}/course-sessions/${host}?tab=results`, { waitUntil: "networkidle" });
     await ad.getByRole("radiogroup", { name: `ผลสอบซ่อม ${NAMES[1]} ทดสอบ` }).getByRole("radio", { name: "ผ่าน", exact: true }).click();
     await ad.getByRole("radiogroup", { name: `ผลสอบซ่อม ${NAMES[2]} ทดสอบ` }).getByRole("radio", { name: "ซ่อมอีก" }).click();
     await shot(ad, "resit-grading");
     await ad.getByRole("button", { name: "บันทึกผลสอบซ่อม" }).click();
     const lic = await until(`select a.status, l.certificate_no, l.instructor_id from applications a left join license_records l on l.record_id=a.license_record_id where a.id=$1`, [apps[1]], (r) => r.status === "PASSED");
     check("สอบซ่อมผ่าน → ได้ใบอนุญาตพร้อมวิทยากรหลัก", lic.status === "PASSED" && !!lic.certificate_no && lic.instructor_id === inst.id, JSON.stringify(lic));
+    const hostStatus = async () => (await one(`select status from course_sessions where id=$1`, [host])).status;
+    check("ซ่อมอีก → กลับไปรอรุ่นถัดไป · รุ่นยังไม่จบเพราะมีคนรอผล", (await one(`select status from applications where id=$1`, [apps[2]])).status === "RESIT" && (await hostStatus()) !== "COMPLETED");
+    await ad.getByText("ผลสอบซ่อมที่บันทึกแล้ว").waitFor();
+    await ad.getByRole("radiogroup", { name: `ผลการอบรม ${NAMES[4]} ทดสอบ` }).getByRole("radio", { name: "ผ่าน", exact: true }).click();
+    await ad.getByRole("button", { name: "ยืนยันผล + ออกใบอนุญาต" }).click();
+    await ad.waitForURL(/done=/);
     const nos = await sql(`select l.certificate_no from license_records l where l.license_type='C'`);
-    check("เลขที่ใบไม่ซ้ำกับรอบปกติ", nos.length === 2 && new Set(nos.map((x) => x.certificate_no)).size === 2, JSON.stringify(nos));
-    check("ซ่อมอีก → กลับไปรอนัด", (await one(`select status from applications where id=$1`, [apps[2]])).status === "RESIT" && (await one(`select status from resit_rounds where id=$1`, [rid])).status === "COMPLETED");
+    check("เลขที่ใบของคนสอบซ่อมกับคนเรียนปกติไม่ซ้ำกัน", nos.length === 3 && new Set(nos.map((x) => x.certificate_no)).size === 3, JSON.stringify(nos));
+    check("บันทึกผลครบทุกคน → จบรุ่น", (await hostStatus()) === "COMPLETED" && (await one(`select status from applications where id=$1`, [mate])).status === "PASSED");
+
+    // ไม่อนุมัติ → บอกเหตุผล และเลือกรุ่นอื่นแทน
+    const more = [];
+    for (const n of ["รุ่นทดสอบ 3", "รุ่นทดสอบ 4"]) more.push((await one(`insert into course_sessions (course_id, name, status, start_date, end_date) select course_id, $2, 'OPEN', now()+interval '60 days', now()+interval '65 days' from course_sessions where id=$1 returning id`, [host, n])).id);
+    const resitToken = await login("COACH", { coachId: coaches[2] });
+    const c2 = await ctx.page(resitToken, { width: 390, height: 844 });
+    await c2.goto(`${BASE}/apply/${more[0]}`, { waitUntil: "networkidle" });
+    await c2.getByRole("button", { name: "ขอสอบซ่อมกับรุ่นนี้" }).click();
+    await c2.getByRole("button", { name: "ยกเลิกคำขอ" }).waitFor();
     await ad.goto(`${BASE}/course-sessions/resits`, { waitUntil: "networkidle" });
-    check("หน้าสอบซ่อม: เหลือรอนัด 1 คน", (await ad.locator("main").innerText()).includes("รอนัดสอบซ่อม 1 คน"));
+    await ad.getByLabel(`ข้อความถึง ${NAMES[2]} ทดสอบ`).fill("รุ่นนี้ไม่มีสอบปฏิบัติ");
+    await ad.getByRole("button", { name: "ไม่อนุมัติ" }).click();
+    await until(`select approval from resit_entries where course_session_id=$1`, [more[0]], (r) => r.approval === "REJECTED");
+    await c2.goto(`${BASE}/me/courses`, { waitUntil: "networkidle" });
+    const c2Text = await main(c2);
+    check("ไม่อนุมัติ: เห็นเหตุผล และเหลือเฉพาะรุ่นอื่นให้เลือก", c2Text.includes("รุ่นนี้ไม่มีสอบปฏิบัติ") && (await c2.getByRole("button", { name: "ขอสอบซ่อมกับรุ่นนี้" }).count()) === 1);
+    await shot(c2, "resit-rejected");
+    await sql(`delete from course_sessions where id = any($1)`, [more]);
 
     // ---------- เลือกลายเซ็นของรุ่น ----------
     await ad.goto(`${BASE}/course-sessions/${sid}?tab=certificates`, { waitUntil: "networkidle" });
@@ -225,7 +293,7 @@ module.exports = {
     await sql(`insert into course_sessions (course_id, name, status, start_date, end_date, venue, capacity, application_deadline) select id, 'รุ่นเปิดรับ', 'OPEN', now()+interval '40 days', now()+interval '50 days', 'สนามกีฬาจังหวัดขอนแก่น', 24, now()+interval '20 days' from courses where license_type in ('C','B')`);
     await sql(`update license_records set expire_date=now()+interval '40 days' where coach_id=$1 and license_type='C'`, [coaches[0]]);
     await sql(`insert into license_records (coach_id, license_type, record_type, certificate_no, issue_date, expire_date) values ($1,'A','TRAINING','A-24/0001', now() - interval '900 days', now() + interval '300 days')`, [teacher]);
-    const tokens = { pass: await login("COACH", { coachId: coaches[0] }), resit: await login("COACH", { coachId: coaches[2] }), teacher: teacherToken, admin: await login("ADMIN"), guest: null };
+    const tokens = { pass: await login("COACH", { coachId: coaches[0] }), resit: resitToken, teacher: teacherToken, admin: await login("ADMIN"), guest: null };
     const openId = (await one(`select s.id from course_sessions s join courses c on c.id=s.course_id where s.name='รุ่นเปิดรับ' order by s.id limit 1`)).id;
     const VIEWS = [
       ["pass", "/me", "me"],
@@ -263,15 +331,37 @@ module.exports = {
     }
 
     // ---------- บัตรประจำตัว: โลโก้ + วันหมดอายุตรงกับใบอนุญาต + บันทึกเป็นรูปได้ ----------
-    await sql(`update coaches set afc_id='AFC-TEST-01', photo_url='/g15/player-profile-banner-v2-sm.webp' where id=$1`, [teacher]);
+    await sql(`update coaches set afc_id='AFC-TEST-01', photo_url='/changsuek/coaches/anthony-hudson.webp' where id=$1`, [teacher]);
     const cp = await ctx.page(teacherToken);
     await cp.goto(`${BASE}/me/card`, { waitUntil: "networkidle" });
+    check("บัตรข้อมูลไม่ครบ: บอกว่าขาดอะไร", (await cp.locator("main").innerText()).includes("บัตรยังมีข้อมูลไม่ครบ"));
+    await sql(`update coaches set id_number='1100555012342', dob='1985-03-05', gender='MALE', nationality_code='TH', house_no='88/12', moo='4', soi='สุขสวัสดิ์ 26', road='สุขสวัสดิ์', subdistrict_code='810303' where id=$1`, [teacher]);
+    await cp.reload({ waitUntil: "networkidle" });
     // ฐานข้อมูลเก็บเวลา UTC ไม่มีเขตเวลา → ให้ฐานข้อมูลส่งเป็น ISO (Z) ไม่ให้ pg ตีความเป็นเวลาเครื่อง
     const exp = (await one(`select to_char(expire_date, 'YYYY-MM-DD"T"HH24:MI:SS"Z"') d from license_records where coach_id=$1`, [teacher])).d;
     const expTh = new Date(exp).toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Bangkok" });
     const cardText = await cp.locator("main").innerText();
     check("บัตรแสดงวันหมดอายุตรงกับใบอนุญาต", cardText.includes("บัตรหมดอายุ") && cardText.includes(expTh), expTh);
     check("บัตรมีโลโก้ FA Thailand", await cp.locator('main img[alt="FA Thailand"]').isVisible());
+    check("บัตรมีข้อมูลยืนยันตัวตนครบ", ["1 1005 55012 34 2", "5 มี.ค. 2528", "ชาย", "ไทย", "88/12 หมู่ 4", "AFC-TEST-01", "A-24/0001"].every((x) => cardText.includes(x)), cardText.replace(/\n+/g, " | "));
+    // เนื้อหาในบัตรต้องไม่ถูกตัด ทั้งจอคอม มือถือ และแบบเต็มจอ
+    const fits = (p, root) => p.locator(`${root} dl`).first().evaluate((dl) => { const b = dl.getBoundingClientRect(); return dl.scrollHeight <= dl.clientHeight + 1 && [...dl.querySelectorAll("dd,img")].every((e) => { const r = e.getBoundingClientRect(); return r.bottom <= b.bottom + 1 && r.right <= b.right + 1 && r.left >= b.left - 1 && r.top >= b.top - 1; }); });
+    const box = await cp.locator("main dl").first().evaluate((dl) => { const r = dl.parentElement.parentElement.getBoundingClientRect(); return r.width / r.height; });
+    check("บัตรเป็นแนวนอน สัดส่วนเท่าบัตรประชาชน", Math.abs(box - 85.6 / 54) < 0.02, box.toFixed(3));
+    check("บัตร (จอคอม): ข้อความไม่ถูกตัด", await fits(cp, "main"));
+    await shot(cp, "card-pc");
+    // ชื่อและที่อยู่ยาวมาก ก็ต้องไม่ล้นบัตร
+    await sql(`update coaches set name_th='สมเด็จพงษ์ศักดิ์', surname_th='ประเสริฐวัฒนากุลธนานันท์', name_en='SOMDEJPONGSAK', family_name_en='PRASERTWATTANAKULTHANANAN', road='เฉลิมพระเกียรติรัชกาลที่ 9 แยก 48 ตัดใหม่ฝั่งตะวันออก' where id=$1`, [teacher]);
+    await cp.reload({ waitUntil: "networkidle" });
+    check("บัตร (ชื่อยาว ที่อยู่ยาว): ข้อความไม่ถูกตัด", await fits(cp, "main"));
+    await shot(cp, "card-long");
+    const cm = await ctx.page(teacherToken, { width: 390, height: 844 });
+    await cm.goto(`${BASE}/me/card`, { waitUntil: "networkidle" });
+    check("บัตร (มือถือ): ข้อความไม่ถูกตัด", await fits(cm, "main"));
+    await shot(cm, "card-mb");
+    await cm.getByRole("button", { name: "ดูเต็มจอ" }).click();
+    check("มือถือดูบัตรเต็มจอได้", await fits(cm, "dialog[open]"));
+    await cm.screenshot({ path: path.join(ctx.artifactsDir, "course-flow-card-full.png") });
     const [dl] = await Promise.all([cp.waitForEvent("download"), cp.getByRole("button", { name: "บันทึกรูปภาพ" }).click()]);
     await dl.saveAs(path.join(ctx.artifactsDir, "course-flow-card-download.png"));
     await sql(`update license_records set expire_date=now()-interval '5 days' where coach_id=$1`, [teacher]);

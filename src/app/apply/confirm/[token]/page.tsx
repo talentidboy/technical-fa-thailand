@@ -12,22 +12,21 @@ import { answerConfirmation } from "../actions";
 export const metadata = { title: "ยืนยันเข้าร่วม | ศูนย์อบรมผู้ฝึกสอน", robots: { index: false, follow: false }, referrer: "no-referrer" as const };
 
 const day = (d: Date | null) => (d ? d.toLocaleDateString("th-TH", { timeZone: "Asia/Bangkok", day: "numeric", month: "long", year: "numeric" }) : null);
-const time = (d: Date) => d.toLocaleTimeString("th-TH", { timeZone: "Asia/Bangkok", hour: "2-digit", minute: "2-digit" });
 
 // ผู้ได้รับคัดเลือกเปิดจากลิงก์ในอีเมล แล้วกดตอบว่ามาได้หรือไม่ — เปิดลิงก์เฉยๆ ไม่นับเป็นคำตอบ (โปรแกรมอีเมลบางตัวเปิดลิงก์เอง)
 export default async function ConfirmPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
   const [app, entry, user] = await Promise.all([
     prisma.application.findUnique({ where: { confirmToken: token }, include: { coach: true, courseSession: { include: detailsInclude } } }),
-    prisma.resitEntry.findUnique({ where: { confirmToken: token }, include: { round: true, application: { include: { coach: true, courseSession: { include: { course: true } } } } } }),
+    prisma.resitEntry.findUnique({ where: { confirmToken: token }, include: { courseSession: { include: { course: true } }, application: { include: { coach: true } } } }),
     getCurrentUser(),
   ]);
   const coach = app?.coach ?? entry?.application.coach;
   if (!coach) notFound();
 
-  const s = app?.courseSession ?? entry!.application.courseSession;
+  const s = app?.courseSession ?? entry!.courseSession;
   const status = app ? app.confirmStatus : entry!.confirmStatus;
-  const open = app ? app.status === "APPROVED" : entry!.result === "PENDING" && status !== "DECLINED";
+  const open = app ? app.status === "APPROVED" : entry!.result === "PENDING" && entry!.approval === "APPROVED" && status !== "DECLINED";
   const askId = (coach.idNumber ?? "").replace(/\D/g, "").length >= 4 && user?.coachId !== coach.id;
   const facts: [string, string | null][] = app
     ? [
@@ -36,9 +35,9 @@ export default async function ConfirmPage({ params }: { params: Promise<{ token:
       ]
     : [
         ["สอบ", examName(entry!.part)],
-        ["วันสอบ", `${day(entry!.round.examDate)} เวลา ${time(entry!.round.examDate)} น.`],
-        ["สถานที่", entry!.round.venue],
-        ["หมายเหตุ", entry!.round.note],
+        ["วันอบรมของรุ่น", [day(s.startDate), day(s.endDate)].filter(Boolean).join(" – ") || null],
+        ["สถานที่", s.venue],
+        ["จากเจ้าหน้าที่", entry!.message],
       ];
 
   return (
@@ -48,7 +47,7 @@ export default async function ConfirmPage({ params }: { params: Promise<{ token:
       <main className="mx-auto max-w-xl rounded-2xl bg-white p-6 shadow-adm sm:p-8">
         <p className="text-[15px] text-adm-soft">คุณ{coachName(coach)}</p>
         <h1 className="mt-1 normal-case text-2xl font-semibold leading-snug">
-          {app ? "ได้รับคัดเลือกเข้าอบรม" : "นัดสอบซ่อม"} {s.course.title} {s.name}
+          {app ? "ได้รับคัดเลือกเข้าอบรม" : "สอบซ่อมร่วมกับ"} {s.course.title} {s.name}
         </h1>
         <dl className="mt-5 divide-y divide-adm-line border-y border-adm-line text-[15px]">
           {facts
