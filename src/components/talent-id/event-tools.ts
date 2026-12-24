@@ -1,16 +1,12 @@
-import { ClipboardList, Flag, LayoutGrid, Mail, ScanLine, Settings, Star, Trophy } from "lucide-react";
+import { ClipboardList, Flag, LayoutGrid, ScanLine, Star, Trophy } from "lucide-react";
 
-// เครื่องมือในกล่องอีเวนต์ (แท็บด้านบน + กล่องเครื่องมือในหน้าภาพรวม) — key = ส่วนท้ายของลิงก์ /talent-id/manage/events/<id>/<key>
+// งานในกล่องอีเวนต์ เรียงตามลำดับที่ทำจริง (แท็บด้านบน + รายการงานในหน้าภาพรวม) — key = ส่วนท้ายของลิงก์ /talent-id/manage/events/<id>/<key>
+// also = หน้าย่อยที่อยู่ใต้แท็บเดียวกัน · ตั้งค่าอีเวนต์เป็นปุ่มที่หัวอีเวนต์
 export const EVENT_TOOLS = [
-  { key: "", label: "ภาพรวม", icon: LayoutGrid, desc: "" },
-  { key: "applicants", label: "ผู้สมัคร", icon: ClipboardList, desc: "ตรวจรายชื่อ ค้นหา ให้สิทธิ์ หรือคัดออกทีละหลายคน" },
-  { key: "invites", label: "เรียกตัว", icon: Mail, desc: "เชิญจากฐานข้อมูลหรือจากผลประเมิน ติดตามการตอบรับ" },
-  { key: "teams", label: "จัดทีม", icon: Flag, desc: "แบ่งทีมอัตโนมัติ แก้ทีม เบอร์เสื้อ และตำแหน่ง" },
-  { key: "checkin", label: "ลงทะเบียนหน้างาน", icon: ScanLine, desc: "สแกน QR หรือพิมพ์ Player ID ในวันงาน" },
-  { key: "scout", label: "ประเมิน", icon: Star, desc: "เกรด A–D ดาวน่าจับตามอง และบันทึก (ข้อมูลลับ)" },
-  { key: "results", label: "ผลคัดเลือก", icon: Trophy, desc: "จัดอันดับจากเกรดเฉลี่ยและดาวของสเกาต์ แล้วเรียกเข้าแคมป์ต่อได้" },
-  { key: "settings", label: "ตั้งค่า", icon: Settings, desc: "แก้รายละเอียด สเกาต์ประจำอีเวนต์ ทำสำเนา ลบอีเวนต์" },
+  { key: "", label: "ภาพรวม", icon: LayoutGrid },
+  { key: "applicants", also: "invites", label: "รายชื่อ", icon: ClipboardList },
+  { key: "teams", label: "จัดทีม", icon: Flag },
+  { key: "checkin", label: "ลงทะเบียนวันงาน", icon: ScanLine },
+  { key: "scout", label: "ประเมิน", icon: Star },
+  { key: "results", label: "ผลคัดเลือก", icon: Trophy },
 ] as const;
-
-// เครื่องมือที่เป็นข้อมูลลับ (ผลประเมินของสเกาต์)
-export const SECRET_TOOLS: readonly string[] = ["scout", "results"];

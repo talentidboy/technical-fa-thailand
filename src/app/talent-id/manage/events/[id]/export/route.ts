@@ -4,14 +4,15 @@ import ExcelJS from "exceljs";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { averageGrade } from "@/lib/talent-id/data";
-import { ENTRY_STATUS, FEET, be, bibText, posLabel } from "@/lib/talent-id/constants";
+import { MARKS, PERFORMANCE, POTENTIAL, averagePerf, menLabels, readSheet, styleLabels, type Mark } from "@/lib/talent-id/scout-sheet";
+import { ENTRY_STATUS, FEET, be, bibText, posLabel, teamName } from "@/lib/talent-id/constants";
 
 const HEAD_FONT = { bold: true, color: { argb: "FF171717" } } as const;
 const HEAD_FILL = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFBF0C6" } } as const;
 const SOURCE: Record<string, string> = { APPLIED: "สมัครเอง", INVITED: "เรียกตัว", WALKIN: "ลงทะเบียนหน้างาน" };
 const time = (d: Date | null) => (d ? d.toLocaleString("th-TH", { timeZone: "Asia/Bangkok", day: "numeric", month: "short", year: "2-digit", hour: "2-digit", minute: "2-digit" }) : "");
 
-// ดาวน์โหลดรายชื่อของอีเวนต์เป็น Excel — แผ่น "รายชื่อ" (มีข้อมูลติดต่อผู้ปกครอง) + แผ่น "ผลประเมิน" (ข้อมูลลับ) · เฉพาะแอดมิน/เจ้าหน้าที่
+// ดาวน์โหลดรายชื่อของอีเวนต์เป็น Excel — แผ่น "รายชื่อ" (มีข้อมูลติดต่อผู้ปกครอง) + แผ่น "ผลประเมิน" และ "ใบประเมินของสเกาต์" (ข้อมูลลับ) · เฉพาะแอดมิน/เจ้าหน้าที่
 // ?only=eval → เฉพาะผลประเมิน
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const user = await requireUser();
@@ -85,7 +86,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
         p.guardianPhone ?? "",
         SOURCE[e.source] ?? e.source,
         ENTRY_STATUS[e.status as keyof typeof ENTRY_STATUS]?.label ?? e.status,
-        e.team ?? "",
+        e.team ? teamName(e.team) : "",
         e.shirtNo ?? "",
         e.bib ? bibText(e.bib) : "",
         time(e.checkedInAt),
@@ -93,52 +94,60 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     });
   }
 
-  const r = sheet("ผลประเมิน", [
-    ["เลข 3 หลัก", 10],
-    ["Player ID", 12],
-    ["ชื่อ - นามสกุล", 26],
-    ["ปีเกิด (พ.ศ.)", 11],
-    ["ตำแหน่ง", 13],
-    ["ทีม", 6],
-    ["สโมสร", 20],
-    ["เกรดเฉลี่ย", 10],
-    ["A", 5],
-    ["B", 5],
-    ["C", 5],
-    ["D", 5],
-    ["ติดดาว", 8],
-    ["สเกาต์ที่ประเมิน", 10],
-    ["บันทึกของสเกาต์", 70],
-  ]);
+  // แผ่นสรุป: 1 คน = 1 แถว · แผ่นใบประเมิน: 1 ใบ = 1 แถว คอลัมน์ตามตาราง FIFA
   const rank = { A: 4, B: 3, C: 2, D: 1 } as Record<string, number>;
   const rows = entries
     .filter((e) => e.evaluations.length)
-    .map((e) => ({ e, avg: averageGrade(e.evaluations.map((x) => x.grade)), watch: e.evaluations.filter((x) => x.watch).length }))
-    .sort((a, b) => (rank[b.avg ?? ""] ?? 0) - (rank[a.avg ?? ""] ?? 0) || b.watch - a.watch);
-  for (const { e, avg, watch } of rows) {
-    const n = (g: string) => e.evaluations.filter((x) => x.grade === g).length;
-    const notes = e.evaluations
-      .filter((x) => x.note)
-      .map((x) => `${x.scout.talentScout?.name ?? x.scout.email}: ${x.note}`)
-      .join("\n");
-    r.addRow([
-      e.bib ? bibText(e.bib) : "",
-      e.player.code,
-      `${e.player.firstName} ${e.player.lastName}`,
-      be(e.player.birthYear) ?? "",
-      posLabel(e.dayPosition ?? e.player.position),
-      e.team ?? "",
-      e.player.club ?? "",
-      avg ?? "",
-      n("A"),
-      n("B"),
-      n("C"),
-      n("D"),
-      watch,
-      e.evaluations.length,
-      notes,
-    ]).alignment = { vertical: "top", wrapText: true };
-  }
+    .map((e) => {
+      const sheets = e.evaluations.map((x) => ({ s: readSheet(x), by: x.scout.talentScout?.name ?? x.scout.email }));
+      return { e, sheets, avg: averageGrade(sheets.map((x) => x.s.grade)), perf: averagePerf(sheets.map((x) => x.s)), watch: sheets.filter((x) => x.s.watch).length };
+    })
+    .sort((a, b) => (rank[b.avg ?? ""] ?? 0) - (rank[a.avg ?? ""] ?? 0) || (b.perf ?? 0) - (a.perf ?? 0) || b.watch - a.watch);
+  const who = (e: (typeof entries)[number]) => [e.team ? teamName(e.team) : "", e.shirtNo ?? "", e.player.code, `${e.player.firstName} ${e.player.lastName}`, posLabel(e.dayPosition ?? e.player.position)];
+  const WHO: [string, number][] = [
+    ["ทีม", 6],
+    ["เบอร์เสื้อ", 9],
+    ["Player ID", 12],
+    ["ชื่อ - นามสกุล", 26],
+    ["ตำแหน่ง", 15],
+  ];
+
+  const sum = sheet("ผลประเมิน", [["อันดับ", 7], ...WHO, ["ปีเกิด (พ.ศ.)", 11], ["สโมสร", 20], ["ศักยภาพเฉลี่ย", 13], ["ฟอร์มเฉลี่ย", 11], ["ติดดาว", 8], ["จำนวนใบประเมิน", 14]]);
+  rows.forEach(({ e, avg, perf, watch }, i) => sum.addRow([i + 1, ...who(e), be(e.player.birthYear) ?? "", e.player.club ?? "", avg ?? "", perf ?? "", watch, e.evaluations.length]));
+
+  const each = sheet("ใบประเมินของสเกาต์", [
+    ...WHO,
+    ["สเกาต์", 20],
+    ["Talent", 28],
+    ["PHY", 9],
+    ["TEC", 9],
+    ["TAC", 9],
+    ["MEN", 34],
+    ["Look Like (Style)", 34],
+    ["Performance", 18],
+    ["Potential", 20],
+    ["น่าจับตามอง", 12],
+    ["Comment", 44],
+    ["Link to video", 34],
+  ]);
+  const mark = (m: Mark | null) => (m ? MARKS[m] : "");
+  for (const { e, sheets } of rows)
+    for (const { s, by } of sheets)
+      each.addRow([
+        ...who(e),
+        by,
+        s.talent,
+        mark(s.phy),
+        mark(s.tec),
+        mark(s.tac),
+        menLabels(s).join(", "),
+        [...styleLabels(s), s.look].filter(Boolean).join(", "),
+        s.perf ? `${s.perf} ${PERFORMANCE[s.perf]}` : "",
+        s.grade ? `${s.grade} ${POTENTIAL[s.grade].short}` : "",
+        s.watch ? "ใช่" : "",
+        s.note,
+        s.video,
+      ]).alignment = { vertical: "top", wrapText: true };
 
   return new NextResponse(new Uint8Array(await wb.xlsx.writeBuffer()), {
     headers: {

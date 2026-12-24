@@ -4,10 +4,45 @@ export const GENDERS = { M: "ชาย", F: "หญิง" } as const;
 export type Gender = keyof typeof GENDERS;
 export const isGender = (g: unknown): g is Gender => g === "M" || g === "F";
 
-export const POSITIONS = { GK: "ผู้รักษาประตู", DF: "กองหลัง", MF: "กองกลาง", FW: "กองหน้า" } as const;
-export type Position = keyof typeof POSITIONS;
-export const POSITION_ORDER: Position[] = ["GK", "DF", "MF", "FW"];
-export const posLabel = (p?: string | null) => (p && p in POSITIONS ? POSITIONS[p as Position] : "—");
+// ตำแหน่ง 11 แบบ ชื่อตามไฟล์ Airtable ของ Talent ID · no = เบอร์ในใบให้คะแนนสเกาต์ · paper = ตัวย่อบนใบ
+export const POSITION_INFO = {
+  GK: { th: "ผู้รักษาประตู", en: "Goalkeeper", group: "GK", no: 1, paper: "GK" },
+  RB: { th: "แบ็คขวา", en: "Right Back", group: "DF", no: 2, paper: "RB" },
+  LB: { th: "แบ็คซ้าย", en: "Left Back", group: "DF", no: 3, paper: "LB" },
+  RCB: { th: "เซ็นเตอร์ขวา", en: "Right Centerback", group: "DF", no: 4, paper: "CB" },
+  LCB: { th: "เซ็นเตอร์ซ้าย", en: "Left Centerback", group: "DF", no: 5, paper: "CB" },
+  CDM: { th: "กองกลางตัวรับ", en: "Defensive Midfielder", group: "MF", no: 6, paper: "CDM" },
+  CM: { th: "กองกลาง", en: "Central Midfielder", group: "MF", no: 8, paper: "CM" },
+  CAM: { th: "กองกลางตัวรุก", en: "Attacking Midfielder", group: "MF", no: 10, paper: "CAM" },
+  LW: { th: "ปีกซ้าย", en: "Left Winger", group: "FW", no: 7, paper: "LW" },
+  RW: { th: "ปีกขวา", en: "Right Winger", group: "FW", no: 11, paper: "RW" },
+  ST: { th: "หน้าเป้า", en: "Striker", group: "FW", no: 9, paper: "ST" },
+} as const;
+export type Position = keyof typeof POSITION_INFO;
+export const POSITION_ORDER = Object.keys(POSITION_INFO) as Position[];
+// ชื่อเต็มแบบในไฟล์ เช่น "เซ็นเตอร์ขวา / Right Centerback" (ใช้ในตารางและช่องเลือก)
+export const POSITIONS = Object.fromEntries(POSITION_ORDER.map((k) => [k, `${POSITION_INFO[k].th} / ${POSITION_INFO[k].en}`])) as Record<Position, string>;
+// ค่าแบบกว้างเดิม — เหลือเฉพาะคนที่ยังไม่ได้เลือกตำแหน่งละเอียด (อ่านได้ แต่เลือกใหม่ไม่ได้)
+const OLD_POSITIONS: Record<string, string> = { DF: "กองหลัง", MF: "กองกลาง", FW: "กองหน้า" };
+export const isPosition = (p?: string | null): p is Position => !!p && Object.hasOwn(POSITION_INFO, p);
+export const isDayPosition = (p: string) => isPosition(p) || Object.hasOwn(OLD_POSITIONS, p);
+export const posGroup = (p?: string | null): string | null => (isPosition(p) ? POSITION_INFO[p].group : p && Object.hasOwn(OLD_POSITIONS, p) ? p : null);
+export const posLabel = (p?: string | null) => (isPosition(p) ? POSITION_INFO[p].th : p && Object.hasOwn(OLD_POSITIONS, p) ? OLD_POSITIONS[p] : "—");
+export const posShort = (p?: string | null) => (isPosition(p) ? POSITION_INFO[p].paper : (p ?? ""));
+// ตำแหน่งรองมีได้หลายตำแหน่ง เก็บคั่นด้วย , เช่น "LCB,CDM"
+export const posList = (v?: string | null) =>
+  (v ?? "")
+    .split(",")
+    .map((x) => x.trim())
+    .filter(isDayPosition);
+export const posLabels = (v?: string | null) => posList(v).map(posLabel).join(", ");
+// ค่าจากฟอร์ม → ตำแหน่งรองที่เก็บ (เรียงตามลำดับ ไม่ซ้ำตำแหน่งหลัก)
+export const joinPositions = (list: string[], main?: string | null) => POSITION_ORDER.filter((k) => k !== main && list.includes(k)).join(",") || null;
+
+// ทีมวันงานเก็บเป็นเลข 1–9 แสดงเป็น A–I · สีประจำทีมตามใบให้คะแนนสเกาต์ (A ส้ม B เขียว C ชมพู)
+export const teamName = (t: number) => String.fromCharCode(64 + t);
+const TEAM_COLORS = ["#ffc331", "#c1ff72", "#ffafd7", "#9fd8ff", "#d9c2ff", "#ffd9b0", "#a8f0dc", "#e2e2e2", "#fff27a"];
+export const teamColor = (t: number | null) => (t ? (TEAM_COLORS[t - 1] ?? "#e2e2e2") : "#e2e2e2");
 
 export const FEET = { R: "ขวา", L: "ซ้าย", B: "ได้ทั้งสองข้าง" } as const;
 export const footLabel = (f?: string | null) => (f && f in FEET ? FEET[f as keyof typeof FEET] : "—");
@@ -54,50 +89,6 @@ export const ON_LIST: EntryStatus[] = ["APPLIED", "SELECTED", "CONFIRMED"];
 
 export const GRADES = ["A", "B", "C", "D"] as const;
 export const GRADE_TONE: Record<string, string> = { A: "bg-[#1e9e5a] text-white", B: "bg-[#2f6fdb] text-white", C: "bg-[#f2c62e] text-[#1f2328]", D: "bg-[#d93b3b] text-white" };
-
-// ค่าสเตตัสแบบ Football Manager (1–20) — สเกาต์ให้คะแนนได้ (ไม่บังคับ) · ใช้แสดงในแฟ้มนักกีฬาฝั่งเจ้าหน้าที่
-export const ATTRIBUTE_GROUPS = [
-  {
-    key: "technical",
-    label: "TECHNICAL",
-    th: "ทักษะฟุตบอล",
-    items: [
-      ["firstTouch", "First Touch", "การจับบอลแรก"],
-      ["passing", "Passing", "การผ่านบอล"],
-      ["dribbling", "Dribbling", "การเลี้ยงบอล"],
-      ["finishing", "Finishing", "การจบสกอร์"],
-      ["crossing", "Crossing", "การเปิดบอล"],
-      ["technique", "Technique", "เทคนิค"],
-    ],
-  },
-  {
-    key: "mental",
-    label: "MENTAL",
-    th: "ความคิดและการตัดสินใจ",
-    items: [
-      ["anticipation", "Anticipation", "การคาดการณ์เกม"],
-      ["decisions", "Decisions", "การตัดสินใจ"],
-      ["composure", "Composure", "ความนิ่ง"],
-      ["teamwork", "Teamwork", "การเล่นเป็นทีม"],
-      ["vision", "Vision", "วิสัยทัศน์"],
-      ["workRate", "Work Rate", "ความขยัน"],
-    ],
-  },
-  {
-    key: "physical",
-    label: "PHYSICAL",
-    th: "ร่างกาย",
-    items: [
-      ["acceleration", "Acceleration", "ความเร่ง"],
-      ["agility", "Agility", "ความคล่องตัว"],
-      ["balance", "Balance", "การทรงตัว"],
-      ["stamina", "Stamina", "ความอึด"],
-      ["strength", "Strength", "ความแข็งแรง"],
-      ["pace", "Pace", "ความเร็ว"],
-    ],
-  },
-] as const;
-export const ATTRIBUTE_KEYS = ATTRIBUTE_GROUPS.flatMap((g) => g.items.map((i) => i[0] as string));
 
 // นักกีฬาเห็นผลการคัดรายชื่อ (ได้สิทธิ์/ไม่ผ่าน/ทีม/เบอร์) เมื่อไร:
 // รับสมัคร (APPLY) → หลังประกาศผู้มีสิทธิ์ (ANNOUNCED/DONE) เท่านั้น ระหว่างนั้นเห็นเป็น "สมัครแล้ว"

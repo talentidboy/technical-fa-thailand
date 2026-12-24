@@ -94,7 +94,7 @@ module.exports = {
   await ad.getByRole("alert").filter({ hasText: "มีบัญชีเจ้าหน้าที่อยู่แล้ว" }).waitFor();
   check("อีเมลซ้ำ → แจ้งเตือน", Number((await one(`select count(*) n from system_users where email='staff1@test.invalid'`)).n) === 1);
   const old = await ctx.page(await login("STAFF", { email: "old@test.invalid" }));
-  check("บัญชีเจ้าหน้าที่เดิม (ยังไม่กำหนดสิทธิ์) เข้าได้เท่าเดิม", (await land(old, "/talent-id/manage")) === "/talent-id/manage" && (await land(old, "/coaches")) === "/coaches" && (await land(old, "/renewals")) !== "/renewals" && (await land(old, "/fa-admin")) !== "/fa-admin");
+  check("บัญชีเจ้าหน้าที่เดิม (ยังไม่กำหนดสิทธิ์) เข้าได้เท่าเดิม", (await land(old, "/talent-id/manage")).startsWith("/talent-id/manage") && (await land(old, "/coaches")) === "/coaches" && (await land(old, "/renewals")) !== "/renewals" && (await land(old, "/fa-admin")) !== "/fa-admin");
   const boss = (await one(`select user_id from system_users where email='boss@test.invalid'`)).user_id;
   await ad.goto(`${BASE}/users/${boss}`, { waitUntil: "networkidle" });
   check("บัญชีตัวเอง: ไม่มีปุ่มระงับ/ลบ", (await ad.getByRole("button", { name: /ระงับบัญชี|ลบบัญชี/ }).count()) === 0);

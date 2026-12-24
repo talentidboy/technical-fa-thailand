@@ -12,8 +12,8 @@ export default async function PlayersPage() {
   await requireArea("talent");
   const gender = await adminGender();
   const rows = await gridRows(gender);
-  // คอลัมน์ข้อมูลเดิมจาก Airtable: แสดงเฉพาะที่มีข้อมูลในฐานนี้
-  const sources: SourceCol[] = SOURCE_COLUMNS.filter((c) => rows.some((r) => r.src[c.key] != null)).map((c) => ({
+  // คอลัมน์จาก Airtable: แก้ได้เหมือนช่องอื่น
+  const sources: SourceCol[] = SOURCE_COLUMNS.map((c) => ({
     key: c.key,
     label: c.label,
     kind: "bool" in c ? "bool" : "number" in c ? "number" : "link" in c ? "link" : "text",

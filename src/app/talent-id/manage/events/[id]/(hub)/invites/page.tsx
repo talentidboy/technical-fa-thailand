@@ -2,6 +2,7 @@ import { requireArea } from "@/lib/auth";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { ResultForm } from "@/components/ui/ResultForm";
+import { ListSwitch } from "@/components/talent-id/EventTabs";
 import { callUpFromEvents, invitePlayers, setEventStatus, updateEntries } from "@/app/talent-id/manage/actions";
 import { GENDERS, GRADES, be, fullName, posLabel, resultVisible, thDate } from "@/lib/talent-id/constants";
 import { hubEvent } from "@/lib/talent-id/event-hub";
@@ -48,6 +49,7 @@ export default async function InvitesPage({ params, searchParams }: { params: Pr
 
   return (
     <>
+      <ListSwitch id={ev.id} waiting={tally("SELECTED")} />
       {hidden && (
         <Callout className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <span>{ev.regMode === "INVITE" ? "อีเวนต์ยังเป็นฉบับร่าง — นักกีฬาจะเห็นคำเชิญเมื่อเปลี่ยนสถานะออกจากเตรียมการ" : "นักกีฬายังไม่เห็นคำเชิญ — คำเชิญและผลจะแสดงในหน้าของนักกีฬาเมื่อเปลี่ยนสถานะเป็น “ประกาศผู้มีสิทธิ์”"}</span>
@@ -118,7 +120,7 @@ export default async function InvitesPage({ params, searchParams }: { params: Pr
             </table>
           </div>
         ) : (
-          <Empty>ยังไม่มีคำเชิญ — ให้สิทธิ์จากแท็บผู้สมัคร หรือเรียกตัวจากฐานข้อมูลด้านล่าง</Empty>
+          <Empty>ยังไม่มีคำเชิญ — ให้สิทธิ์จากรายชื่อทั้งหมด หรือเรียกตัวจากฐานข้อมูลด้านล่าง</Empty>
         )}
       </Card>
 

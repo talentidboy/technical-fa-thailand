@@ -1,38 +1,52 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, BellRing, NotebookPen, QrCode } from "lucide-react";
+import { ArrowRight, NotebookPen, QrCode } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { playerQrSvg, requirePlayer } from "@/lib/talent-id/data";
 import { QrButton } from "@/components/talent-id/QrDialog";
 import { applyToEvent, respondEntry, withdrawApplication } from "@/app/talent-id/account-actions";
 import { ResultForm } from "@/components/ui/ResultForm";
-import { GENDERS, PLAYER_QR_NOTE, be, bibText, fullName, kindLabel, playerStatus, posLabel, resultVisible, sessionLabel, thDate } from "@/lib/talent-id/constants";
+import { GENDERS, PLAYER_QR_NOTE, be, bibText, fullName, kindLabel, playerStatus, posLabel, resultVisible, sessionLabel, teamName, thDate } from "@/lib/talent-id/constants";
 import { EventCard } from "@/components/talent-id/EventCard";
 import { IDP_STATUS, currentSeason, isIdpStatus } from "@/lib/talent-id/idp";
-import { Callout, Card, Empty, EntryStatusPill, PageHead, T, tf } from "@/components/talent-id/TidUi";
+import { Callout, Card, Empty, EntryStatusPill, T, tf } from "@/components/talent-id/TidUi";
 
 export const metadata = { title: "หน้าของนักกีฬา — Talent ID" };
 
-// หน้าของนักกีฬา: บัตร Player ID · คำเชิญที่ได้รับ (ยืนยัน/สละสิทธิ์ เปลี่ยนได้) · อีเวนต์ที่เปิดรับสมัคร · ใบสมัครของฉัน
+// หน้าของนักกีฬา: บัตร Player ID + QR · อีเวนต์ของฉัน (ยืนยัน/สละสิทธิ์ ทีม เบอร์) · สมัครได้ตอนนี้ · สมัครไว้แล้ว · IDP — ส่วนที่ไม่มีข้อมูลไม่แสดง
 export default async function PlayerHome({ searchParams }: { searchParams: Promise<{ welcome?: string }> }) {
   const { user, player } = await requirePlayer();
   const welcome = (await searchParams).welcome === "1";
   if (!player) return <Empty>ไม่พบโปรไฟล์นักกีฬาของบัญชี {user.email} — ติดต่อสมาคมฯ</Empty>;
   const season = currentSeason();
   const [entries, open, qr, idp] = await Promise.all([
-    prisma.talentEntry.findMany({ where: { playerId: player.id }, include: { event: true }, orderBy: { createdAt: "desc" } }),
+    prisma.talentEntry.findMany({
+      where: { playerId: player.id },
+      include: { event: true },
+      orderBy: { createdAt: "desc" },
+    }),
     prisma.talentEvent.findMany({
       where: {
         status: "OPEN",
         regMode: "APPLY",
         gender: player.gender,
         entries: { none: { playerId: player.id } },
-        AND: [{ OR: [{ birthYearFrom: null }, { birthYearFrom: { lte: player.birthYear ?? 0 } }] }, { OR: [{ birthYearTo: null }, { birthYearTo: { gte: player.birthYear ?? 9999 } }] }],
+        AND: [
+          {
+            OR: [{ birthYearFrom: null }, { birthYearFrom: { lte: player.birthYear ?? 0 } }],
+          },
+          {
+            OR: [{ birthYearTo: null }, { birthYearTo: { gte: player.birthYear ?? 9999 } }],
+          },
+        ],
       },
       orderBy: { eventDate: "asc" },
     }),
     playerQrSvg(player.qrToken),
-    prisma.talentIdp.findUnique({ where: { playerId_season: { playerId: player.id, season } }, select: { status: true } }),
+    prisma.talentIdp.findUnique({
+      where: { playerId_season: { playerId: player.id, season } },
+      select: { status: true },
+    }),
   ]);
   // แสดงตามกติกาการมองเห็น (ยังไม่ประกาศ = เห็นเป็นสมัครแล้ว · เรียกตัวในอีเวนต์ฉบับร่าง = ยังไม่แสดง)
   const mine = entries.flatMap((e) => {
@@ -54,8 +68,6 @@ export default async function PlayerHome({ searchParams }: { searchParams: Promi
 
   return (
     <>
-      <PageHead title={`สวัสดี, ${player.firstName}`} desc="สมัครอีเวนต์ ตอบรับคำเชิญ และดู QR ประจำตัวสำหรับวันงาน" />
-
       {/* บัตร Player ID */}
       <section className="flex flex-wrap items-center gap-5 rounded-xl border border-tid-line bg-tid-card p-5">
         <div className="relative grid h-24 w-20 flex-none place-items-center overflow-hidden rounded-lg bg-tid-raised text-3xl font-bold text-tid-dim">
@@ -87,24 +99,8 @@ export default async function PlayerHome({ searchParams }: { searchParams: Promi
         </Callout>
       )}
 
-      {pending > 0 && (
-        <Callout className="mt-6 flex items-center gap-3 font-semibold">
-          <BellRing className="h-5 w-5 flex-none text-tid-gold-ink" /> คุณได้รับสิทธิ์ {pending} รายการ — กดยืนยันหรือสละสิทธิ์ในคำเชิญด้านล่าง
-        </Callout>
-      )}
-
-      {/* เครื่องมือ: IDP แผนพัฒนาตัวเอง */}
-      <Link href="/talent-id/me/idp" className="mt-6 flex items-center gap-4 rounded-xl border border-tid-line bg-tid-card p-5 transition-colors hover:bg-tid-hover">
-        <NotebookPen className="h-6 w-6 flex-none text-tid-gold-ink" />
-        <span className="min-w-0 flex-1">
-          <b className="block">IDP แผนพัฒนาตัวเอง ปี {season}</b>
-          <span className="text-sm text-tid-muted">{idp && isIdpStatus(idp.status) ? IDP_STATUS[idp.status].label : "ยังไม่เริ่ม — เล่าเรื่องตัวเอง ตั้งเป้าหมาย ประเมินตนเอง แล้วส่งให้โค้ช"}</span>
-        </span>
-        <ArrowRight className="h-5 w-5 flex-none text-tid-muted" />
-      </Link>
-
-      <Card title="คำเชิญที่ได้รับ" className="mt-6">
-        {invites.length ? (
+      {invites.length > 0 && (
+        <Card title={pending ? "คุณได้รับสิทธิ์ — กดยืนยันก่อนไปวันงาน" : "อีเวนต์ของฉัน"} className="mt-6">
           <ul>
             {invites.map((e) => {
               const done = e.event.status === "DONE";
@@ -115,21 +111,27 @@ export default async function PlayerHome({ searchParams }: { searchParams: Promi
                       {e.event.name}
                     </Link>
                     <p className="mt-0.5 text-sm text-tid-muted">
-                      {kindLabel(e.event.kind)} · {e.event.ageGroup} · {thDate(e.event.eventDate, { weekday: "short", day: "numeric", month: "short", year: "numeric" })} ·{" "}
-                      {sessionLabel(e.event.session)}
+                      {kindLabel(e.event.kind)} · {e.event.ageGroup} ·{" "}
+                      {thDate(e.event.eventDate, {
+                        weekday: "short",
+                        day: "numeric",
+                        month: "short",
+                        year: "numeric",
+                      })}{" "}
+                      · {sessionLabel(e.event.session)}
                       {e.event.venue ? ` · ${e.event.venue}` : ""}
                     </p>
                     {e.shown && e.team && e.status !== "DECLINED" && (
                       <div className="mt-2 flex flex-wrap gap-1.5">
                         {[
-                          ["เลข 3 หลัก", bibText(e.bib)],
-                          ["ทีม", String(e.team)],
+                          ["ทีม", teamName(e.team)],
                           ["เบอร์เสื้อ", String(e.shirtNo ?? "—")],
+                          ["เลข 3 หลัก", bibText(e.bib)],
                           ["ตำแหน่ง", posLabel(e.dayPosition ?? player.position)],
                         ].map(([k, v], i) => (
                           <span key={k} className="rounded-lg border border-tid-line px-3 py-1.5">
                             <small className="block text-xs text-tid-muted">{k}</small>
-                            <b className={`${tf} ${i === 0 ? "text-tid-gold-ink" : ""}`}>{v}</b>
+                            <b className={`${tf} ${i < 2 ? "text-tid-gold-ink" : ""}`}>{v}</b>
                           </span>
                         ))}
                       </div>
@@ -151,13 +153,11 @@ export default async function PlayerHome({ searchParams }: { searchParams: Promi
               );
             })}
           </ul>
-        ) : (
-          <Empty>ยังไม่มีคำเชิญ</Empty>
-        )}
-      </Card>
+        </Card>
+      )}
 
-      <Card title="อีเวนต์ที่เปิดรับสมัคร" className="mt-6">
-        {open.length ? (
+      {open.length > 0 && (
+        <Card title="สมัครได้ตอนนี้" className="mt-6">
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {open.map((ev) => (
               <EventCard
@@ -173,13 +173,11 @@ export default async function PlayerHome({ searchParams }: { searchParams: Promi
               />
             ))}
           </div>
-        ) : (
-          <Empty>ยังไม่มีอีเวนต์ที่ตรงกับรุ่นของคุณเปิดรับสมัคร</Empty>
-        )}
-      </Card>
+        </Card>
+      )}
 
-      <Card title="ใบสมัครของฉัน" className="mt-6">
-        {applications.length ? (
+      {applications.length > 0 && (
+        <Card title="สมัครไว้แล้ว" className="mt-6">
           <ul>
             {applications.map((e) => (
               <li key={e.id} className="flex flex-wrap items-center justify-between gap-3 border-b border-tid-line-soft py-3.5 last:border-0">
@@ -203,10 +201,22 @@ export default async function PlayerHome({ searchParams }: { searchParams: Promi
               </li>
             ))}
           </ul>
-        ) : (
-          <Empty>ยังไม่ได้สมัครอีเวนต์ — เลือกอีเวนต์ที่เปิดรับด้านบน</Empty>
-        )}
-      </Card>
+        </Card>
+      )}
+
+      {!invites.length && !open.length && !applications.length && (
+        <p className="mt-6 rounded-xl border border-tid-line bg-tid-card px-5 py-6 text-sm leading-relaxed text-tid-muted">ตอนนี้ยังไม่มีอีเวนต์สำหรับรุ่นของคุณ เมื่อเปิดรับสมัครหรือมีการเรียกตัว จะขึ้นที่หน้านี้</p>
+      )}
+
+      {/* เครื่องมือ: IDP แผนพัฒนาตัวเอง */}
+      <Link href="/talent-id/me/idp" className="mt-6 flex items-center gap-4 rounded-xl border border-tid-line bg-tid-card p-5 transition-colors hover:bg-tid-hover">
+        <NotebookPen className="h-6 w-6 flex-none text-tid-gold-ink" />
+        <span className="min-w-0 flex-1">
+          <b className="block">IDP แผนพัฒนาตัวเอง ปี {season}</b>
+          <span className="text-sm text-tid-muted">{idp && isIdpStatus(idp.status) ? IDP_STATUS[idp.status].label : "ยังไม่เริ่ม — เล่าเรื่องตัวเอง ตั้งเป้าหมาย ประเมินตนเอง แล้วส่งให้โค้ช"}</span>
+        </span>
+        <ArrowRight className="h-5 w-5 flex-none text-tid-muted" />
+      </Link>
     </>
   );
 }

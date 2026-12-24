@@ -5,7 +5,7 @@ import QRCode from "qrcode";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getSessionUser, hashPassword, verifyPassword } from "@/lib/auth";
-import { dobPassword, isGender, isNationalId, POSITION_ORDER, type Gender } from "./constants";
+import { dobPassword, isGender, isNationalId, isPosition, posGroup, posList, POSITION_INFO, POSITION_ORDER, type Gender, type Position } from "./constants";
 
 // ---------- บัญชีนักกีฬา (SystemUser role PLAYER) ----------
 // บัญชีนักกีฬาใช้ได้เฉพาะส่วน /talent-id/me — ระบบหลักถือว่า "ยังไม่ได้ล็อกอิน" (lib/auth getCurrentUser ตัดออก)
@@ -48,10 +48,13 @@ export async function evaluatorFor(eventId: number) {
 
 // ---------- สวิตช์ ชาย/หญิง ของฝั่งเจ้าหน้าที่ (จำไว้ในคุกกี้) ----------
 export const GENDER_COOKIE = "tid_gender";
-export async function adminGender(): Promise<Gender> {
+export const adminGender = cache(async function adminGender(): Promise<Gender> {
   const g = (await cookies()).get(GENDER_COOKIE)?.value;
-  return isGender(g) ? g : "M";
-}
+  if (isGender(g)) return g;
+  // ยังไม่เคยเลือก → เปิดฐานข้อมูลที่มีนักกีฬามากกว่า (ไม่ต้องเจอหน้าว่างครั้งแรก)
+  const [m, f] = await Promise.all((["M", "F"] as const).map((gender) => prisma.talentPlayer.count({ where: { gender } })));
+  return f > m ? "F" : "M";
+});
 
 // ---------- รหัส ----------
 // Player ID ถาวร: TID-00001 ต่อจากเลขล่าสุด
@@ -67,28 +70,54 @@ export async function nextEventCode() {
 }
 
 // ---------- แบ่งทีมอัตโนมัติ ----------
-// เรียงตามตำแหน่ง (ผู้รักษาประตู → กองหลัง → กองกลาง → กองหน้า) แล้วแจกวนทีละทีม ให้ทุกทีมได้ตำแหน่งครบใกล้เคียงกัน
-// เบอร์เสื้อในทีม: ผู้รักษาประตูเริ่ม 1 · ที่เหลือเรียงต่อ · เลข 3 หลัก (bib) = ทีม × 100 + เบอร์ (ทีม 3 เบอร์ 7 → 307)
-export function splitTeams<T extends { id: number; position: string | null }>(rows: T[], teamCount: number) {
+// แจกทีละตำแหน่งให้ทีมที่ยังมีตำแหน่งนั้นน้อยที่สุด · จำนวนคนต่อทีมต่างกันไม่เกิน 1
+// เบอร์เสื้อ = ตำแหน่งในสนาม ตามใบให้คะแนนสเกาต์: 1 GK · 2 RB · 3 LB · 4–5 CB · 6 CDM · 7 LW · 8 CM · 9 ST · 10 CAM · 11 RW
+// ตำแหน่งหลักก่อน → ตำแหน่งรอง → ช่องว่างในแนวเดียวกัน → เบอร์สำรอง · เลข 3 หลัก (bib) = ทีม × 100 + เบอร์ (ทีม C เบอร์ 7 → 307)
+export function splitTeams<T extends { id: number; position: string | null; position2?: string | null }>(rows: T[], teamCount: number) {
   const n = Math.max(1, Math.min(9, teamCount));
   const rank = (p: string | null) => {
-    const i = POSITION_ORDER.indexOf((p ?? "") as never);
-    return i < 0 ? 9 : i;
+    const i = POSITION_ORDER.findIndex((k) => k === p || POSITION_INFO[k].group === p);
+    return i < 0 ? 99 : i;
   };
   const sorted = [...rows].sort((a, b) => rank(a.position) - rank(b.position) || a.id - b.id);
   const teams: T[][] = Array.from({ length: n }, () => []);
-  sorted.forEach((r, i) => {
-    // แจกแบบงู (1→n แล้ว n→1) ให้จำนวนแต่ละตำแหน่งกระจายเท่ากัน
-    const round = Math.floor(i / n);
-    const slot = i % n;
-    teams[round % 2 === 0 ? slot : n - 1 - slot].push(r);
+  const base = Math.floor(rows.length / n);
+  let extra = rows.length % n; // จำนวนทีมที่มีคนเกินได้ 1 คน
+  for (const r of sorted) {
+    const open = teams.filter((t) => t.length < base || (t.length === base && extra > 0));
+    const load = (t: T[]) => [t.filter((x) => x.position === r.position).length, t.filter((x) => posGroup(x.position) === posGroup(r.position)).length, t.length];
+    const to = open.reduce((best, t) => {
+      const [a, b] = [load(t), load(best)];
+      const d = a.findIndex((v, i) => v !== b[i]);
+      return d >= 0 && a[d] < b[d] ? t : best;
+    });
+    if (to.length === base) extra--;
+    to.push(r);
+  }
+  return teams.flatMap((list, t) => {
+    const used = new Set<number>();
+    const spot = new Map<number, { shirtNo: number; dayPosition: string | null }>();
+    const place = (wants: (r: T) => string[]) => {
+      for (const r of list) {
+        if (spot.has(r.id)) continue;
+        const at = wants(r).find((k) => isPosition(k) && !used.has(POSITION_INFO[k].no)) as Position | undefined;
+        if (!at) continue;
+        used.add(POSITION_INFO[at].no);
+        spot.set(r.id, { shirtNo: POSITION_INFO[at].no, dayPosition: at });
+      }
+    };
+    place((r) => (r.position ? [r.position] : []));
+    place((r) => posList(r.position2));
+    place((r) => POSITION_ORDER.filter((k) => POSITION_INFO[k].group === posGroup(r.position)));
+    for (const r of list) {
+      if (spot.has(r.id)) continue;
+      let no = r.position === "GK" ? 12 : 2; // เบอร์ 1 เก็บไว้ให้ผู้รักษาประตู
+      while (used.has(no)) no++;
+      used.add(no);
+      spot.set(r.id, { shirtNo: no, dayPosition: r.position });
+    }
+    return list.map((r) => ({ id: r.id, team: t + 1, bib: (t + 1) * 100 + spot.get(r.id)!.shirtNo, ...spot.get(r.id)! }));
   });
-  return teams.flatMap((list, t) =>
-    list.map((r, k) => {
-      const shirtNo = k + 1;
-      return { id: r.id, team: t + 1, shirtNo, bib: (t + 1) * 100 + shirtNo, dayPosition: r.position };
-    }),
-  );
 }
 
 // เกรดเฉลี่ยจากสเกาต์หลายคน (A=4 … D=1) → ตัวอักษร

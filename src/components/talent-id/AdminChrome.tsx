@@ -3,7 +3,7 @@
 import { useTransition } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Binoculars, CalendarClock, Database, LayoutDashboard, NotebookPen, ScanLine } from "lucide-react";
+import { Binoculars, CalendarClock, Database, NotebookPen, ScanLine } from "lucide-react";
 import { setAdminGender } from "@/app/talent-id/manage/actions";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { AdminMenu, MenuBrand } from "@/components/admin/AdminMenu";
@@ -15,11 +15,10 @@ import "./tid-theme.css";
 // โครงฝั่งเจ้าหน้าที่ของ Talent ID: แถบซ้ายแบบเดียวกับระบบจัดการทุกหมวด · เนื้อหาใช้สีของ Talent ID (พื้นขาว)
 // งานของแต่ละอีเวนต์ (ผู้สมัคร · เรียกตัว · จัดทีม · ลงทะเบียน · ประเมิน) อยู่ในกล่องอีเวนต์ · สลับฐานข้อมูลชาย/หญิง (จำไว้ในคุกกี้)
 const NAV = [
-  { href: "/talent-id/manage", label: "ภาพรวม", icon: LayoutDashboard, exact: true, group: "" },
   { href: "/talent-id/manage/events", label: "อีเวนต์", icon: CalendarClock, group: "" },
-  { href: "/talent-id/manage/players", label: "ฐานข้อมูลนักกีฬา", icon: Database, group: "ข้อมูล" },
-  { href: "/talent-id/manage/scouts", label: "บัญชีสเกาต์", icon: Binoculars, group: "ข้อมูล" },
-  { href: "/talent-id/manage/idp", label: "IDP แผนพัฒนารายบุคคล", icon: NotebookPen, group: "เครื่องมือ" },
+  { href: "/talent-id/manage/players", label: "นักกีฬา", icon: Database, group: "" },
+  { href: "/talent-id/manage/scouts", label: "บัญชีสเกาต์", icon: Binoculars, group: "" },
+  { href: "/talent-id/manage/idp", label: "IDP แผนพัฒนารายบุคคล", icon: NotebookPen, group: "" },
 ];
 
 export function AdminChrome({ gender, email, isAdmin, children }: { gender: "M" | "F"; email: string; isAdmin: boolean; children: React.ReactNode }) {
@@ -30,22 +29,22 @@ export function AdminChrome({ gender, email, isAdmin, children }: { gender: "M" 
   const scanning = path.endsWith("/checkin");
   const active = pickActive(NAV, path);
 
-  const groups = ["", "ข้อมูล", "เครื่องมือ"].map((g) => ({
+  const groups = [""].map((g) => ({
     title: g || undefined,
     items: NAV.filter((n) => n.group === g).map((n) => ({ href: n.href, label: n.label, icon: n.icon, active: n === active })),
   }));
 
-  // แถบล่างบนโทรศัพท์: ภาพรวม · อีเวนต์ · สแกนวันงาน (อีเวนต์ที่เปิดอยู่ หรือที่ใกล้ที่สุด) · นักกีฬา — เมนูเต็มอยู่ในปุ่มเมนูมุมบน
+  // แถบล่างบนโทรศัพท์: อีเวนต์ · สแกนวันงาน (อีเวนต์ที่เปิดอยู่ หรือที่ใกล้ที่สุด) · นักกีฬา · IDP — เมนูเต็มอยู่ในปุ่มเมนูมุมบน
   const tabs = [
-    { href: "/talent-id/manage", label: "ภาพรวม", icon: LayoutDashboard, active: active?.href === "/talent-id/manage" && !scanning },
     { href: "/talent-id/manage/events", label: "อีเวนต์", icon: CalendarClock, active: active?.href === "/talent-id/manage/events" && !scanning },
     { href: eventId ? `/talent-id/manage/events/${eventId}/checkin` : "/talent-id/manage/checkin", label: "สแกนวันงาน", icon: ScanLine, active: scanning },
     { href: "/talent-id/manage/players", label: "นักกีฬา", icon: Database, active: active?.href === "/talent-id/manage/players" },
+    { href: "/talent-id/manage/idp", label: "IDP", icon: NotebookPen, active: active?.href === "/talent-id/manage/idp" },
   ];
 
   return (
     <div className="min-h-svh bg-white lg:flex">
-      <SidebarShell brand={<MenuBrand href="/talent-id/manage" title="Talent ID" logo={<BrandLogo tone="navy" className="h-9" />} />}>
+      <SidebarShell brand={<MenuBrand href="/talent-id/manage/events" title="Talent ID" logo={<BrandLogo tone="navy" className="h-9" />} />}>
         <AdminMenu label="เมนู Talent ID" groups={groups} />
         <ManageExits site="/talent-id" email={email} roleLabel={isAdmin ? "ผู้ดูแลระบบ" : "เจ้าหน้าที่"} />
       </SidebarShell>

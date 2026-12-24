@@ -1,15 +1,30 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Lock, Pencil, QrCode } from "lucide-react";
-import { ATTRIBUTE_GROUPS, GENDERS, PLAYER_QR_NOTE, be, bibText, footLabel, formatNationalId, fullName, maskNationalId, posLabel, thDate } from "@/lib/talent-id/constants";
+import { Pencil, QrCode } from "lucide-react";
+import {
+  GENDERS,
+  PLAYER_QR_NOTE,
+  be,
+  bibText,
+  footLabel,
+  formatNationalId,
+  fullName,
+  isPosition,
+  maskNationalId,
+  posLabel,
+  posLabels,
+  POSITION_INFO,
+  teamName,
+  thDate,
+} from "@/lib/talent-id/constants";
 import { averageGrade, playerQrSvg } from "@/lib/talent-id/data";
+import { averagePerf, readSheet } from "@/lib/talent-id/scout-sheet";
+import { SheetSummary } from "./SheetSummary";
 import { QrButton } from "./QrDialog";
 import { EntryStatusPill, InfoLine, Pill, T, tf } from "./TidUi";
-import { thaiTrack } from "@/lib/thai-tracking";
 
-// แฟ้มนักกีฬา (PLAYER DOSSIER · ต้นแบบ v9) ใช้ทั้งฝั่งเจ้าหน้าที่และหน้าของนักกีฬา
-// staff  = เห็นค่าสเตตัส/เรดาร์/ดัชนีพัฒนาการ (เฉลี่ยจากสเกาต์) + เกรด ดาว บันทึก (ข้อมูลภายใน)
-// player = ช่องสเตตัสแสดงเป็น "ข้อมูลภายใน" (ผลประเมินทั้งหมดเห็นเฉพาะเจ้าหน้าที่)
+// แฟ้มนักกีฬา ใช้ทั้งฝั่งเจ้าหน้าที่และหน้าของนักกีฬา
+// staff  = เห็นใบประเมินของสเกาต์ทุกใบ (ข้อมูลลับ) · player = ไม่มีผลประเมินเลย เห็นเฉพาะข้อมูลของตัวเองและประวัติอีเวนต์
 type Player = {
   code: string;
   gender: string;
@@ -43,23 +58,17 @@ type Entry = {
   shirtNo: number | null;
   checkedInAt: Date | null;
   event: { id: number; code: string; name: string; kind: string; ageGroup: string; eventDate: Date | null; status: string };
-  evaluations?: { grade: string | null; watch: boolean; note: string | null; attributes: unknown; scout?: { email: string } }[];
+  evaluations?: { grade: string | null; watch: boolean; note: string | null; attributes: unknown; scout?: { email: string; talentScout?: { name: string } | null } }[];
 };
-
-const SHIRT: Record<string, number> = { GK: 1, DF: 5, MF: 8, FW: 9 };
-const RADAR = ["OFF", "DEF", "TEC", "MEN", "PHY", "VIS"] as const;
 
 export async function Dossier({ p, entries, mode, editHref }: { p: Player; entries: Entry[]; mode: "staff" | "player"; editHref: string }) {
   const staff = mode === "staff";
   const evals = staff ? entries.flatMap((e) => e.evaluations ?? []) : [];
-  const attrs = averageAttributes(evals.map((e) => e.attributes as Record<string, number> | null));
-  const values = Object.values(attrs);
-  const index = values.length ? Math.round((values.reduce((a, b) => a + b, 0) / values.length / 20) * 100) : null;
   const grade = averageGrade(evals.map((e) => e.grade));
   const watch = evals.filter((e) => e.watch).length;
-  const graded = evals.filter((e) => e.grade).length;
+  const perf = averagePerf(evals.map(readSheet));
   const qr = await playerQrSvg(p.qrToken);
-  const number = entries.find((e) => e.shirtNo)?.shirtNo ?? SHIRT[p.position ?? ""] ?? 10;
+  const number = entries.find((e) => e.shirtNo)?.shirtNo ?? (isPosition(p.position) ? POSITION_INFO[p.position].no : 10);
   const age = ageOf(p.dob);
 
   return (
@@ -103,40 +112,28 @@ export async function Dossier({ p, entries, mode, editHref }: { p: Player; entri
         </div>
 
         <div className="grid content-start gap-3">
-          {/* ดัชนีพัฒนาการ */}
-          <div className={`${T.card} p-5`}>
-            <p className="text-sm text-tid-muted">ดัชนีพัฒนาการ</p>
-            {staff ? (
-              <>
-                <div className="mt-1 flex items-end justify-between gap-3">
-                  <span className={`${tf} text-[56px] font-bold leading-none text-tid-gold-ink`}>{index ?? "—"}</span>
-                  <span aria-label={index != null ? `${Math.round(index / 20)} ดาว` : "ยังไม่มีคะแนน"} className="text-[15px] tracking-[3px] text-tid-gold-ink">
-                    {index != null ? "★★★★★".slice(0, Math.round(index / 20)) + "☆☆☆☆☆".slice(0, 5 - Math.round(index / 20)) : "☆☆☆☆☆"}
-                  </span>
-                </div>
-                <p className="mt-1.5 text-xs text-tid-muted">{index != null ? "คำนวณจากค่าสเตตัสเฉลี่ยของสเกาต์ · ข้อมูลภายใน" : "ยังไม่มีค่าสเตตัสจากการประเมิน"}</p>
-                <div className="mt-3 flex flex-wrap gap-1.5 border-t border-tid-line-soft pt-3">
-                  <Pill tone="slate">เกรดเฉลี่ย {grade ?? "—"}</Pill>
-                  <Pill tone="gold">★ {watch} ดาว</Pill>
-                  <Pill tone="slate">{graded} การประเมิน</Pill>
-                </div>
-              </>
-            ) : (
-              <>
-                <div className="mt-1 flex items-end justify-between gap-3">
-                  <span className="flex h-12 items-center gap-2 text-tid-text-2">
-                    <Lock className="h-6 w-6" />
-                    <span className="text-lg font-bold">ข้อมูลภายใน</span>
-                  </span>
-                </div>
-                <p className="mt-1.5 text-xs text-tid-muted">ผลประเมินและค่าสเตตัสเห็นเฉพาะเจ้าหน้าที่</p>
-              </>
-            )}
-          </div>
+          {staff && (
+            <div className={`${T.card} p-5`}>
+              <h3 className="text-base font-semibold">ผลประเมิน</h3>
+              {evals.length ? (
+                <>
+                  <p className="mt-2 text-lg font-bold">
+                    เกรดเฉลี่ย {grade ?? "—"} <span className="ml-3">ฟอร์มเฉลี่ย {perf ?? "—"}</span>
+                  </p>
+                  <p className="mt-1 text-sm text-tid-muted">
+                    จาก {evals.length} ใบ{watch ? ` · ติดดาว ${watch}` : ""} · เห็นเฉพาะเจ้าหน้าที่
+                  </p>
+                </>
+              ) : (
+                <p className="mt-1 text-sm text-tid-muted">ยังไม่มีสเกาต์ประเมิน</p>
+              )}
+            </div>
+          )}
           <div className={`${T.card} p-5`}>
             <h3 className="mb-3 text-base font-semibold">ข้อมูลส่วนตัว</h3>
             <InfoLine label="วันเกิด / ปีเกิด">{p.dob ? thDate(p.dob, { day: "numeric", month: "short", year: "numeric" }) : `พ.ศ. ${be(p.birthYear) ?? "—"}`}</InfoLine>
-            <InfoLine label="ตำแหน่ง">{[posLabel(p.position), p.position2 && posLabel(p.position2)].filter(Boolean).join(" / ")}</InfoLine>
+            <InfoLine label="ตำแหน่ง">{posLabel(p.position)}</InfoLine>
+            {p.position2 && <InfoLine label="ตำแหน่งรอง">{posLabels(p.position2)}</InfoLine>}
             <InfoLine label="น้ำหนัก">{p.weightKg ? `${p.weightKg} กก.` : "—"}</InfoLine>
             <InfoLine label="จังหวัด">{p.province ?? "—"}</InfoLine>
             <InfoLine label="Player ID">{p.code}</InfoLine>
@@ -148,47 +145,6 @@ export async function Dossier({ p, entries, mode, editHref }: { p: Player; entri
             </Link>
           </div>
         </div>
-      </div>
-
-      <nav className="mb-3 mt-4 flex flex-wrap gap-[5px] border-b border-tid-line-mid pb-[9px]" aria-label="ส่วนของแฟ้ม">
-        <a href="#attributes" className="rounded-lg bg-tid-gold-soft px-3 py-[9px] text-xs text-tid-gold-ink">
-          ATTRIBUTES
-        </a>
-        <a href="#history" className="rounded-lg px-3 py-[9px] text-xs text-tid-muted hover:text-tid-text">
-          ประวัติอีเวนต์
-        </a>
-        <a href="#qr" className="rounded-lg px-3 py-[9px] text-xs text-tid-muted hover:text-tid-text">
-          PLAYER QR
-        </a>
-      </nav>
-
-      {/* ค่าสเตตัส + เรดาร์ */}
-      <div id="attributes" className="grid scroll-mt-24 gap-[14px] xl:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
-        <div className="grid gap-3 md:grid-cols-3">
-          {ATTRIBUTE_GROUPS.map((g) => (
-            <section key={g.key} className="rounded-xl border border-tid-line-mid bg-tid-card p-[13px]">
-              <h4 className={`mb-2.5 text-[11px] font-bold ${thaiTrack(g.label, "tracking-[0.09em]")} text-tid-gold-ink`}>{g.label}</h4>
-              {g.items.map(([k, en, th]) => (
-                <div key={k} title={th} className="flex justify-between gap-2 border-b border-tid-line py-1.5 text-[11px] last:border-0">
-                  <span>{en}</span>
-                  {staff ? (
-                    <em className={`${tf} font-extrabold not-italic ${attrs[k] != null ? "text-tid-gold-ink" : "text-tid-faint"}`}>{attrs[k] ?? "–"}</em>
-                  ) : (
-                    <Lock aria-label="ข้อมูลภายใน" className="h-3.5 w-3.5 text-tid-faint" />
-                  )}
-                </div>
-              ))}
-            </section>
-          ))}
-        </div>
-        <section className="min-h-[300px] rounded-xl border border-tid-line bg-tid-card p-4">
-          <div className="flex items-center justify-between gap-2">
-            <b className="text-sm">แผนภาพค่าสเตตัส</b>
-            {staff ? <Pill tone={values.length ? "green" : "slate"}>{values.length ? "จากผลประเมิน" : "ยังไม่มีข้อมูล"}</Pill> : <Pill tone="red">ข้อมูลภายใน</Pill>}
-          </div>
-          <Radar attrs={staff ? attrs : null} />
-          <p className="text-center text-xs text-tid-muted">{staff ? "ค่าเฉลี่ยจากสเกาต์ทุกคน (1–20) · เห็นเฉพาะเจ้าหน้าที่" : "แผนภาพค่าสเตตัสจากการประเมินเป็นข้อมูลภายในของเจ้าหน้าที่"}</p>
-        </section>
       </div>
 
       {/* ประวัติอีเวนต์ + QR */}
@@ -209,16 +165,14 @@ export async function Dossier({ p, entries, mode, editHref }: { p: Player; entri
                     )}
                     <small className="block text-xs text-tid-muted">
                       {e.event.ageGroup} · {thDate(e.event.eventDate)}
-                      {e.team ? ` · ทีม ${e.team} เบอร์ ${e.shirtNo ?? "—"} · เลข ${bibText(e.bib)}` : ""}
+                      {e.team ? ` · ทีม ${teamName(e.team)} เบอร์ ${e.shirtNo ?? "—"} · เลข ${bibText(e.bib)}` : ""}
                       {e.checkedInAt ? " · มาถึงแล้ว" : ""}
                     </small>
                     {staff &&
                       e.evaluations?.map((x, k) => (
-                        <p key={k} className="mt-1.5 rounded-lg border border-tid-callout-line bg-tid-callout px-2.5 py-1.5 text-xs text-tid-callout-text">
-                          <Lock className="mr-1 inline h-3 w-3" />
-                          <b className="text-tid-gold-ink">{x.grade ?? "–"}</b>
-                          {x.watch ? " ★" : ""} {x.note ? `· ${x.note}` : ""} <span className="text-tid-muted">({x.scout?.email ?? "สเกาต์"})</span>
-                        </p>
+                        <div key={k} className="mt-2.5 border-l-2 border-tid-gold pl-3">
+                          <SheetSummary sheet={readSheet(x)} by={x.scout?.talentScout?.name ?? x.scout?.email ?? "สเกาต์"} />
+                        </div>
                       ))}
                   </div>
                   <EntryStatusPill status={e.status} />
@@ -245,7 +199,7 @@ export async function Dossier({ p, entries, mode, editHref }: { p: Player; entri
 // ข้อมูลเดิมจากแหล่งที่นำเข้า (Airtable) — ทุกช่องตามต้นฉบับ แยกตามตาราง · เห็นเฉพาะเจ้าหน้าที่
 type SourceRecord = { table: string; id: string; fields: Record<string, unknown> };
 function SourceData({ extra }: { extra: unknown }) {
-  const x = (extra ?? {}) as { source?: string; importedAt?: string; records?: SourceRecord[]; notes?: string[]; mergedCodes?: string[]; mergedAt?: string };
+  const x = (extra ?? {}) as { source?: string; importedAt?: string; records?: SourceRecord[]; notes?: string[]; mergedCodes?: string[]; mergedAt?: string; edits?: Record<string, unknown> };
   if (!x.records?.length) return null;
   const show = (v: unknown): React.ReactNode => {
     if (v === true) return "✓";
@@ -261,7 +215,10 @@ function SourceData({ extra }: { extra: unknown }) {
   return (
     <details className={`${T.card} mt-[14px] p-5`}>
       <summary className="cursor-pointer text-[15px] font-bold">
-        ข้อมูลเดิมจาก {x.source ?? "แหล่งนำเข้า"} <span className="text-sm font-normal text-tid-muted">({x.records.length} ระเบียน · ข้อมูลภายใน)</span>
+        ข้อมูลเดิมจาก {x.source ?? "แหล่งนำเข้า"}{" "}
+        <span className="text-sm font-normal text-tid-muted">
+          ({x.records.length} ระเบียน · ต้นฉบับตอนนำเข้า{x.edits ? " — ค่าที่แก้แล้วดูในตารางนักกีฬา" : ""})
+        </span>
       </summary>
       {x.notes?.length ? (
         <ul className="mt-3 space-y-1 rounded-lg border border-tid-callout-line bg-tid-callout px-3 py-2 text-sm text-tid-callout-text">
@@ -306,54 +263,4 @@ function PlayerArt({ photo, name, number }: { photo: string | null; name: string
 // อายุ (ปีเต็ม) ณ วันนี้
 function ageOf(dob: Date | null) {
   return dob ? Math.floor((Date.now() - dob.getTime()) / (365.25 * 24 * 3600 * 1000)) : null;
-}
-
-// ค่าเฉลี่ยค่าสเตตัสจากสเกาต์หลายคน
-function averageAttributes(list: (Record<string, number> | null)[]) {
-  const sum: Record<string, [number, number]> = {};
-  for (const a of list) for (const [k, v] of Object.entries(a ?? {})) if (typeof v === "number") sum[k] = [(sum[k]?.[0] ?? 0) + v, (sum[k]?.[1] ?? 0) + 1];
-  return Object.fromEntries(Object.entries(sum).map(([k, [s, n]]) => [k, Math.round(s / n)])) as Record<string, number>;
-}
-
-// เรดาร์ 6 ด้าน (ค่าเฉลี่ย 1–20 → 0–100) · attrs = null → แสดงเฉพาะกรอบ (ข้อมูลภายใน)
-function Radar({ attrs }: { attrs: Record<string, number> | null }) {
-  const avg = (keys: string[]) => {
-    const v = keys.map((k) => attrs?.[k]).filter((x): x is number => x != null);
-    return v.length ? (v.reduce((a, b) => a + b, 0) / v.length / 20) * 100 : 0;
-  };
-  const vals = [
-    avg(["finishing", "dribbling", "crossing"]),
-    avg(["anticipation", "strength", "workRate"]),
-    avg(["firstTouch", "passing", "technique"]),
-    avg(["decisions", "composure", "teamwork"]),
-    avg(["acceleration", "stamina", "pace", "agility", "balance"]),
-    avg(["vision", "passing", "decisions"]),
-  ];
-  const pt = (i: number, r: number) => {
-    const a = ((-90 + i * 60) * Math.PI) / 180;
-    return [130 + Math.cos(a) * r, 112 + Math.sin(a) * r];
-  };
-  const ring = (r: number) => RADAR.map((_, i) => pt(i, r).join(",")).join(" ");
-  const has = attrs && vals.some((v) => v > 0);
-  return (
-    <svg viewBox="0 0 260 240" className="my-1 block h-[240px] w-full" role="img" aria-label={has ? "แผนภาพค่าสเตตัส" : "ยังไม่มีค่าสเตตัส"}>
-      <polygon points={ring(82)} fill="none" className="stroke-tid-line-strong" />
-      <polygon points={ring(62)} fill="none" className="stroke-tid-line-mid" />
-      <polygon points={ring(42)} fill="none" className="stroke-tid-line-mid" />
-      {has && <polygon points={vals.map((v, i) => pt(i, (82 * v) / 100).join(",")).join(" ")} fill="rgba(242,198,46,.25)" className="stroke-tid-gold-ink" strokeWidth="2" />}
-      {!attrs && (
-        <text x="130" y="116" textAnchor="middle" className="fill-tid-faint text-[11px] font-bold">
-          ข้อมูลภายใน
-        </text>
-      )}
-      {RADAR.map((l, i) => {
-        const [x, y] = pt(i, 104);
-        return (
-          <text key={l} x={x} y={y + 4} textAnchor="middle" className="fill-tid-text-2 text-[10px]">
-            {l}
-          </text>
-        );
-      })}
-    </svg>
-  );
 }

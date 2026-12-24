@@ -6,7 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { createSession, destroySession, hashPassword } from "@/lib/auth";
 import { signIn } from "@/lib/auth/sign-in";
 import type { FormResult } from "@/components/ui/ResultForm";
-import { cleanNationalId, dobPassword, isGender, isNationalId, POSITIONS, resultVisible } from "@/lib/talent-id/constants";
+import { cleanNationalId, dobPassword, isGender, isNationalId, isPosition, joinPositions, resultVisible } from "@/lib/talent-id/constants";
 import { followDobPassword, getPlayerUser, nextPlayerCode, requirePlayer } from "@/lib/talent-id/data";
 
 // บัญชีนักกีฬา Talent ID (role PLAYER) — สมัคร/เข้าสู่ระบบ/แก้ข้อมูล/สมัครอีเวนต์/ตอบรับสิทธิ์
@@ -57,7 +57,6 @@ function profile(fd: FormData) {
   const dobDate = new Date(`${dob}T00:00:00Z`);
   if (Number.isNaN(dobDate.getTime()) || dobDate.getUTCFullYear() < 1980 || dobDate > new Date()) throw new Error("วันเกิดไม่ถูกต้อง");
   const pos = text(fd, "position");
-  const pos2 = text(fd, "position2");
   const foot = text(fd, "foot");
   const height = int(fd, "heightCm");
   const weight = int(fd, "weightKg");
@@ -70,8 +69,8 @@ function profile(fd: FormData) {
     nameEn: opt(fd, "nameEn"),
     dob: dobDate,
     birthYear: dobDate.getUTCFullYear(),
-    position: pos in POSITIONS ? pos : null,
-    position2: pos2 in POSITIONS && pos2 !== pos ? pos2 : null,
+    position: isPosition(pos) ? pos : null,
+    position2: joinPositions(fd.getAll("position2").map(String), pos),
     foot: ["R", "L", "B"].includes(foot) ? foot : null,
     heightCm: height,
     weightKg: weight,

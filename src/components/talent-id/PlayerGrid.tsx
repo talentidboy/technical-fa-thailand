@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, ArrowUpRight, Columns3, Download, Merge, Pencil, Search, Trash2, Undo2, X } from "lucide-react";
 import { useStoredValue } from "@/app/calendar/useStoredValue";
-import { POSITIONS, formatNationalId } from "@/lib/talent-id/constants";
+import { POSITIONS, formatNationalId, isPosition, posLabel, posLabels, posList } from "@/lib/talent-id/constants";
 import { PLAYER_FIELDS, type PlayerField } from "@/lib/talent-id/player-fields";
 import type { GridRow } from "@/lib/talent-id/players";
 import { bulkUpdatePlayers, deletePlayerRows, mergePlayerRows, updatePlayerField } from "@/app/talent-id/manage/players/grid-actions";
@@ -16,7 +16,11 @@ import { GridDialog, MergePanel } from "./PlayerMerge";
 // คัดลอก/วางได้ทั้งช่องเดียวและหลายช่อง (วางจาก Excel/Google Sheets) · เลือกหลายแถว → แก้พร้อมกัน รวมคนซ้ำ ส่งออก ลบ
 // โหลดทั้งฐานข้อมูลมาที่หน้าจอครั้งเดียว (ค้น/กรอง/เรียงทันที) แล้ววาดเฉพาะแถวที่มองเห็น
 
-export type SourceCol = { key: string; label: string; kind: "bool" | "number" | "link" | "text" };
+export type SourceCol = {
+  key: string;
+  label: string;
+  kind: "bool" | "number" | "link" | "text";
+};
 type Group = "player" | "contact" | "system" | "source";
 type Col = {
   key: string;
@@ -24,6 +28,8 @@ type Col = {
   width: number;
   group: Group;
   field?: PlayerField;
+  /** คอลัมน์จาก Airtable — แก้ได้เหมือนช่องอื่น */
+  src?: SourceCol["kind"];
   value: (r: GridRow) => string | number | boolean | null;
   show: (r: GridRow) => string;
   edit?: (r: GridRow) => string;
@@ -31,11 +37,17 @@ type Col = {
   def: boolean;
 };
 
+const editable = (c: Col | undefined) => !!c && !!(c.field || c.src);
 const ROW_H = 38;
 const HEAD_H = 40;
 const SEL_W = 68;
 const OVERSCAN = 8;
-const GROUPS: Record<Group, string> = { player: "ข้อมูลนักกีฬา", contact: "ติดต่อ / บัตรประชาชน", system: "ระบบ", source: "ข้อมูลเดิมจาก Airtable (อ่านอย่างเดียว)" };
+const GROUPS: Record<Group, string> = {
+  player: "ข้อมูลนักกีฬา",
+  contact: "ติดต่อ / บัตรประชาชน",
+  system: "ระบบ",
+  source: "ข้อมูลจาก Airtable (แก้ได้)",
+};
 
 const dmy = (iso: string | null) => (iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${Number(iso.slice(0, 4)) + 543}` : "");
 const be = (y: number | null) => (y ? String(y + 543) : "");
@@ -60,18 +72,30 @@ function field(key: PlayerField, width: number, group: Group, def: boolean, extr
   };
 }
 
+const ORDER = (
+  "code firstName lastName nameEn nickname src.longlist dob birthYear age weightKg heightCm bmi nationalId school src.schoolEn club position position2 foot src.style src.talent src.region src.eventRegion " +
+  "phone guardianPhone lineId province email src.shirt src.remark src.injury src.event2026 src.round2 src.team src.scout1 src.scout2 src.scout3 src.scout4 src.scout5 src.scout6 src.rating src.grade src.hudl " +
+  "src.finalist src.finalist2 src.analyst src.top44 src.campShirt src.venue guardianName gender login events watch notes createdAt"
+).split(" ");
+const ageOf = (dob: string | null) => {
+  if (!dob) return null;
+  const now = new Date().toISOString().slice(0, 10);
+  return Number(now.slice(0, 4)) - Number(dob.slice(0, 4)) - (now.slice(5) < dob.slice(5) ? 1 : 0);
+};
+const bmiOf = (r: GridRow) => (r.weightKg && r.heightCm ? Math.round((r.weightKg / (r.heightCm / 100) ** 2) * 10) / 10 : null);
+
 function buildCols(sources: SourceCol[]): Col[] {
   const cols: Col[] = [
     { key: "code", label: "Player ID", width: 104, group: "system", def: true, value: (r) => r.code, show: (r) => r.code },
     field("firstName", 156, "player", true),
     field("lastName", 160, "player", true),
     field("nickname", 104, "player", true),
-    field("nameEn", 190, "player", false),
+    field("nameEn", 190, "player", true),
     field("gender", 76, "player", false),
     field("dob", 112, "player", true, { show: (r) => dmy(r.dob), edit: (r) => dmy(r.dob) }),
     field("birthYear", 88, "player", true, { align: "right", show: (r) => be(r.birthYear), edit: (r) => be(r.birthYear) }),
-    field("position", 118, "player", true),
-    field("position2", 118, "player", true),
+    field("position", 230, "player", true, { show: (r) => (isPosition(r.position) ? POSITIONS[r.position] : r.position ? posLabel(r.position) : "") }),
+    field("position2", 240, "player", true, { show: (r) => posLabels(r.position2) }),
     field("foot", 112, "player", true),
     field("heightCm", 96, "player", true, { align: "right" }),
     field("weightKg", 100, "player", true, { align: "right" }),
@@ -81,16 +105,26 @@ function buildCols(sources: SourceCol[]): Col[] {
     field("phone", 132, "contact", true),
     field("guardianName", 160, "contact", false),
     field("guardianPhone", 132, "contact", true),
-    field("email", 210, "contact", false),
-    field("lineId", 130, "contact", false),
+    field("email", 210, "contact", true),
+    field("lineId", 130, "contact", true),
     field("nationalId", 166, "contact", true, { show: (r) => formatNationalId(r.nationalId).replace(/^—$/, "") }),
+    { key: "age", label: "อายุ", width: 70, group: "player", def: true, align: "right", value: (r) => ageOf(r.dob), show: (r) => str(ageOf(r.dob)) },
+    { key: "bmi", label: "BMI", width: 76, group: "player", def: true, align: "right", value: bmiOf, show: (r) => str(bmiOf(r)) },
     { key: "login", label: "บัญชีเข้าสู่ระบบ", width: 128, group: "system", def: true, value: (r) => r.login, show: (r) => (r.login ? "มีบัญชี" : "") },
     { key: "events", label: "อีเวนต์", width: 78, group: "system", def: true, align: "right", value: (r) => r.events, show: (r) => (r.events ? String(r.events) : "") },
     { key: "watch", label: "น่าจับตามอง", width: 106, group: "system", def: false, align: "center", value: (r) => r.watch, show: (r) => (r.watch ? "★" : "") },
-    { key: "notes", label: "ต้องตรวจ", width: 92, group: "system", def: true, align: "right", value: (r) => r.notes.length, show: (r) => (r.notes.length ? `${r.notes.length} ข้อ` : "") },
+    {
+      key: "notes",
+      label: "ต้องตรวจ",
+      width: 92,
+      group: "system",
+      def: true,
+      align: "right",
+      value: (r) => r.notes.length,
+      show: (r) => (r.notes.length ? `${r.notes.length} ข้อ` : ""),
+    },
     { key: "createdAt", label: "เพิ่มเมื่อ", width: 112, group: "system", def: false, value: (r) => r.createdAt, show: (r) => dmy(r.createdAt.slice(0, 10)) },
   ];
-  const defaults = new Set(["grade", "rating", "longlist", "finalist"]);
   for (const s of sources) {
     const get = (r: GridRow) => (r.src as Record<string, string | number | boolean | undefined>)[s.key] ?? null;
     cols.push({
@@ -98,7 +132,9 @@ function buildCols(sources: SourceCol[]): Col[] {
       label: s.label,
       width: s.kind === "bool" ? Math.max(96, s.label.length * 8 + 28) : s.kind === "number" ? 120 : 150,
       group: "source",
-      def: defaults.has(s.key),
+      src: s.kind,
+      edit: (r) => (get(r) === true ? "1" : str(get(r))),
+      def: true,
       align: s.kind === "bool" ? "center" : s.kind === "number" ? "right" : undefined,
       value: get,
       show: (r) => {
@@ -107,7 +143,9 @@ function buildCols(sources: SourceCol[]): Col[] {
       },
     });
   }
-  return cols;
+  // เรียงเหมือนคอลัมน์ในไฟล์ Airtable · ช่องของระบบอยู่ท้าย
+  const at = (k: string) => (ORDER.includes(k) ? ORDER.indexOf(k) : ORDER.length);
+  return cols.sort((a, b) => at(a.key) - at(b.key));
 }
 
 // ข้อความค้นหา: ตัวอักษรไม่สนพิมพ์เล็ก/ใหญ่และช่องว่าง · ตัวเลข 4 หลักขึ้นไปค้นในเบอร์โทร/เลขบัตรแบบไม่สนขีด
@@ -147,7 +185,7 @@ const isStringArray = (v: unknown): v is string[] => Array.isArray(v) && v.every
 export function PlayerGrid({ rows, sources, gender }: { rows: GridRow[]; sources: SourceCol[]; gender: string }) {
   const allCols = useMemo(() => buildCols(sources), [sources]);
   const defaultVisible = useMemo(() => allCols.filter((c) => c.def).map((c) => c.key), [allCols]);
-  const [visibleKeys, setVisibleKeys] = useStoredValue<string[]>("tid-player-grid-cols:v1", defaultVisible, isStringArray);
+  const [visibleKeys, setVisibleKeys] = useStoredValue<string[]>("tid-player-grid-cols:v2", defaultVisible, isStringArray);
   const cols = useMemo(() => {
     const set = new Set(visibleKeys);
     const list = allCols.filter((c) => set.has(c.key) || c.key === "firstName" || c.key === "lastName");
@@ -173,7 +211,7 @@ export function PlayerGrid({ rows, sources, gender }: { rows: GridRow[]; sources
     let list = data.filter(
       (r) =>
         matches(r, q, digits) &&
-        (!filters.pos || (filters.pos === "none" ? !r.position : r.position === filters.pos)) &&
+        (!filters.pos || (filters.pos === "none" ? !isPosition(r.position) : r.position === filters.pos)) &&
         (!filters.year || (filters.year === "none" ? !r.birthYear : String(r.birthYear) === filters.year)) &&
         (!filters.account || (filters.account === "yes") === r.login) &&
         (!flagTest || flagTest(r)),
@@ -287,12 +325,12 @@ export function PlayerGrid({ rows, sources, gender }: { rows: GridRow[]; sources
   };
 
   const save = useCallback(async (row: GridRow, col: Col, raw: string, opts: { quiet?: boolean; noUndo?: boolean } = {}) => {
-    if (!col.field) return false;
+    if (!editable(col)) return false;
     const before = col.edit?.(row) ?? "";
     if (raw.trim() === before.trim()) return true;
     const k = cellKey(row.id, col.key);
     setSaving((s) => new Set(s).add(k));
-    const res = await updatePlayerField(row.id, col.field, raw);
+    const res = await updatePlayerField(row.id, col.key, raw);
     setSaving((s) => {
       const n = new Set(s);
       n.delete(k);
@@ -304,7 +342,15 @@ export function PlayerGrid({ rows, sources, gender }: { rows: GridRow[]; sources
     }
     setPatch((p) => ({ ...p, [row.id]: res.row }));
     if (!opts.noUndo) {
-      undo.current = [...undo.current.slice(-49), { id: row.id, key: col.key, raw: before, label: `${row.code} ${col.label}` }];
+      undo.current = [
+        ...undo.current.slice(-49),
+        {
+          id: row.id,
+          key: col.key,
+          raw: before,
+          label: `${row.code} ${col.label}`,
+        },
+      ];
       setUndoCount(undo.current.length);
     }
     if (!opts.quiet) setMsg(res.message ? { tone: "ok", text: `${row.code} · ${res.message}` } : null);
@@ -315,14 +361,19 @@ export function PlayerGrid({ rows, sources, gender }: { rows: GridRow[]; sources
     if (rowIdx < 0 || colIdx < 0) return;
     const col = cols[colIdx];
     const row = view[rowIdx];
-    if (!col.field) {
+    if (col.src === "bool") return void save(row, col, col.value(row) === true ? "" : "1");
+    if (!editable(col)) {
       setMsg({
         tone: "error",
-        text: col.group === "source" ? "ช่องนี้เป็นข้อมูลเดิมจาก Airtable — แก้ไม่ได้" : col.key === "login" ? "บัญชีสร้างเองเมื่อมีเลขบัตร + วันเกิด · ตั้งรหัสผ่านใหม่ได้ในแฟ้มนักกีฬา" : "ช่องนี้ระบบคำนวณให้ — แก้ไม่ได้",
+        text: col.key === "login" ? "บัญชีสร้างเองเมื่อมีเลขบัตร + วันเกิด · ตั้งรหัสผ่านใหม่ได้ในแฟ้มนักกีฬา" : "ช่องนี้ระบบคำนวณให้ — แก้ไม่ได้",
       });
       return;
     }
-    setEditing({ id: row.id, key: col.key, draft: draft ?? col.edit?.(row) ?? "" });
+    setEditing({
+      id: row.id,
+      key: col.key,
+      draft: draft ?? col.edit?.(row) ?? "",
+    });
   };
   const commit = async (then?: [number, number], value?: string) => {
     const cur = editRef.current;
@@ -360,11 +411,15 @@ export function PlayerGrid({ rows, sources, gender }: { rows: GridRow[]; sources
       if (!row) return;
       line.forEach((v, j) => {
         const col = cols[colIdx + j];
-        if (col?.field) jobs.push([row, col, v]);
+        if (editable(col)) jobs.push([row, col, v]);
       });
     });
     if (!jobs.length) return setMsg({ tone: "error", text: "วางไม่ได้: ช่องนี้แก้ไม่ได้" });
-    if (jobs.length > 500) return setMsg({ tone: "error", text: `วางได้ครั้งละไม่เกิน 500 ช่อง (ข้อมูลที่คัดลอกมามี ${jobs.length} ช่อง)` });
+    if (jobs.length > 500)
+      return setMsg({
+        tone: "error",
+        text: `วางได้ครั้งละไม่เกิน 500 ช่อง (ข้อมูลที่คัดลอกมามี ${jobs.length} ช่อง)`,
+      });
     let ok = 0;
     const errors: string[] = [];
     for (let i = 0; i < jobs.length; i += 4)
@@ -376,13 +431,25 @@ export function PlayerGrid({ rows, sources, gender }: { rows: GridRow[]; sources
         }),
       );
     if (jobs.length > 1)
-      setMsg(errors.length ? { tone: "error", text: `วางสำเร็จ ${ok} ช่อง · ไม่สำเร็จ ${errors.length} ช่อง (${errors.slice(0, 5).join(", ")})` } : { tone: "ok", text: `วางแล้ว ${ok} ช่อง` });
+      setMsg(
+        errors.length
+          ? {
+              tone: "error",
+              text: `วางสำเร็จ ${ok} ช่อง · ไม่สำเร็จ ${errors.length} ช่อง (${errors.slice(0, 5).join(", ")})`,
+            }
+          : { tone: "ok", text: `วางแล้ว ${ok} ช่อง` },
+      );
   };
 
   const onKey = (e: React.KeyboardEvent) => {
     if (editing || e.target !== e.currentTarget) return;
     const mod = e.ctrlKey || e.metaKey;
-    const keys: Record<string, [number, number]> = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
+    const keys: Record<string, [number, number]> = {
+      ArrowUp: [-1, 0],
+      ArrowDown: [1, 0],
+      ArrowLeft: [0, -1],
+      ArrowRight: [0, 1],
+    };
     if (keys[e.key]) {
       e.preventDefault();
       move(...keys[e.key]);
@@ -395,7 +462,7 @@ export function PlayerGrid({ rows, sources, gender }: { rows: GridRow[]; sources
     } else if (e.key === "Escape") setActive(null);
     else if ((e.key === "Delete" || e.key === "Backspace") && rowIdx >= 0 && colIdx >= 0) {
       e.preventDefault();
-      if (cols[colIdx].field) void save(view[rowIdx], cols[colIdx], "");
+      if (editable(cols[colIdx])) void save(view[rowIdx], cols[colIdx], "");
     } else if (mod && e.key.toLowerCase() === "z") {
       e.preventDefault();
       void doUndo();
@@ -406,7 +473,8 @@ export function PlayerGrid({ rows, sources, gender }: { rows: GridRow[]; sources
     } else if (!mod && !e.altKey && e.key.length === 1 && rowIdx >= 0) {
       const col = cols[colIdx];
       e.preventDefault();
-      startEdit(col?.field && PLAYER_FIELDS[col.field].kind === "select" ? undefined : e.key);
+      if (col?.src === "bool" && e.key !== " ") return;
+      startEdit(col?.field && ["select", "multi"].includes(PLAYER_FIELDS[col.field].kind) ? undefined : e.key);
     }
   };
 
@@ -481,7 +549,7 @@ export function PlayerGrid({ rows, sources, gender }: { rows: GridRow[]; sources
             </option>
           ))}
           {boolSources.length > 0 && (
-            <optgroup label="ข้อมูลเดิมจาก Airtable">
+            <optgroup label="ข้อมูลจาก Airtable">
               {boolSources.map((s) => (
                 <option key={s.key} value={`src.${s.key}`}>
                   {s.label}
@@ -612,8 +680,8 @@ export function PlayerGrid({ rows, sources, gender }: { rows: GridRow[]; sources
                   <button
                     type="button"
                     onClick={() => setSort(dir === 0 ? { key: c.key, dir: 1 } : dir === 1 ? { key: c.key, dir: -1 } : null)}
-                    title={c.field ? `${c.label} · คลิกเพื่อเรียง` : `${c.label} (แก้ไม่ได้) · คลิกเพื่อเรียง`}
-                    className={`flex min-w-0 flex-1 items-center gap-1 px-2.5 text-left text-xs font-semibold hover:bg-tid-raised-hover ${c.group === "source" ? "text-tid-dim" : "text-tid-text-3"} ${c.align === "right" ? "justify-end" : c.align === "center" ? "justify-center" : ""}`}
+                    title={editable(c) ? `${c.label} · คลิกเพื่อเรียง` : `${c.label} (แก้ไม่ได้) · คลิกเพื่อเรียง`}
+                    className={`flex min-w-0 flex-1 items-center gap-1 px-2.5 text-left text-xs font-semibold hover:bg-tid-raised-hover text-tid-text-3 ${c.align === "right" ? "justify-end" : c.align === "center" ? "justify-center" : ""}`}
                   >
                     <span className="truncate">{c.label}</span>
                     {dir === 1 && <ArrowUp className="h-3.5 w-3.5 flex-none text-tid-gold-ink" />}
@@ -665,7 +733,7 @@ export function PlayerGrid({ rows, sources, gender }: { rows: GridRow[]; sources
                       data-col={c.key}
                       aria-colindex={j + 2}
                       aria-selected={isActive}
-                      aria-readonly={!c.field}
+                      aria-readonly={!editable(c)}
                       onMouseDown={(e) => {
                         if (isEditing) return;
                         e.preventDefault();
@@ -673,15 +741,13 @@ export function PlayerGrid({ rows, sources, gender }: { rows: GridRow[]; sources
                         setActive({ id: r.id, key: c.key });
                         box.current?.focus({ preventScroll: true });
                       }}
-                      onDoubleClick={() => startEdit()}
-                      className={`relative flex flex-none items-center border-b border-r border-tid-line-soft px-2.5 text-[13px] ${rowBg} group-hover:bg-tid-hover ${left != null ? (c.key === "lastName" ? "z-10 md:sticky" : "sticky z-10") : ""} ${c.align === "right" ? "justify-end tabular-nums" : c.align === "center" ? "justify-center" : ""} ${c.group === "source" ? "text-tid-text-3" : ""} ${busyCell ? "opacity-50" : ""}`}
+                      onDoubleClick={() => c.src !== "bool" && startEdit()}
+                      className={`relative flex flex-none items-center border-b border-r border-tid-line-soft px-2.5 text-[13px] ${rowBg} group-hover:bg-tid-hover ${left != null ? (c.key === "lastName" ? "z-10 md:sticky" : "sticky z-10") : ""} ${c.align === "right" ? "justify-end tabular-nums" : c.align === "center" ? "justify-center" : ""} ${busyCell ? "opacity-50" : ""}`}
                       style={{ width: c.width, left: left ?? undefined }}
                     >
                       {c.key === "firstName" && (
                         <span className="mr-2 h-6 w-6 flex-none overflow-hidden rounded-full bg-tid-raised">
-                          {r.photo && (
-                            <Thumb width={32} height={32} decoding="async" src={r.photo} alt="" loading="lazy" className="h-full w-full object-cover" />
-                          )}
+                          {r.photo && <Thumb width={32} height={32} decoding="async" src={r.photo} alt="" loading="lazy" className="h-full w-full object-cover" />}
                         </span>
                       )}
                       {c.key === "login" && r.login ? (
@@ -690,7 +756,16 @@ export function PlayerGrid({ rows, sources, gender }: { rows: GridRow[]; sources
                         <span title={r.notes.join("\n")} className="cursor-help rounded-full bg-tid-gold-soft px-2 py-0.5 text-xs font-medium text-tid-gold-ink">
                           {text}
                         </span>
-                      ) : c.key === "src.hudl" && text ? (
+                      ) : c.src === "bool" ? (
+                        <input
+                          type="checkbox"
+                          tabIndex={-1}
+                          aria-label={`${c.label} ${r.firstName} ${r.lastName}`}
+                          className={T.check}
+                          checked={c.value(r) === true}
+                          onChange={() => void save(r, c, c.value(r) === true ? "" : "1")}
+                        />
+                      ) : c.src === "link" && text ? (
                         <a href={text} target="_blank" rel="noreferrer" className="truncate text-tid-gold-ink underline underline-offset-2" onMouseDown={(e) => e.stopPropagation()}>
                           เปิดวิดีโอ
                         </a>
@@ -698,9 +773,14 @@ export function PlayerGrid({ rows, sources, gender }: { rows: GridRow[]; sources
                         <span className={`truncate ${c.key === "code" ? "font-mono text-xs text-tid-text-3" : ""}`}>{text}</span>
                       )}
                       {isActive && !isEditing && <span className="pointer-events-none absolute inset-0 ring-2 ring-inset ring-tid-gold-ink" />}
-                      {isEditing && editingCol && (
+                      {isEditing && editingCol && editingCol.key !== "position2" && (
                         <CellEditor
                           col={editingCol}
+                          hints={
+                            editingCol.src === "text"
+                              ? [...new Set(data.map((x) => editingCol.show(x)).filter(Boolean))].sort((a, b) => a.localeCompare(b, "th", { numeric: true })).slice(0, 60)
+                              : undefined
+                          }
                           draft={editing.draft}
                           onDraft={(draft) => setEditing({ ...editing, draft })}
                           onCommit={(dr, dc, value) => void commit(dr == null ? undefined : [dr, dc ?? 0], value)}
@@ -720,16 +800,43 @@ export function PlayerGrid({ rows, sources, gender }: { rows: GridRow[]; sources
         {!view.length && <p className="absolute inset-x-0 top-24 text-center text-sm text-tid-muted">ไม่พบนักกีฬาตามที่ค้นหา</p>}
       </div>
       <p className="text-xs leading-relaxed text-tid-dim">
-        คลิกช่องแล้วพิมพ์ทับ หรือดับเบิลคลิกเพื่อแก้ · Enter บันทึก · Esc ยกเลิก · ลูกศร/Tab เลื่อนช่อง · Delete ลบค่า · Ctrl+C / Ctrl+V คัดลอก/วาง (วางจาก Excel ได้หลายช่อง) · Ctrl+Z ย้อนกลับ · Shift+คลิกช่องติ๊กเพื่อเลือกเป็นช่วง ·
-        คอลัมน์สีจาง = ข้อมูลเดิมจาก Airtable (อ่านอย่างเดียว)
+        คลิกช่องแล้วพิมพ์ทับ หรือดับเบิลคลิกเพื่อแก้ · Enter บันทึก · Esc ยกเลิก · ลูกศร/Tab เลื่อนช่อง · Delete ลบค่า · Ctrl+C / Ctrl+V คัดลอก/วาง (วางจาก Excel ได้หลายช่อง) · Ctrl+Z ย้อนกลับ · Shift+คลิกช่องติ๊กเพื่อเลือกเป็นช่วง
       </p>
 
       {/* หน้าต่าง */}
       <GridDialog open={dialog === "cols"} onClose={() => setDialog(null)} title="แสดง / ซ่อนคอลัมน์">
         <ColumnPicker cols={allCols} visible={visibleKeys} onChange={(keys) => setVisibleKeys(() => keys)} defaults={defaultVisible} />
       </GridDialog>
+      <GridDialog open={editing?.key === "position2"} onClose={() => setEditing(null)} title="ตำแหน่งรอง (เลือกได้หลายตำแหน่ง)">
+        {editing?.key === "position2" && (
+          <div className="space-y-4">
+            <div className="grid gap-x-4 sm:grid-cols-2">
+              {Object.entries(POSITIONS)
+                .filter(([k]) => k !== data.find((r) => r.id === editing.id)?.position)
+                .map(([k, v]) => {
+                  const on = posList(editing.draft);
+                  return (
+                    <label key={k} className="flex min-h-10 items-center gap-2.5 text-sm">
+                      <input
+                        type="checkbox"
+                        className={T.check}
+                        checked={on.includes(k)}
+                        onChange={() => setEditing({ ...editing, draft: (on.includes(k) ? on.filter((x) => x !== k) : [...on, k]).join(",") })}
+                      />
+                      {v}
+                    </label>
+                  );
+                })}
+            </div>
+            <button type="button" className={T.btn} onClick={() => void commit()}>
+              บันทึก
+            </button>
+          </div>
+        )}
+      </GridDialog>
       <GridDialog open={dialog === "bulk"} onClose={() => setDialog(null)} title={`แก้ไขพร้อมกัน ${selectedRows.length} คน`}>
         <BulkEdit
+          sources={sources}
           count={selectedRows.length}
           busy={busy}
           onApply={(f, v) =>
@@ -756,12 +863,15 @@ export function PlayerGrid({ rows, sources, gender }: { rows: GridRow[]; sources
 // ช่องแก้ไขที่ลอยทับช่องในตาราง
 function CellEditor({
   col,
+  hints,
   draft,
   onDraft,
   onCommit,
   onCancel,
 }: {
   col: Col;
+  /** ค่าที่เคยใช้ในคอลัมน์นี้ (เลือกแทนการพิมพ์ได้) */
+  hints?: string[];
   draft: string;
   onDraft: (v: string) => void;
   onCommit: (dr?: number, dc?: number, value?: string) => void;
@@ -794,33 +904,44 @@ function CellEditor({
       </select>
     );
   }
+  const listId = hints?.length ? "tid-grid-hints" : undefined;
   return (
-    <input
-      autoFocus
-      value={draft}
-      aria-label={col.label}
-      inputMode={def?.kind === "number" || def?.kind === "year" || def?.kind === "nid" ? "numeric" : undefined}
-      placeholder={def?.kind === "date" ? "วว/ดด/ปปปป" : def?.kind === "year" ? "พ.ศ." : undefined}
-      onChange={(e) => onDraft(e.target.value)}
-      onFocus={(e) => {
-        const el = e.currentTarget;
-        el.setSelectionRange(el.value.length, el.value.length);
-      }}
-      onBlur={() => onCommit()}
-      onKeyDown={(e) => {
-        if (e.key === "Enter") {
-          e.preventDefault();
-          onCommit(e.shiftKey ? -1 : 1, 0);
-        } else if (e.key === "Tab") {
-          e.preventDefault();
-          onCommit(0, e.shiftKey ? -1 : 1);
-        } else if (e.key === "Escape") {
-          e.preventDefault();
-          onCancel();
-        }
-      }}
-      className={cls}
-    />
+    <>
+      <input
+        list={listId}
+        autoFocus
+        value={draft}
+        aria-label={col.label}
+        inputMode={def?.kind === "number" || def?.kind === "year" || def?.kind === "nid" || col.src === "number" ? (col.src === "number" ? "decimal" : "numeric") : undefined}
+        placeholder={def?.kind === "date" ? "วว/ดด/ปปปป" : def?.kind === "year" ? "พ.ศ." : col.src === "link" ? "https://" : undefined}
+        onChange={(e) => onDraft(e.target.value)}
+        onFocus={(e) => {
+          const el = e.currentTarget;
+          el.setSelectionRange(el.value.length, el.value.length);
+        }}
+        onBlur={() => onCommit()}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            onCommit(e.shiftKey ? -1 : 1, 0);
+          } else if (e.key === "Tab") {
+            e.preventDefault();
+            onCommit(0, e.shiftKey ? -1 : 1);
+          } else if (e.key === "Escape") {
+            e.preventDefault();
+            onCancel();
+          }
+        }}
+        className={cls}
+      />
+      {listId && (
+        <datalist id={listId}>
+          {hints!.map((h) => (
+            <option key={h} value={h} />
+          ))}
+        </datalist>
+      )}
+    </>
   );
 }
 
@@ -862,11 +983,12 @@ function ColumnPicker({ cols, visible, onChange, defaults }: { cols: Col[]; visi
 }
 
 const BULK_FIELDS = (Object.keys(PLAYER_FIELDS) as PlayerField[]).filter((f) => "bulk" in PLAYER_FIELDS[f]);
-function BulkEdit({ count, busy, onApply }: { count: number; busy: boolean; onApply: (field: string, value: string) => void }) {
-  const [f, setF] = useState<PlayerField>(BULK_FIELDS[0]);
+function BulkEdit({ sources, count, busy, onApply }: { sources: SourceCol[]; count: number; busy: boolean; onApply: (field: string, value: string) => void }) {
+  const [f, setF] = useState<string>(BULK_FIELDS[0]);
   const [v, setV] = useState("");
-  const def = PLAYER_FIELDS[f];
-  const options = "options" in def ? (def.options as Record<string, string>) : null;
+  const src = sources.find((s) => `src.${s.key}` === f);
+  const def = src ?? PLAYER_FIELDS[f as PlayerField];
+  const options = src?.kind === "bool" ? { "1": "ติ๊ก" } : "options" in def ? (def.options as Record<string, string>) : null;
   return (
     <form
       className="space-y-4"
@@ -880,7 +1002,7 @@ function BulkEdit({ count, busy, onApply }: { count: number; busy: boolean; onAp
         <select
           value={f}
           onChange={(e) => {
-            setF(e.target.value as PlayerField);
+            setF(e.target.value);
             setV("");
           }}
           className={T.input}
@@ -890,13 +1012,20 @@ function BulkEdit({ count, busy, onApply }: { count: number; busy: boolean; onAp
               {PLAYER_FIELDS[k].label}
             </option>
           ))}
+          <optgroup label="ข้อมูลจาก Airtable">
+            {sources.map((s) => (
+              <option key={s.key} value={`src.${s.key}`}>
+                {s.label}
+              </option>
+            ))}
+          </optgroup>
         </select>
       </label>
       <label className="block">
         <span className={T.label}>ค่าใหม่ (เว้นว่าง = ลบค่าเดิมออก)</span>
         {options ? (
           <select value={v} onChange={(e) => setV(e.target.value)} className={T.input}>
-            <option value="">—</option>
+            <option value="">{src ? "ไม่ติ๊ก" : "—"}</option>
             {Object.entries(options).map(([k, label]) => (
               <option key={k} value={k}>
                 {label}
@@ -908,7 +1037,8 @@ function BulkEdit({ count, busy, onApply }: { count: number; busy: boolean; onAp
         )}
       </label>
       <p className="text-sm text-tid-muted">
-        ตั้ง{def.label}ของนักกีฬาที่เลือก {count.toLocaleString()} คนเป็นค่าเดียวกัน{f === "gender" ? " — คนที่เปลี่ยนเพศจะย้ายไปอยู่ในฐานข้อมูลอีกฝั่ง" : ""}
+        ตั้ง{def.label}ของนักกีฬาที่เลือก {count.toLocaleString()} คนเป็นค่าเดียวกัน
+        {f === "gender" ? " — คนที่เปลี่ยนเพศจะย้ายไปอยู่ในฐานข้อมูลอีกฝั่ง" : ""}
       </p>
       <button className={T.btn} disabled={busy}>
         {busy ? "กำลังบันทึก…" : `บันทึก ${count.toLocaleString()} คน`}
@@ -931,7 +1061,9 @@ function DeleteConfirm({ rows, busy, onCancel, onDelete }: { rows: GridRow[]; bu
         {rows.length > 50 && <li className="text-tid-muted">และอีก {rows.length - 50} คน</li>}
       </ul>
       <p className="leading-relaxed text-tid-text-2">
-        ลบแล้วกู้คืนไม่ได้ ข้อมูลที่หายไปด้วย: บัญชีเข้าสู่ระบบ{withLogin ? ` (${withLogin} บัญชี)` : ""} · ประวัติอีเวนต์และคะแนนสเกาต์{withEvents ? ` (${withEvents} คนมีประวัติ)` : ""} · ข้อมูลเดิมจาก Airtable
+        ลบแล้วกู้คืนไม่ได้ ข้อมูลที่หายไปด้วย: บัญชีเข้าสู่ระบบ
+        {withLogin ? ` (${withLogin} บัญชี)` : ""} · ประวัติอีเวนต์และคะแนนสเกาต์
+        {withEvents ? ` (${withEvents} คนมีประวัติ)` : ""} · ข้อมูลเดิมจาก Airtable
         <br />
         ถ้าเป็นคนเดียวกันกับอีกแถว ใช้ &ldquo;รวมเป็นคนเดียว&rdquo; แทน ข้อมูลจะไม่หาย
       </p>

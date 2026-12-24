@@ -8,7 +8,7 @@ import { requireArea } from "@/lib/auth";
 import { audit } from "@/lib/audit";
 import { followDobPassword, syncPlayerLogin } from "@/lib/talent-id/data";
 import { fieldDef, isPlayerField, parsePlayerField, type FieldValue, type PlayerField } from "@/lib/talent-id/player-fields";
-import { deletePlayers, gridRow, markDistinct, mergePlayers, type GridRow } from "@/lib/talent-id/players";
+import { deletePlayers, gridRow, markDistinct, mergePlayers, parseSource, saveSource, sourceColumn, type GridRow } from "@/lib/talent-id/players";
 
 // การแก้ไขในตารางฐานข้อมูลนักกีฬา (เจ้าหน้าที่เท่านั้น)
 // แก้ทีละช่อง: ไม่โหลดทั้งหน้าใหม่ (ตารางอัปเดตแถวนั้นเอง) · รวม/ลบ/แก้หลายคน: revalidatePath → ตารางโหลดข้อมูลใหม่
@@ -39,6 +39,16 @@ async function changeFor(id: number, field: PlayerField, value: FieldValue) {
 export async function updatePlayerField(id: number, field: string, raw: string): Promise<CellResult> {
   const user = await requireArea("talent");
   try {
+    const src = field.startsWith("src.") ? sourceColumn(field.slice(4)) : undefined;
+    if (Number.isInteger(id) && src) {
+      const parsed = parseSource(src, raw);
+      if (!parsed.ok) throw new Error(parsed.error);
+      if (!(await saveSource([id], src.key, parsed.value))) throw new Error("ไม่พบนักกีฬา (อาจถูกลบหรือรวมไปแล้ว) — โหลดหน้าใหม่");
+      const row = await gridRow(id);
+      if (!row) throw new Error("ไม่พบนักกีฬา");
+      await audit(user.email, "TALENT_PLAYER_UPDATE", { summary: `แก้ไขนักกีฬา ${row.code} ${row.firstName} ${row.lastName}: ${src.label}` });
+      return { ok: true, row };
+    }
     if (!Number.isInteger(id) || !isPlayerField(field)) throw new Error("ข้อมูลไม่ถูกต้อง");
     const parsed = parsePlayerField(field, raw);
     if (!parsed.ok) throw new Error(parsed.error);
@@ -64,6 +74,15 @@ export async function bulkUpdatePlayers(ids: number[], field: string, raw: strin
   const user = await requireArea("talent");
   try {
     const list = cleanIds(ids);
+    const src = field.startsWith("src.") ? sourceColumn(field.slice(4)) : undefined;
+    if (list.length && src) {
+      const parsed = parseSource(src, raw);
+      if (!parsed.ok) throw new Error(parsed.error);
+      const count = await saveSource(list, src.key, parsed.value);
+      await audit(user.email, "TALENT_PLAYER_UPDATE", { summary: `แก้ไขนักกีฬาพร้อมกัน ${count} คน: ${src.label}` });
+      revalidatePath("/talent-id/manage", "layout");
+      return { ok: true, message: `แก้${src.label}ของ ${count} คนแล้ว` };
+    }
     if (!list.length || !isPlayerField(field) || !("bulk" in fieldDef(field))) throw new Error("ข้อมูลไม่ถูกต้อง");
     const parsed = parsePlayerField(field, raw);
     if (!parsed.ok) throw new Error(parsed.error);

@@ -7,7 +7,8 @@ import { prisma } from "@/lib/prisma";
 import { hashPassword, requireArea } from "@/lib/auth";
 import { audit } from "@/lib/audit";
 import type { FormResult } from "@/components/ui/ResultForm";
-import { ATTRIBUTE_KEYS, EVENT_FLOW, GRADES, cleanNationalId, isGender, isNationalId, ON_LIST, POSITIONS, type EventStatus } from "@/lib/talent-id/constants";
+import { cleanSheet, isBlank } from "@/lib/talent-id/scout-sheet";
+import { EVENT_FLOW, GRADES, cleanNationalId, isDayPosition, isGender, isNationalId, ON_LIST, isPosition, joinPositions, type EventStatus } from "@/lib/talent-id/constants";
 import { GENDER_COOKIE, evaluatorFor, followDobPassword, nextEventCode, nextPlayerCode, splitTeams, syncPlayerLogin } from "@/lib/talent-id/data";
 
 // การทำรายการของเจ้าหน้าที่ใน Talent ID (ทุกฟังก์ชันตรวจสิทธิ์แอดมิน/เจ้าหน้าที่ก่อน)
@@ -221,10 +222,10 @@ export async function autoTeams(fd: FormData): Promise<FormResult> {
   const eventId = int(fd, "eventId");
   const teamCount = Math.max(1, Math.min(9, int(fd, "teamCount") ?? 4));
   if (!eventId) return { ok: false, error: "ไม่พบอีเวนต์" };
-  const entries = await prisma.talentEntry.findMany({ where: { eventId, status: { in: ON_LIST } }, select: { id: true, player: { select: { position: true } } } });
+  const entries = await prisma.talentEntry.findMany({ where: { eventId, status: { in: ON_LIST } }, select: { id: true, player: { select: { position: true, position2: true } } } });
   if (!entries.length) return { ok: false, error: "ยังไม่มีผู้มีสิทธิ์ในอีเวนต์นี้" };
   const plan = splitTeams(
-    entries.map((e) => ({ id: e.id, position: e.player.position })),
+    entries.map((e) => ({ id: e.id, position: e.player.position, position2: e.player.position2 })),
     teamCount,
   );
   await prisma.$transaction([
@@ -245,7 +246,7 @@ export async function saveTeams(fd: FormData): Promise<FormResult> {
     const team = int(fd, `team_${id}`);
     const shirtNo = int(fd, `shirt_${id}`);
     const pos = text(fd, `pos_${id}`);
-    return { id, team, shirtNo, dayPosition: pos in POSITIONS ? pos : null, bib: team && shirtNo ? team * 100 + shirtNo : null };
+    return { id, team, shirtNo, dayPosition: isDayPosition(pos) ? pos : null, bib: team && shirtNo ? team * 100 + shirtNo : null };
   });
   for (const r of rows) if (r.shirtNo != null && (r.shirtNo < 1 || r.shirtNo > 99)) return { ok: false, error: "เบอร์เสื้อต้องอยู่ระหว่าง 1–99" };
   const bibs = rows.map((r) => r.bib).filter(Boolean);
@@ -374,28 +375,24 @@ export async function markArrived(fd: FormData): Promise<FormResult> {
 
 // ---------- ประเมิน (ข้อมูลภายใน) ----------
 // แอดมิน/เจ้าหน้าที่ประเมินได้ทุกอีเวนต์ · สเกาต์ประเมินได้เฉพาะอีเวนต์ที่ได้รับมอบหมาย
-export async function saveEvaluation(fd: FormData): Promise<FormResult> {
-  const entryId = int(fd, "entryId");
-  if (!entryId) return { ok: false, error: "ไม่พบรายชื่อ" };
+// ใบประเมินส่งมาทั้งใบทุกครั้ง (บันทึกอัตโนมัติ) · ล้างทุกช่อง = ลบผลประเมิน ไม่ให้นับว่าประเมินแล้ว
+export async function saveEvaluation(entryId: number, raw: unknown): Promise<FormResult> {
+  if (!Number.isInteger(entryId)) return { ok: false, error: "ไม่พบรายชื่อ" };
   const entry = await prisma.talentEntry.findUnique({ where: { id: entryId }, select: { eventId: true } });
   if (!entry) return { ok: false, error: "ไม่พบรายชื่อ" };
   const user = await evaluatorFor(entry.eventId);
   if (!user) return { ok: false, error: "ไม่มีสิทธิ์ประเมินอีเวนต์นี้" };
-  const grade = text(fd, "grade");
-  const attributes: Record<string, number> = {};
-  for (const k of ATTRIBUTE_KEYS) {
-    const v = int(fd, `attr_${k}`);
-    if (v != null) attributes[k] = Math.max(1, Math.min(20, v));
+  const sheet = cleanSheet(raw);
+  const key = { entryId, scoutId: user.id };
+  if (isBlank(sheet)) await prisma.talentEvaluation.deleteMany({ where: key });
+  else {
+    const { grade, watch, note, ...attributes } = sheet;
+    const data = { grade, watch, note: note || null, attributes };
+    await prisma.talentEvaluation.upsert({ where: { entryId_scoutId: key }, create: { ...key, ...data }, update: data });
   }
-  const data = {
-    grade: (GRADES as readonly string[]).includes(grade) ? grade : null,
-    watch: text(fd, "watch") === "on",
-    note: opt(fd, "note"),
-    attributes: Object.keys(attributes).length ? attributes : undefined,
-  };
-  await prisma.talentEvaluation.upsert({ where: { entryId_scoutId: { entryId, scoutId: user.id } }, create: { entryId, scoutId: user.id, ...data }, update: data });
-  touch(entry.eventId);
-  revalidatePath(`/talent-id/scout/events/${entry.eventId}`);
+  // ข้อมูลลับ: หน้าสาธารณะ/หน้าของนักกีฬาไม่เปลี่ยน จึงล้างเฉพาะหน้าของสเกาต์และเจ้าหน้าที่
+  revalidatePath("/talent-id/scout", "layout");
+  revalidatePath("/talent-id/manage", "layout");
   return { ok: true };
 }
 
@@ -494,7 +491,6 @@ function playerData(fd: FormData) {
   const dob = text(fd, "dob");
   const dobDate = dob ? new Date(`${dob}T00:00:00Z`) : null;
   const pos = text(fd, "position");
-  const pos2 = text(fd, "position2");
   const foot = text(fd, "foot");
   const nationalId = cleanNationalId(fd.get("nationalId"));
   if (nationalId && !isNationalId(nationalId)) throw new Error("เลขบัตรประชาชนไม่ถูกต้อง (13 หลัก)");
@@ -511,8 +507,8 @@ function playerData(fd: FormData) {
     nameEn: opt(fd, "nameEn"),
     dob: dobDate,
     birthYear: dobDate ? dobDate.getUTCFullYear() : yearCE(int(fd, "birthYear")),
-    position: pos in POSITIONS ? pos : null,
-    position2: pos2 in POSITIONS ? pos2 : null,
+    position: isPosition(pos) ? pos : null,
+    position2: joinPositions(fd.getAll("position2").map(String), pos),
     foot: ["R", "L", "B"].includes(foot) ? foot : null,
     heightCm: int(fd, "heightCm"),
     weightKg: int(fd, "weightKg"),

@@ -73,13 +73,23 @@ const cleanName = (s) =>
     .replace(PREFIX, "")
     .trim();
 const nameKey = (s) => cleanName(s).replace(/\s/g, "");
+// ตำแหน่ง 11 แบบตามไฟล์ (ตรงกับ src/lib/talent-id/constants.ts → POSITION_INFO)
+const POSITION_NAMES = [
+  ["GK", /goalkeeper|ผู้รักษาประตู/],
+  ["RCB", /right cent|เซ็นเตอร์ขวา/],
+  ["LCB", /left cent|เซ็นเตอร์ซ้าย/],
+  ["RB", /right back|แบ็คขวา/],
+  ["LB", /left back|แบ็คซ้าย/],
+  ["CDM", /defensive|ตัวรับ/],
+  ["CAM", /attacking|ตัวรุก/],
+  ["CM", /midfielder|กองกลาง/],
+  ["LW", /left wing|ปีกซ้าย/],
+  ["RW", /right wing|ปีกขวา/],
+  ["ST", /striker|หน้าเป้า/],
+];
 function position(v) {
   const s = String(v ?? "").toLowerCase();
-  if (/goalkeeper|ผู้รักษาประตู/.test(s)) return "GK";
-  if (/back|แบ็ค|เซ็นเตอร์/.test(s)) return "DF";
-  if (/midfielder|กองกลาง/.test(s)) return "MF";
-  if (/striker|winger|forward|หน้าเป้า|ปีก/.test(s)) return "FW";
-  return null;
+  return POSITION_NAMES.find(([, re]) => re.test(s))?.[0] ?? null;
 }
 function foot(v) {
   const s = String(v ?? "").toLowerCase();
@@ -134,7 +144,8 @@ function mapRecord(f) {
     []
       .concat(pick(f, "2nd Position / ตำแหน่งรอง") ?? [])
       .map(position)
-      .find((p) => p && p !== pos) ?? null;
+      .filter((p, i, a) => p && p !== pos && a.indexOf(p) === i)
+      .join(",") || null;
   const email = str(pick(f, "Email / อีเมล์"))?.toLowerCase() ?? null;
   const nid = digits(pick(f, "ID Card Number / รหัสประจำตัวประชาชน"));
   return {

@@ -4,7 +4,7 @@ import { Printer } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { ResultForm } from "@/components/ui/ResultForm";
 import { markArrived, undoCheckIn } from "@/app/talent-id/manage/actions";
-import { ON_LIST, bibText, fullName } from "@/lib/talent-id/constants";
+import { ON_LIST, bibText, fullName, teamName } from "@/lib/talent-id/constants";
 import { QrScanner } from "@/components/talent-id/QrScanner";
 import { eventPath, hubEvent } from "@/lib/talent-id/event-hub";
 import { Card, Empty, Pill, T, tf } from "@/components/talent-id/TidUi";
@@ -29,7 +29,7 @@ export default async function CheckInPage({ params }: { params: Promise<{ id: st
         <b className="block truncate">{fullName(e.player)}</b>
         <span className="block text-xs text-tid-muted">
           {e.player.code}
-          {e.team ? ` · ทีม ${e.team} เบอร์ ${e.shirtNo ?? "—"}` : ""}
+          {e.team ? ` · ทีม ${teamName(e.team)} เบอร์ ${e.shirtNo ?? "—"}` : ""}
         </span>
       </span>
     </span>

@@ -2,28 +2,75 @@ import { prisma } from "@/lib/prisma";
 import { Prisma } from "@/generated/prisma/client";
 import { syncPlayerLogin } from "./data";
 import { PLAYER_FIELDS, type PlayerField } from "./player-fields";
+import { videoUrl } from "./scout-sheet";
 
 // ฐานข้อมูลนักกีฬาแบบตาราง (ฝั่งเจ้าหน้าที่): โหลดทั้งชุด · รวมคนซ้ำ · ลบ · หาคนที่อาจซ้ำ
 
-// ---------- คอลัมน์ข้อมูลเดิมจากแหล่งนำเข้า (Airtable) — อ่านอย่างเดียว ----------
+// ---------- คอลัมน์จากแหล่งนำเข้า (Airtable) — แก้ได้ในตาราง ----------
+// ค่าที่เจ้าหน้าที่แก้เก็บใน extra.edits (null = ลบค่า) และใช้แทนต้นฉบับ · ต้นฉบับใน extra.records ไม่ถูกแตะ
 // ชื่อช่องต้นฉบับ (หลายชื่อได้) → คอลัมน์ในตาราง · ค่ามาจากระเบียนแรกที่มีค่า (ปีใหม่ก่อน)
 export const SOURCE_COLUMNS = [
-  { key: "region", label: "ภูมิภาค", fields: ["Region / ภูมิภาคที่อยู่", "โซน"] },
-  { key: "venue", label: "สนามที่สมัคร", fields: ["สถานที่สมัครคัดเลือก", "Talen ID Even ที่มาตามภูมิภาค"] },
-  { key: "event2026", label: "สมัคร Talent ID 2026", fields: ["Talent ID Event 2026"], bool: true },
-  { key: "round2", label: "ผ่านรอบ 2", fields: ["ผ่านคัดเลือกรอบ2"], bool: true },
-  { key: "team", label: "ทีม (รอบ 2)", fields: ["Team ", "Team"] },
-  { key: "shirt", label: "เบอร์เสื้อ (รอบ 2)", fields: ["เบอร์เสื้อ"] },
-  { key: "grade", label: "เกรด", fields: ["GRADE"] },
-  { key: "rating", label: "คะแนนสเกาต์เฉลี่ย", fields: ["Average Rating"], number: true },
   { key: "longlist", label: "Longlist 2026", fields: ["Longlist 2026"], bool: true },
+  { key: "schoolEn", label: "School (อังกฤษ)", fields: ["School"] },
+  { key: "style", label: "สไตล์ในการเล่น", fields: ["สไตล์ในการเล่น / Style of play"] },
+  { key: "talent", label: "ความสามารถโดดเด่น (Talent)", fields: ["Talent / ความสามารถโดดเด่น"] },
+  { key: "region", label: "ภูมิภาคที่อยู่", fields: ["Region / ภูมิภาคที่อยู่", "โซน"] },
+  { key: "eventRegion", label: "Talent ID Event ที่มาตามภูมิภาค", fields: ["Talen ID Even ที่มาตามภูมิภาค"] },
+  { key: "shirt", label: "เบอร์เสื้อ", fields: ["เบอร์เสื้อ"] },
+  { key: "remark", label: "หมายเหตุ", fields: ["Notes / หมายเหตุ"] },
+  { key: "injury", label: "Injury History", fields: ["Injury History"] },
+  { key: "event2026", label: "Talent ID Event 2026", fields: ["Talent ID Event 2026"], bool: true },
+  { key: "round2", label: "ผ่านคัดเลือกรอบ 2", fields: ["ผ่านคัดเลือกรอบ2"], bool: true },
+  { key: "team", label: "Team", fields: ["Team ", "Team"] },
+  { key: "scout1", label: "Scout 1", fields: ["Scout 1"], number: true },
+  { key: "scout2", label: "Scout 2", fields: ["Scout 2"], number: true },
+  { key: "scout3", label: "Scout 3", fields: ["Scout 3"], number: true },
+  { key: "scout4", label: "Scout 4", fields: ["Scout 4"], number: true },
+  { key: "scout5", label: "Scout 5", fields: ["Scout 5"], number: true },
+  { key: "scout6", label: "Scout 6", fields: ["Scout 6"], number: true },
+  { key: "rating", label: "Average Rating", fields: ["Average Rating"], number: true },
+  { key: "grade", label: "GRADE", fields: ["GRADE"] },
+  { key: "hudl", label: "HUDL VDO", fields: ["HUDL VDO"], link: true },
   { key: "finalist", label: "Finalist 2026", fields: ["Finallist 2026"], bool: true },
-  { key: "top44", label: "44 คน 2026", fields: ["44 คน Talent ID 2026"], bool: true },
-  { key: "campShirt", label: "เบอร์เสื้อแคมป์", fields: ["Shirt Number at Camp / เบอร์เสื้อในแคมป์"] },
-  { key: "hudl", label: "วิดีโอ HUDL", fields: ["HUDL VDO"], link: true },
+  { key: "finalist2", label: "Finalist 2026 copy", fields: ["Finallist 2026 copy"], bool: true },
   { key: "analyst", label: "Analyst Note", fields: ["Analyst Note"] },
+  { key: "top44", label: "44 คน Talent ID 2026", fields: ["44 คน Talent ID 2026"], bool: true },
+  { key: "campShirt", label: "เบอร์เสื้อในแคมป์", fields: ["Shirt Number at Camp / เบอร์เสื้อในแคมป์"] },
+  { key: "venue", label: "สนามที่สมัคร", fields: ["สถานที่สมัครคัดเลือก"] },
 ] as const;
 export type SourceKey = (typeof SOURCE_COLUMNS)[number]["key"];
+const SCOUTS = ["scout1", "scout2", "scout3", "scout4", "scout5", "scout6"] as const satisfies readonly SourceKey[];
+type SourceValue = string | number | boolean;
+export const sourceColumn = (key: string) => SOURCE_COLUMNS.find((c) => c.key === key);
+
+// ข้อความจากตาราง → ค่าที่เก็บ (ว่าง = ลบค่า)
+export function parseSource(col: (typeof SOURCE_COLUMNS)[number], raw: string): { ok: true; value: SourceValue | null } | { ok: false; error: string } {
+  const s = String(raw ?? "").trim();
+  if ("bool" in col) {
+    if (/^(1|✓|✔|true|yes|ใช่|checked)$/i.test(s)) return { ok: true, value: true };
+    return /^(|0|false|no|ไม่|ไม่ใช่)$/i.test(s) ? { ok: true, value: null } : { ok: false, error: `${col.label}: ติ๊กหรือไม่ติ๊กเท่านั้น` };
+  }
+  if (!s) return { ok: true, value: null };
+  if (s.length > 2000) return { ok: false, error: `${col.label}ยาวเกินไป` };
+  if ("number" in col) {
+    const n = Number(s.replace(/,/g, ""));
+    return Number.isFinite(n) ? { ok: true, value: n } : { ok: false, error: `${col.label} ต้องเป็นตัวเลข` };
+  }
+  if ("link" in col) {
+    const url = videoUrl(s);
+    return url ? { ok: true, value: url } : { ok: false, error: `${col.label} ต้องเป็นลิงก์เว็บ` };
+  }
+  return { ok: true, value: s };
+}
+
+// บันทึกค่าลงช่องเดียว (รวมกับค่าที่แก้ไว้แล้วในคำสั่งเดียว — วางหลายช่องพร้อมกันไม่ทับกัน)
+export function saveSource(ids: number[], key: SourceKey, value: SourceValue | null) {
+  const edit = JSON.stringify({ [key]: value });
+  return prisma.$executeRaw`
+    update talent_players
+    set extra = jsonb_set(case when jsonb_typeof(extra) = 'object' then extra else '{}'::jsonb end, '{edits}', coalesce(extra->'edits', '{}'::jsonb) || ${edit}::jsonb), updated_at = now()
+    where id in (${Prisma.join(ids)})`;
+}
 
 // แถวของตาราง (ส่งไปหน้าจอ) — วันที่เป็นข้อความ YYYY-MM-DD
 export type GridRow = {
@@ -111,20 +158,26 @@ async function sourceInfo(where: Prisma.Sql) {
     const paths = c.fields.map((f) => `jsonb_path_query_first(extra, '$.records[*].fields."${f.replace(/["'\\]/g, "")}"')`);
     return `coalesce(${paths.join(", ")}) as s${i}`;
   }).join(", ");
-  const rows = await prisma.$queryRaw<({ id: number; notes: unknown } & Record<string, unknown>)[]>`
-    select id, case when jsonb_typeof(extra->'notes') = 'array' then extra->'notes' end as notes, ${Prisma.raw(cols)}
+  const rows = await prisma.$queryRaw<({ id: number; notes: unknown; edits: Record<string, unknown> | null } & Record<string, unknown>)[]>`
+    select id, case when jsonb_typeof(extra->'notes') = 'array' then extra->'notes' end as notes, extra->'edits' as edits, ${Prisma.raw(cols)}
     from talent_players where ${where}`;
   return new Map(
     rows.map((r) => {
       const src: GridRow["src"] = {};
       SOURCE_COLUMNS.forEach((c, i) => {
-        let v = r[`s${i}`];
+        let v = r.edits && c.key in r.edits ? r.edits[c.key] : r[`s${i}`];
         if (v == null || v === false || v === "") return;
         if (Array.isArray(v)) v = v.join(", ");
         if ("number" in c && typeof v === "number") v = Math.round(v * 100) / 100;
         if (typeof v === "object") return; // ค่าผิดพลาดของสูตรในต้นฉบับ
         src[c.key] = v as string | number | boolean;
       });
+      // แก้คะแนน Scout 1–6 → ค่าเฉลี่ยคิดใหม่เองเหมือนสูตรใน Airtable (เว้นแต่พิมพ์ค่าเฉลี่ยทับไว้)
+      if (r.edits && !("rating" in r.edits) && SCOUTS.some((k) => k in r.edits!)) {
+        const list = SCOUTS.map((k) => src[k]).filter((v): v is number => typeof v === "number");
+        if (list.length) src.rating = Math.round((list.reduce((a, b) => a + b, 0) / list.length) * 100) / 100;
+        else delete src.rating;
+      }
       return [r.id, { notes: Array.isArray(r.notes) ? r.notes.map(String) : [], src }];
     }),
   );
@@ -162,12 +215,23 @@ export type PlayerExtra = {
   importedAt?: string;
   records?: SourceRecord[];
   notes?: string[];
+  edits?: Partial<Record<SourceKey, SourceValue | null>>; // ค่าที่เจ้าหน้าที่แก้แทนต้นฉบับ
   mergedCodes?: string[];
   mergedAt?: string;
   distinct?: number[]; // id ของนักกีฬาที่เจ้าหน้าที่ยืนยันว่า "ไม่ใช่คนเดียวกัน"
   [k: string]: unknown;
 };
 export const readExtra = (v: unknown): PlayerExtra => (v && typeof v === "object" && !Array.isArray(v) ? (v as PlayerExtra) : {});
+function sourceValue(x: PlayerExtra, c: (typeof SOURCE_COLUMNS)[number]): SourceValue | null {
+  if (x.edits && c.key in x.edits) return x.edits[c.key] ?? null;
+  for (const f of c.fields)
+    for (const r of x.records ?? []) {
+      const v = (r.fields as Record<string, unknown> | undefined)?.[f];
+      if (v == null || v === "" || v === false) continue;
+      return Array.isArray(v) ? v.join(", ") : typeof v === "object" ? null : (v as SourceValue);
+    }
+  return null;
+}
 const tableYear = (t?: string) => Number(/\d{4}/.exec(t ?? "")?.[0] ?? 0);
 
 // เหมือน scripts/dedupe-talent-players.cjs → mergeExtra
@@ -185,7 +249,14 @@ function mergeExtra(keep: { id: number; extra: unknown }, drops: { id: number; c
   const distinct = [...new Set(all.flatMap((x) => x.distinct ?? []))].filter((id) => !ids.has(id));
   const mergedCodes = [...new Set([...all.flatMap((x) => x.mergedCodes ?? []), ...drops.map((d) => d.code)])];
   const base = all.find((x) => x.source) ?? {};
-  return { ...base, ...all[0], records, notes, distinct, mergedCodes, mergedAt: new Date().toISOString() };
+  // ค่าที่แก้ในตาราง: ใช้ของคนหลัก · ช่องที่คนหลักไม่มีค่าเลยเติมจากคนอื่น
+  const edits: NonNullable<PlayerExtra["edits"]> = {};
+  for (const c of SOURCE_COLUMNS) {
+    const own = all.find((x) => sourceValue(x, c) != null);
+    const x = own ?? all.find((y) => y.edits && c.key in y.edits);
+    if (x && all.some((y) => y.edits && c.key in y.edits)) edits[c.key] = sourceValue(x, c);
+  }
+  return { ...base, ...all[0], records, ...(Object.keys(edits).length ? { edits } : {}), notes, distinct, mergedCodes, mergedAt: new Date().toISOString() };
 }
 
 const FILL: PlayerField[] = ["nickname", "nameEn", "position", "position2", "foot", "heightCm", "weightKg", "club", "school", "province", "phone", "guardianName", "guardianPhone", "email", "lineId"];

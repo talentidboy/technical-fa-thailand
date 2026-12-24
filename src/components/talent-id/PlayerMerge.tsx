@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { AlertTriangle, Merge, Trash2, X } from "lucide-react";
-import { FEET, POSITIONS, formatNationalId } from "@/lib/talent-id/constants";
+import { FEET, formatNationalId, posLabel, posLabels } from "@/lib/talent-id/constants";
 import type { GridRow } from "@/lib/talent-id/players";
 import { deleteOnePlayer, markNotDuplicate, mergePlayerRows } from "@/app/talent-id/manage/players/grid-actions";
 import { T } from "./TidUi";
@@ -52,7 +52,7 @@ const ROWS: [string, (p: Player) => string, boolean][] = [
   ["ชื่อเล่น", (p) => p.nickname ?? "", true],
   ["วันเกิด", (p) => dmy(p.dob), true],
   ["ปีเกิด (พ.ศ.)", (p) => (p.birthYear ? String(p.birthYear + 543) : ""), true],
-  ["ตำแหน่ง", (p) => [label(POSITIONS, p.position), label(POSITIONS, p.position2)].filter(Boolean).join(" / "), true],
+  ["ตำแหน่ง", (p) => [p.position && posLabel(p.position), posLabels(p.position2)].filter(Boolean).join(" / "), true],
   ["เท้าถนัด", (p) => label(FEET, p.foot), true],
   ["ส่วนสูง / น้ำหนัก", (p) => [p.heightCm && `${p.heightCm} ซม.`, p.weightKg && `${p.weightKg} กก.`].filter(Boolean).join(" · "), true],
   ["สโมสร", (p) => p.club ?? "", true],

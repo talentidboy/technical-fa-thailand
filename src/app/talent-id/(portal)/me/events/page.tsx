@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { requirePlayer } from "@/lib/talent-id/data";
 import { applyToEvent } from "@/app/talent-id/account-actions";
 import { ResultForm } from "@/components/ui/ResultForm";
-import { GENDERS, playerStatus } from "@/lib/talent-id/constants";
+import { playerStatus } from "@/lib/talent-id/constants";
 import { EventCard } from "@/components/talent-id/EventCard";
 import { Card, Empty, EntryStatusPill, PageHead, T } from "@/components/talent-id/TidUi";
 
@@ -25,10 +25,10 @@ export default async function MyEvents() {
 
   return (
     <>
-      <PageHead title="อีเวนต์" desc={`อีเวนต์ Talent ID ${GENDERS[player.gender as "M" | "F"]} · กดที่ชื่ออีเวนต์เพื่อดูรายละเอียด ทีม เบอร์ และประกาศรายชื่อ`} />
+      <PageHead title="อีเวนต์" desc="กดที่ชื่ออีเวนต์เพื่อดูรายละเอียด ทีม เบอร์ และรายชื่อ" />
 
-      <Card title="สมัครได้ตอนนี้">
-        {open.length ? (
+      {open.length > 0 && (
+        <Card title="สมัครได้ตอนนี้" className="mb-6">
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {open.map((ev) => (
               <EventCard
@@ -44,12 +44,10 @@ export default async function MyEvents() {
               />
             ))}
           </div>
-        ) : (
-          <Empty>ตอนนี้ยังไม่มีอีเวนต์ที่ตรงกับรุ่นของคุณเปิดรับสมัคร</Empty>
-        )}
-      </Card>
+        </Card>
+      )}
 
-      <Card title={`อีเวนต์ทั้งหมด (${events.length})`} className="mt-6">
+      <Card title={`อีเวนต์ทั้งหมด (${events.length})`}>
         {events.length ? (
           <ul>
             {events.map((ev) => {

@@ -4,14 +4,18 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import QRCode from "qrcode";
 import { prisma } from "@/lib/prisma";
-import { ON_LIST, GENDERS, be, bibText, fullName, kindLabel, posLabel, sessionLabel, thDate } from "@/lib/talent-id/constants";
+import { ON_LIST, GENDERS, be, bibText, fullName, kindLabel, posLabel, sessionLabel, teamName, thDate } from "@/lib/talent-id/constants";
 import { SITE_URL } from "@/lib/seo";
 import { PrintButton } from "@/components/talent-id/ClientBits";
+import { ScoutPaper } from "@/components/talent-id/ScoutPaper";
 import { tf } from "@/components/talent-id/TidUi";
 
 // เอกสารพิมพ์ของอีเวนต์ (A4): sheets = ใบรายชื่อแต่ละทีม · slips = ใบแจ้งทีม/เบอร์/ตำแหน่งรายคน (8 ใบต่อหน้า ตัดแจก) · scout = ใบให้คะแนนสเกาต์
 // signin = ใบลงชื่อมาถึง (เรียงตามชื่อ เผื่อสแกนไม่ได้) · poster = โปสเตอร์รับสมัคร มี QR ไปหน้าอีเวนต์
 const DOCS = { sheets: "ใบรายชื่อแต่ละทีม", slips: "ใบแจ้งทีม / เบอร์ รายคน", scout: "ใบให้คะแนนสเกาต์", signin: "ใบลงชื่อมาถึง", poster: "โปสเตอร์รับสมัคร" } as const;
+
+// ใบให้คะแนนสเกาต์ 1 หน้าใส่ได้ไม่เกินกี่คน (เกินนี้ขึ้นหน้าใหม่ ผังสนามยังอ่านได้)
+const PER_PAPER = 18;
 
 export default async function PrintPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ doc?: string }> }) {
   await requireArea("talent");
@@ -60,7 +64,7 @@ export default async function PrintPage({ params, searchParams }: { params: Prom
             const list = entries.filter((e) => (e.team ?? 0) === t);
             return (
               <section key={t} className="sheet mx-auto max-w-[210mm] break-after-page">
-                <Header title={t ? `ทีม ${t}` : "ยังไม่ได้จัดทีม"} head={head} when={when} sub={`${list.length} คน`} />
+                <Header title={t ? `ทีม ${teamName(t)}` : "ยังไม่ได้จัดทีม"} head={head} when={when} sub={`${list.length} คน`} />
                 <table className="mt-4 w-full border-collapse text-[12px]">
                   <thead>
                     <tr className="bg-neutral-100">
@@ -106,7 +110,7 @@ export default async function PrintPage({ params, searchParams }: { params: Prom
                   </p>
                   <div className="mt-3 grid grid-cols-3 gap-2 text-center">
                     {[
-                      ["ทีม", e.team ?? "—"],
+                      ["ทีม", e.team ? teamName(e.team) : "—"],
                       ["เบอร์", e.shirtNo ?? "—"],
                       ["เลข 3 หลัก", bibText(e.bib)],
                     ].map(([k, v]) => (
@@ -126,39 +130,17 @@ export default async function PrintPage({ params, searchParams }: { params: Prom
           </section>
         )}
 
-        {doc === "scout" &&
-          teams.map((t) => {
-            const list = entries.filter((e) => (e.team ?? 0) === t);
-            return (
-              <section key={t} className="sheet mx-auto max-w-[210mm] break-after-page">
-                <Header title={`ใบให้คะแนนสเกาต์ · ${t ? `ทีม ${t}` : "ไม่ระบุทีม"}`} head={head} when={when} sub="ชื่อสเกาต์ ........................................" />
-                <table className="mt-4 w-full border-collapse text-[12px]">
-                  <thead>
-                    <tr className="bg-neutral-100">
-                      {["เลข 3 หลัก", "ชื่อ", "ตำแหน่ง", "A", "B", "C", "D", "★", "บันทึก"].map((h) => (
-                        <th key={h} className="border border-neutral-400 px-2 py-1.5 text-left font-bold">
-                          {h}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {list.map((e) => (
-                      <tr key={e.id}>
-                        <td className={`${tf} border border-neutral-400 px-2 py-2.5 text-center text-lg font-bold`}>{bibText(e.bib)}</td>
-                        <td className="border border-neutral-400 px-2 py-2.5">{fullName(e.player)}</td>
-                        <td className="border border-neutral-400 px-2 py-2.5">{posLabel(e.dayPosition ?? e.player.position)}</td>
-                        {[0, 1, 2, 3, 4].map((k) => (
-                          <td key={k} className="w-8 border border-neutral-400" />
-                        ))}
-                        <td className="w-48 border border-neutral-400" />
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </section>
-            );
-          })}
+        {doc === "scout" && (
+          <>
+            <style>{"@page { size: A4 portrait; margin: 0 }"}</style>
+            {teams.flatMap((t) => {
+              const list = entries.filter((e) => (e.team ?? 0) === t);
+              return Array.from({ length: Math.ceil(list.length / PER_PAPER) }, (_, k) => (
+                <ScoutPaper key={`${t}-${k}`} event={ev} team={t || null} rows={list.slice(k * PER_PAPER, (k + 1) * PER_PAPER)} />
+              ));
+            })}
+          </>
+        )}
 
         {doc === "signin" && (
           <section className="sheet mx-auto max-w-[210mm]">
@@ -179,7 +161,7 @@ export default async function PrintPage({ params, searchParams }: { params: Prom
                     <td className="w-8 border border-neutral-400 px-2 py-2.5 text-center">{k + 1}</td>
                     <td className="border border-neutral-400 px-2 py-2.5 font-semibold">{fullName(e.player)}</td>
                     <td className="border border-neutral-400 px-2 py-2.5">{e.player.code}</td>
-                    <td className="border border-neutral-400 px-2 py-2.5">{e.team ? `ทีม ${e.team} · ${e.shirtNo ?? "—"} (${bibText(e.bib)})` : ""}</td>
+                    <td className="border border-neutral-400 px-2 py-2.5">{e.team ? `ทีม ${teamName(e.team)} · ${e.shirtNo ?? "—"} (${bibText(e.bib)})` : ""}</td>
                     <td className="w-20 border border-neutral-400" />
                     <td className="w-40 border border-neutral-400" />
                   </tr>

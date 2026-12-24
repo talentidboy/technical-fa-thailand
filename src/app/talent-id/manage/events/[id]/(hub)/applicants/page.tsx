@@ -3,10 +3,11 @@ import Link from "next/link";
 import { Download, UserPlus } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { ResultForm } from "@/components/ui/ResultForm";
+import { ListSwitch } from "@/components/talent-id/EventTabs";
 import { updateEntries } from "@/app/talent-id/manage/actions";
 import { ENTRY_STATUS, POSITIONS, be, fullName, posLabel } from "@/lib/talent-id/constants";
 import { SelectAll } from "@/components/talent-id/ClientBits";
-import { eventPath, hubEvent } from "@/lib/talent-id/event-hub";
+import { eventPath, hubCounts, hubEvent } from "@/lib/talent-id/event-hub";
 import { Card, Empty, EntryStatusPill, Field, T } from "@/components/talent-id/TidUi";
 
 // ผู้สมัคร (ในกล่องอีเวนต์): กรองชื่อ/Player ID/สถานะ · ติ๊กแล้วให้สิทธิ์ (หรือเปลี่ยนสถานะได้ทุกทิศทาง)
@@ -48,6 +49,7 @@ export default async function ApplicantsPage({ params, searchParams }: { params:
 
   return (
     <>
+      <ListSwitch id={ev.id} waiting={(await hubCounts(ev.id)).selected} />
       <form className="flex flex-wrap items-end gap-3">
         <Field label="ค้นหาชื่อ / Player ID / สโมสร" className="min-w-[min(100%,13rem)] flex-[2]">
           <input name="q" defaultValue={q} placeholder="ค้นหา..." className={T.input} />
@@ -156,7 +158,7 @@ export default async function ApplicantsPage({ params, searchParams }: { params:
               </table>
             </div>
           ) : (
-            <Empty>{ev.regMode === "APPLY" && ev.status === "DRAFT" ? "อีเวนต์ยังเป็นฉบับร่าง — กด “เปิดรับสมัคร” ในแถบสถานะด้านบน หรือเรียกตัวนักกีฬาในแท็บเรียกตัว" : "ยังไม่มีผู้สมัครในอีเวนต์นี้"}</Empty>
+            <Empty>{ev.regMode === "APPLY" && ev.status === "DRAFT" ? "อีเวนต์ยังเป็นฉบับร่าง — กด “เปิดรับสมัคร” ที่ปุ่มเปลี่ยนสถานะด้านบน หรือเรียกตัวนักกีฬาในหน้าเรียกตัว" : "ยังไม่มีผู้สมัครในอีเวนต์นี้"}</Empty>
           )}
         </ResultForm>
       </Card>

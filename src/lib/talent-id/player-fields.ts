@@ -1,9 +1,9 @@
-import { FEET, GENDERS, POSITIONS, cleanNationalId, isNationalId } from "./constants";
+import { FEET, GENDERS, POSITIONS, cleanNationalId, joinPositions, isNationalId } from "./constants";
 
 // ช่องของนักกีฬาที่เจ้าหน้าที่แก้ได้ในตารางฐานข้อมูล (ใช้ทั้งฝั่งหน้าจอและฝั่งเซิร์ฟเวอร์ — ไฟล์นี้ไม่แตะฐานข้อมูล)
 // ค่าที่พิมพ์/วางมาเป็นข้อความเสมอ → parsePlayerField แปลงและตรวจ (รับ พ.ศ./ค.ศ. · รับคำไทย เช่น "กองหลัง" "ขวา")
 
-export type FieldKind = "text" | "number" | "date" | "year" | "select" | "email" | "nid";
+export type FieldKind = "text" | "number" | "date" | "year" | "select" | "multi" | "email" | "nid";
 type FieldDef = { label: string; kind: FieldKind; required?: boolean; options?: Record<string, string>; min?: number; max?: number; bulk?: boolean };
 
 export const PLAYER_FIELDS = {
@@ -15,7 +15,7 @@ export const PLAYER_FIELDS = {
   dob: { label: "วันเกิด", kind: "date" },
   birthYear: { label: "ปีเกิด", kind: "year" },
   position: { label: "ตำแหน่งหลัก", kind: "select", options: POSITIONS, bulk: true },
-  position2: { label: "ตำแหน่งรอง", kind: "select", options: POSITIONS, bulk: true },
+  position2: { label: "ตำแหน่งรอง", kind: "multi", options: POSITIONS, bulk: true },
   foot: { label: "เท้าถนัด", kind: "select", options: FEET, bulk: true },
   heightCm: { label: "ส่วนสูง (ซม.)", kind: "number", min: 90, max: 230 },
   weightKg: { label: "น้ำหนัก (กก.)", kind: "number", min: 15, max: 150 },
@@ -54,6 +54,14 @@ export function parseThaiDate(raw: string): Date | null {
   return date.getUTCMonth() === m - 1 && date.getUTCDate() === d ? date : null;
 }
 
+// หาตัวเลือกจากรหัส ชื่อเต็ม หรือชื่อไทย/อังกฤษฝั่งใดฝั่งหนึ่งของ "ไทย / English" (ไม่มีตรงเป๊ะ → ขึ้นต้นเหมือนกัน)
+function findOption(opts: Record<string, string>, raw: string) {
+  const s = raw.trim().toLowerCase();
+  const names = (k: string) => [k, opts[k], ...opts[k].split(" / ")].map((x) => x.toLowerCase());
+  const keys = Object.keys(opts);
+  return keys.find((k) => names(k).includes(s)) ?? (s.length >= 2 ? keys.find((k) => names(k).some((n) => n.startsWith(s))) : undefined);
+}
+
 // ข้อความที่ผู้ใช้พิมพ์ → ค่าที่เก็บ (ตรวจแล้ว) · ข้อความว่าง = ลบค่า (ยกเว้นช่องบังคับ)
 export function parsePlayerField(field: PlayerField, raw: string): { ok: true; value: FieldValue } | { ok: false; error: string } {
   const def = fieldDef(field);
@@ -84,9 +92,18 @@ export function parsePlayerField(field: PlayerField, raw: string): { ok: true; v
       const d = parseThaiDate(s);
       return d ? { ok: true, value: d } : { ok: false, error: "วันเกิดอ่านไม่ได้ — พิมพ์ วว/ดด/ปปปป เช่น 06/06/2553" };
     }
+    case "multi": {
+      const opts = def.options ?? {};
+      const keys = s
+        .split(",")
+        .filter((x) => x.trim())
+        .map((x) => findOption(opts, x));
+      if (keys.some((k) => !k)) return { ok: false, error: `${def.label}: เลือกได้ ${Object.values(opts).join(", ")}` };
+      return { ok: true, value: joinPositions(keys as string[]) };
+    }
     case "select": {
       const opts = def.options ?? {};
-      const key = Object.keys(opts).find((k) => k.toLowerCase() === s.toLowerCase() || opts[k] === s || (s.length >= 2 && opts[k].startsWith(s)));
+      const key = findOption(opts, s);
       return key ? { ok: true, value: key } : { ok: false, error: `${def.label}: เลือกได้ ${Object.values(opts).join(" / ")}` };
     }
   }

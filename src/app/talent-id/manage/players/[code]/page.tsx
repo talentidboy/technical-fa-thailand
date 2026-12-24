@@ -11,14 +11,14 @@ import { DeletePlayerButton } from "@/components/talent-id/PlayerMerge";
 import { T } from "@/components/talent-id/TidUi";
 import { formatNationalId } from "@/lib/talent-id/constants";
 
-// แฟ้มนักกีฬาฝั่งเจ้าหน้าที่ (PLAYER DOSSIER): ข้อมูลทั้งหมด + ค่าสเตตัส/เกรด/บันทึกจากสเกาต์ทุกครั้ง (ข้อมูลภายใน) + แก้ไขข้อมูล
+// แฟ้มนักกีฬาฝั่งเจ้าหน้าที่ : ข้อมูลทั้งหมด + ใบประเมินของสเกาต์ทุกครั้ง (ข้อมูลลับ) + แก้ไขข้อมูล
 export default async function StaffDossier({ params, searchParams }: { params: Promise<{ code: string }>; searchParams: Promise<{ edit?: string }> }) {
   await requireArea("talent");
   const code = decodeURIComponent((await params).code).toUpperCase();
   const edit = (await searchParams).edit === "1";
   const p = await prisma.talentPlayer.findUnique({
     where: { code },
-    include: { user: { select: { email: true } }, entries: { include: { event: true, evaluations: { include: { scout: { select: { email: true } } } } }, orderBy: { createdAt: "desc" } } },
+    include: { user: { select: { email: true } }, entries: { include: { event: true, evaluations: { include: { scout: { select: { email: true, talentScout: { select: { name: true } } } } } } }, orderBy: { createdAt: "desc" } } },
   });
   if (!p) notFound();
   return (

@@ -45,7 +45,7 @@ module.exports = {
     await pl.fill('input[name="lastName"]', "ทดสอบดี");
     await pl.selectOption('select[name="gender"]', "M");
     await pl.fill('input[name="dob"]', "2011-05-01");
-    await pl.selectOption('select[name="position"]', "MF");
+    await pl.selectOption('select[name="position"]', "CM");
     await pl.fill('input[name="guardianName"]', "ผู้ปกครองทดสอบ");
     await pl.fill('input[name="guardianPhone"]', "0800000000");
     await pl.check('input[name="consent"]');
@@ -73,7 +73,7 @@ module.exports = {
     check("นักกีฬาสมัครอีเวนต์ได้", (await one(`select count(*)::int n from talent_entries where event_id = $1 and status = 'APPLIED'`, [ev.id])).n === 1);
 
     // นักกีฬาเพิ่มเติม (เพิ่มโดยเจ้าหน้าที่) สำหรับแบ่งทีม
-    for (const [i, pos] of ["GK", "DF", "DF", "FW", "MF"].entries()) {
+    for (const [i, pos] of ["GK", "RB", "LCB", "ST", "CM"].entries()) {
       const pid = (
         await one(`insert into talent_players (code, gender, first_name, last_name, birth_year, position, updated_at) values ($1,'M',$2,'ทดสอบ',2011,$3, now()) returning id`, [
           `TID-0010${i}`,
@@ -103,12 +103,24 @@ module.exports = {
     await staff.getByRole("button", { name: "แบ่งทีมอัตโนมัติ" }).click();
     await staff.getByText("แบ่งทีมแล้ว").waitFor({ timeout: 30_000 });
     const bibs = (await sql(`select team, shirt_no, bib from talent_entries where event_id = $1 order by bib`, [ev.id])).map((r) => r.bib);
-    check("แบ่งครบ 6 คน 2 ทีม · เลขเริ่ม 101 / 201", bibs.length === 6 && bibs.includes(101) && bibs.includes(201) && bibs.every((b) => b === Math.floor(b / 100) * 100 + (b % 100)), bibs.join(","));
+    // เบอร์ = ตำแหน่งตามใบให้คะแนนของสมาคมฯ (1 = ผู้รักษาประตู) → ทีมที่ไม่มีผู้รักษาประตูจะไม่มีเบอร์ 1
+    const spots = await sql(`select e.team, e.shirt_no, e.bib, e.day_position, p.position from talent_entries e join talent_players p on p.id = e.player_id where e.event_id = $1`, [ev.id]);
+    const NO = { GK: [1], RB: [2], LB: [3], RCB: [4], LCB: [5], CDM: [6], LW: [7], CM: [8], ST: [9], CAM: [10], RW: [11] };
+    check(
+      "แบ่งครบ 6 คน 2 ทีม · เบอร์ตรงตำแหน่ง · เลข 3 หลักไม่ซ้ำ",
+      new Set(bibs).size === 6 && bibs.includes(101) && spots.every((x) => x.bib === x.team * 100 + x.shirt_no && NO[x.day_position]?.includes(x.shirt_no)) && [1, 2].every((t) => spots.filter((x) => x.team === t).length === 3),
+      JSON.stringify(spots),
+    );
     await staff.goto(`${BASE}/talent-id/manage/teams?event=${ev.id}`, { waitUntil: "networkidle" });
     await shot(staff, "teams");
     await staff.goto(`${BASE}/talent-id/manage/events/${ev.id}/print?doc=slips`, { waitUntil: "networkidle" });
     check("พิมพ์ใบแจ้งทีม/เบอร์รายคน", (await staff.locator("body").innerText()).includes("ใบแจ้งทีม"));
     await shot(staff, "print-slips");
+    await staff.goto(`${BASE}/talent-id/manage/events/${ev.id}/print?doc=scout`, { waitUntil: "networkidle" });
+    const paper = await staff.locator("body").innerText();
+    check("พิมพ์ใบให้คะแนนสเกาต์ (1 ทีม 1 หน้า ตามแบบของสมาคมฯ)", paper.includes("ทีม A") && paper.includes("ทีม B") && paper.includes("ชื่อผู้ให้คะแนน") && paper.includes("11 ตัวจริงทีมชาติ U15") && paper.includes("2011 / 2554"));
+    await staff.pdf({ path: path.join(ctx.artifactsDir, "talent-scout-paper.pdf"), preferCSSPageSize: true, printBackground: true }).catch(() => {});
+    await shot(staff, "print-scout");
 
     // ===== 5) ลงทะเบียนหน้างานด้วย Player ID =====
     await staff.goto(`${BASE}/talent-id/manage/checkin?event=${ev.id}`, { waitUntil: "networkidle" });
@@ -139,10 +151,56 @@ module.exports = {
     const scHome = await sc.locator("body").innerText();
     check("สเกาต์เห็นเฉพาะอีเวนต์ที่ได้รับมอบหมาย", scHome.includes("ทดสอบ Talent ID U15") && !scHome.includes("อีเวนต์อื่น"));
     await sc.goto(`${BASE}/talent-id/scout/events/${ev.id}`, { waitUntil: "networkidle" });
-    await sc.getByPlaceholder("เลข 3 หลัก / ชื่อ / Player ID").fill("TID-00001");
-    await sc.getByRole("radio", { name: "A" }).first().click();
-    await sc.getByRole("button", { name: "น่าจับตามอง" }).first().click();
-    await sc.waitForTimeout(2000);
+    await sql(`update talent_players set photo_url = null where code = 'TID-00001'`);
+    await shot(sc, "scout-list");
+    // ใบประเมินตามตาราง FIFA: เปิดจากการ์ดรายชื่อ (จอโทรศัพท์) → กดสัญลักษณ์ / ฟอร์ม / ศักยภาพ / คำ → พิมพ์ → บันทึกเอง
+    await sc.setViewportSize({ width: 390, height: 844 });
+    await sc.getByPlaceholder("พิมพ์เบอร์เสื้อ หรือชื่อ").fill("ธนกฤต");
+    await sc.getByRole("button", { name: /ธนกฤต ทดสอบดี/ }).click();
+    await sc.waitForURL(/\?p=\d+/);
+    await sc.getByRole("radio", { name: "ร่างกาย เด่น" }).click();
+    await sc.getByRole("radio", { name: "เทคนิค ดี" }).click();
+    await sc.getByRole("radio", { name: "แทคติก เฉยๆ" }).click();
+    await sc.getByRole("radio", { name: /^ฟอร์ม 4/ }).click();
+    await sc.getByRole("radio", { name: /^ศักยภาพ A/ }).click();
+    await sc.getByRole("button", { name: "น่าจับตามอง" }).click();
+    await sc.getByRole("button", { name: "เป็นผู้นำ" }).click();
+    await sc.getByRole("button", { name: "ไม่ย่อท้อ" }).click();
+    await sc.getByLabel("Comment ความเห็น").fill("อ่านเกมดีมาก");
+    await sc.getByLabel("ลิงก์คลิปวิดีโอ").fill("javascript:alert(1)");
+    await sc.getByLabel("Talent พรสวรรค์ที่เห็น").click();
+    check("ลิงก์คลิปที่ไม่ใช่เว็บถูกปฏิเสธ", await sc.getByText("ลิงก์ไม่ถูกต้อง").isVisible());
+    await sc.getByLabel("ลิงก์คลิปวิดีโอ").fill("youtu.be/abc123");
+    await sc.getByLabel("Talent พรสวรรค์ที่เห็น").fill("จ่ายบอลทะลุช่อง");
+    await sc.getByText("กดครบทุกข้อหลักแล้ว").waitFor({ timeout: 10_000 });
+    await sc.waitForTimeout(3500);
+    const full = await one(`select v.attributes a, v.note from talent_evaluations v join system_users u on u.user_id = v.scout_id where u.email = 'scout1@test.invalid'`);
+    check(
+      "ใบประเมินบันทึกครบทุกช่องตามตาราง FIFA",
+      full?.a?.phy === "S" && full.a.tec === "G" && full.a.tac === "N" && full.a.perf === 4 && full.a.men?.join() === "leader,resilience" && full.a.video === "https://youtu.be/abc123" && full.a.talent === "จ่ายบอลทะลุช่อง" && full.note === "อ่านเกมดีมาก",
+      JSON.stringify(full),
+    );
+    await sc.screenshot({ path: path.join(ctx.artifactsDir, "talent-scout-sheet-mobile.png") });
+    await sc.getByRole("button", { name: "เป็นผู้นำ" }).scrollIntoViewIfNeeded();
+    await sc.screenshot({ path: path.join(ctx.artifactsDir, "talent-scout-sheet-mobile-2.png") });
+    // เน็ตหลุด: บอกให้รู้ แล้วส่งใหม่เองเมื่อกลับมา
+    await sc.context().setOffline(true);
+    await sc.getByRole("radio", { name: "แทคติก เด่น" }).click();
+    await sc.getByText("เน็ตหลุด กำลังลองใหม่").waitFor({ timeout: 10_000 });
+    await sc.context().setOffline(false);
+    await sc.getByText("บันทึกแล้ว").waitFor({ timeout: 20_000 });
+    check("เน็ตหลุดแล้วกลับมา: ส่งค่าใหม่ให้เอง", (await one(`select attributes->>'tac' t from talent_evaluations`)).t === "S");
+    // ปุ่มย้อนกลับของเครื่อง → รายชื่อ (ไม่ออกจากหน้า)
+    await sc.goBack();
+    await sc.getByPlaceholder("พิมพ์เบอร์เสื้อ หรือชื่อ").waitFor();
+    check("ปุ่มย้อนกลับพากลับไปรายชื่อ", sc.url().endsWith(`/scout/events/${ev.id}`), sc.url());
+    await sc.screenshot({ path: path.join(ctx.artifactsDir, "talent-scout-list-mobile.png") });
+    await sc.reload({ waitUntil: "networkidle" });
+    await sc.getByRole("button", { name: /ธนกฤต ทดสอบดี/ }).click();
+    check("เปิดใหม่: ค่าที่กดไว้ยังอยู่", (await sc.getByRole("radio", { name: /^ศักยภาพ A/ }).getAttribute("aria-checked")) === "true" && (await sc.getByLabel("Comment ความเห็น").inputValue()) === "อ่านเกมดีมาก");
+    await sc.setViewportSize({ width: 1536, height: 695 });
+    await sc.waitForTimeout(500);
+    await sc.screenshot({ path: path.join(ctx.artifactsDir, "talent-scout-sheet-pc.png") });
     const ev1 = await one(`select v.grade, v.watch from talent_evaluations v join system_users u on u.user_id = v.scout_id where u.email = 'scout1@test.invalid'`);
     check("สเกาต์ให้เกรด A + ติดดาว (บันทึกอัตโนมัติ)", ev1?.grade === "A" && ev1?.watch === true, JSON.stringify(ev1));
     await shot(sc, "scout-board");
@@ -158,10 +216,9 @@ module.exports = {
     await shot(staff, "dossier-staff");
     await pl.goto(`${BASE}/talent-id/me/profile`, { waitUntil: "networkidle" });
     const plText = await pl.locator("body").innerText();
-    // หน้านักกีฬามีข้อความบอกว่า "ผลประเมิน...เห็นเฉพาะเจ้าหน้าที่" ได้ — สิ่งที่ห้ามคือเกรด/ค่าเฉลี่ยจากสเกาต์/ชื่อสเกาต์
     check(
       "แฟ้มนักกีฬา (นักกีฬา): ไม่มีผลประเมิน/ชื่อสเกาต์",
-      !plText.includes("เกรดเฉลี่ย") && !plText.includes("ค่าเฉลี่ยจากสเกาต์ทุกคน") && !plText.includes("scout1@") && plText.includes("ข้อมูลภายใน") && plText.includes("TID-00001"),
+      !plText.includes("เกรดเฉลี่ย") && !plText.includes("ค่าเฉลี่ยจากสเกาต์ทุกคน") && !plText.includes("scout1@") && !plText.includes("ฟอร์มเฉลี่ย") && !plText.includes("อ่านเกมดีมาก") && plText.includes("TID-00001"),
     );
     await shot(pl, "dossier-player");
     const plManage = await pl.goto(`${BASE}/talent-id/manage`);
@@ -240,14 +297,49 @@ module.exports = {
       edited?.nickname === "Nong" && edited?.dob === "2010-06-06" && edited?.birth_year === 2010 && edited?.position === "GK",
       JSON.stringify(edited),
     );
+    // ช่องจาก Airtable แก้ได้เหมือน Airtable: ติ๊ก · พิมพ์ · วางหลายช่อง · ลบ — ต้นฉบับยังอยู่
+    await sql(`update talent_players set extra = '{"source":"Airtable","records":[{"id":"r0","table":"Players 2025","fields":{"1st Position / ตำแหน่งถนัด":"ปีกขวา / Right Winger"}},{"id":"r1","table":"Players 2026","fields":{"GRADE":"B","Longlist 2026":true,"1st Position / ตำแหน่งถนัด":"เซ็นเตอร์ขวา / Right Centerback","2nd Position / ตำแหน่งรอง":["เซ็นเตอร์ซ้าย / Left Centerback","เซ็นเตอร์ขวา / Right Centerback","แบ็คขวา / Right Back"]}}]}' where code = 'TID-00093'`);
+    await staff.reload({ waitUntil: "networkidle" });
+    await cell("TID-00093", "src.grade").click();
+    await staff.keyboard.type("A+");
+    await staff.keyboard.press("Enter");
+    await staff.waitForTimeout(1200);
+    await cell("TID-00093", "src.longlist").locator("input").click();
+    await staff.waitForTimeout(1200);
+    await cell("TID-00093", "src.finalist").click();
+    await staff.keyboard.press("Space");
+    await staff.waitForTimeout(1200);
+    await cell("TID-00093", "src.rating").dblclick();
+    await staff.keyboard.type("สูง");
+    await staff.keyboard.press("Enter");
+    check("ช่องตัวเลขจาก Airtable ไม่รับตัวหนังสือ", await staff.getByText("Average Rating ต้องเป็นตัวเลข").waitFor({ timeout: 10_000 }).then(() => true).catch(() => false));
+    const air = (await one(`select extra from talent_players where code = 'TID-00093'`)).extra;
+    check(
+      "แก้ช่องจาก Airtable ในตาราง → ลงฐานข้อมูล · ต้นฉบับไม่หาย",
+      air.edits?.grade === "A+" && air.edits?.longlist === null && air.edits?.finalist === true && air.records[1].fields.GRADE === "B",
+      JSON.stringify(air),
+    );
+    // ตำแหน่ง 11 แบบตามไฟล์: ย้ายข้อมูล (migration) ใช้ระเบียนปีล่าสุด · ตำแหน่งรองเลือกได้หลายตำแหน่ง
+    await sql(require("fs").readFileSync("prisma/migrations/20261225120000_talent_detailed_positions/migration.sql", "utf8"));
+    const moved = await one(`select position, position_2 from talent_players where code = 'TID-00093'`);
+    check("ย้ายตำแหน่งจากต้นฉบับปีล่าสุดเป็น 11 แบบ", moved.position === "RCB" && moved.position_2?.split(",").sort().join() === "LCB,RB", JSON.stringify(moved));
+    await staff.reload({ waitUntil: "networkidle" });
+    check("ตารางแสดงตำแหน่งแบบในไฟล์", (await cell("TID-00093", "position").innerText()).trim() === "เซ็นเตอร์ขวา / Right Centerback");
+    await cell("TID-00093", "position2").dblclick();
+    await staff.getByLabel("กองกลางตัวรับ / Defensive Midfielder").check();
+    await staff.getByLabel("แบ็คขวา / Right Back").uncheck();
+    await staff.getByRole("button", { name: "บันทึก", exact: true }).click();
+    await staff.waitForTimeout(1200);
+    check("แก้ตำแหน่งรองหลายตำแหน่งในตาราง", (await one(`select position_2 from talent_players where code = 'TID-00093'`)).position_2 === "LCB,CDM");
+    check("เปิดใหม่: เห็นค่าที่แก้", (await cell("TID-00093", "src.grade").innerText()).trim() === "A+" && !(await cell("TID-00093", "src.longlist").locator("input").isChecked()) && (await cell("TID-00093", "src.finalist").locator("input").isChecked()));
     await cell("TID-00093", "firstName").click();
     await staff.keyboard.press("Delete");
     await staff.waitForTimeout(1200);
     check("ช่องบังคับลบค่าไม่ได้ (ขึ้นข้อความเตือน)", (await staff.getByRole("status").innerText()).includes("ต้องไม่ว่าง"));
     await shot(staff, "players-grid");
     // เลือก 2 แถวที่ซ้ำ → หน้าต่างรวม (ดูก่อนรวม)
-    await grid.locator('[role="row"]', { hasText: "TID-00091" }).getByRole("checkbox").click();
-    await grid.locator('[role="row"]', { hasText: "TID-00092" }).getByRole("checkbox").click();
+    await grid.locator('[role="row"]', { hasText: "TID-00091" }).getByRole("checkbox").first().click();
+    await grid.locator('[role="row"]', { hasText: "TID-00092" }).getByRole("checkbox").first().click();
     await staff.getByRole("button", { name: "รวมเป็นคนเดียว" }).click();
     check("เลือก 2 แถว → หน้าต่างเทียบข้อมูลก่อนรวม", await staff.locator("dialog[open]").getByText("ผลหลังรวม").isVisible());
     await shot(staff, "players-merge");
@@ -264,7 +356,7 @@ module.exports = {
     check("รวมคนซ้ำ: เหลือแถวเดียว ข้อมูลครบ จำรหัสเดิม", merged?.gone === 0 && JSON.stringify(merged.codes) === '["TID-00092"]' && merged.club === "สโมสร ก", JSON.stringify(merged));
     // ลบจากตาราง
     await staff.goto(`${BASE}/talent-id/manage/players`, { waitUntil: "networkidle" });
-    await grid.locator('[role="row"]', { hasText: "TID-00093" }).getByRole("checkbox").click();
+    await grid.locator('[role="row"]', { hasText: "TID-00093" }).getByRole("checkbox").first().click();
     await staff.getByRole("button", { name: "ลบ", exact: true }).click();
     await staff.locator("dialog[open]").getByRole("button", { name: "ลบ 1 คน" }).click();
     await staff.waitForTimeout(2500);

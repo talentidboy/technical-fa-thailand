@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { getPlayerUser } from "@/lib/talent-id/data";
 import { applyToEvent } from "@/app/talent-id/account-actions";
 import { ResultForm } from "@/components/ui/ResultForm";
-import { ACTIVE_ENTRY, GENDERS, be, bibText, kindLabel, fullName, playerStatus, resultVisible, sessionLabel, thDate } from "@/lib/talent-id/constants";
+import { ACTIVE_ENTRY, GENDERS, be, bibText, kindLabel, fullName, playerStatus, resultVisible, sessionLabel, teamName, thDate } from "@/lib/talent-id/constants";
 import { EntryStatusPill, EventStatusPill, T, tf } from "@/components/talent-id/TidUi";
 
 // รายละเอียดอีเวนต์: ข้อมูล · สมัคร / สถานะของฉัน · ประกาศรายชื่อผู้มีสิทธิ์แยกตามทีม (ชื่อ-นามสกุล · เบอร์)
@@ -70,7 +70,7 @@ export async function EventDetail({ code, portal = false }: { code: string; port
               <p className="font-bold">สถานะของคุณในอีเวนต์นี้</p>
               {mine.team ? (
                 <p className="mt-1 text-sm">
-                  ทีม <b>{mine.team}</b> · เบอร์ <b>{mine.shirtNo ?? "—"}</b> · เลข 3 หลัก <b>{bibText(mine.bib)}</b>
+                  ทีม <b>{teamName(mine.team)}</b> · เบอร์ <b>{mine.shirtNo ?? "—"}</b> · เลข 3 หลัก <b>{bibText(mine.bib)}</b>
                 </p>
               ) : (
                 <p className="mt-1 text-sm text-tid-muted">{mine.status === "APPLIED" ? "สมัครแล้ว — รอประกาศรายชื่อผู้มีสิทธิ์" : "ทีมและเบอร์จะแสดงเมื่อเจ้าหน้าที่จัดทีม"}</p>
@@ -124,7 +124,7 @@ export async function EventDetail({ code, portal = false }: { code: string; port
               return (
                 <div key={t ?? "none"} className={`${T.card} overflow-hidden`}>
                   <p className="flex items-center justify-between border-b border-tid-line px-4 py-3 font-bold">
-                    {t != null ? `ทีม ${t}` : "รายชื่อ"} <span className="text-xs font-medium text-tid-muted">{rows.length} คน</span>
+                    {t != null ? `ทีม ${teamName(t)}` : "รายชื่อ"} <span className="text-xs font-medium text-tid-muted">{rows.length} คน</span>
                   </p>
                   <table className="w-full">
                     <tbody>

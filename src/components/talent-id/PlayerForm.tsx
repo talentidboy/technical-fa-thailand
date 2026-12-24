@@ -1,4 +1,4 @@
-import { FEET, POSITIONS } from "@/lib/talent-id/constants";
+import { FEET, POSITIONS, posList } from "@/lib/talent-id/constants";
 import { Field, T } from "./TidUi";
 
 // ช่องข้อมูลนักกีฬา (ใช้ร่วมกัน: สมัครบัญชีนักกีฬา · นักกีฬาแก้ข้อมูลเอง · เจ้าหน้าที่เพิ่ม/แก้)
@@ -86,16 +86,17 @@ export function PlayerFields({
           ))}
         </select>
       </Field>
-      <Field label="ตำแหน่งรอง">
-        <select name="position2" defaultValue={p.position2 ?? ""} className={T.input}>
-          <option value="">—</option>
+      <fieldset className="sm:col-span-2">
+        <legend className={T.label}>ตำแหน่งรอง (เลือกได้หลายตำแหน่ง)</legend>
+        <div className="grid gap-x-4 sm:grid-cols-2">
           {Object.entries(POSITIONS).map(([k, v]) => (
-            <option key={k} value={k}>
+            <label key={k} className="flex min-h-10 items-center gap-2.5 text-sm">
+              <input type="checkbox" name="position2" value={k} defaultChecked={posList(p.position2).includes(k)} className={T.check} />
               {v}
-            </option>
+            </label>
           ))}
-        </select>
-      </Field>
+        </div>
+      </fieldset>
       <Field label="เท้าถนัด">
         <select name="foot" defaultValue={p.foot ?? ""} className={T.input}>
           <option value="">—</option>
