@@ -12,7 +12,7 @@ import { PortalTitle, Progress } from "@/components/academy/PortalUi";
 import { academyPoster } from "@/components/typefaces/academy";
 import { ChevronRight, CheckCircle2, Plus, Trash2, TriangleAlert } from "lucide-react";
 
-export const metadata: Metadata = { title: "ทีมและนักเตะ | พอร์ทัลอคาเดมี" };
+export const metadata: Metadata = { title: "ทีมและผู้เล่น | พอร์ทัลอคาเดมี" };
 
 export default async function PortalTeamsPage() {
   const { member } = await requireAcademy();
@@ -21,8 +21,8 @@ export default async function PortalTeamsPage() {
   return (
     <div className="space-y-6">
       <PortalTitle
-        title="ทีมและนักเตะ"
-        description="เกณฑ์ข้อ 1.6: นักเตะอย่างน้อย 18 คนต่อรุ่น (รุ่น U12 ลงไป 12 คน) และมีผู้รักษาประตู 2 คน · ข้อมูลนักเตะเห็นเฉพาะอคาเดมีและสมาคมฯ"
+        title="ทีมและผู้เล่น"
+        description="เกณฑ์ข้อ 1.6: ผู้เล่นอย่างน้อย 18 คนต่อรุ่น (รุ่น U12 ลงไป 12 คน) และมีผู้รักษาประตู 2 คน · ข้อมูลผู้เล่นเห็นเฉพาะอคาเดมีและสมาคมฯ"
       />
 
       {teams.length === 0 ? (
@@ -46,7 +46,7 @@ export default async function PortalTeamsPage() {
                   <p className="mt-2 flex items-center gap-1.5 text-sm">
                     {c.ok ? <CheckCircle2 className="h-4 w-4 text-emerald-500" /> : <TriangleAlert className="h-4 w-4 text-amber-500" />}
                     <span className="text-slate-700">
-                      นักเตะ {t.players.length}/{minPlayers(t.ageGroup)} · ผู้รักษาประตู {gk}/2
+                      ผู้เล่น {t.players.length}/{minPlayers(t.ageGroup)} · ผู้รักษาประตู {gk}/2
                     </span>
                   </p>
                 </Link>
@@ -54,7 +54,7 @@ export default async function PortalTeamsPage() {
                 <ResultForm action={deleteTeam} quiet className="absolute bottom-3 right-3">
                   <input type="hidden" name="id" value={t.id} />
                   <ConfirmSubmit
-                    message={`ลบทีม ${t.name} และรายชื่อนักเตะทั้งหมด ${t.players.length} คนใช่ไหม?`}
+                    message={`ลบทีม ${t.name} และรายชื่อผู้เล่นทั้งหมด ${t.players.length} คนใช่ไหม?`}
                     ariaLabel={`ลบทีม ${t.name}`}
                     className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-sm font-semibold text-red-600 hover:bg-red-50"
                   >

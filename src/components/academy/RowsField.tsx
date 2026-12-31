@@ -107,7 +107,7 @@ export function RowsField({
                     <div className="relative">
                       <input
                         id={cid}
-                        type={c.kind === "number" ? "number" : "text"}
+                        type={c.kind === "number" || c.kind === "date" ? c.kind : "text"}
                         inputMode={c.kind === "number" ? "numeric" : undefined}
                         min={c.min}
                         max={c.max}

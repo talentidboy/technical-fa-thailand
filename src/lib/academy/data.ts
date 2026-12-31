@@ -47,7 +47,7 @@ export async function loadTeams(academyId: number) {
 export async function loadCheckData(academyId: number): Promise<{ staff: StaffForCheck[]; teams: TeamForCheck[] }> {
   const [staff, teams] = await Promise.all([loadStaff(academyId), loadTeams(academyId)]);
   return {
-    staff: staff.map((s) => ({ name: s.name, role: s.role, licence: s.licence, verifiedLicence: s.verifiedLicence })),
+    staff: staff.map((s) => ({ name: s.name, coachId: s.coachId, role: s.role, licence: s.licence, verifiedLicence: s.verifiedLicence })),
     teams: teams.map((t) => ({ name: t.name, ageGroup: t.ageGroup, players: t.players.map((p) => ({ position: p.position })) })),
   };
 }

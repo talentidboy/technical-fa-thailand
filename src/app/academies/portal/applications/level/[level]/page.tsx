@@ -25,8 +25,8 @@ export const metadata: Metadata = { title: "ข้อที่ต้องกร
 function needs(spec: InputSpec): string[] {
   if (spec.mode === "auto") return [];
   if (spec.mode === "file") return [spec.hint];
-  const fields = spec.fields.map((f) => (f.type === "rows" ? `${f.label}: ${f.cols.map((c) => c.label).join(", ")}` : f.label) + (f.optional ? " (ไม่บังคับ)" : ""));
-  return spec.files ? [...fields, `${spec.files.hint}${spec.files.replaces ? " (แนบแทนการกรอกได้)" : ""}`] : fields;
+  const fields = spec.fields.map((f) => (f.type === "rows" ? `${f.label}: ${f.cols.map((c) => c.label).join(", ")}` : f.label) + (f.optional ? " (ไม่บังคับ)" : "when" in f && f.when ? ` (เมื่อเลือก “${f.when.is}”)` : ""));
+  return spec.files ? [...fields, `${spec.files.hint}${spec.files.replaces ? " (แนบแทนการกรอกได้)" : ""}${spec.files.when ? ` (เมื่อเลือก “${spec.files.when.is}”)` : ""}`] : fields;
 }
 
 // ดูว่าใบสมัครของระดับนี้ต้องกรอกอะไรบ้าง ก่อนเริ่มใบสมัครจริง

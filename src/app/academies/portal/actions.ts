@@ -185,7 +185,7 @@ export async function deleteStaff(formData: FormData) {
   });
 }
 
-// ===================== ทีม / นักเตะ =====================
+// ===================== ทีม / ผู้เล่น =====================
 function readTeam(formData: FormData) {
   const ageGroup = Number(text(formData, "ageGroup"));
   if (!Number.isInteger(ageGroup) || ageGroup < 6 || ageGroup > 23) throw new Error("กรุณาเลือกรุ่นอายุ");
@@ -216,7 +216,7 @@ export async function deleteTeam(formData: FormData): Promise<FormResult> {
   return res;
 }
 
-// ยืนยันความยินยอมของผู้ปกครองก่อนเริ่มกรอกข้อมูลนักเตะ (PDPA) — บันทึกครั้งเดียวต่ออคาเดมี
+// ยืนยันความยินยอมของผู้ปกครองก่อนเริ่มกรอกข้อมูลผู้เล่น (PDPA) — บันทึกครั้งเดียวต่ออคาเดมี
 export async function givePlayerConsent(formData: FormData) {
   return attempt(async ({ user, member }) => {
     if (formData.get("consent") !== "on") throw new Error("กรุณาติ๊กยืนยัน");
@@ -243,7 +243,7 @@ async function readPlayer(formData: FormData) {
 async function ownTeam(teamId: number, academyId: number) {
   const team = await prisma.academyTeam.findFirst({ where: { id: teamId, academyId }, include: { academy: { select: { playerConsentAt: true } } } });
   if (!team) throw new Error("ไม่พบทีม");
-  if (!team.academy.playerConsentAt) throw new Error("กรุณายืนยันความยินยอมของผู้ปกครองก่อนกรอกข้อมูลนักเตะ");
+  if (!team.academy.playerConsentAt) throw new Error("กรุณายืนยันความยินยอมของผู้ปกครองก่อนกรอกข้อมูลผู้เล่น");
   return team;
 }
 
@@ -258,7 +258,7 @@ export async function updatePlayer(formData: FormData) {
   return attempt(async ({ member }) => {
     const id = idOf(formData);
     const player = await prisma.academyPlayer.findFirst({ where: { id, team: { academyId: member.academyId } } });
-    if (!player) throw new Error("ไม่พบนักเตะ");
+    if (!player) throw new Error("ไม่พบผู้เล่น");
     await ownTeam(player.teamId, member.academyId);
     await prisma.academyPlayer.update({ where: { id }, data: await readPlayer(formData) });
   });

@@ -13,7 +13,7 @@ import { criterionTitle, evidenceStates } from "@/lib/academy/inputs";
 import { evidencePrefill } from "@/lib/academy/prefill";
 import { academyPoster } from "@/components/typefaces/academy";
 import { EvidenceCard } from "@/components/academy/EvidenceCard";
-import { TOPIC_ICON, TOPIC_TONE, buildTopics, pct } from "@/components/academy/ApplicationTopics";
+import { TOPIC_ICON, TOPIC_TONE, TopicStatus, buildTopics, pct } from "@/components/academy/ApplicationTopics";
 import { ArrowLeft, Check, ChevronLeft, ChevronRight, Circle, PencilLine, TriangleAlert, XCircle } from "lucide-react";
 
 export const metadata: Metadata = { title: "กรอกใบสมัคร | พอร์ทัลอคาเดมี" };
@@ -34,7 +34,7 @@ export default async function PortalTopicPage({ params }: { params: Promise<{ id
   const check = await loadCheckData(member.academyId);
   const level = app.level;
   const auto = autoChecks(level, check.staff, check.teams);
-  const prefill = evidencePrefill(member.academy, check);
+  const prefill = await evidencePrefill(member.academy, check, { id: app.id, level: app.level });
   const byCode = new Map(app.evidence.map((e) => [e.criterion, e]));
   const items = criteriaList(app.level).filter((c) => byCode.has(c.code));
   const states = evidenceStates(app.level, app.evidence.map((e) => ({ criterion: e.criterion, note: e.note, docCount: e.documents.length })), auto, docsEnabled());
@@ -71,7 +71,7 @@ export default async function PortalTopicPage({ params }: { params: Promise<{ id
         </div>
         <div className="w-full sm:w-56">
           <div className="flex items-baseline justify-between text-sm">
-            <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${tone.chip}`}>{tone.label}</span>
+            <TopicStatus tone={topic.tone} />
             <span className="font-semibold tabular-nums text-[#0b1220]">
               {topic.filled}/{topic.total} ข้อ · {pct(topic.filled, topic.total)}%
             </span>

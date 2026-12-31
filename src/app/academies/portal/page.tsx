@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
 import { requireAcademy, APPLICATION_KINDS, APPLICATION_STATUS, mainOpenApplication } from "@/lib/academy/portal";
 import { ACADEMY_LEVELS, LEVEL_META, STATE_META, currentLicence, daysUntil, isLevel, licenceState, showPublicly, thaiDate, tierLabel } from "@/lib/academy";
-import { autoChecks, teamCheck } from "@/lib/academy/checks";
+import { groupPeople, autoChecks, teamCheck } from "@/lib/academy/checks";
 import { loadCheckData } from "@/lib/academy/data";
 import { Card, TONES, type Tone } from "@/components/academy/ManageUi";
 import { Coin, LEVEL_TEXT } from "@/components/academy/PortalUi";
@@ -19,8 +19,8 @@ export const metadata: Metadata = { title: "พอร์ทัลอคาเด
 const AUTO_LABELS: Record<string, string> = {
   "1.1.3": "หัวหน้าอคาเดมี",
   "1.3.1": "ผู้ฝึกสอน",
-  "1.6.1": "จำนวนทีม / นักกีฬา",
-  "1.6.2": "นักเตะต่อทีม",
+  "1.6.1": "จำนวนทีม / ผู้เล่น",
+  "1.6.2": "ผู้เล่นต่อทีม",
 };
 
 const P = academyPoster.className;
@@ -66,7 +66,7 @@ export default async function AcademyPortalHome() {
       include: {
         licences: true,
         applications: { orderBy: { createdAt: "desc" }, take: 5, include: { evidence: { select: { status: true } } } },
-        _count: { select: { staff: true, teams: true, applications: true } },
+        _count: { select: { teams: true, applications: true } },
       },
     }),
     loadCheckData(member.academyId),
@@ -80,6 +80,7 @@ export default async function AcademyPortalHome() {
   const players = check.teams.reduce((n, t) => n + t.players.length, 0);
   const keepers = check.teams.reduce((n, t) => n + t.players.filter((p) => p.position === "GK").length, 0);
   const teamsOk = check.teams.filter((t) => teamCheck(t).ok).length;
+  const headcount = groupPeople(check.staff).length;
   const hasHead = check.staff.some((s) => s.role === "HEAD");
   const daysLeft = current?.expiresAt ? daysUntil(current.expiresAt, now) : null;
   const span = current?.approvedAt && current.expiresAt ? current.expiresAt.getTime() - current.approvedAt.getTime() : 0;
@@ -95,9 +96,9 @@ export default async function AcademyPortalHome() {
 
   const steps = [
     { done: info.every((i) => i.ok), label: "กรอกข้อมูลอคาเดมี", hint: lacking.length ? `ยังขาด: ${lacking.join(" · ")}` : "ครบแล้ว", href: "/academies/portal/profile" },
-    { done: hasHead, label: "เพิ่มบุคลากร", hint: hasHead ? `มีหัวหน้าอคาเดมีแล้ว · ${academy._count.staff} คน` : "ต้องมีหัวหน้าอคาเดมีอย่างน้อย 1 คน", href: "/academies/portal/staff" },
+    { done: hasHead, label: "เพิ่มบุคลากร", hint: hasHead ? `มีหัวหน้าอคาเดมีแล้ว · ${headcount} คน` : "ต้องมีหัวหน้าอคาเดมีอย่างน้อย 1 คน", href: "/academies/portal/staff" },
     { done: academy._count.teams > 0, label: "สร้างทีม", hint: `${academy._count.teams} ทีม`, href: "/academies/portal/teams" },
-    { done: players > 0, label: "กรอกรายชื่อนักเตะ", hint: `${players} คน`, href: "/academies/portal/teams" },
+    { done: players > 0, label: "กรอกรายชื่อผู้เล่น", hint: `${players} คน`, href: "/academies/portal/teams" },
     {
       done: !!openApp || state === "active",
       label: openApp ? "ติดตามใบสมัคร" : "ยื่นใบสมัคร",
@@ -118,9 +119,9 @@ export default async function AcademyPortalHome() {
       icon: Building2,
       tone: "amber",
     },
-    { label: "บุคลากร", value: academy._count.staff, hint: hasHead ? "มีหัวหน้าอคาเดมีแล้ว" : "ยังไม่มีหัวหน้าอคาเดมี", warn: !hasHead, href: "/academies/portal/staff", icon: Users, tone: "violet" },
-    { label: "ทีม", value: academy._count.teams, hint: academy._count.teams ? `ผ่านเกณฑ์จำนวนนักเตะ ${teamsOk}/${academy._count.teams} ทีม` : "ยังไม่มีทีม", warn: teamsOk < academy._count.teams || !academy._count.teams, href: "/academies/portal/teams", icon: Shirt, tone: "emerald" },
-    { label: "นักเตะ", value: players, hint: `ผู้รักษาประตู ${keepers} คน`, href: "/academies/portal/teams", icon: Trophy, tone: "orange" },
+    { label: "บุคลากร", value: headcount, hint: hasHead ? "มีหัวหน้าอคาเดมีแล้ว" : "ยังไม่มีหัวหน้าอคาเดมี", warn: !hasHead, href: "/academies/portal/staff", icon: Users, tone: "violet" },
+    { label: "ทีม", value: academy._count.teams, hint: academy._count.teams ? `ผ่านเกณฑ์จำนวนผู้เล่น ${teamsOk}/${academy._count.teams} ทีม` : "ยังไม่มีทีม", warn: teamsOk < academy._count.teams || !academy._count.teams, href: "/academies/portal/teams", icon: Shirt, tone: "emerald" },
+    { label: "ผู้เล่น", value: players, hint: `ผู้รักษาประตู ${keepers} คน`, href: "/academies/portal/teams", icon: Trophy, tone: "orange" },
     {
       label: "Academy Licensing",
       value: academy._count.applications,

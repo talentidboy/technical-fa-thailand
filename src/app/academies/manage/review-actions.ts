@@ -162,7 +162,7 @@ export async function requestFix(formData: FormData) {
       // แจ้งทีละข้อว่าต้องแก้อะไร (ตามความเห็นที่ผู้ตรวจเขียนไว้)
       body: [note, ...toFix.map((e) => `• ข้อ ${e.criterion}${e.reviewNote ? `: ${e.reviewNote}` : ""}`)].filter(Boolean).join("\n"),
       link: `/academies/portal/applications/${app.id}`,
-    });
+    }, { decision: true });
     await audit(admin.email, "ACADEMY_REVIEW", { summary: `ส่งใบสมัครของ ${app.academy.nameEn} กลับให้แก้ไข ${toFix.length} ข้อ`, details: { academyId: app.academyId, applicationId: app.id } });
   });
 }
@@ -204,7 +204,7 @@ export async function approveApplication(formData: FormData) {
       title: `ยินดีด้วย! ได้รับใบอนุญาต FAT ${LEVEL_META[level].label} Level Academy`,
       body: note ?? undefined,
       link: "/academies/portal",
-    });
+    }, { decision: true });
     await audit(admin.email, "ACADEMY_REVIEW", { summary: `อนุมัติใบสมัคร ${LEVEL_META[level].label} ของ ${app.academy.nameEn}`, details: { academyId: app.academyId, applicationId: app.id } });
   });
 }
@@ -219,7 +219,7 @@ export async function rejectApplication(formData: FormData) {
       title: `ใบสมัคร FAT ${LEVEL_META[app.level as keyof typeof LEVEL_META]?.label} ไม่ได้รับอนุมัติ`,
       body: note,
       link: `/academies/portal/applications/${app.id}`,
-    });
+    }, { decision: true });
     await audit(admin.email, "ACADEMY_REVIEW", { summary: `ไม่อนุมัติใบสมัครของ ${app.academy.nameEn}`, details: { academyId: app.academyId, applicationId: app.id, note } });
   });
 }
@@ -235,7 +235,7 @@ export async function reopenApplication(formData: FormData) {
       title: `สมาคมฯ เปิดตรวจใบสมัคร FAT ${LEVEL_META[app.level as keyof typeof LEVEL_META]?.label} อีกครั้ง`,
       body: "ระหว่างตรวจจะแก้ไขใบสมัครไม่ได้",
       link: `/academies/portal/applications/${app.id}`,
-    });
+    }, { decision: true });
     await audit(admin.email, "ACADEMY_REVIEW", { summary: `เปิดตรวจใบสมัครของ ${app.academy.nameEn} อีกครั้ง`, details: { academyId: app.academyId, applicationId: app.id, from: app.status } });
   });
 }

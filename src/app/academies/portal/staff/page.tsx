@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { requireAcademy } from "@/lib/academy/portal";
 import { loadStaff, loadTeams } from "@/lib/academy/data";
-import { LICENCE_LEVELS, OFFICE_ROLES, STAFF_ROLES, TECH_ROLES, ageList } from "@/lib/academy/checks";
+import { groupPeople, LICENCE_LEVELS, OFFICE_ROLES, STAFF_ROLES, TECH_ROLES, ageList } from "@/lib/academy/checks";
 import { DOC_ACCEPT, docsEnabled } from "@/lib/academy/docs";
 import { ResultForm } from "@/components/ui/ResultForm";
 import { ConfirmSubmit } from "@/components/ui/ConfirmSubmit";
@@ -234,14 +234,14 @@ export default async function PortalStaffPage() {
 
   return (
     <div className="space-y-6">
-      <PortalTitle title="บุคลากร" description="แบ่งเป็นส่วนบริหารและส่วนเทคนิค — ใช้ตรวจเกณฑ์หัวหน้าอคาเดมี (1.1.3) และผู้ฝึกสอน (1.3.1)" />
+      <PortalTitle title="บุคลากร" description="แบ่งเป็นส่วนบริหารและส่วนเทคนิค — ใช้ตรวจเกณฑ์หัวหน้าอคาเดมี (1.1.3) และผู้ฝึกสอน (1.3.1) · คนเดียวกันหลายหน้าที่นับเป็น 1 คน" />
 
-      <Card title={`ส่วนบริหาร (${office.length} คน)`} icon={Users} tone="violet" flush>
+      <Card title={`ส่วนบริหาร (${groupPeople(office).length} คน)`} icon={Users} tone="violet" flush>
         <StaffList staff={office} part="office" ages={ages} empty="ยังไม่มีรายชื่อ — เริ่มจากหัวหน้าอคาเดมีและผู้ประสานงาน" />
         <AddStaff part="office" ages={ages} label="เพิ่มส่วนบริหาร / ผู้ประสานงาน" />
       </Card>
 
-      <Card title={`ส่วนเทคนิค (${tech.length} คน)`} icon={ClipboardList} tone="sky" flush>
+      <Card title={`ส่วนเทคนิค (${groupPeople(tech).length} คน)`} icon={ClipboardList} tone="sky" flush>
         {teamAges.length > 0 && (
           <div className="grid gap-2 border-b border-slate-200 p-5 sm:grid-cols-2 lg:grid-cols-3">
             {teamAges.map((n) => {

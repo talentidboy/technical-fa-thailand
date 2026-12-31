@@ -1,12 +1,20 @@
-import { CheckCircle2, FileText, XCircle } from "lucide-react";
+import { CheckCircle2, CircleCheck, CircleX, Clock, FileText, TriangleAlert, XCircle } from "lucide-react";
 import { EVIDENCE_STATUS } from "@/lib/academy/portal";
 import type { AutoCheck } from "@/lib/academy/checks";
 
 // ส่วนประกอบที่ใช้ร่วมกันระหว่างหน้าใบสมัคร (อคาเดมี) และหน้าตรวจ (แอดมิน)
 
+const STATUS_ICON: Record<string, typeof Clock> = { PENDING: Clock, PASS: CircleCheck, FIX: TriangleAlert, FAIL: CircleX };
+
 export function EvidenceStatusChip({ status }: { status: string }) {
   const meta = EVIDENCE_STATUS[status] ?? EVIDENCE_STATUS.PENDING;
-  return <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${meta.tone}`}>{meta.label}</span>;
+  const Icon = STATUS_ICON[status] ?? Clock;
+  return (
+    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-sm font-bold ${meta.tone}`}>
+      <Icon aria-hidden className="h-4 w-4" />
+      {meta.label}
+    </span>
+  );
 }
 
 export function AutoCheckBox({ check }: { check: AutoCheck }) {

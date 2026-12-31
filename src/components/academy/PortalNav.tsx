@@ -15,7 +15,7 @@ const NOTICES = "/academies/portal/notices";
 const SECTIONS = [
   { href: "/academies/portal/profile", label: "ข้อมูลอคาเดมี", icon: Building2 },
   { href: "/academies/portal/staff", label: "บุคลากร", icon: Users },
-  { href: "/academies/portal/teams", label: "ทีมและนักเตะ", icon: Shirt },
+  { href: "/academies/portal/teams", label: "ทีมและผู้เล่น", icon: Shirt },
 ];
 
 // เมนูพอร์ทัลอคาเดมี: ภาพรวม · Academy Licensing (ใบสมัคร) · ขวาสุด: คำแนะนำ + การแจ้งเตือน (ปุ่มเหลืองเด่น)

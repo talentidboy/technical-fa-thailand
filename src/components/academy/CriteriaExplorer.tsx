@@ -25,7 +25,7 @@ export function CriteriaExplorer({ initialLevel = "BRONZE", lockLevel = false }:
     ["หัวหน้าอคาเดมี", s.head],
     ["ผู้ฝึกสอน", s.coaches],
     ...(s.assistants ? [["ผู้ช่วยผู้ฝึกสอน", s.assistants]] : []),
-    ["ทีม / นักกีฬา", s.teams],
+    ["ทีม / ผู้เล่น", s.teams],
   ];
 
   return (

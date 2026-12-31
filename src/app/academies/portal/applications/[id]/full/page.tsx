@@ -14,7 +14,7 @@ import { evidencePrefill } from "@/lib/academy/prefill";
 import { Coin } from "@/components/academy/PortalUi";
 import { academyPoster } from "@/components/typefaces/academy";
 import { EvidenceCard } from "@/components/academy/EvidenceCard";
-import { TOPIC_ICON, TOPIC_TONE, buildTopics, pct } from "@/components/academy/ApplicationTopics";
+import { TOPIC_ICON, TOPIC_TONE, TopicStatus, buildTopics, pct } from "@/components/academy/ApplicationTopics";
 import { PrintButton } from "@/components/admin/PrintButton";
 import { ArrowLeft, ClipboardList } from "lucide-react";
 
@@ -35,7 +35,7 @@ export default async function PortalApplicationFullPage({ params }: { params: Pr
   const check = await loadCheckData(member.academyId);
   const level = app.level;
   const auto = autoChecks(level, check.staff, check.teams);
-  const prefill = evidencePrefill(member.academy, check);
+  const prefill = await evidencePrefill(member.academy, check, { id: app.id, level: app.level });
   const byCode = new Map(app.evidence.map((e) => [e.criterion, e]));
   const items = criteriaList(app.level).filter((c) => byCode.has(c.code));
   const states = evidenceStates(app.level, app.evidence.map((e) => ({ criterion: e.criterion, note: e.note, docCount: e.documents.length })), auto, docsEnabled());
@@ -116,9 +116,9 @@ export default async function PortalApplicationFullPage({ params }: { params: Pr
                   <span className="font-bold text-[#0b1220]">
                     {t.code} {t.th} <span className="text-sm font-normal text-slate-400">{t.en}</span>
                   </span>
-                  <span className={`ml-auto rounded-full px-2 py-0.5 text-[11px] font-semibold ${TOPIC_TONE[t.tone].chip}`}>
+                  <TopicStatus tone={t.tone} className="ml-auto">
                     {TOPIC_TONE[t.tone].label} · {t.filled}/{t.total}
-                  </span>
+                  </TopicStatus>
                 </h3>
                 {t.items.map((c) => (
                   <EvidenceCard key={c.code} c={c} e={byCode.get(c.code)!} {...states.get(c.code)!} level={level} prefill={prefill[c.code]} auto={auto[c.code]} editable={editable} canUpload={docsEnabled()} showStatus={app.status !== "DRAFT"} />

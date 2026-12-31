@@ -39,7 +39,7 @@ const LEVEL_TEXT: Record<AcademyLevel, string> = { BRONZE: "#c14d14", SILVER: "#
 
 const STEPS = [
   { title: "สมัครบัญชีอคาเดมี", text: "ลงทะเบียนผู้ดูแลอคาเดมี ใช้งานพอร์ทัลได้ทันที" },
-  { title: "กรอกข้อมูลอคาเดมี", text: "บุคลากร ทีม และนักเตะ — ระบบตรวจเกณฑ์ที่นับได้ให้อัตโนมัติ" },
+  { title: "กรอกข้อมูลอคาเดมี", text: "บุคลากร ทีม และผู้เล่น — ระบบตรวจเกณฑ์ที่นับได้ให้อัตโนมัติ" },
   { title: "ยื่นขอพร้อมหลักฐาน", text: "แนบเอกสารทีละข้อตามเกณฑ์ของระดับที่ขอ" },
   { title: "สมาคมฯ ตรวจและรับรอง", text: "ติดตามผลการตรวจรายข้อ และรับใบอนุญาตออนไลน์" },
 ];
@@ -433,7 +433,7 @@ export default async function AcademiesPage({
             <LevelTabs
               items={ACADEMY_LEVELS.map((l) => {
                 const sm = LEVEL_SUMMARY[l];
-                const reqs = [["หัวหน้าอคาเดมี", sm.head], ["ผู้ฝึกสอน", sm.coaches], ...(sm.assistants ? [["ผู้ช่วยผู้ฝึกสอน", sm.assistants]] : []), ["ทีม / นักกีฬา", sm.teams]];
+                const reqs = [["หัวหน้าอคาเดมี", sm.head], ["ผู้ฝึกสอน", sm.coaches], ...(sm.assistants ? [["ผู้ช่วยผู้ฝึกสอน", sm.assistants]] : []), ["ทีม / ผู้เล่น", sm.teams]];
                 return {
                   key: l,
                   tab: (

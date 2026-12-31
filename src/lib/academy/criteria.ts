@@ -46,7 +46,7 @@ export const ACADEMY_CRITERIA: CriteriaCategory[] = [
         rows: [
           [t("มีจำนวนผู้ฝึกสอนขั้นต่ำ 1 คน ที่มีใบอนุญาตผู้ฝึกสอนในระดับ FAT G Diploma", "Minimum 1 coach with minimum FAT G Diploma"), t("มีจำนวนผู้ฝึกสอนขั้นต่ำ 2 คน ที่มีใบอนุญาตผู้ฝึกสอนในระดับ FAT G Diploma", "Minimum 2 coaches with minimum FAT G Diploma"), t("มีจำนวนผู้ฝึกสอนขั้นต่ำ 1 คน ที่มีใบอนุญาตผู้ฝึกสอนในระดับ AFC B License และ มีจำนวนผู้ช่วยผู้ฝึกสอนขั้นต่ำ 1 คน ที่มีใบอนุญาตผู้ฝึกสอนในระดับ AFC C License", "Minimum 1 coach with minimum AFC B License and 1 assistant coach with minimum AFC C License")],
           [null, t("มีการประชุมเจ้าหน้าที่หรือผู้ฝึกสอน", "Regular staff meeting"), t("การประชุมเจ้าหน้าที่หรือผู้ฝึกสอน", "Regular staff meeting")],
-          [null, null, t("กิจกรรมการพัฒนาศักยภาพของเจ้าหน้าที่หรือผู้ฝึกสอน", "Educational opportunities")],
+          [null, null, t("การพัฒนาศักยภาพของเจ้าหน้าที่หรือผู้ฝึกสอน", "Educational opportunities")],
           [null, null, t("ข้อตกลงความร่วมมือในการรับผู้ฝึกสอนเข้าศึกษา/ดูงาน", "Internship agreement")],
         ],
       },
@@ -67,7 +67,7 @@ export const ACADEMY_CRITERIA: CriteriaCategory[] = [
         rows: [
           [t("สนามฟุตบอลขนาดมาตรฐานสำหรับการฝึกซ้อมและการแข่งขัน", "A full-sided pitch for game and training"), t("สนามฟุตบอลขนาดมาตรฐานสำหรับการฝึกซ้อมและการแข่งขัน", "A full-sided pitch for game and training"), t("สนามฟุตบอลขนาดมาตรฐานสำหรับการฝึกซ้อมและการแข่งขัน", "A full-sided pitch for game and training")],
           [t("อุปกรณ์ต่าง ๆ มีความปลอดภัยและเพียงพอต่อการใช้งาน", "Adequate/Safe supply of equipment"), t("อุปกรณ์ต่าง ๆ มีความปลอดภัยและเพียงพอต่อการใช้งาน", "Adequate/Safe supply of equipment"), t("อุปกรณ์ต่างๆ มีความปลอดภัยและเพียงพอต่อการใช้งาน", "Adequate/Safe supply of equipment")],
-          [null, null, t("จำนวนห้องพักนักกีฬามีเพียงพอต่อการใช้งาน", "Adequate dressing rooms reserved")],
+          [null, null, t("จำนวนห้องพักผู้เล่นมีเพียงพอต่อการใช้งาน", "Adequate dressing rooms reserved")],
           [null, null, t("จำนวนห้องฟิตเนส และห้องทำงานมีเพียงพอต่อการใช้งาน", "Adequate room for admin, fitness")],
         ],
       },
@@ -76,8 +76,8 @@ export const ACADEMY_CRITERIA: CriteriaCategory[] = [
         th: "ทีม",
         en: "Team",
         rows: [
-          [t("จำนวนนักกีฬาอย่างน้อย 10 คน", "At least 10 players"), t("จำนวนทีมอย่างน้อย 2 ทีม เช่น U14 U16", "At least 2 youth teams ie. U14 and U16"), t("จำนวนทีมอย่างน้อย 3 ทีม เช่น U14 U16 U18", "At least 3 youth teams ie. U14, U16 and U18")],
-          [null, t("จำนวนนักกีฬาอย่างน้อย 18 คน และผู้รักษาประตู 2 คน ต่อรุ่น/นักกีฬาอย่างน้อย 12 คน และผู้รักษาประตู 2 คน ต่อรุ่น สำหรับทีม U12 หรือต่ำกว่า", "At least 18 players in each squad, including 2 goalkeepers/at least 12 players for U12 and below including 2 goalkeepers"), t("จำนวนนักกีฬาอย่างน้อย 18 คน และผู้รักษาประตู 2 คน ต่อรุ่น/นักกีฬาอย่างน้อย 12 คน และผู้รักษาประตู 2 คน ต่อรุ่น สำหรับทีม U12 หรือต่ำกว่า", "At least 18 players in each squad, including 2 goalkeepers/at least 12 players for U12 and below including 2 goalkeepers")],
+          [t("จำนวนผู้เล่นอย่างน้อย 10 คน", "At least 10 players"), t("จำนวนทีมอย่างน้อย 2 ทีม เช่น U14 U16", "At least 2 youth teams ie. U14 and U16"), t("จำนวนทีมอย่างน้อย 3 ทีม เช่น U14 U16 U18", "At least 3 youth teams ie. U14, U16 and U18")],
+          [null, t("จำนวนผู้เล่นอย่างน้อย 18 คน และผู้รักษาประตู 2 คน ต่อรุ่น/ผู้เล่นอย่างน้อย 12 คน และผู้รักษาประตู 2 คน ต่อรุ่น สำหรับทีม U12 หรือต่ำกว่า", "At least 18 players in each squad, including 2 goalkeepers/at least 12 players for U12 and below including 2 goalkeepers"), t("จำนวนผู้เล่นอย่างน้อย 18 คน และผู้รักษาประตู 2 คน ต่อรุ่น/ผู้เล่นอย่างน้อย 12 คน และผู้รักษาประตู 2 คน ต่อรุ่น สำหรับทีม U12 หรือต่ำกว่า", "At least 18 players in each squad, including 2 goalkeepers/at least 12 players for U12 and below including 2 goalkeepers")],
         ],
       },
     ],
@@ -98,7 +98,7 @@ export const ACADEMY_CRITERIA: CriteriaCategory[] = [
       },
       {
         code: "2.2",
-        th: "การคัดเลือกนักกีฬา",
+        th: "การคัดเลือกผู้เล่น",
         en: "Recruitment",
         rows: [
           [t("นโยบายในการคัดเลือกนักฟุตบอล", "Recruitment policy"), t("นโยบายในการคัดเลือกนักฟุตบอล", "Recruitment policy"), t("นโยบายในการคัดเลือกนักฟุตบอล", "Recruitment policy")],
@@ -128,7 +128,7 @@ export const ACADEMY_CRITERIA: CriteriaCategory[] = [
       },
       {
         code: "2.5",
-        th: "ประสิทธิภาพ นักฟุตบอล",
+        th: "ประสิทธิภาพนักฟุตบอล",
         en: "Player Performance",
         rows: [
           [t("การให้ข้อเสนอแนะแก่นักฟุตบอลด้วย วาจา หรือสื่อต่าง ๆ ฯลฯ", "Feedback to the players : verbal, DVD, etc."), t("การให้ข้อเสนอแนะแก่นักฟุตบอลด้วย วาจา หรือสื่อต่าง ๆ ฯลฯ", "Feedback to the players : verbal, DVD, etc."), t("การให้ข้อเสนอแนะแก่นักฟุตบอลด้วย วาจา หรือสื่อต่าง ๆ ฯลฯ", "Feedback to the players : verbal, DVD, etc.")],
@@ -150,7 +150,7 @@ export const ACADEMY_CRITERIA: CriteriaCategory[] = [
         th: "การประเมิน",
         en: "Assessment",
         rows: [
-          [t("นโยบายและขั้นตอนในการดำเนินการปล่อยตัวนักกีฬาออกจากอคาเดมี", "Release policy/process"), t("นโยบายและขั้นตอนในการดำเนินการปล่อยตัวนักกีฬาออกจากอคาเดมี", "Release policy/process"), t("นโยบายและขั้นตอนในการดำเนินการปล่อยตัวนักกีฬาออกจากอคาเดมี", "Release policy/process")],
+          [t("นโยบายและขั้นตอนในการดำเนินการปล่อยตัวผู้เล่นออกจากอคาเดมี", "Release policy/process"), t("นโยบายและขั้นตอนในการดำเนินการปล่อยตัวผู้เล่นออกจากอคาเดมี", "Release policy/process"), t("นโยบายและขั้นตอนในการดำเนินการปล่อยตัวผู้เล่นออกจากอคาเดมี", "Release policy/process")],
           [null, t("การประเมินทีมงาน", "Staff Assessment"), t("การประเมินทีมงาน", "Staff Assessment")],
         ],
       },
@@ -262,7 +262,7 @@ export const LEVEL_SUMMARY: Record<
     audience: t("เหมาะสำหรับอคาเดมีเอกชนทั่วไป และอคาเดมีที่ต้องการเข้าร่วมกิจกรรมกับทางสมาคมฯ", "Enlisted for private academies and join FAT tournament"),
     head: "FAT G Diploma",
     coaches: "1 คน FAT G Diploma",
-    teams: "นักกีฬาอย่างน้อย 10 คน",
+    teams: "ผู้เล่นอย่างน้อย 10 คน",
     highlights: ["สนามฟุตบอลขนาดมาตรฐานสำหรับการฝึกซ้อมและการแข่งขัน", "อุปกรณ์ปลอดภัยและเพียงพอ", "มีนโยบายคุ้มครองเยาวชน"],
   },
   SILVER: {
@@ -284,7 +284,7 @@ export const LEVEL_SUMMARY: Record<
     teams: "3 ทีม (U14 / U16 / U18)",
     highlights: [
       "สนามฟุตบอลขนาดมาตรฐานสำหรับการฝึกซ้อมและการแข่งขัน",
-      "ห้องพักนักกีฬา ห้องฟิตเนส และห้องทำงานเพียงพอ",
+      "ห้องพักผู้เล่น ห้องฟิตเนส และห้องทำงานเพียงพอ",
       "แข่งขันอย่างน้อย 18 เกม (11 คน) / 14 เกม (7 คน)",
       "โปรแกรมป้องกันอาการบาดเจ็บ",
       "มีนโยบายคุ้มครองเยาวชน",

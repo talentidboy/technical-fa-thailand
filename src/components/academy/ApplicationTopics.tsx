@@ -3,6 +3,11 @@ import type { LucideIcon } from "lucide-react";
 import {
   CalendarRange,
   ChevronDown,
+  Circle,
+  CircleCheck,
+  CircleDashed,
+  CircleX,
+  Clock,
   ClipboardCheck,
   ClipboardList,
   Dumbbell,
@@ -20,6 +25,7 @@ import {
   ShieldCheck,
   SquarePen,
   TrendingUp,
+  TriangleAlert,
   Trophy,
   Users,
   Wallet,
@@ -54,15 +60,26 @@ type Ev = { status: string };
 
 // สถานะรวมของหัวข้อ: ตอนกรอก = กรอกครบ / กรอกบางส่วน / ยังไม่กรอก · หลังส่ง = ผลตรวจของสมาคมฯ
 export type TopicTone = "done" | "partial" | "empty" | "review" | "pass" | "fix" | "fail";
-export const TOPIC_TONE: Record<TopicTone, { label: string; chip: string; icon: string; bar: string }> = {
-  done: { label: "กรอกครบแล้ว", chip: "bg-emerald-50 text-emerald-700", icon: "bg-emerald-50 text-emerald-600", bar: "bg-emerald-500" },
-  partial: { label: "กรอกบางส่วน", chip: "bg-[#e6f3fc] text-[#0b6cb0]", icon: "bg-[#e6f3fc] text-[#0b6cb0]", bar: "bg-[#1e96dc]" },
-  empty: { label: "ยังไม่ได้กรอก", chip: "bg-slate-100 text-slate-500", icon: "bg-slate-100 text-slate-500", bar: "bg-slate-300" },
-  review: { label: "รอตรวจ", chip: "bg-[#e6f3fc] text-[#0b6cb0]", icon: "bg-[#e6f3fc] text-[#0b6cb0]", bar: "bg-[#1e96dc]" },
-  pass: { label: "ผ่าน", chip: "bg-emerald-50 text-emerald-700", icon: "bg-emerald-50 text-emerald-600", bar: "bg-emerald-500" },
-  fix: { label: "ต้องแก้ไข", chip: "bg-amber-50 text-amber-800", icon: "bg-amber-50 text-amber-600", bar: "bg-amber-400" },
-  fail: { label: "ไม่ผ่าน", chip: "bg-red-50 text-red-700", icon: "bg-red-50 text-red-600", bar: "bg-red-500" },
+export const TOPIC_TONE: Record<TopicTone, { label: string; Icon: LucideIcon; chip: string; icon: string; bar: string }> = {
+  done: { label: "กรอกครบแล้ว", Icon: CircleCheck, chip: "bg-emerald-100 text-emerald-800", icon: "bg-emerald-50 text-emerald-600", bar: "bg-emerald-500" },
+  partial: { label: "กรอกบางส่วน", Icon: CircleDashed, chip: "bg-[#e6f3fc] text-[#0b5a94]", icon: "bg-[#e6f3fc] text-[#0b6cb0]", bar: "bg-[#1e96dc]" },
+  empty: { label: "ยังไม่ได้กรอก", Icon: Circle, chip: "bg-slate-100 text-slate-600", icon: "bg-slate-100 text-slate-500", bar: "bg-slate-300" },
+  review: { label: "รอตรวจ", Icon: Clock, chip: "bg-[#e6f3fc] text-[#0b5a94]", icon: "bg-[#e6f3fc] text-[#0b6cb0]", bar: "bg-[#1e96dc]" },
+  pass: { label: "ผ่าน", Icon: CircleCheck, chip: "bg-emerald-100 text-emerald-800", icon: "bg-emerald-50 text-emerald-600", bar: "bg-emerald-500" },
+  fix: { label: "ต้องแก้ไข", Icon: TriangleAlert, chip: "bg-amber-100 text-amber-900", icon: "bg-amber-50 text-amber-600", bar: "bg-amber-400" },
+  fail: { label: "ไม่ผ่าน", Icon: CircleX, chip: "bg-red-100 text-red-800", icon: "bg-red-50 text-red-600", bar: "bg-red-500" },
 };
+
+// ป้ายสถานะของหัวข้อ: ไอคอนนำหน้า + ตัวอักษรขนาดอ่านง่าย
+export function TopicStatus({ tone, className = "", children }: { tone: TopicTone; className?: string; children?: React.ReactNode }) {
+  const t = TOPIC_TONE[tone];
+  return (
+    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-sm font-bold ${t.chip} ${className}`}>
+      <t.Icon aria-hidden className="h-4 w-4 flex-none" />
+      <span>{children ?? t.label}</span>
+    </span>
+  );
+}
 
 export type Topic = {
   code: string;
@@ -176,7 +193,9 @@ export function TopicTile({ href, code, th, en, done, total, tone, label, color 
               {done}/{total}
             </span>
           </span>
-          <span className={`mt-1.5 inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold ${t.chip}`}>{label ?? t.label}</span>
+          <TopicStatus tone={tone} className="mt-2">
+            {label}
+          </TopicStatus>
         </span>
         <SquarePen className="h-5 w-5 flex-none text-[#0b3a5e] group-hover:text-[#1e96dc]" />
       </Link>

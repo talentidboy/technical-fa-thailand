@@ -24,7 +24,7 @@ const SIGN_LINES = [
   { slot: 2, x1: 1842, x2: 2554, file: "academy-sig-general-secretary.png" },
 ];
 
-export type AcademyCertificate = { name: string; level: AcademyLevel; approvedAt: Date | null; expiresAt: Date };
+export type AcademyCertificate = { name: string; level: AcademyLevel; licenceNo: string | null; approvedAt: Date | null; expiresAt: Date };
 
 
 const ddmmyyyy = (d: Date) => bangkokDay(d).split("-").reverse().join("/");
@@ -136,7 +136,14 @@ export async function academyCertificatePdf(c: AcademyCertificate) {
     center(page, [{ text: s.title, font: mont, size: 48, tracking: 2 }], cx, 2105);
   }
 
-  if (c.approvedAt) draw(page, [{ text: `License on : ${ddmmyyyy(c.approvedAt)}`, font: sans, size: 41.6 }], 2547, 2114);
-  draw(page, [{ text: `Expiration Date : ${ddmmyyyy(c.expiresAt)}`, font: sans, size: 41.6 }], 2547, 2172);
+  // มุมขวาล่าง: เลขที่ใบอนุญาต (ใบเดิมในทะเบียนที่ยังไม่มีเลข ไม่พิมพ์บรรทัดนี้) · วันที่อนุมัติ · วันหมดอายุ
+  const corner = (text: string, baseline: number) => {
+    const runs = mixed(text, sans, thai, 41.6);
+    const k = Math.min(1, 560 / width(runs));
+    draw(page, runs.map((r) => ({ ...r, size: r.size * k })), 2547, baseline);
+  };
+  if (c.licenceNo) corner(`License No. : ${c.licenceNo}`, c.approvedAt ? 2056 : 2114);
+  if (c.approvedAt) corner(`License on : ${ddmmyyyy(c.approvedAt)}`, 2114);
+  corner(`Expiration Date : ${ddmmyyyy(c.expiresAt)}`, 2172);
   return doc.save();
 }

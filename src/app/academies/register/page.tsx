@@ -13,7 +13,7 @@ import { ArrowLeft, ClipboardCheck, FileUp, ShieldCheck, Users } from "lucide-re
 export const metadata: Metadata = pageMeta({ title: "สมัครบัญชีอคาเดมี — Academy Licensing", description: "สมัครบัญชีอคาเดมีเพื่อยื่นขอใบอนุญาต FAT Bronze / Silver / Gold กรอกข้อมูลบุคลากร ทีม และแนบหลักฐานตามเกณฑ์", path: "/academies/register" });
 
 const STEPS = [
-  { icon: Users, title: "1. สมัครบัญชีและกรอกข้อมูล", desc: "ข้อมูลอคาเดมี บุคลากร ทีมและรายชื่อนักเตะ" },
+  { icon: Users, title: "1. สมัครบัญชีและกรอกข้อมูล", desc: "ข้อมูลอคาเดมี บุคลากร ทีมและรายชื่อผู้เล่น" },
   { icon: FileUp, title: "2. ยื่นใบสมัครพร้อมหลักฐาน", desc: "แนบเอกสารตามเกณฑ์ของระดับที่ขอ ทีละข้อ" },
   { icon: ClipboardCheck, title: "3. สมาคมฯ ตรวจและแจ้งผล", desc: "ติดตามผลการตรวจรายข้อได้ในพอร์ทัล" },
   { icon: ShieldCheck, title: "4. ได้รับใบอนุญาต", desc: "ขึ้นแผนที่และทำเนียบอคาเดมีที่ได้รับการรับรอง" },

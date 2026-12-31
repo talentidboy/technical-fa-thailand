@@ -2,12 +2,12 @@ import Link from "next/link";
 import type { CriterionItem } from "@/lib/academy/criteria";
 import type { AutoCheck } from "@/lib/academy/checks";
 import { DOC_ACCEPT } from "@/lib/academy/docs";
-import { criterionTitle, legacyText, parseAnswers, rowFileIds, type InputSpec, type ItemState, type Row } from "@/lib/academy/inputs";
+import { CRITERION_ABOUT, criterionTitle, encodeAnswers, itemState, legacyText, parseAnswers, rowFileIds, type Answers, type InputSpec, type ItemState } from "@/lib/academy/inputs";
 import type { AcademyLevel } from "@/lib/academy";
 import { ResultForm } from "@/components/ui/ResultForm";
 import { ConfirmSubmit } from "@/components/ui/ConfirmSubmit";
 import { AutoCheckBox, DocumentLink, EvidenceStatusChip } from "@/components/academy/EvidenceBits";
-import { AnswerList, FormFields, SpecBadges } from "@/components/academy/EvidenceFields";
+import { AnswerList, FormFields, SpecBadges, WhenStyle } from "@/components/academy/EvidenceFields";
 import { fieldClass } from "@/components/academy/AcademyShell";
 import { deleteDocument, saveEvidence } from "@/app/academies/portal/actions";
 import { ArrowRight, CircleAlert, Paperclip, Save, Trash2, Upload } from "lucide-react";
@@ -37,7 +37,7 @@ export function EvidenceCard({
   e: Evidence;
   level: AcademyLevel;
   // ค่าเริ่มต้นจากข้อมูลอคาเดมี/บุคลากร/ทีม (เฉพาะช่องที่ยังไม่เคยบันทึก)
-  prefill?: Record<string, string | Row[]>;
+  prefill?: Answers;
   spec: InputSpec;
   state: ItemState;
   auto?: AutoCheck;
@@ -47,11 +47,16 @@ export function EvidenceCard({
 }) {
   const highlight = e.status === "FIX" || e.status === "FAIL";
   const old = spec.mode === "form" ? legacyText(e.note) : null;
+  // ข้อที่ยังไม่เคยบันทึกแต่มีข้อมูลเดิมมาเติมให้ → บอกให้ตรวจแล้วกดบันทึก และบอกเฉพาะช่องที่ยังว่างจริง
+  const reused = editable && spec.mode === "form" && !e.note && !!prefill && Object.values(prefill).some((v) => v.length > 0);
+  const missing = reused ? itemState(spec, { note: encodeAnswers(prefill), docCount: e.documents.length }, auto, canUpload).missing : state.missing;
   const chip = state.filled
     ? { cls: "bg-emerald-50 text-emerald-700", label: "ครบแล้ว" }
-    : state.started
-      ? { cls: "bg-amber-50 text-amber-800", label: "ยังไม่ครบ" }
-      : { cls: "bg-slate-100 text-slate-500", label: "ยังไม่ได้กรอก" };
+    : reused
+      ? { cls: "bg-[#e6f3fc] text-[#0b5a94]", label: "มีข้อมูลเดิม รอกดบันทึก" }
+      : state.started
+        ? { cls: "bg-amber-50 text-amber-800", label: "ยังไม่ครบ" }
+        : { cls: "bg-slate-100 text-slate-500", label: "ยังไม่ได้กรอก" };
   // ไฟล์ที่แนบอยู่ในแถว (บัตรประชาชน / ใบรับรอง) แสดงในแถวนั้นแล้ว
   const inRows = new Set(rowFileIds(spec, e.note));
   const loose = e.documents.filter((d) => !inRows.has(d.id));
@@ -101,6 +106,7 @@ export function EvidenceCard({
           </p>
           <p className="mt-1 font-semibold text-[#0b1220]">{title.th}</p>
           <p className="text-xs text-slate-400">{title.en}</p>
+          {CRITERION_ABOUT[c.code] && <p className="mt-1.5 text-sm text-slate-600">{CRITERION_ABOUT[c.code]}</p>}
         </div>
         {showStatus ? <EvidenceStatusChip status={e.status} /> : <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${chip.cls}`}>{chip.label}</span>}
       </div>
@@ -155,9 +161,11 @@ export function EvidenceCard({
                   {old}
                 </p>
               )}
+              {reused && <p className="rounded-xl bg-[#e6f3fc] px-3 py-2 text-sm text-[#0b1220]">นำข้อมูลเดิมที่เคยกรอกมาใส่ให้แล้ว — แก้ไขหรือลบได้ แล้วกดบันทึก</p>}
               <FormFields fields={spec.fields} code={c.code} answers={parseAnswers(e.note)} evidenceId={e.id} canUpload={canUpload} prefill={prefill} orFile={orFile} />
               {spec.files && (
-                <div className="space-y-2 rounded-xl border border-dashed border-violet-200 bg-violet-50/40 p-3.5">
+                <div data-when={spec.files.when?.key} className="space-y-2 rounded-xl border border-dashed border-violet-200 bg-violet-50/40 p-3.5">
+                  {spec.files.when && <WhenStyle code={c.code} when={spec.files.when} />}
                   <p className="text-xs font-semibold text-slate-600">
                     แนบไฟล์: {spec.files.hint}
                     {orFile.length ? <span className="font-normal text-violet-700"> (แนบแทนการกรอกได้)</span> : canUpload && <span className="text-red-500"> *</span>}
@@ -172,20 +180,22 @@ export function EvidenceCard({
           {spec.mode === "file" && (
             <div className="space-y-3">
               {picker || <p className="text-xs text-amber-700">ระบบแนบไฟล์ยังไม่เปิดใช้งาน — อธิบายเอกสารที่มี (หรือใส่ลิงก์) ไว้ในช่องด้านล่างแทนได้</p>}
-              <div>
-                <label htmlFor={`note-${c.code}`} className="mb-1 block text-xs font-semibold text-slate-600">
-                  {canUpload ? (
-                    <>
-                      คำอธิบายเพิ่มเติม <span className="font-normal text-slate-400">(ไม่บังคับ)</span>
-                    </>
-                  ) : (
-                    <>
-                      คำอธิบายเอกสาร <span className="text-red-500">*</span>
-                    </>
-                  )}
-                </label>
-                <textarea id={`note-${c.code}`} name="note" rows={2} defaultValue={e.note ?? ""} className={fieldClass} />
-              </div>
+              {!(spec.noNote && canUpload) && (
+                <div>
+                  <label htmlFor={`note-${c.code}`} className="mb-1 block text-xs font-semibold text-slate-600">
+                    {canUpload ? (
+                      <>
+                        คำอธิบายเพิ่มเติม <span className="font-normal text-slate-400">(ไม่บังคับ)</span>
+                      </>
+                    ) : (
+                      <>
+                        คำอธิบายเอกสาร <span className="text-red-500">*</span>
+                      </>
+                    )}
+                  </label>
+                  <textarea id={`note-${c.code}`} name="note" rows={2} defaultValue={e.note ?? ""} className={fieldClass} />
+                </div>
+              )}
             </div>
           )}
 
@@ -199,10 +209,10 @@ export function EvidenceCard({
           )}
 
           <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
-            {!state.filled && state.missing.length > 0 && (
+            {!state.filled && missing.length > 0 && (
               <p className="flex min-w-0 flex-1 items-start gap-1.5 text-xs text-amber-800">
                 <CircleAlert className="mt-px h-3.5 w-3.5 flex-none" />
-                <span>ยังขาด: {state.missing.join(" · ")}</span>
+                <span>ยังขาด: {missing.join(" · ")}</span>
               </p>
             )}
             <button type="submit" className="ml-auto inline-flex items-center gap-1.5 rounded-xl bg-[#1e96dc] px-4 py-2 text-sm font-bold text-white hover:bg-[#0b6cb0]">

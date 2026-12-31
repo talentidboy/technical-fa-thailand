@@ -7,7 +7,7 @@ import { getProvinceOptions } from "@/lib/geo/thai-address";
 import { LEVEL_META, LICENCE_STATUS, currentLicence, daysUntil, isLevel, levelRank, licenceState, showPublicly, thaiDate } from "@/lib/academy";
 import { APPLICATION_KINDS, APPLICATION_STATUS } from "@/lib/academy/portal";
 import { StaffCertificate } from "@/components/academy/EvidenceBits";
-import { ageList, LICENCE_LEVELS, POSITIONS, STAFF_ROLES, autoChecks, teamCheck } from "@/lib/academy/checks";
+import { ageList, groupPeople, LICENCE_LEVELS, POSITIONS, STAFF_ROLES, autoChecks, teamCheck } from "@/lib/academy/checks";
 import { loadStaff, loadTeams } from "@/lib/academy/data";
 import { ResultForm } from "@/components/ui/ResultForm";
 import { ConfirmSubmit } from "@/components/ui/ConfirmSubmit";
@@ -26,7 +26,7 @@ const TABS = ["overview", "info", "licences", "people", "applications", "account
 type Tab = (typeof TABS)[number];
 
 // ชื่อเกณฑ์ที่ระบบตรวจได้เองจากรายชื่อบุคลากร/ทีม (รหัสตามตารางเกณฑ์)
-const CHECK_LABEL: Record<string, string> = { "1.1.3": "หัวหน้าอคาเดมี", "1.3.1": "ผู้ฝึกสอน", "1.6.1": "ทีม / นักกีฬา", "1.6.2": "นักกีฬาต่อทีม" };
+const CHECK_LABEL: Record<string, string> = { "1.1.3": "หัวหน้าอคาเดมี", "1.3.1": "ผู้ฝึกสอน", "1.6.1": "ทีม / ผู้เล่น", "1.6.2": "ผู้เล่นต่อทีม" };
 
 // หน้ารายละเอียดอคาเดมี (หลังบ้าน) — แยกเป็นแท็บ: ภาพรวม / ข้อมูล / ใบอนุญาต / บุคลากรและทีม / ใบสมัคร / บัญชีผู้ดูแล / ประวัติ
 export default async function AcademyManagePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string; do?: string; delete?: string; type?: string }> }) {
@@ -54,6 +54,7 @@ export default async function AcademyManagePage({ params, searchParams }: { para
     loadTeams(id),
   ]);
   if (!academy) notFound();
+  const headcount = groupPeople(staff).length; // คนเดียวกันหลายหน้าที่ = 1 คน
 
   const now = new Date();
   const current = currentLicence(academy.licences);
@@ -80,7 +81,7 @@ export default async function AcademyManagePage({ params, searchParams }: { para
     ? Object.entries(
         autoChecks(
           checkLevel,
-          staff.map((s) => ({ name: s.name, role: s.role, licence: s.licence, verifiedLicence: s.verifiedLicence })),
+          staff.map((s) => ({ name: s.name, coachId: s.coachId, role: s.role, licence: s.licence, verifiedLicence: s.verifiedLicence })),
           teams.map((t) => ({ name: t.name, ageGroup: t.ageGroup, players: t.players })),
         ),
       )
@@ -170,7 +171,7 @@ export default async function AcademyManagePage({ params, searchParams }: { para
             { key: "overview", href: tabHref("overview"), label: "ภาพรวม" },
             { key: "info", href: tabHref("info"), label: "ข้อมูลอคาเดมี" },
             { key: "licences", href: tabHref("licences"), label: "ใบอนุญาต", count: licences.length, alert: !!orphaned },
-            { key: "people", href: tabHref("people"), label: "บุคลากรและทีม", count: staff.length + teams.length },
+            { key: "people", href: tabHref("people"), label: "บุคลากรและทีม", count: headcount + teams.length },
             { key: "applications", href: tabHref("applications"), label: "ใบสมัคร", count: academy.applications.length, alert: submittedApps > 0 },
             { key: "accounts", href: tabHref("accounts"), label: "บัญชีผู้ดูแล", count: academy.members.length, alert: pendingMembers > 0 },
             { key: "history", href: tabHref("history"), label: "ประวัติการแก้ไข" },
@@ -281,8 +282,8 @@ export default async function AcademyManagePage({ params, searchParams }: { para
                 <ul className="divide-y divide-slate-100 text-sm">
                   {[
                     { k: "บัญชีผู้ดูแล", v: academy.members.length, sub: pendingMembers ? `รออนุมัติ ${pendingMembers}` : null, t: "accounts" as const },
-                    { k: "บุคลากร", v: staff.length, sub: null, t: "people" as const },
-                    { k: "ทีม / นักเตะ", v: `${teams.length} / ${players}`, sub: null, t: "people" as const },
+                    { k: "บุคลากร", v: headcount, sub: null, t: "people" as const },
+                    { k: "ทีม / ผู้เล่น", v: `${teams.length} / ${players}`, sub: null, t: "people" as const },
                     { k: "ใบสมัคร", v: academy.applications.length, sub: academy.applications[0] ? APPLICATION_STATUS[academy.applications[0].status]?.label : null, t: "applications" as const },
                   ].map((d) => (
                     <li key={d.k}>
@@ -333,7 +334,7 @@ export default async function AcademyManagePage({ params, searchParams }: { para
                         `ใบอนุญาต ${licences.length} ใบ (เก็บสำเนาในบันทึกการแก้ไข)`,
                         `บัญชีผู้ดูแล ${academy.members.length} บัญชี (เข้าสู่ระบบไม่ได้อีก)`,
                         `ใบสมัคร ${academy.applications.length} ใบ พร้อมเอกสารแนบ`,
-                        `บุคลากร ${staff.length} คน · ทีม ${teams.length} ทีม · นักเตะ ${players} คน`,
+                        `บุคลากร ${headcount} คน · ทีม ${teams.length} ทีม · ผู้เล่น ${players} คน`,
                       ].map((t) => (
                         <li key={t} className="flex items-start gap-1.5 rounded-lg bg-red-50 px-3 py-2 text-red-800">
                           <TriangleAlert className="mt-0.5 h-3.5 w-3.5 flex-none" />
@@ -462,7 +463,7 @@ export default async function AcademyManagePage({ params, searchParams }: { para
 
         {tab === "people" && (
           <div className="grid gap-6 lg:grid-cols-2">
-            <Card title={`บุคลากร (${staff.length})`} icon={Users} flush>
+            <Card title={`บุคลากร (${headcount} คน${headcount < staff.length ? ` · ${staff.length} หน้าที่` : ""})`} icon={Users} flush>
               {staff.length === 0 ? (
                 <Empty>อคาเดมียังไม่ได้กรอกรายชื่อบุคลากร</Empty>
               ) : (
@@ -498,7 +499,7 @@ export default async function AcademyManagePage({ params, searchParams }: { para
                 </ul>
               )}
             </Card>
-            <Card title={`ทีมและนักเตะ (${teams.length} ทีม · ${players} คน)`} icon={Shirt} flush>
+            <Card title={`ทีมและผู้เล่น (${teams.length} ทีม · ${players} คน)`} icon={Shirt} flush>
               {academy.playerConsentAt && (
                 <p className="border-b border-slate-100 px-5 py-2 text-xs text-slate-500">
                   ยืนยันความยินยอม PDPA โดย {academy.playerConsentBy} · {thaiDate(academy.playerConsentAt)}

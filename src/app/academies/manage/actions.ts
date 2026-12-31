@@ -159,7 +159,7 @@ export async function deleteAcademy(formData: FormData): Promise<FormResult> {
       },
     });
     if (!academy) throw new Error("ไม่พบอคาเดมี");
-    // มีข้อมูลในพอร์ทัล (บัญชี ใบสมัคร เอกสาร รายชื่อนักเตะ) = กู้คืนจากบันทึกไม่ได้ → เฉพาะผู้ดูแลระบบ และต้องพิมพ์ชื่ออคาเดมียืนยัน
+    // มีข้อมูลในพอร์ทัล (บัญชี ใบสมัคร เอกสาร รายชื่อผู้เล่น) = กู้คืนจากบันทึกไม่ได้ → เฉพาะผู้ดูแลระบบ และต้องพิมพ์ชื่ออคาเดมียืนยัน
     const portal = academy.members.length > 0 || academy._count.applications > 0;
     if (portal) {
       if (user.role !== "ADMIN") throw new Error("อคาเดมีนี้มีบัญชีหรือใบสมัครในพอร์ทัลแล้ว — เฉพาะผู้ดูแลระบบเท่านั้นที่ลบได้ (เจ้าหน้าที่ใช้ “ปิดการแสดง” แทน)");
@@ -169,7 +169,7 @@ export async function deleteAcademy(formData: FormData): Promise<FormResult> {
     const accountIds = academy.members.filter((m) => m.user.role === "ACADEMY").map((m) => m.userId);
     await prisma.$transaction([prisma.systemUser.deleteMany({ where: { id: { in: accountIds }, role: "ACADEMY" } }), prisma.academy.delete({ where: { id } })]);
     for (const d of academy.documents) await removeStoredDocument(d.fileKey);
-    // เก็บสำเนาข้อมูลทะเบียนไว้ในบันทึก เผื่อต้องกู้คืน (ไม่เก็บข้อมูลนักเตะซึ่งเป็นผู้เยาว์)
+    // เก็บสำเนาข้อมูลทะเบียนไว้ในบันทึก เผื่อต้องกู้คืน (ไม่เก็บข้อมูลผู้เล่นซึ่งเป็นผู้เยาว์)
     const { members, documents, _count, ...registry } = academy;
     await audit(user.email, "ACADEMY_DELETE", {
       summary: `ลบอคาเดมี ${academy.nameEn} (ใบอนุญาต ${academy.licences.length} ใบ${portal ? ` · บัญชี ${members.length} · ใบสมัคร ${_count.applications} · เอกสาร ${documents.length} · ทีม ${_count.teams}` : ""})`,

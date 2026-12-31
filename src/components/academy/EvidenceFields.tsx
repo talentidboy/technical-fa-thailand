@@ -1,5 +1,5 @@
 import { Cog, Paperclip, PenLine } from "lucide-react";
-import { answerRows, isRowFile, legacyText, parseAnswers, wantsFiles, type Answers, type Col, type Field, type GameRow, type InputSpec, type Row } from "@/lib/academy/inputs";
+import { answerRows, dayText, isRowFile, legacyText, parseAnswers, wantsFiles, YES_NO, type Answer, type Answers, type Col, type Field, type GameRow, type InputSpec, type Row, type When } from "@/lib/academy/inputs";
 import { DOC_ACCEPT } from "@/lib/academy/docs";
 import thailandMap from "@/lib/geo/thailand-map.json";
 import { fieldClass } from "@/components/academy/AcademyShell";
@@ -38,8 +38,13 @@ const wide = (f: Field) => ["textarea", "checks", "games", "rows", "map"].includ
 const SPAN = { 3: "sm:col-span-3", 4: "sm:col-span-4", 5: "sm:col-span-5" };
 const spanOf = (f: Field) => (wide(f) ? "sm:col-span-12" : "span" in f && f.span ? SPAN[f.span] : "sm:col-span-6");
 
+// ซ่อนส่วนที่มี data-when จนกว่าจะเลือกคำตอบที่กำหนด (CSS ล้วน ทำงานทันทีที่กดเลือก)
+export const WhenStyle = ({ code, when }: { code: string; when: When }) => (
+  <style>{`[id="c-${code}"]:not(:has(input[name="f_${when.key}"][value="${when.is}"]:checked)) [data-when="${when.key}"]{display:none}`}</style>
+);
+
 // ช่องกรอกของข้อแบบ "กรอกข้อมูล" (ชื่อช่อง f_<key>) — แต่ละข้อมีช่องต่างกันตามเนื้อหาเกณฑ์
-// prefill = ค่าเริ่มต้นของช่องที่ยังไม่เคยบันทึก · orFile = ช่องที่แนบไฟล์แทนการกรอกได้
+// prefill = ข้อมูลเดิม ใช้เฉพาะข้อที่ยังไม่เคยบันทึก (บันทึกแล้วลบช่องไหน ช่องนั้นต้องว่างจริง) · orFile = ช่องที่แนบไฟล์แทนการกรอกได้
 export function FormFields({
   fields,
   code,
@@ -54,14 +59,14 @@ export function FormFields({
   answers: Answers | null;
   evidenceId: number;
   canUpload: boolean;
-  prefill?: Record<string, string | Row[]>;
+  prefill?: Record<string, Answer>;
   orFile?: string[];
 }) {
   return (
     <div className="grid gap-x-4 gap-y-3 sm:grid-cols-12">
       {fields.map((f) => {
         const id = `f-${code}-${f.key}`;
-        const v = answers?.[f.key] ?? prefill?.[f.key];
+        const v = (answers ?? prefill)?.[f.key];
         const label = (
           <>
             {f.label}
@@ -75,7 +80,7 @@ export function FormFields({
           </>
         );
         if (f.type === "checks" || f.type === "yesno") {
-          const opts = f.type === "yesno" ? ["ใช่", "ไม่ใช่"] : f.options;
+          const opts = f.type === "yesno" ? (f.options ?? YES_NO) : f.options;
           const picked = new Set(Array.isArray(v) ? (v as string[]) : v ? [String(v)] : []);
           return (
             <fieldset key={f.key} className={spanOf(f)}>
@@ -105,7 +110,8 @@ export function FormFields({
             </fieldset>
           );
         return (
-          <div key={f.key} className={spanOf(f)}>
+          <div key={f.key} data-when={"when" in f && f.when ? f.when.key : undefined} className={spanOf(f)}>
+            {"when" in f && f.when && <WhenStyle code={code} when={f.when} />}
             <label htmlFor={id} className="mb-1.5 block text-xs font-semibold text-slate-600">
               {label}
             </label>
@@ -130,7 +136,8 @@ export function FormFields({
                   id={id}
                   name={`f_${f.key}`}
                   type="number"
-                  inputMode="numeric"
+                  inputMode={f.decimal ? "decimal" : "numeric"}
+                  step={f.decimal ? "0.1" : undefined}
                   min={f.min}
                   max={f.max}
                   defaultValue={typeof v === "string" ? v : ""}
@@ -157,6 +164,7 @@ function CellValue({ col, value, tidLinks }: { col: Col; value: Row[string] | un
       </a>
     );
   if (Array.isArray(value)) return <>{value.join(", ")}</>;
+  if (col.kind === "date") return <>{dayText(value)}</>;
   if (col.kind === "tid" && tidLinks)
     return (
       <a href={`/talent-id/manage/players/${encodeURIComponent(value)}`} target="_blank" rel="noopener noreferrer" className="text-indigo-700 hover:underline">
@@ -172,7 +180,7 @@ function CellValue({ col, value, tidLinks }: { col: Col; value: Row[string] | un
 }
 
 // คำตอบที่อคาเดมีกรอก (อ่านอย่างเดียว) — หน้าตรวจของสมาคมฯ และใบสมัครที่ส่งแล้ว
-// tidLinks = ลิงก์รหัส Talent ID ไปหน้านักกีฬา (เฉพาะเจ้าหน้าที่สมาคมฯ)
+// tidLinks = ลิงก์รหัส Talent ID ไปหน้าผู้เล่น (เฉพาะเจ้าหน้าที่สมาคมฯ)
 export function AnswerList({ spec, note, tidLinks = false }: { spec: InputSpec; note: string | null; tidLinks?: boolean }) {
   const rows = spec.mode === "form" ? answerRows(spec, parseAnswers(note)) : [];
   const text = spec.mode === "form" ? legacyText(note) : note;

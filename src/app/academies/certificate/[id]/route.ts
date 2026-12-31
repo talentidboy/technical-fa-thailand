@@ -19,7 +19,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const licence = await prisma.academyLicence.findUnique({ where: { id }, include: { academy: { select: { nameEn: true } } } });
   if (!licence || (au && au.member.academyId !== licence.academyId) || !certificateReady(licence)) return notFound();
 
-  const pdf = await academyCertificatePdf({ name: licence.academy.nameEn, level: licence.level, approvedAt: licence.approvedAt, expiresAt: licence.expiresAt });
+  const pdf = await academyCertificatePdf({ name: licence.academy.nameEn, level: licence.level, licenceNo: licence.licenceNo, approvedAt: licence.approvedAt, expiresAt: licence.expiresAt });
   return new Response(Buffer.from(pdf), {
     headers: {
       "Content-Type": "application/pdf",

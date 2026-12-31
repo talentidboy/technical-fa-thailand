@@ -18,7 +18,7 @@ export function LevelCompare({ current }: { current?: AcademyLevel | null }) {
     { label: "หัวหน้าอคาเดมี", cells: (l) => LEVEL_SUMMARY[l].head },
     { label: "ผู้ฝึกสอน", cells: (l) => LEVEL_SUMMARY[l].coaches },
     { label: "ผู้ช่วยผู้ฝึกสอน", cells: (l) => LEVEL_SUMMARY[l].assistants ?? <Minus className="mx-auto h-4 w-4 text-slate-300" aria-label="ไม่ต้องมี" /> },
-    { label: "ทีม / นักกีฬา", cells: (l) => LEVEL_SUMMARY[l].teams },
+    { label: "ทีม / ผู้เล่น", cells: (l) => LEVEL_SUMMARY[l].teams },
     { label: "เกณฑ์ทั้งหมด", cells: (l) => <b className="text-sm sm:text-base">{criteriaList(l).length} ข้อ</b> },
     ...(["form", "file", "auto"] as const).map((m) => ({
       label: `— ${MODE_UI[m].label}`,

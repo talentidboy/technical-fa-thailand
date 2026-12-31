@@ -4,19 +4,20 @@ import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { parseId } from "@/lib/route-id";
-import { APPLICATION_KINDS, APPLICATION_STATUS } from "@/lib/academy/portal";
+import { APPLICATION_KINDS, APPLICATION_STATUS, decisionRecipients } from "@/lib/academy/portal";
 import { LEVEL_META, isLevel, thaiDate, bangkokDay } from "@/lib/academy";
 import { criteriaList } from "@/lib/academy/criteria";
-import { ageList, autoChecks, LICENCE_LEVELS, STAFF_ROLES, teamCheck } from "@/lib/academy/checks";
+import { ageList, autoChecks, groupPeople, LICENCE_LEVELS, STAFF_ROLES, teamCheck } from "@/lib/academy/checks";
 import { loadStaff, loadTeams } from "@/lib/academy/data";
-import { criterionTitle, inputSpec, itemState, rowFileIds } from "@/lib/academy/inputs";
+import { CRITERION_ABOUT, criterionTitle, inputSpec, itemState, rowFileIds } from "@/lib/academy/inputs";
+import { isEmailConfigured } from "@/lib/email";
 import { docsEnabled } from "@/lib/academy/docs";
 import { ResultForm } from "@/components/ui/ResultForm";
 import { ConfirmSubmit } from "@/components/ui/ConfirmSubmit";
 import { Card, btn } from "@/components/academy/ManageUi";
 import { AcademyCrest } from "@/components/academy/AcademyCrest";
 import { LEVEL_TEXT } from "@/components/academy/PortalUi";
-import { CategorySection, TOPIC_ICON, TOPIC_TONE, TopicTile, pct, type TopicTone } from "@/components/academy/ApplicationTopics";
+import { CategorySection, TOPIC_ICON, TOPIC_TONE, TopicStatus, TopicTile, pct, type TopicTone } from "@/components/academy/ApplicationTopics";
 import { AutoCheckBox, DocumentLink, EvidenceStatusChip, StaffCertificate } from "@/components/academy/EvidenceBits";
 import { EvidenceReview } from "@/components/academy/EvidenceReview";
 import { AnswerList, SpecBadges } from "@/components/academy/EvidenceFields";
@@ -36,6 +37,7 @@ import {
   Gavel,
   Info,
   ListChecks,
+  Mail,
   RotateCcw,
   Send,
   ShieldCheck,
@@ -79,12 +81,14 @@ export default async function ReviewApplicationPage({ params, searchParams }: { 
   const [staff, teams] = await Promise.all([loadStaff(app.academyId), loadTeams(app.academyId)]);
   const auto = autoChecks(
     app.level,
-    staff.map((s) => ({ name: s.name, role: s.role, licence: s.licence, verifiedLicence: s.verifiedLicence })),
+    staff.map((s) => ({ name: s.name, coachId: s.coachId, role: s.role, licence: s.licence, verifiedLicence: s.verifiedLicence })),
     teams.map((t) => ({ name: t.name, ageGroup: t.ageGroup, players: t.players })),
   );
+  const persons = groupPeople(staff); // คนเดียวกันหลายหน้าที่ = 1 คน
   const byCode = new Map(app.evidence.map((e) => [e.criterion, e]));
   const items = criteriaList(app.level).filter((c) => byCode.has(c.code));
   const reviewing = app.status === "SUBMITTED";
+  const recipients = reviewing ? await decisionRecipients(app.academyId) : [];
   const tally = (s: string) => app.evidence.filter((e) => e.status === s).length;
   const total = app.evidence.length;
   const reviewed = total - tally("PENDING");
@@ -158,6 +162,23 @@ export default async function ReviewApplicationPage({ params, searchParams }: { 
           </ResultForm>
         )}
       </div>
+
+      {reviewing && (
+        <p className="flex items-start gap-2 border-b border-slate-100 px-5 py-3 text-sm text-slate-600 sm:px-6">
+          <Mail className="mt-0.5 h-4 w-4 flex-none text-[color:var(--ac-blue-dark,#0b6cb0)]" />
+          <span className="min-w-0 break-words">
+            {!isEmailConfigured() ? (
+              <span className="font-semibold text-amber-800">ยังไม่ได้ตั้งค่าอีเมลของระบบ — อคาเดมีจะเห็นผลในพอร์ทัลเท่านั้น</span>
+            ) : recipients.length ? (
+              <>
+                ผลทั้ง 3 แบบส่งเข้าพอร์ทัลของอคาเดมี และส่งอีเมลถึง <b className="font-semibold text-slate-800">{recipients.join(", ")}</b>
+              </>
+            ) : (
+              <span className="font-semibold text-amber-800">อคาเดมียังไม่มีอีเมล — จะเห็นผลในพอร์ทัลเท่านั้น</span>
+            )}
+          </span>
+        </p>
+      )}
 
       {reviewing ? (
         <div className="grid gap-4 p-5 sm:p-6 md:grid-cols-3 md:items-start">
@@ -294,30 +315,34 @@ export default async function ReviewApplicationPage({ params, searchParams }: { 
 
   const people = (
     <aside aria-label="บุคลากรและทีม" className="grid gap-4 md:grid-cols-2">
-      <Card title={`บุคลากร (${staff.length})`} icon={Users} tone="violet">
+      <Card title={`บุคลากร (${persons.length} คน)`} icon={Users} tone="violet">
         <ul className="space-y-2 text-sm">
-          {staff.map((s) => (
-            <li key={s.id} className="flex items-center gap-1.5">
-              <span className="min-w-0 flex-1 text-slate-700">
-                <span className="block truncate">
-                  {s.name}{" "}
-                  <span className="text-xs text-slate-400">
-                    · {STAFF_ROLES[s.role] ?? s.role}
-                    {s.ageGroups && ` · ${ageList(s.ageGroups).map((n) => `U${n}`).join(", ")}`}
+          {persons.map((rows) => {
+            const verified = rows.find((s) => s.verifiedLicence)?.verifiedLicence;
+            const claimed = rows.find((s) => s.licence)?.licence;
+            return (
+              <li key={rows[0].id} className="flex items-start gap-1.5">
+                <span className="min-w-0 flex-1 text-slate-700">
+                  <span className="block font-semibold">{rows[0].name}</span>
+                  {rows.map((s) => (
+                    <span key={s.id} className="block text-xs text-slate-500">
+                      {STAFF_ROLES[s.role] ?? s.role}
+                      {s.ageGroups && ` · ${ageList(s.ageGroups).map((n) => `U${n}`).join(", ")}`}
+                      <StaffCertificate staff={s} />
+                    </span>
+                  ))}
+                </span>
+                {verified ? (
+                  <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-emerald-700" title="ยืนยันจากฐานข้อมูลผู้ฝึกสอน">
+                    <BadgeCheck className="h-3.5 w-3.5" />
+                    {LICENCE_LEVELS[verified]}
                   </span>
-                </span>
-                <StaffCertificate staff={s} />
-              </span>
-              {s.verifiedLicence ? (
-                <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-emerald-700" title="ยืนยันจากฐานข้อมูลผู้ฝึกสอน">
-                  <BadgeCheck className="h-3.5 w-3.5" />
-                  {LICENCE_LEVELS[s.verifiedLicence]}
-                </span>
-              ) : (
-                s.licence && <span className="text-xs text-slate-500">แจ้ง {LICENCE_LEVELS[s.licence] ?? s.licence}</span>
-              )}
-            </li>
-          ))}
+                ) : (
+                  claimed && <span className="text-xs text-slate-500">แจ้ง {LICENCE_LEVELS[claimed] ?? claimed}</span>
+                )}
+              </li>
+            );
+          })}
           {staff.length === 0 && <li className="text-slate-400">ยังไม่มีรายชื่อ</li>}
         </ul>
       </Card>
@@ -336,7 +361,7 @@ export default async function ReviewApplicationPage({ params, searchParams }: { 
         </ul>
         {teams.length > 0 && (
           <Link href={`/academies/manage/${app.academyId}?tab=people`} className={`${btn.link} mt-3 inline-block text-xs`}>
-            ดูรายชื่อนักเตะ
+            ดูรายชื่อผู้เล่น
           </Link>
         )}
       </Card>
@@ -361,6 +386,7 @@ export default async function ReviewApplicationPage({ params, searchParams }: { 
             </p>
             <p className="mt-1 font-semibold text-[color:var(--ac-ink,#0b1220)]">{title.th}</p>
             <p className="text-xs text-slate-400">{title.en}</p>
+            {CRITERION_ABOUT[c.code] && <p className="mt-1.5 text-sm text-slate-600">{CRITERION_ABOUT[c.code]}</p>}
           </div>
           <EvidenceStatusChip status={e.status} />
         </div>
@@ -634,9 +660,9 @@ export default async function ReviewApplicationPage({ params, searchParams }: { 
                     <span className="font-bold text-[color:var(--ac-ink,#0b1220)]">
                       {t.code} {t.th} <span className="text-sm font-normal text-slate-400">{t.en}</span>
                     </span>
-                    <span className={`ml-auto rounded-full px-2 py-0.5 text-[11px] font-semibold ${TOPIC_TONE[tt.tone].chip}`}>
+                    <TopicStatus tone={tt.tone} className="ml-auto">
                       {tt.label} · {t.reviewed}/{t.total}
-                    </span>
+                    </TopicStatus>
                   </h3>
                   {items.filter((c) => c.subCode === t.code).map(reviewCard)}
                 </div>

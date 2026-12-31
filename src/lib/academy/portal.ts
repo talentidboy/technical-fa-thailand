@@ -23,9 +23,9 @@ export const APPLICATION_STATUS: Record<string, { label: string; tone: string }>
 };
 export const EVIDENCE_STATUS: Record<string, { label: string; tone: string }> = {
   PENDING: { label: "รอตรวจ", tone: "bg-slate-100 text-slate-600" },
-  PASS: { label: "ผ่าน", tone: "bg-emerald-50 text-emerald-700" },
-  FIX: { label: "ต้องแก้ไข", tone: "bg-amber-50 text-amber-700" },
-  FAIL: { label: "ไม่ผ่าน", tone: "bg-red-50 text-red-700" },
+  PASS: { label: "ผ่าน", tone: "bg-emerald-100 text-emerald-800" },
+  FIX: { label: "ต้องแก้ไข", tone: "bg-amber-100 text-amber-900" },
+  FAIL: { label: "ไม่ผ่าน", tone: "bg-red-100 text-red-800" },
 };
 export const MEMBER_STATUS: Record<string, { label: string; tone: string }> = {
   PENDING: { label: "รออนุมัติ", tone: "bg-amber-50 text-amber-700" },
@@ -42,17 +42,36 @@ export const EDITABLE_STATUSES = ["DRAFT", "NEEDS_FIX"];
 const SITE = () => process.env.NEXT_PUBLIC_SITE_URL || PRODUCTION_URL;
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
-// แจ้งเตือนในพอร์ทัล + อีเมลถึงผู้ดูแลอคาเดมี (อีเมลส่งหลังตอบกลับแล้ว ไม่ทำให้หน้าช้า)
-export async function notifyAcademy(academyId: number, notice: { title: string; body?: string; link?: string }) {
+// ผู้รับอีเมลผลการพิจารณา: บัญชีผู้ดูแล + อีเมลอคาเดมี + ผู้ประสานงานในรายชื่อบุคลากร (ไม่ส่งซ้ำ)
+export async function decisionRecipients(academyId: number) {
+  const a = await prisma.academy.findUnique({
+    where: { id: academyId },
+    select: {
+      email: true,
+      members: { where: { status: "APPROVED" }, select: { user: { select: { email: true } } } },
+      staff: { where: { role: "COORDINATOR" }, select: { email: true } },
+    },
+  });
+  const all = [...(a?.members.map((m) => m.user.email) ?? []), a?.email, ...(a?.staff.map((s) => s.email) ?? [])];
+  return [...new Set(all.map((e) => e?.trim().toLowerCase() ?? "").filter((e) => /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(e)))];
+}
+
+// แจ้งเตือนในพอร์ทัล + อีเมลถึงผู้ดูแลอคาเดมี · decision = ผลการพิจารณา ส่งถึงอีเมลอคาเดมีและผู้ประสานงานด้วย (อีเมลส่งหลังตอบกลับแล้ว ไม่ทำให้หน้าช้า)
+export async function notifyAcademy(academyId: number, notice: { title: string; body?: string; link?: string }, { decision = false } = {}) {
   await prisma.academyNotice.create({ data: { academyId, ...notice } });
   if (!isEmailConfigured()) return;
   const members = await prisma.academyMember.findMany({ where: { academyId, status: "APPROVED" }, include: { user: { select: { email: true } } } });
+  const to = members.map((m) => ({ email: m.user.email, name: `คุณ${m.name}` }));
+  if (decision) {
+    const known = new Set(to.map((t) => t.email.toLowerCase()));
+    for (const email of await decisionRecipients(academyId)) if (!known.has(email)) to.push({ email, name: "ผู้ประสานงานอคาเดมี" });
+  }
   after(async () => {
-    for (const m of members) {
+    for (const m of to) {
       await sendEmail({
-        to: m.user.email,
+        to: m.email,
         subject: `[FA Thailand Academy Licensing] ${notice.title}`,
-        html: `<p>เรียน คุณ${esc(m.name)}</p><p><b>${esc(notice.title)}</b></p>${notice.body ? `<p>${esc(notice.body)}</p>` : ""}<p><a href="${SITE()}${notice.link ?? "/academies/portal"}">เปิดพอร์ทัลอคาเดมี</a></p><p style="color:#64748b;font-size:12px">FA Thailand — อีเมลนี้ส่งอัตโนมัติ</p>`,
+        html: `<p>เรียน ${esc(m.name)}</p><p><b>${esc(notice.title)}</b></p>${notice.body ? `<p>${esc(notice.body).replace(/\n/g, "<br>")}</p>` : ""}<p><a href="${SITE()}${notice.link ?? "/academies/portal"}">เปิดพอร์ทัลอคาเดมี</a></p><p style="color:#64748b;font-size:12px">FA Thailand — อีเมลนี้ส่งอัตโนมัติ</p>`,
       }).catch((err) => console.error("[academy] ส่งอีเมลไม่สำเร็จ", err));
     }
   });

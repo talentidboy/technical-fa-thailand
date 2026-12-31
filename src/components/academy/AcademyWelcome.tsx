@@ -99,10 +99,10 @@ const TONE_DEMO: { tone: TopicTone; text: string }[] = [
 
 const DOCS = [
   "โครงสร้างองค์กร / ผังผู้บริหาร",
-  "แผนพัฒนานักกีฬาและแผนการฝึกประจำปี",
+  "แผนพัฒนาผู้เล่นและแผนการฝึกประจำปี",
   "เอกสารงบประมาณประจำปี",
   "สัญญาจ้างและใบอนุญาตผู้ฝึกสอน",
-  "รายชื่อทีมและนักกีฬาแต่ละรุ่น",
+  "รายชื่อทีมและผู้เล่นแต่ละรุ่น",
   "ตารางการแข่งขันที่เข้าร่วม",
   "ภาพถ่ายสนามและอุปกรณ์",
   "นโยบายคุ้มครองเยาวชน / การดูแลด้านการแพทย์",
@@ -209,7 +209,7 @@ export function AcademyWelcome({ status }: { status: Status }) {
         <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] md:items-center">
           <div className="space-y-4 text-slate-600">
             <p className="text-base leading-relaxed">
-              <b className="text-[#0b1220]">FA Thailand Academy Licensing</b> คือการรับรองจากสมาคมฯ ว่าอคาเดมีมีมาตรฐานการพัฒนานักฟุตบอลเยาวชนตามเกณฑ์ — ทั้งด้านองค์กร การฝึกสอน และการดูแลนักกีฬา
+              <b className="text-[#0b1220]">FA Thailand Academy Licensing</b> คือการรับรองจากสมาคมฯ ว่าอคาเดมีมีมาตรฐานการพัฒนานักฟุตบอลเยาวชนตามเกณฑ์ — ทั้งด้านองค์กร การฝึกสอน และการดูแลผู้เล่น
             </p>
             <ul className="space-y-2 text-sm">
               {[
@@ -277,7 +277,7 @@ export function AcademyWelcome({ status }: { status: Status }) {
                   { k: "หัวหน้าอคาเดมี", v: (l: AcademyLevel) => LEVEL_SUMMARY[l].head },
                   { k: "ผู้ฝึกสอน", v: (l: AcademyLevel) => LEVEL_SUMMARY[l].coaches },
                   { k: "ผู้ช่วยผู้ฝึกสอน", v: (l: AcademyLevel) => LEVEL_SUMMARY[l].assistants ?? "–" },
-                  { k: "ทีม / นักกีฬา", v: (l: AcademyLevel) => LEVEL_SUMMARY[l].teams },
+                  { k: "ทีม / ผู้เล่น", v: (l: AcademyLevel) => LEVEL_SUMMARY[l].teams },
                   { k: "จำนวนเกณฑ์ที่ตรวจ", v: (l: AcademyLevel) => `${criteriaCount(l)} ข้อ` },
                 ].map((r) => (
                   <tr key={r.k}>

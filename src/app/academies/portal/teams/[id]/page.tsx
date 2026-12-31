@@ -15,7 +15,7 @@ import { Progress } from "@/components/academy/PortalUi";
 import { academyPoster } from "@/components/typefaces/academy";
 import { ArrowLeft, CheckCircle2, Pencil, Plus, Save, ShieldCheck, Trash2, TriangleAlert, UserPlus, Users } from "lucide-react";
 
-export const metadata: Metadata = { title: "รายชื่อนักเตะ | พอร์ทัลอคาเดมี" };
+export const metadata: Metadata = { title: "รายชื่อผู้เล่น | พอร์ทัลอคาเดมี" };
 
 export default async function PortalTeamPage({ params }: { params: Promise<{ id: string }> }) {
   const { member } = await requireAcademy();
@@ -47,7 +47,7 @@ export default async function PortalTeamPage({ params }: { params: Promise<{ id:
         </div>
         <p className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-bold ${check.ok ? "bg-white text-emerald-700" : "bg-[#ffd426] text-[#0b1220]"}`}>
           {check.ok ? <CheckCircle2 className="h-4 w-4" /> : <TriangleAlert className="h-4 w-4" />}
-          นักเตะ {team.players.length}/{minPlayers(team.ageGroup)} · ผู้รักษาประตู {gk}/2
+          ผู้เล่น {team.players.length}/{minPlayers(team.ageGroup)} · ผู้รักษาประตู {gk}/2
         </p>
       </section>
 
@@ -55,15 +55,15 @@ export default async function PortalTeamPage({ params }: { params: Promise<{ id:
         <section className="rounded-2xl border border-l-4 border-amber-200 border-l-amber-500 bg-amber-50 p-6">
           <h2 className="flex items-center gap-2 font-semibold text-amber-900">
             <ShieldCheck className="h-5 w-5" />
-            ยืนยันความยินยอมก่อนกรอกข้อมูลนักเตะ
+            ยืนยันความยินยอมก่อนกรอกข้อมูลผู้เล่น
           </h2>
           <p className="mt-2 text-sm text-amber-900/80">
-            ข้อมูลนักเตะเป็นข้อมูลส่วนบุคคลของผู้เยาว์ ใช้เพื่อการพิจารณาใบอนุญาตอคาเดมีเท่านั้น เห็นเฉพาะอคาเดมีและสมาคมฯ และไม่แสดงต่อสาธารณะ
+            ข้อมูลผู้เล่นเป็นข้อมูลส่วนบุคคลของผู้เยาว์ ใช้เพื่อการพิจารณาใบอนุญาตอคาเดมีเท่านั้น เห็นเฉพาะอคาเดมีและสมาคมฯ และไม่แสดงต่อสาธารณะ
           </p>
           <ResultForm action={givePlayerConsent} className="mt-4">
             <label className="flex items-start gap-2 text-sm text-amber-950">
               <input type="checkbox" name="consent" required className="mt-0.5 h-4 w-4 rounded border-amber-300" />
-              อคาเดมีได้รับความยินยอมจากผู้ปกครองของนักเตะ ให้ส่งชื่อ-สกุล ชื่อเล่น วันเกิด ตำแหน่ง และเบอร์เสื้อ ให้สมาคมฯ เพื่อการพิจารณาใบอนุญาตอคาเดมี
+              อคาเดมีได้รับความยินยอมจากผู้ปกครองของผู้เล่น ให้ส่งชื่อ-สกุล ชื่อเล่น วันเกิด ตำแหน่ง และเบอร์เสื้อ ให้สมาคมฯ เพื่อการพิจารณาใบอนุญาตอคาเดมี
             </label>
             <button type="submit" className="mt-4 rounded-xl bg-amber-500 px-5 py-2.5 text-sm font-bold text-white hover:bg-amber-600">
               ยืนยัน
@@ -72,9 +72,9 @@ export default async function PortalTeamPage({ params }: { params: Promise<{ id:
         </section>
       ) : (
         <>
-          <Card title={`รายชื่อนักเตะ (${team.players.length} คน)`} icon={Users} tone="emerald" flush>
+          <Card title={`รายชื่อผู้เล่น (${team.players.length} คน)`} icon={Users} tone="emerald" flush>
             {team.players.length === 0 ? (
-              <p className="px-6 py-10 text-center text-sm text-slate-400">ยังไม่มีนักเตะในทีมนี้</p>
+              <p className="px-6 py-10 text-center text-sm text-slate-400">ยังไม่มีผู้เล่นในทีมนี้</p>
             ) : (
               <ul className="divide-y divide-slate-100">
                 {team.players.map((p) => (
@@ -119,13 +119,13 @@ export default async function PortalTeamPage({ params }: { params: Promise<{ id:
             )}
           </Card>
 
-          <Card title="เพิ่มนักเตะ" icon={UserPlus} tone="sky">
-            <ResultForm action={addPlayer} resetOnSuccess successText="เพิ่มนักเตะแล้ว — กรอกคนถัดไปได้เลย">
+          <Card title="เพิ่มผู้เล่น" icon={UserPlus} tone="sky">
+            <ResultForm action={addPlayer} resetOnSuccess successText="เพิ่มผู้เล่นแล้ว — กรอกคนถัดไปได้เลย">
               <input type="hidden" name="teamId" value={team.id} />
               <PlayerFields />
               <button type="submit" className={`${btn.primary} mt-4`}>
                 <Plus className="h-4 w-4" />
-                เพิ่มนักเตะ
+                เพิ่มผู้เล่น
               </button>
             </ResultForm>
           </Card>
@@ -146,7 +146,7 @@ export default async function PortalTeamPage({ params }: { params: Promise<{ id:
           <ResultForm action={deleteTeam} quiet>
             <input type="hidden" name="id" value={team.id} />
             <ConfirmSubmit
-              message={`ลบทีม ${team.name} และรายชื่อนักเตะทั้งหมด ${team.players.length} คนใช่ไหม?`}
+              message={`ลบทีม ${team.name} และรายชื่อผู้เล่นทั้งหมด ${team.players.length} คนใช่ไหม?`}
               className={btn.danger}
             >
               <Trash2 className="h-4 w-4" />

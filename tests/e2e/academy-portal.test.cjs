@@ -1,4 +1,4 @@
-// Academy Licensing ระยะ 2: แผนที่ทำเนียบ → อคาเดมีสมัครเอง/ขอสิทธิ์ → พอร์ทัล (บุคลากร ทีม นักเตะ ใบสมัคร เอกสาร)
+// Academy Licensing ระยะ 2: แผนที่ทำเนียบ → อคาเดมีสมัครเอง/ขอสิทธิ์ → พอร์ทัล (บุคลากร ทีม ผู้เล่น ใบสมัคร เอกสาร)
 // → แอดมินตรวจ ส่งกลับแก้ → อคาเดมีส่งใหม่ → อนุมัติออกใบอนุญาต · สิทธิ์เข้าถึงเอกสาร · บัญชีอคาเดมีแยกจากระบบหลัก
 const fs = require("fs");
 const path = require("path");
@@ -141,7 +141,7 @@ module.exports = {
     const pubBefore = await (await fetchAs("/academies", null)).text();
     check("ยังไม่มีใบอนุญาต → ไม่ขึ้นทำเนียบสาธารณะ", !pubBefore.includes("New Star Academy"));
 
-    // ===== 3) พอร์ทัล: ข้อมูล / บุคลากร / ทีม / นักเตะ =====
+    // ===== 3) พอร์ทัล: ข้อมูล / บุคลากร / ทีม / ผู้เล่น =====
     await ac.goto(`${BASE}/academies/portal/profile`, { waitUntil: "networkidle" });
     check("ยังไม่มีโลโก้ → ช่องโลโก้บังคับกรอก", await ac.locator('input[name="logo"]').evaluate((el) => el.required));
     await sql(`update academies set logo_url=$2 where id=$1`, [nsId, "/changsuek/crest.webp"]);
@@ -200,24 +200,24 @@ module.exports = {
     await ac.getByRole("button", { name: "ลบทีม U8 ทดสอบลบ" }).waitFor({ state: "detached" });
     check("ลบทีมจากหน้ารวมทีมได้ ทีมอื่นยังอยู่", !(await one(`select 1 from academy_teams where id=$1`, [spare])) && !!(await one(`select 1 from academy_teams where id=$1`, [teamId])));
     await ac.goto(`${BASE}/academies/portal/teams/${teamId}`, { waitUntil: "networkidle" });
-    check("ก่อนยืนยันความยินยอม: ยังไม่มีฟอร์มกรอกนักเตะ", (await ac.getByRole("button", { name: "เพิ่มนักเตะ" }).count()) === 0);
+    check("ก่อนยืนยันความยินยอม: ยังไม่มีฟอร์มกรอกผู้เล่น", (await ac.getByRole("button", { name: "เพิ่มผู้เล่น" }).count()) === 0);
     const consent = formWith(ac, "ยืนยัน");
     await consent.locator('[name="consent"]').check();
     await submit(consent, "ยืนยัน");
     check("ยืนยันความยินยอม PDPA (บันทึกผู้ยืนยัน)", (await one(`select player_consent_by from academies where id=$1`, [nsId])).player_consent_by === "newstar@test.invalid");
     await ac.reload({ waitUntil: "networkidle" });
-    const playerForm = formWith(ac, "เพิ่มนักเตะ");
+    const playerForm = formWith(ac, "เพิ่มผู้เล่น");
     await playerForm.locator('[name="firstName"]').fill("เด็กชายเอ");
     await playerForm.locator('[name="lastName"]').fill("ทดสอบ");
     await playerForm.locator('select[name="position"]').selectOption("GK");
     await playerForm.locator('[name="birthDate"]').fill(day(ctx.thaiMidnight(10)));
-    check("วันเกิดในอนาคต → แจ้งเตือน", (await submit(playerForm, "เพิ่มนักเตะ")).includes("อนาคต"));
+    check("วันเกิดในอนาคต → แจ้งเตือน", (await submit(playerForm, "เพิ่มผู้เล่น")).includes("อนาคต"));
     await playerForm.locator('[name="birthDate"]').fill("2014-05-01");
     await playerForm.locator('[name="shirtNo"]').fill("1");
-    check("เพิ่มนักเตะ", (await submit(playerForm, "เพิ่มนักเตะ")).includes("เพิ่มนักเตะแล้ว"));
-    // นักเตะที่เหลือให้ครบเกณฑ์ U12 (12 คน · ผู้รักษาประตู 2)
+    check("เพิ่มผู้เล่น", (await submit(playerForm, "เพิ่มผู้เล่น")).includes("เพิ่มผู้เล่นแล้ว"));
+    // ผู้เล่นที่เหลือให้ครบเกณฑ์ U12 (12 คน · ผู้รักษาประตู 2)
     for (let i = 2; i <= 12; i++) {
-      await sql(`insert into academy_players (team_id, first_name, last_name, position, shirt_no, updated_at) values ($1,$2,'ทดสอบ',$3,$4, now())`, [teamId, `นักเตะ${i}`, i === 2 ? "GK" : "MF", i]);
+      await sql(`insert into academy_players (team_id, first_name, last_name, position, shirt_no, updated_at) values ($1,$2,'ทดสอบ',$3,$4, now())`, [teamId, `ผู้เล่น${i}`, i === 2 ? "GK" : "MF", i]);
     }
     await ac.goto(`${BASE}/academies/portal`, { waitUntil: "networkidle" });
     const readiness = ac.locator("section", { hasText: "ความพร้อมตามเกณฑ์" });
@@ -340,7 +340,8 @@ module.exports = {
         } else if (await cell.locator("button[aria-pressed]").count()) {
           await cell.locator("button[aria-pressed]").nth(0).click();
           await cell.locator("button[aria-pressed]").nth(2).click();
-        } else if (!(await cell.locator("input").inputValue())) await cell.locator("input").fill((await cell.locator('input[type="number"]').count()) ? "90" : "ทดสอบ");
+        } else if (await cell.locator('input[type="date"]').count()) await cell.locator("input").fill("2026-01-15");
+        else if (!(await cell.locator("input").inputValue())) await cell.locator("input").fill((await cell.locator('input[type="number"]').count()) ? "90" : "ทดสอบ");
       }
     };
     for (const code of [...new Set(manual.map((e) => e.criterion.split(".").slice(0, 2).join(".")))]) {
@@ -402,6 +403,124 @@ module.exports = {
     await ac.setViewportSize({ width: 1280, height: 900 });
     await ac.goto(appUrl, { waitUntil: "networkidle" });
     check("กรอกครบทุกข้อ → 100% + ปุ่มส่งใช้ได้", (await ac.locator("main").innerText()).includes("100%") && !(await ac.getByRole("button", { name: "ส่งใบสมัคร" }).isDisabled()));
+
+    // ===== ใบระดับอื่น: ข้อมูลเดิมจากใบ Bronze มาให้ แก้/ลบได้ + ช่องใหม่ตามฟีดแบ็ก =====
+    const goldTopic = (code) => `${BASE}/academies/portal/applications/${goldAppId}/topic/${code}`;
+    const goldArt = (code) => ac.locator(`[id="c-${code}"]`);
+    const goldNote = async (code) => JSON.parse((await one(`select note from academy_evidence where application_id=$1 and criterion=$2`, [goldAppId, code])).note).a;
+    await ac.goto(goldTopic("1.1"), { waitUntil: "networkidle" });
+    check(
+      "ใบใหม่: ขึ้นข้อมูลเดิม (ปีที่ก่อตั้ง สถานะ สถานที่ฝึก) + บอกให้ตรวจแล้วบันทึก",
+      (await goldArt("1.1.1").locator('[name="f_founded"]').inputValue()) === "2555" &&
+        !!(await goldArt("1.1.1").locator('[name="f_legal"]').inputValue()) &&
+        (await goldArt("1.1.1").locator('[name="f_venue"]').inputValue()) === "สนามกีฬากลางจังหวัด" &&
+        (await goldArt("1.1.1").innerText()).includes("นำข้อมูลเดิม") &&
+        !(await goldArt("1.1.1").innerText()).includes("ยังขาด"),
+    );
+    await shot("gold-1.1");
+    await goldArt("1.1.1").locator('[name="f_venue"]').fill("");
+    await goldArt("1.1.1").locator('[name="f_founded"]').fill("2560");
+    await submit(goldArt("1.1.1").locator("form").last(), "บันทึกข้อ 1.1.1");
+    await ac.reload({ waitUntil: "networkidle" });
+    check("แก้และลบข้อมูลเดิมได้ (ค่าที่ลบไม่กลับมา · ใบเดิมไม่เปลี่ยน)", (await goldArt("1.1.1").locator('[name="f_venue"]').inputValue()) === "" && (await goldNote("1.1.1")).founded === "2560" && (await noteOf("1.1.1")).founded === "2555");
+    check("1.1.4 แนบไฟล์แทนการกรอกได้", (await goldArt("1.1.4").locator('input[type="file"]').count()) === 1);
+    await ac.goto(goldTopic("1.2"), { waitUntil: "networkidle" });
+    check("1.2.3 ไม่มีช่องคำอธิบาย", (await goldArt("1.2.3").locator("textarea").count()) === 0 && (await goldArt("1.2.3").locator('input[type="file"]').count()) === 1);
+    check("รูปบัตรประชาชนของใบเดิมไม่ถูกนำมาใช้ซ้ำ", (await goldArt("1.2.1").locator('a[href^="/academies/docs/"]').count()) === 0);
+    await ac.goto(goldTopic("2.1"), { waitUntil: "networkidle" });
+    check("2.1.1 แบ่งเป็น 3 ช่วงอายุ", (await goldArt("2.1.1").locator('[name="f_ages"]').count()) === 3 && (await goldArt("2.1.1").innerText()).includes("Grassroots"));
+    await ac.goto(goldTopic("2.6"), { waitUntil: "networkidle" });
+    for (const v of ["1RM", "RPE"]) await goldArt("2.6.2").locator(`input[value^="${v}"]`).check();
+    await goldArt("2.6.2").locator('input[name="files"]').setInputFiles(pdf);
+    await submit(goldArt("2.6.2").locator("form").last(), "บันทึกข้อ 2.6.2");
+    check("2.6.2 เลือกแบบทดสอบได้หลายข้อ + แนบตัวอย่าง → ครบ", (await goldNote("2.6.2")).tests.length === 2 && (await goldArt("2.6.2").innerText()).includes("ครบแล้ว"));
+    const fit = goldArt("2.6.3");
+    await fit.locator('[name="f_freq"]').selectOption({ index: 1 });
+    await fit.locator('[data-col="name"] input').fill("Yo-Yo test");
+    await fit.locator('[data-col="age"] select').selectOption("U13");
+    await submit(fit.locator("form").last(), "บันทึกข้อ 2.6.3");
+    check("2.6.3 รายการทดสอบ + รุ่นอายุที่เริ่มใช้ · ยังต้องแนบตัวอย่างผล", JSON.stringify((await goldNote("2.6.3")).testList) === '[{"name":"Yo-Yo test","age":"U13"}]' && (await fit.innerText()).includes("ยังขาด: ไฟล์แนบ"));
+    await fit.locator('input[name="files"]').setInputFiles(pdf);
+    await submit(fit.locator("form").last(), "บันทึกข้อ 2.6.3");
+    await shot("gold-2.6");
+    check("2.6.3 แนบตัวอย่างผลแล้ว → ครบ", (await fit.innerText()).includes("ครบแล้ว"));
+    await ac.goto(goldTopic("1.3"), { waitUntil: "networkidle" });
+    const dev = await goldArt("1.3.3").innerText();
+    check("1.3.4 มีคำอธิบาย", (await goldArt("1.3.4").innerText()).includes("ศึกษาดูงานหรือฝึกงาน"));
+    await ac.goto(goldTopic("2.4"), { waitUntil: "networkidle" });
+    const play = goldArt("2.4.3");
+    await play.locator('[name="f_everyone"][value="ใช่"]').check();
+    await play.locator('[name="f_share"]').fill("50");
+    await play.locator('[name="f_guide"]').fill("หมุนเวียนผู้เล่นทุกเกม");
+    await submit(play.locator("form").last(), "บันทึกข้อ 2.4.3");
+    const share = await goldNote("2.4.3");
+    check("2.4.3 ทุกคนได้ลงเล่น + เปอร์เซ็นต์เวลาลงเล่น → ครบ", share.everyone === "ใช่" && share.share === "50" && (await play.innerText()).includes("ครบแล้ว"));
+    await shot("gold-2.4");
+    check("1.3.3 ชื่อหัวข้อใหม่ + คำอธิบาย", dev.includes("เส้นทางในอาชีพ") && dev.includes("การพัฒนาศักยภาพของเจ้าหน้าที่") && !dev.includes("กิจกรรมการพัฒนา"));
+    await ac.goto(goldTopic("1.5"), { waitUntil: "networkidle" });
+    check("1.5.3 / 1.5.4 แนบรูปได้", (await goldArt("1.5.3").locator('input[name="files"]').count()) === 1 && (await goldArt("1.5.4").locator('input[name="files"]').count()) === 1);
+    await ac.goto(goldTopic("2.7"), { waitUntil: "networkidle" });
+    const order = await goldArt("2.7.1").locator('[name^="f_"]').evaluateAll((els) => els.map((e) => e.name).join());
+    check("2.7.1 ประเมินผู้เล่นก่อน แล้วนโยบายปล่อยตัว · 2.7.2 แนบตัวอย่างได้", order === "f_playerFreq,f_playerMethod,f_policy,f_approver,f_approverRole" && (await goldArt("2.7.2").locator('input[type="file"]').count()) === 1, order);
+    await shot("gold-2.7");
+    await ac.goto(goldTopic("3.1"), { waitUntil: "networkidle" });
+    const med = goldArt("3.1.3");
+    await med.locator('[name="f_support"]').first().check();
+    await med.locator('[name="f_hospital"]').fill("โรงพยาบาลศูนย์");
+    await med.locator('[name="f_distance"]').fill("2.5");
+    await submit(med.locator("form").last(), "บันทึกข้อ 3.1.3");
+    check("3.1.3 กรอกระยะทางไปโรงพยาบาล (ทศนิยมได้)", (await goldNote("3.1.3")).distance === "2.5");
+    const inj = goldArt("3.1.4");
+    const injFile = inj.locator('input[name="files"]');
+    const hiddenFirst = !(await injFile.isVisible());
+    await inj.getByText("มี FIFA 11+", { exact: true }).click();
+    await submit(inj.locator("form").last(), "บันทึกข้อ 3.1.4");
+    check("3.1.4 เลือก FIFA 11+ → ครบโดยไม่ต้องแนบไฟล์", hiddenFirst && !(await injFile.isVisible()) && (await inj.innerText()).includes("ครบแล้ว"));
+    await inj.getByText("มี ของอคาเดมี", { exact: true }).click();
+    const shown = await injFile.isVisible();
+    await submit(inj.locator("form").last(), "บันทึกข้อ 3.1.4");
+    check("3.1.4 เลือกของอคาเดมี → ช่องแนบเอกสารขึ้นและบังคับ", shown && (await inj.innerText()).includes("ยังขาด: ไฟล์แนบ"));
+    await shot("gold-3.1");
+    await ac.goto(goldTopic("3.2"), { waitUntil: "networkidle" });
+    const psy = goldArt("3.2.1");
+    const psyName = psy.locator('[name="f_psychologistName"]');
+    await psy.locator('[name="f_topicsOther"]').fill("การหายใจ");
+    const nameHidden = !(await psyName.isVisible());
+    await psy.locator('[name="f_psychologist"][value="มี"]').check();
+    await submit(psy.locator("form").last(), "บันทึกข้อ 3.2.1");
+    check("3.2.1 มีนักจิตวิทยา → ต้องระบุชื่อ", nameHidden && (await psyName.isVisible()) && /ยังขาด:.*ชื่อนักจิตวิทยาด้านกีฬา/.test(await psy.innerText()));
+    await psyName.fill("ทดสอบ ใจดี");
+    await submit(psy.locator("form").last(), "บันทึกข้อ 3.2.1");
+    const named = await goldNote("3.2.1");
+    await shot("gold-3.2");
+    await psy.locator('[name="f_psychologist"][value="ไม่มี"]').check();
+    await submit(psy.locator("form").last(), "บันทึกข้อ 3.2.1");
+    const none = await goldNote("3.2.1");
+    check("3.2.1 ช่องทักษะอื่น ๆ + ชื่อ · เลือกไม่มี → ไม่เก็บชื่อ", named.topicsOther === "การหายใจ" && named.psychologistName === "ทดสอบ ใจดี" && none.psychologist === "ไม่มี" && !none.psychologistName);
+    check("3.2.1 เลือกหัวข้อด้านจิตใจ 9 ข้อ", (await goldArt("3.2.1").locator('[name="f_topics"]').count()) === 9);
+    await ac.goto(goldTopic("3.5"), { waitUntil: "networkidle" });
+    const act = goldArt("3.5.3");
+    await act.locator('[data-col="name"] input').fill("Grassroots Day");
+    await act.locator('[data-col="date"] input').fill("2026-05-15");
+    await submit(act.locator("form").last(), "บันทึกข้อ 3.5.3");
+    check("3.5.3 กิจกรรม + วันที่ เป็นรายการ", JSON.stringify((await goldNote("3.5.3")).activities) === '[{"name":"Grassroots Day","date":"2026-05-15"}]' && (await act.innerText()).includes("ครบแล้ว"));
+    await ac.goto(goldTopic("3.6"), { waitUntil: "networkidle" });
+    check("3.6.2 มีคำอธิบายใต้หัวข้อ", (await goldArt("3.6.2").innerText()).includes("จรรยาบรรณในการทำงาน"));
+    await shot("gold-3.6");
+
+    // คนเดียวกันหลายหน้าที่ นับเป็น 1 คน (เกณฑ์ Silver ต้องมีผู้ฝึกสอน 2 คน)
+    const dupId = (await one(`insert into academies (name_en, name_th, updated_at) values ('Duplicate Staff Academy','ซ้ำ', now()) returning id`)).id;
+    await sql(`insert into academy_staff (academy_id, name, role, licence, coach_id, updated_at) values ($1,'นายสมชาย ใจดี','HEAD','A',$2,now()), ($1,'สมชาย  ใจดี','COACH','A',$2,now()), ($1,'สมชาย ใจดี','ADMIN','G',null,now())`, [dupId, coachA]);
+    const dupApp = (await one(`insert into academy_applications (academy_id, kind, level, status, submitted_at, updated_at) values ($1,'NEW','SILVER','SUBMITTED',now(),now()) returning id`, [dupId])).id;
+    await sql(`insert into academy_evidence (application_id, criterion, updated_at) values ($1,'1.3.1',now()), ($1,'1.1.3',now())`, [dupApp]);
+    const dupPage = await ctx.page(await ctx.login("ADMIN"));
+    await dupPage.goto(`${BASE}/academies/manage/applications/${dupApp}?topic=all`, { waitUntil: "networkidle", timeout: 240_000 });
+    const dupText = await dupPage.locator("main").innerText();
+    check("ชื่อซ้ำ 3 หน้าที่ → นับ 1 คน และข้อ 1.3.1 ยังไม่ครบ (1/2)", dupText.includes("บุคลากร (1 คน)") && dupText.includes("ขึ้นไป 1/2 คน"), dupText.match(/ขึ้นไป \d\/\d คน/g)?.join());
+    await dupPage.setViewportSize({ width: 1536, height: 695 });
+    await dupPage.screenshot({ path: path.join(ctx.artifactsDir, "academy-review-duplicate.png"), fullPage: true });
+    await dupPage.close();
+    await sql(`delete from academies where id=$1`, [dupId]);
 
     // สิทธิ์เปิดเอกสาร: เจ้าของ + แอดมินเท่านั้น
     const docRes = await fetchAs(`/academies/docs/${doc.id}`, acToken);
@@ -559,6 +678,8 @@ module.exports = {
       const r = await p.request.get(`${BASE}/academies/certificate/${certId}`);
       return { status: r.status(), pdf: (await r.body()).subarray(0, 5).toString() === "%PDF-" };
     };
+    await sql(`update academy_licences set licence_no='FAT-B-2026-0001' where id=$1`, [certId]);
+    fs.writeFileSync(path.join(ctx.artifactsDir, "academy-certificate-number.pdf"), await (await ac.request.get(`${BASE}/academies/certificate/${certId}`)).body());
     const [certOwner, certAdmin, certPublic] = [await cert(ac), await cert(ad), await cert(pub)];
     check("ใบประกาศ PDF: อคาเดมีเจ้าของและแอดมินเปิดได้", certOwner.pdf && certAdmin.pdf, JSON.stringify([certOwner, certAdmin]));
     check("ใบประกาศ PDF: คนทั่วไปได้ 404", certPublic.status === 404, certPublic.status);
@@ -597,11 +718,11 @@ module.exports = {
     };
     check("แท็บบัญชีผู้ดูแล", (await tabText("accounts")).includes("newstar@test.invalid"));
     check("แท็บใบสมัคร", (await tabText("applications")).includes("อนุมัติแล้ว"));
-    check("แท็บใบอนุญาต: ใบจากการอนุมัติ", (await tabText("licences")).includes("FAT-B-0001"));
+    check("แท็บใบอนุญาต: ใบจากการอนุมัติ", (await tabText("licences")).includes("FAT-B-2026-0001"));
     const people = await tabText("people");
     check("แท็บบุคลากรและทีม", people.includes("สมชาย") && people.includes("U12"));
     await ad.locator("summary", { hasText: "U12" }).click();
-    check("แอดมินเห็นรายชื่อนักเตะ", (await ad.getByText("เด็กชายเอ ทดสอบ").count()) === 1);
+    check("แอดมินเห็นรายชื่อผู้เล่น", (await ad.getByText("เด็กชายเอ ทดสอบ").count()) === 1);
     await ad.goto(`${BASE}/academies/manage/${nsId}?tab=info&delete=1`, { waitUntil: "networkidle" });
     const delRes = await submit(ad.locator("form", { has: ad.getByRole("button", { name: "ลบอคาเดมี" }) }), ad.getByRole("button", { name: "ลบอคาเดมี" }));
     check("ลบอคาเดมีที่มีข้อมูลพอร์ทัล: ต้องพิมพ์ชื่อยืนยันก่อน", delRes.includes("พิมพ์ชื่ออคาเดมี") && !!(await one(`select 1 from academies where id=$1`, [nsId])));
@@ -629,7 +750,7 @@ module.exports = {
     await pub.goto(`${BASE}/academies`, { waitUntil: "networkidle" });
     await pub.screenshot({ path: path.join(ctx.artifactsDir, "academies-map.png") });
 
-    // ===== 13) ลบอคาเดมีที่มีข้อมูลพอร์ทัล (พิมพ์ชื่อยืนยัน) → ลบบัญชี ใบสมัคร เอกสาร ทีม นักเตะ ไปด้วย =====
+    // ===== 13) ลบอคาเดมีที่มีข้อมูลพอร์ทัล (พิมพ์ชื่อยืนยัน) → ลบบัญชี ใบสมัคร เอกสาร ทีม ผู้เล่น ไปด้วย =====
     const docCount = async () => (await one(`select count(*)::int n from academy_documents where academy_id=$1`, [nsId])).n;
     check("ก่อนลบ: มีเอกสารของอคาเดมี", (await docCount()) > 0);
     await ad.goto(`${BASE}/academies/manage/${nsId}?tab=info&delete=1`, { waitUntil: "networkidle" });
@@ -637,8 +758,8 @@ module.exports = {
     await ad.getByRole("button", { name: "ลบอคาเดมี" }).click();
     await ad.waitForURL(/\/academies\/manage\/academies$/, { timeout: 30_000 }).catch(() => {});
     check("ลบอคาเดมีที่มีข้อมูลพอร์ทัล (ผู้ดูแลระบบ)", !(await one(`select 1 from academies where id=$1`, [nsId])));
-    check("ลบแล้ว: บัญชีผู้ดูแล ใบสมัคร ทีม นักเตะ เอกสาร หายหมด", !(await one(`select 1 from system_users where email='newstar@test.invalid'`)) && !(await one(`select 1 from academy_applications where academy_id=$1`, [nsId])) && !(await one(`select 1 from academy_players where team_id=$1`, [teamId])) && (await docCount()) === 0);
-    check("ลบแล้ว: บันทึกไม่เก็บข้อมูลนักเตะ", !JSON.stringify((await one(`select details from audit_logs where action='ACADEMY_DELETE' order by id desc limit 1`)).details).includes("เด็กชายเอ"));
+    check("ลบแล้ว: บัญชีผู้ดูแล ใบสมัคร ทีม ผู้เล่น เอกสาร หายหมด", !(await one(`select 1 from system_users where email='newstar@test.invalid'`)) && !(await one(`select 1 from academy_applications where academy_id=$1`, [nsId])) && !(await one(`select 1 from academy_players where team_id=$1`, [teamId])) && (await docCount()) === 0);
+    check("ลบแล้ว: บันทึกไม่เก็บข้อมูลผู้เล่น", !JSON.stringify((await one(`select details from audit_logs where action='ACADEMY_DELETE' order by id desc limit 1`)).details).includes("เด็กชายเอ"));
 
     const errors = await sql("select count(*)::int n from error_logs where source='SERVER'");
     check("ไม่มี error ฝั่งเซิร์ฟเวอร์", errors[0].n === 0, JSON.stringify(await sql("select path, message from error_logs limit 3")));
